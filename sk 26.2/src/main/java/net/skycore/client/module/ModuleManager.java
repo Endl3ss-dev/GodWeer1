@@ -35,6 +35,7 @@ import net.skycore.client.module.misc.AutoRespawnModule;
 import net.skycore.client.module.misc.BWHelperModule;
 import net.skycore.client.module.misc.ClickFriendModule;
 import net.skycore.client.module.misc.ClientSoundsModule;
+import net.skycore.client.module.misc.CustomChatModule;
 import net.skycore.client.module.misc.DeathCoordsModule;
 import net.skycore.client.module.misc.ElytraHelperModule;
 import net.skycore.client.module.misc.FTHelperModule;
@@ -250,6 +251,7 @@ public final class ModuleManager {
       this.trialRegister(ClickFriendModule.INSTANCE);
       this.trialRegister(new ClientSoundsModule());
       this.trialRegister(AutoMessageModule.INSTANCE);
+      this.trialRegister(CustomChatModule.INSTANCE);
       this.trialRegister(AutoRespawnModule.INSTANCE);
       this.trialRegister(new ClickGUIModule());
       this.trialRegister(AutoDuelModule.INSTANCE);
