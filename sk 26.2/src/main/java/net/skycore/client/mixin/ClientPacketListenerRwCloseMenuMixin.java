@@ -20,6 +20,7 @@ import net.skycore.client.module.combat.AutoExplosionModule;
 import net.skycore.client.module.combat.TargetPearlModule;
 import net.skycore.client.module.misc.AutoDuelModule;
 import net.skycore.client.module.misc.AutoMessageModule;
+import net.skycore.client.module.misc.CustomChatModule;
 import net.skycore.client.module.misc.ReallyWorldHelperModule;
 import net.skycore.client.util.NeedsPacketOrderSafeHelper;
 import net.skycore.client.util.SendDonationHelper;
@@ -27,6 +28,7 @@ import net.skycore.client.util.SynchronizeHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
@@ -100,6 +102,7 @@ public abstract class ClientPacketListenerRwCloseMenuMixin {
 
    private static boolean skycore$shouldDispatchChatPacket() {
       return SkycoreClient.modules().get(AutoMessageModule.class).map(ClientModule::isEnabled).orElse(false)
+         || SkycoreClient.modules().get(CustomChatModule.class).map(ClientModule::isEnabled).orElse(false)
          || SkycoreClient.modules().get(AutoDuelModule.class).map(ClientModule::isEnabled).orElse(false);
    }
 
@@ -112,6 +115,11 @@ public abstract class ClientPacketListenerRwCloseMenuMixin {
 
          RotationController.resyncAfterTeleport();
       }
+   }
+
+   @ModifyVariable(method = "sendChat", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+   private String skycore$customizeOutgoingChat(String text) {
+      return CustomChatModule.INSTANCE.transformOutgoingMessage(text);
    }
 
    @Inject(method = "sendChat", at = @At("HEAD"), cancellable = true)

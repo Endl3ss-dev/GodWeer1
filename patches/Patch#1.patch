@@ -1,0 +1,1973 @@
+diff --git a/sk 26.2/build.gradle b/sk 26.2/build.gradle
+index d7a2e5f0..58701fd0 100644
+--- a/sk 26.2/build.gradle	
++++ b/sk 26.2/build.gradle	
+@@ -65,7 +65,12 @@ tasks.register('testTestBridge', JavaExec) {
+     classpath = sourceSets.auraTest.runtimeClasspath
+     mainClass = 'net.skycore.client.module.misc.TestBridgeModuleTest'
+ }
+-tasks.named('check') { dependsOn 'testAuraClicks', 'testRockstarAura', 'testScaffold', 'testSlabPass', 'testFreezeClip', 'testTestBridge' }
++tasks.register('testCustomChat', JavaExec) {
++    dependsOn 'auraTestClasses'
++    classpath = sourceSets.auraTest.runtimeClasspath
++    mainClass = 'net.skycore.client.module.misc.CustomChatTextTest'
++}
++tasks.named('check') { dependsOn 'testAuraClicks', 'testRockstarAura', 'testScaffold', 'testSlabPass', 'testFreezeClip', 'testTestBridge', 'testCustomChat' }
+ 
+ loom {
+     runs {
+diff --git a/sk 26.2/docs/attack-aura-clicks.md b/sk 26.2/docs/attack-aura-clicks.md
+index c6423930..e07f31f2 100644
+--- a/sk 26.2/docs/attack-aura-clicks.md	
++++ b/sk 26.2/docs/attack-aura-clicks.md	
+@@ -1,29 +1,35 @@
+-# Aura: клики, пачки 1.8 и дрожание камеры
++# Aura: режимы атак и AntiAim
+ 
+-Модуль называется `Aura` (раньше — `Attack Aura`). Профили, где он записан как `Attack Aura`, загружаются автоматически: `ConfigManager#isAuraModule` читает старую секцию, пока новой нет.
++Модуль называется `Aura` (раньше — `Attack Aura`). Профили со старым названием секции загружаются автоматически. Режим кликов меняет тайминг атак, а не версию Minecraft (26.2), профиль целей или боевую ротацию.
+ 
+-**Режим кликов** меняет таймер атак, а не версию Minecraft (26.2), профиль целей или режим ротации.
++## Режим кликов
+ 
+-| Настройка | Что делает |
++| Режим | Поведение |
+ |---|---|
+-| `1.12` (по умолчанию) | Прежняя атака: восстановление оружия, настройки критов и TPS Sync; на элитрах — прежняя проверка дальности и кулдауна. Старый конфиг без новых ключей загружается в этом режиме и без дрожания. |
+-| `1.8 → Статичный CPS` | `Кликов в сек`: целое от 1 до 35. Клики не ждут восстановления оружия или критического удара. |
+-| `1.8 → Кастомный CPS` | `Min кликов в сек` и `Max кликов в сек`: от 1 до 35. Следующий CPS выбирается один раз после отправленной атаки, включая обе границы. Равные границы дают постоянный CPS; если минимум больше максимума, при расчёте границы меняются местами. |
+-| `1.8 → Бить тиками` | После **каждой успешной атаки** Attack Aura временно прекращает атаки, ротацию и коррекцию движения, но остаётся включённой в списке модулей. Текущая цель сохраняется, логика возобновляется после паузы. Длительность выбирается случайно между `Мин. длительность паузы` и `Макс. длительность паузы` с шагом 0,01 мс, обе границы включены; обратные границы меняются местами, одинаковые дают фиксированное значение. Диапазон — 0–0,45 мс. Пауза не прибавляется к CPS-интервалу. Например, `0,15–0,15 мс` означает 150 мкс паузы после удара. |
+-| `1.8 NoDelay` | Перенесённый из MotherHack режим `PvP Mode: 1.8 (NoDelay)`. Кулдаун оружия и криты не проверяются, атаки идут пачками: `Ударов за тик` (1–50, по умолчанию 5) за один игровой тик. MotherHack разрешает до 500 — здесь потолок ниже, потому что такие пачки кикают и подвешивают клиент. `Анти-кик` (по умолчанию включён) разносит пачки по `Задержке анти-кика` (10–200 мс, по умолчанию 50), то есть примерно одна пачка на 2–3 тика. Пачка всегда не чаще одного раза за тик, даже если логика вызвана и из тика, и из кадра. |
+-| `Сброс спринта` | Тоже из MotherHack (`Aura#handleSprint`). `Packet`: перед **каждым** ударом отправляются `STOP_SPRINTING` + `START_SPRINTING`, поэтому сервер считает попадание спринт-ударом с отбрасыванием (`entity.player.attack.knockback`), даже если игрок стоит на месте — ваниль сама сбрасывает спринт после такого удара, и его приходится переотправлять. `Legit`: спринт снимается только в воздухе, как в исходном модуле. `None` — выключено. На серверах с проверкой «спринт без движения» это палится как SprintHack. |
+-| `Дрожание` | В обоих режимах, по умолчанию выключено. `При активной наводке` — колебание при сопровождении цели; `При ударах` — короткий затухающий толчок после выполненной атаки. Переключатели независимы. `Скорость тряски` — 0–20 Гц, `Сила тряски` — 0–5°, шаг обоих 0,1. Ноль у любого ползунка убирает эффект. Смещение применяется к локальной камере после free-look/F5, не к углам игрока, лучу ауры или пакетам. |
++| `1.12` (по умолчанию) | Прежняя логика кулдауна оружия, `Only crits`, `Smart crits` и `TPS Sync` работает без дополнительной задержки на вершину прыжка. `Auto Jump` не подменяет таймер атак: Aura продолжает использовать обычные проверки крита и доступности удара. Проверки цели, дальности, луча и ручного размещения блока остаются. |
++| `1.8` | Это прежняя механика режима `1.8 NoDelay`: обычный кулдаун и крит-проверка пропускаются; `Attacks per tick` задаёт размер пачки (1–50, по умолчанию 5). Не больше одной пачки на игровой тик, даже если Aura вызывается и из тика, и из render-frame update. `Anti kick` по умолчанию включён и разносит пачки на заданную задержку (10–200 мс, по умолчанию 50 мс); пока задержка не истекла, некоторые подходящие тики намеренно пропускаются. При выключенном `Anti kick` пачка может выполняться каждый подходящий тик. |
+ 
+-CPS — частота **попыток атаки клиента** по допустимой цели, не гарантия урона на сервере. При низком FPS, вне радиуса или без проходящего луча кликов будет меньше. После зависания пропущенные клики не отправляются пачкой. Время паузы хранится в наносекундах, но пауза применяется только на вызовах логики ауры: цикл `renderFrame` обрабатывает шаги примерно по 4,17 мс, поэтому пауза короче этого интервала может закончиться до следующего вызова и не обязана пропускать целый кадр или игровой тик. Профили `BedWars` и `Обычный сервер` и их исключения действуют во всех режимах, включая `1.8 NoDelay`.
++Отдельный CPS-режим `1.8` удалён. Для старых профилей предусмотрена миграция: старое значение `1.8 NoDelay` становится новым `1.8`, а старое CPS-значение `1.8` переводится в безопасный режим `1.12`, чтобы профиль случайно не включил многократные атаки. Схема кликов помечается в профиле, поэтому уже сохранённый новый `1.8` не мигрирует повторно.
+ 
+-`Сброс спринта` работает независимо от режима кликов: и в `1.12`, и в `1.8`, и в `1.8 NoDelay`. Источник: [MotherHack `Aura.java`](../../MotherHack/src/main/java/fun/motherhack/modules/impl/combat/Aura.java) — `handleSprint()`, `attacksPerTick`, `antiKick`, `antiKickDelay`. Мои собственные настройки (профили целей, коррекция движения, ротация Rockstar, дрожание камеры, пауза после клика) не тронуты — перенос только добавил новые пункты.
++`Auto Jump` прыгает, когда `Aura` включена, есть живая допустимая цель, игрок на земле и игра не на паузе. В `1.12` автопрыжок не заставляет Aura ждать вершины: атака использует обычные таймер кулдауна и проверки критов. В `1.8` прыжок не меняет Burst/Anti-kick таймер.
+ 
+-## Проверка
++`Sprint reset` работает независимо от режима кликов. `Packet` отправляет `STOP_SPRINTING` + `START_SPRINTING` перед ударом; `Legit` снимает спринт только в воздухе; `None` отключает сброс. Это не меняет профиль целей или коррекцию движения.
+ 
+-Из `sk 26.2` с JDK 25: `./gradlew.bat testAuraClicks` (Linux: `sh ./gradlew testAuraClicks`). Детерминированный тест проверяет настройки, диапазоны CPS, паузу в наносекундах, границы случайной длительности, неизменность CPS-интервала, часы `1.8 NoDelay` (одна пачка за тик, окно анти-кика, сброс состояния) и оба источника тряски. Задача также входит в `check`.
++## AntiAim — визуальная ротация
+ 
+-Для проверки **в игре** запустите `./gradlew.bat runClient` в локальном мире. При разрешённой доступной цели сравните `1.12` и `1.8` на 1, 10 и 35 CPS. Включите `Бить тиками`, задайте одинаковые границы для фиксированной паузы или разные для случайной и проверьте, что после удара модуль остаётся включённым, а его атака и ротация временно останавливаются и возобновляются. Очень короткая пауза может не попасть между вызовами логики. Уберите цель из разрешённого профиля — атаки должны прекратиться в обоих режимах. Включите по очереди каждый источник дрожания, затем оба, проверьте вид от первого лица и обе камеры F5. Сохраните профиль с `1.8`, загрузите его, затем проверьте перенос прежнего ключа `Pause duration` из старого профиля в обе новые границы.
++`AntiAim` — переключатель внутри `Aura`, не отдельный модуль. В третьем лице он меняет только `AvatarRenderState` локального аватара: визуальные углы тела и головы. Ротация не записывается в сущность игрока, контроллер боевой ротации или сетевые пакеты. Поэтому `HvH` продолжает следить за целью и атаковать независимо от AntiAim. В первом лице эффект не применяется.
+ 
+-Отдельно проверьте новый перенос: в `1.8 NoDelay` с `Ударов за тик = 1` и выключенным анти-киком удар должен проходить примерно 20 раз в секунду; с `5` и `Анти-кик = 50 мс` — пачками примерно раз в 2–3 тика. Включите `Сброс спринта → Packet` и бейте стоя на месте: у цели должно появиться отбрасывание, а звук попадания — быть `knockback`-вариантом (проверяется субтитрами). `Legit` должен снимать спринт только в прыжке. Убедитесь, что цель, пауза после клика и коррекция движения продолжают работать так же, как до переноса.
++- Режимы yaw: `Spin`, `Jitter`, `Static`, `Sideways`, `Backwards`, `Fake Down`, `Fake Up`, `Spin Pitch`, `Random`, `Legit`.
++- Режимы pitch: `Default`, `Down`, `Up`, `Zero`, `Custom`, `Jitter`.
++- `Spin` и `Spin Pitch` используют `AntiAim spin speed` (1–100, шаг 1, по умолчанию 40); шаг вращения рассчитывается на каждый рендер-сэмпл, как в предоставленном примере.
++- `Jitter` обновляет случайные yaw/pitch в пределах настроенного диапазона (5–180°, шаг 1, по умолчанию 45°); pitch jitter использует половину диапазона. `Jitter` и `Random` меняют углы через `AntiAim change interval` (20–500 мс, шаг 10, по умолчанию 120). `Random` выбирает полный допустимый диапазон yaw/pitch.
++- `Yaw offset`: −180–180°, шаг 1, по умолчанию 0° (нейтральный; `Backwards` поворачивает на 180° плюс этот оффсет). `Pitch value`: −90–90°, шаг 1, по умолчанию 89°. `Head offset`: −180–180°, шаг 1, по умолчанию 0°.
++- `Body only` вращает тело, сохраняя исходный мировой угол головы и pitch. В обычном режиме вычисленные body/pitch применяются к рендер-состоянию, а голова получает заданный offset.
+ 
+-Справка: [YouGame — обсуждение CPS](https://yougame.biz/threads/334102/) (в открытом тексте рабочий пример не виден), [Java 25 — `System.nanoTime()`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html#nanoTime()), [Camera 26.2 — порядок базового поворота и F5 в контексте патча NeoForge](https://github.com/neoforged/NeoForge/blob/26.2.x/patches/net/minecraft/client/Camera.java.patch). Для сравнения границ CPS использован [Rockstar `Aura#getAttackDelayMs`](../../Rockstar/src/main/java/moscow/rockstar/module/combat/Aura.java#L1081-L1093); зависимости от Rockstar или NeoForge не добавлены.
++Существующее `Camera jitter` остаётся отдельным эффектом локальной камеры и не связано с AntiAim.
++
++## Проверки
++
++Из каталога `sk 26.2` с JDK 25: `sh ./gradlew testAuraClicks`. Детерминированный headless-тест проверяет режим `1.12` с обычным cooldown, миграцию профиля, Burst/Anti-kick, jitter, AntiAim и BWHelper-заглушку.
++
++Для проверки в игре сравни обычный прыжок и `Auto Jump`: `Aura` должна сохранять прежние тайминги кулдауна и `Only crits`, без ожидания отдельного окна на вершине. В `1.8` проверь один burst за тик, затем отдельно Anti-kick вкл./выкл. Проверь AntiAim с камерой F5 и убедись, что боевой прицел `HvH` продолжает работать независимо от визуальных углов; в первом лице AntiAim не должен влиять.
+\ No newline at end of file
+diff --git a/sk 26.2/docs/attack-aura-rockstar.md b/sk 26.2/docs/attack-aura-rockstar.md
+index fe9ae65f..0c4eae0a 100644
+--- a/sk 26.2/docs/attack-aura-rockstar.md	
++++ b/sk 26.2/docs/attack-aura-rockstar.md	
+@@ -14,7 +14,7 @@
+ | Sloth | Точки в верхней половине хитбокса, плавная смена смещений каждые пять тиков. При готовности удара скорость поворота выше. |
+ | Без поворота | Aura не ставит задачу ротации и не меняет ввод. Атаки остаются под обычными проверками профиля, дистанции, таймера и луча. |
+ 
+-Кроме `HolyWorld`, активные режимы делают шаг на физическом тике, а не на каждом опросе таймера атак. Режимы кликов `1.8` и `1.12`, пауза после клика и визуальное дрожание работают [как раньше](attack-aura-clicks.md). В полёте с включённым `ElytraTarget` сохраняется его штатное предсказание; `Без поворота` не наводит Aura и в полёте. Для разрешённых профилем BedWars снарядов вместо точек живой модели используется центр хитбокса.
++Кроме `HolyWorld`, активные режимы делают шаг на физическом тике, а не на каждом опросе таймера атак. Режимы кликов `1.8` (бывшая burst-механика) и `1.12`, визуальное дрожание и AntiAim работают [независимо от боевой ротации](attack-aura-clicks.md). В полёте с включённым `ElytraTarget` сохраняется его штатное предсказание; `Без поворота` не наводит Aura и в полёте. Для разрешённых профилем BedWars снарядов вместо точек живой модели используется центр хитбокса.
+ 
+ ## Коррекция движения → V2
+ 
+diff --git a/sk 26.2/docs/custom-chat.md b/sk 26.2/docs/custom-chat.md
+new file mode 100644
+index 00000000..5ff72abf
+--- /dev/null
++++ b/sk 26.2/docs/custom-chat.md	
+@@ -0,0 +1,39 @@
++# Custom Chat
++
++`Custom Chat` changes ordinary outgoing chat only while the module is enabled. Slash commands, the client's configured command prefix, and `$` IRC messages pass through unchanged. If a configured prefix would make a normal message look like one of those commands, that message is left unchanged.
++
++## Letter replacements
++
++`Letter replacements` is on by default; `I replacement` selects Latin `I` or digit `1` for Cyrillic `И/и` (the choice applies consistently to both cases):
++
++| Cyrillic | Output |
++|---|---|
++| `В` | `V` |
++| `Д` | `D` |
++| `И` | `I` or `1` |
++| `Ч` | `4` |
++| `С` | unchanged |
++| `О` | `O` |
++| `У` | `U` |
++| `Б` | `6` |
++| `З` | `3` |
++| `Е` | `E` |
++| `М` | `M` |
++| `К` | `K` |
++
++Lowercase letters are mapped to lowercase Latin equivalents when applicable; `ч`, `б`, and `з` become `4`, `6`, and `3`. Cyrillic `С/с` is deliberately preserved. Replacements apply to the entire composed outgoing message, including the configured prefix and postfix.
++
++## Message formatting
++
++- `Global chat` adds `*` before the configured prefix and message.
++- `Chat prefix` and `Chat postfix` are concatenated exactly as entered; add spaces yourself if desired.
++- Formatting order is `*` (if enabled), prefix, message, postfix, then letter replacements.
++
++## Optional messages
++
++- `Spammer` sends `Spam message` repeatedly at `Spam delay` (500–60,000 ms, default 1,000 ms) while both the module and option are enabled. An empty message sends nothing.
++- `Send kill message` listens for Russian or English kill announcements. `Kill message` is sent after a detected kill; `{player}` and `%player%` are replaced with the victim's name. The option is off by default and an empty template is ignored.
++
++## Headless check
++
++From `sk 26.2` with JDK 25, run `sh ./gradlew testCustomChat`. The test covers the mapping (including unchanged Cyrillic `С`), `И` alternatives, formatting order, command bypass and kill-message parsing.
+diff --git a/sk 26.2/src/auraTest/java/net/skycore/client/module/combat/AuraClickEffectsTest.java b/sk 26.2/src/auraTest/java/net/skycore/client/module/combat/AuraClickEffectsTest.java
+index cdaa9742..05432eae 100644
+--- a/sk 26.2/src/auraTest/java/net/skycore/client/module/combat/AuraClickEffectsTest.java	
++++ b/sk 26.2/src/auraTest/java/net/skycore/client/module/combat/AuraClickEffectsTest.java	
+@@ -1,10 +1,10 @@
+ package net.skycore.client.module.combat;
+ 
+-import java.util.HashSet;
++import com.google.gson.JsonObject;
+ import java.util.List;
+-import java.util.Set;
+-import java.util.SplittableRandom;
++import net.skycore.client.config.AuraClickModeMigration;
+ import net.skycore.client.config.Translations;
++import net.skycore.client.module.misc.BWHelperModule;
+ import net.skycore.client.setting.NumberSetting;
+ import net.skycore.client.setting.Setting;
+ 
+@@ -14,230 +14,244 @@ public final class AuraClickEffectsTest {
+       if (!expected) throw new AssertionError(message);
+    }
+ 
+-   private static void limits(NumberSetting s, double min, double max, double step) {
+-      check(s.getMin() == min && s.getMax() == max && s.getStep() == step, s.getName() + " range/step");
++   private static void limits(NumberSetting setting, double min, double max, double step) {
++      check(setting.getMin() == min && setting.getMax() == max && setting.getStep() == step,
++         setting.getName() + " range/step");
+    }
+ 
+    private static void settings() {
+-      AuraClicks c = new AuraClicks();
+-      AuraBurst b = new AuraBurst();
+-      AuraCameraJitter j = new AuraCameraJitter();
+-      check(c.mode.getModes().equals(List.of("1.12", "1.8", AuraClicks.NO_DELAY)) && !c.usesCps() && !c.usesBurst(), "legacy default");
+-      check(!c.pattern.isVisible() && !c.fixed.isVisible() && !c.min.isVisible() && !c.max.isVisible() && !c.tickHits.isVisible(), "legacy UI");
+-      c.mode.set(AuraClicks.NO_DELAY);
+-      check(c.usesBurst() && !c.usesCps() && !c.pattern.isVisible() && !c.tickHits.isVisible(), "NoDelay UI");
+-      c.mode.set("1.12");
+-      c.mode.set("1.8");
+-      check(c.pattern.isVisible() && c.fixed.isVisible() && !c.min.isVisible() && !c.max.isVisible() && c.tickHits.isVisible(), "static UI");
+-      check(!c.minPauseMs.isVisible() && !c.maxPauseMs.isVisible(), "pause bounds hidden");
+-      c.tickHits.set(true);
+-      check(c.minPauseMs.isVisible() && c.maxPauseMs.isVisible(), "pause bounds visible");
+-      c.pattern.set("Custom CPS");
+-      check(!c.fixed.isVisible() && c.min.isVisible() && c.max.isVisible(), "custom UI");
+-      for (NumberSetting s : List.of(c.fixed, c.min, c.max)) limits(s, 1, 35, 1);
+-      limits(c.minPauseMs, 0, 0.45, 0.01);
+-      limits(c.maxPauseMs, 0, 0.45, 0.01);
+-      limits(j.speed, 0, 20, 0.1);
+-      limits(j.strength, 0, 5, 0.1);
+-      check(!j.enabled.get() && !j.whileAiming.isVisible() && !j.onHit.isVisible() && !j.speed.isVisible() && !j.strength.isVisible(), "jitter off by default");
+-      j.enabled.set(true);
+-      check(j.whileAiming.isVisible() && j.onHit.isVisible() && j.speed.isVisible() && j.strength.isVisible(), "jitter UI");
+-      for (Setting<?>[] group : List.of(c.settings, b.settings, j.settings)) {
+-         for (Setting<?> s : group) {
+-            String ru = Translations.russian(s.getName());
+-            check(!ru.equals(s.getName()) && Translations.english(ru).equals(s.getName()), "translation: " + s.getName());
+-         }
+-      }
+-      check(Translations.english("Статичный CPS").equals("Static CPS") && Translations.english("Кастомный CPS").equals("Custom CPS"), "CPS labels");
+-   }
++      AuraClicks clicks = new AuraClicks();
++      AuraBurst burst = new AuraBurst();
++      AuraCameraJitter cameraJitter = new AuraCameraJitter();
++      AuraAntiAim antiAim = new AuraAntiAim();
+ 
+-   private static void deadline(AuraClicks c, long t) {
+-      check(!c.ready(t - 1) && c.ready(t), "due exactly at " + t);
+-   }
++      check(clicks.mode.getModes().equals(List.of("1.12", "1.8")) && !clicks.usesBurst(), "click modes/default");
++      check(clicks.settings.length == 1, "the removed CPS options are not registered");
++      clicks.mode.set("1.8");
++      check(clicks.usesBurst(), "1.8 selects the retained burst cadence");
++      clicks.mode.set("1.12");
++      check(!clicks.usesBurst(), "1.12 keeps its legacy cooldown cadence");
++      limits(burst.attacksPerTick, 1, AuraBurst.MAX_ATTACKS_PER_TICK, 1);
++      limits(burst.antiKickDelay, 10, 200, 10);
++      check(burst.antiKick.get() && burst.antiKickDelay.isVisible(), "anti kick defaults");
++      burst.antiKick.set(false);
++      check(!burst.antiKickDelay.isVisible(), "delay hidden without anti kick");
++
++      limits(cameraJitter.speed, 0, 20, 0.1);
++      limits(cameraJitter.strength, 0, 5, 0.1);
++      check(!cameraJitter.enabled.get() && !cameraJitter.whileAiming.isVisible() && !cameraJitter.onHit.isVisible()
++         && !cameraJitter.speed.isVisible() && !cameraJitter.strength.isVisible(), "camera jitter off by default");
++
++      check(!antiAim.enabled.get(), "AntiAim off by default");
++      check(antiAim.yawMode.getModes().equals(List.of("Spin", "Jitter", "Static", "Sideways", "Backwards", "Fake Down",
++         "Fake Up", "Spin Pitch", "Random", "Legit")), "AntiAim yaw modes");
++      check(antiAim.pitchMode.getModes().equals(List.of("Default", "Down", "Up", "Zero", "Custom", "Jitter")), "AntiAim pitch modes");
++      check(!antiAim.yawMode.isVisible() && !antiAim.pitchMode.isVisible() && !antiAim.spinSpeed.isVisible()
++         && !antiAim.headOffset.isVisible() && !antiAim.bodyOnly.isVisible(), "AntiAim controls hidden while disabled");
++      antiAim.enabled.set(true);
++      check(antiAim.yawMode.isVisible() && antiAim.pitchMode.isVisible(), "AntiAim exposes modes when enabled");
++      limits(antiAim.spinSpeed, 1, 100, 1);
++      limits(antiAim.yawOffset, -180, 180, 1);
++      check(antiAim.yawOffset.get() == 0.0, "AntiAim yaw offset defaults to neutral");
++      limits(antiAim.pitchValue, -90, 90, 1);
++      limits(antiAim.headOffset, -180, 180, 1);
++      limits(antiAim.jitterRange, 5, 180, 1);
++      limits(antiAim.changeInterval, 20, 500, 10);
++      antiAim.yawMode.set("Jitter");
++      check(antiAim.spinSpeed.isVisible() && antiAim.jitterRange.isVisible() && antiAim.changeInterval.isVisible(),
++         "AntiAim jitter controls visible");
++      antiAim.yawMode.set("Static");
++      check(antiAim.yawOffset.isVisible() && antiAim.pitchValue.isVisible(), "AntiAim static controls visible");
++      antiAim.pitchMode.set("Jitter");
++      check(antiAim.jitterRange.isVisible() && antiAim.changeInterval.isVisible(), "AntiAim pitch jitter controls visible");
++      antiAim.yawMode.set("Random");
++      check(!antiAim.jitterRange.isVisible() && antiAim.changeInterval.isVisible(), "Random exposes only its interval, not jitter range");
++      antiAim.yawMode.set("Static");
++      antiAim.pitchMode.set("Default");
+ 
+-   private static void staticClock() {
+-      AuraClicks c = new AuraClicks();
+-      c.mode.set("1.8");
+-      for (int cps = 1; cps <= 35; cps++) {
+-         c.fixed.set((double)cps);
+-         c.reset();
+-         long t = -1_000_000;
+-         long period = Math.round(1_000_000_000.0 / cps);
+-         check(c.ready(t), "immediate first click");
+-         for (int i = 0; i < 3; i++) {
+-            c.recordClick(t);
+-            t += period;
+-            deadline(c, t);
++      for (Setting<?>[] group : List.of(clicks.settings, burst.settings, cameraJitter.settings, antiAim.settings)) {
++         for (Setting<?> setting : group) {
++            String russian = Translations.russian(setting.getName());
++            check(!russian.equals(setting.getName()) && Translations.english(russian).equals(setting.getName()),
++               "translation: " + setting.getName());
+          }
+       }
+-      for (int fps : List.of(60, 120)) {
+-         c.reset();
+-         int clicks = 0;
+-         for (int frame = 0; frame < fps * 10; frame++) {
+-            long now = Math.round(frame * (1_000_000_000.0 / fps));
+-            if (c.ready(now)) {
+-               c.recordClick(now);
+-               clicks++;
+-            }
+-            check(!c.ready(now), "no repeat in frame/tick catch-up callbacks");
+-         }
+-         check(clicks == 350, "35 CPS over ten seconds at " + fps + " FPS: " + clicks);
++      for (String mode : antiAim.yawMode.getModes()) {
++         check(Translations.english(Translations.russian(mode)).equals(mode), "AntiAim yaw translation: " + mode);
+       }
+-      long afterStall = 60_000_000_000L;
+-      c.recordClick(afterStall);
+-      deadline(c, afterStall + Math.round(1_000_000_000.0 / 35));
+-   }
+-
+-   private static void customClock() {
+-      var expected = new SplittableRandom(26);
+-      AuraClicks c = new AuraClicks(new SplittableRandom(26));
+-      c.mode.set("1.8");
+-      c.pattern.set("Custom CPS");
+-      c.min.set(14.0);
+-      c.max.set(8.0);
+-      long now = 0;
+-      Set<Integer> seen = new HashSet<>();
+-      for (int i = 0; i < 100; i++) {
+-         now += 2_000_000; // even when late, a custom interval starts at this real click
+-         int cps = expected.nextInt(8, 15);
+-         seen.add(cps);
+-         for (int poll = 0; poll < 10; poll++) check(c.ready(now), "poll must not consume readiness or randomness");
+-         c.recordClick(now);
+-         now += Math.round(1_000_000_000.0 / cps);
+-         deadline(c, now);
++      for (String mode : antiAim.pitchMode.getModes()) {
++         check(Translations.english(Translations.russian(mode)).equals(mode), "AntiAim pitch translation: " + mode);
+       }
+-      check(seen.size() == 7, "inclusive reversed bounds");
+-      c.reset();
+-      c.max.set(14.0);
+-      c.recordClick(now);
+-      deadline(c, now + Math.round(1_000_000_000.0 / 14));
+    }
+ 
+-   private static long sampledPauseNanos(AuraClicks clicks, long start, long maxPauseNanos) {
+-      long low = 0;
+-      long high = maxPauseNanos + 1;
+-      while (low < high) {
+-         long middle = low + (high - low) / 2;
+-         if (clicks.isTemporarilyPaused(start + middle)) low = middle + 1;
+-         else high = middle;
++   private static void bwHelperStub() {
++      BWHelperModule module = BWHelperModule.INSTANCE;
++      List<String> expected = List.of("Room selection", "Stats", "Hub by bind", "Auto team color", "Auto resource selection");
++      check(!module.isEnabled(), "BWHelper stub starts disabled");
++      check(module.getSettings().stream().map(Setting::getName).toList().equals(expected), "BWHelper exposes all requested placeholder options");
++      for (Setting<?> setting : module.getSettings()) {
++         check(Boolean.FALSE.equals(setting.get()), "BWHelper option is off by default: " + setting.getName());
++         String russian = Translations.russian(setting.getName());
++         check(!russian.equals(setting.getName()) && Translations.english(russian).equals(setting.getName()),
++            "BWHelper translation: " + setting.getName());
+       }
+-      return low;
++      check(Translations.russian(module.getDescription()).contains("заглушки"), "BWHelper description states that it is a stub");
+    }
+ 
+-   private static void pause() {
+-      AuraClicks c = new AuraClicks(new SplittableRandom(19));
+-      c.mode.set("1.8");
+-      c.fixed.set(10.0);
+-      c.tickHits.set(true);
+-      c.minPauseMs.set(0.15);
+-      c.maxPauseMs.set(0.15);
+-      long start = Long.MAX_VALUE - 1_000_000L; // nanoTime deadlines also work across signed wraparound
+-      c.recordClick(start);
+-      check(c.isTemporarilyPaused(start), "pause begins immediately after a successful click");
+-      check(c.isTemporarilyPaused(start + 149_999L), "0.15 ms remains active for 150,000 ns");
+-      check(!c.isTemporarilyPaused(start + 150_000L), "pause ends at the configured duration");
+-      check(!c.ready(start + 100_000_000L - 1) && c.ready(start + 100_000_000L), "pause does not extend the CPS interval");
+-
+-      c.minPauseMs.set(0.05);
+-      c.maxPauseMs.set(0.25);
+-      Set<Long> sampled = new HashSet<>();
+-      long now = 1_000_000_000L;
+-      for (int i = 0; i < 100; i++) {
+-         c.recordClick(now);
+-         long pause = sampledPauseNanos(c, now, 250_000L);
+-         check(pause >= 50_000L && pause <= 250_000L && pause % 10_000L == 0, "random pause stays within inclusive bounds and 0.01 ms steps");
+-         sampled.add(pause);
+-         now += 1_000_000L;
+-      }
+-      check(sampled.size() > 1, "random pause changes between successful clicks");
+-
+-      c.minPauseMs.set(0.25);
+-      c.maxPauseMs.set(0.05);
+-      c.recordClick(now);
+-      long reversed = sampledPauseNanos(c, now, 250_000L);
+-      check(reversed >= 50_000L && reversed <= 250_000L, "reversed pause bounds are order-independent");
+-
+-      c.tickHits.set(false);
+-      c.recordClick(0);
+-      check(!c.isTemporarilyPaused(0), "disabled tick hits do not pause Attack Aura");
+-      deadline(c, 100_000_000L);
+-      c.reset();
+-      check(!c.isTemporarilyPaused(1), "reset clears the temporary pause");
++   private static void profileModeMigration() {
++      JsonObject oldCps = new JsonObject();
++      oldCps.addProperty("Режим кликов", "1.8");
++      AuraClickModeMigration.migrate(oldCps);
++      check("1.12".equals(oldCps.get("Click mode").getAsString()), "legacy CPS 1.8 falls back to 1.12");
++      check(oldCps.get(AuraClickModeMigration.SCHEMA_KEY).getAsInt() == AuraClickModeMigration.CURRENT_SCHEMA,
++         "legacy profile is marked after migration");
++      AuraClickModeMigration.migrate(oldCps);
++      check("1.12".equals(oldCps.get("Click mode").getAsString()), "migration is idempotent");
++
++      JsonObject oldBurst = new JsonObject();
++      oldBurst.addProperty("Click mode", "1.8 NoDelay");
++      AuraClickModeMigration.migrate(oldBurst);
++      check("1.8".equals(oldBurst.get("Click mode").getAsString()), "legacy NoDelay is renamed to 1.8");
++
++      JsonObject current = new JsonObject();
++      current.addProperty("Click mode", "1.8");
++      current.addProperty(AuraClickModeMigration.SCHEMA_KEY, AuraClickModeMigration.CURRENT_SCHEMA);
++      AuraClickModeMigration.migrate(current);
++      check("1.8".equals(current.get("Click mode").getAsString()), "new-schema 1.8 remains the burst mode");
+    }
+ 
+-   /** 1.8 NoDelay burst clock: one burst per game tick, Anti Kick spacing, inclusive ranges. */
+    private static void burst() {
+-      AuraBurst b = new AuraBurst();
+-      limits(b.attacksPerTick, 1, AuraBurst.MAX_ATTACKS_PER_TICK, 1);
+-      limits(b.antiKickDelay, 10, 200, 10);
+-      check(b.antiKick.get() && b.antiKickDelay.isVisible(), "anti kick defaults");
+-      b.antiKick.set(false);
+-      check(!b.antiKickDelay.isVisible(), "delay hidden without anti kick");
+-      b.attacksPerTick.set(7.0);
+-      check(b.attacks() == 7, "attacks per tick");
++      AuraBurst burst = new AuraBurst();
++      burst.attacksPerTick.set(7.0);
++      check(burst.attacks() == 7, "attacks per tick");
+ 
+       long now = 0;
+-      b.reset();
+-      check(b.ready(now, 10), "first burst ready");
+-      b.recordBurst(now, 10);
+-      check(!b.ready(now, 10) && !b.ready(now + 1_000_000, 10), "one burst per game tick");
+-      check(b.ready(now, 11), "no delay without anti kick");
+-
+-      b.antiKick.set(true);
+-      b.antiKickDelay.set(50.0);
+-      b.reset();
+-      b.recordBurst(now, 20);
+-      check(!b.ready(now, 21) && !b.ready(now + 49_999_999, 21), "anti-kick window is open");
+-      check(b.ready(now + 50_000_000, 21), "anti-kick window closes after 50 ms");
+-      b.recordBurst(now + 50_000_000, 21);
+-      check(!b.ready(now + 50_000_000, 21) && !b.ready(now + 50_000_000, 22), "same-tick callback cannot re-burst");
+-      b.reset();
+-      check(b.ready(now, 22), "reset clears the anti-kick window");
++      burst.antiKick.set(false);
++      burst.reset();
++      check(burst.ready(now, 10), "first burst ready");
++      burst.recordBurst(now, 10);
++      check(!burst.ready(now, 10) && !burst.ready(now + 1_000_000, 10), "one burst per game tick");
++      check(burst.ready(now, 11), "no delay without anti kick");
++
++      burst.antiKick.set(true);
++      burst.antiKickDelay.set(50.0);
++      burst.reset();
++      burst.recordBurst(now, 20);
++      check(!burst.ready(now, 21) && !burst.ready(now + 49_999_999, 21), "anti-kick window is open");
++      check(burst.ready(now + 50_000_000, 21), "anti-kick window closes after 50 ms");
++      burst.recordBurst(now + 50_000_000, 21);
++      check(!burst.ready(now + 50_000_000, 21) && !burst.ready(now + 50_000_000, 22), "same-tick callback cannot re-burst");
++      burst.reset();
++      check(burst.ready(now, 22), "reset clears the anti-kick window");
+    }
+ 
+-   private static void jitter() {
+-      AuraCameraJitter j = new AuraCameraJitter();
++   private static void cameraJitter() {
++      AuraCameraJitter jitter = new AuraCameraJitter();
+       var none = AuraCameraJitter.Offset.NONE;
+-      j.recordHit(0);
+-      check(j.sample(0, true).equals(none), "disabled has no effect");
+-      j.enabled.set(true);
+-      j.speed.set(10.0);
+-      j.strength.set(2.0);
+-      j.sample(0, true);
+-      var peak = j.sample(25_000_000, true);
++      jitter.recordHit(0);
++      check(jitter.sample(0, true).equals(none), "disabled has no effect");
++      jitter.enabled.set(true);
++      jitter.speed.set(10.0);
++      jitter.strength.set(2.0);
++      jitter.sample(0, true);
++      var peak = jitter.sample(25_000_000, true);
+       check(Math.abs(peak.yaw() - 2) < 1e-5, "10 Hz quarter cycle, two degrees");
+-      j.recordHit(30_000_000);
+-      check(j.sample(30_000_000, false).equals(none), "aim-only stops without a target; hit switch off");
+-      j.whileAiming.set(false);
+-      j.onHit.set(true);
+-      check(j.sample(40_000_000, true).equals(none), "no pulse on merely aiming or enabling hits");
+-      j.recordHit(40_000_000);
+-      check(j.sample(40_000_000, false).pitch() == -2, "hit-only impulse even without active aim");
+-      check(j.sample(100_000_000, false).pitch() != 0, "pulse decays over several frames");
+-      check(j.sample(160_000_000, false).equals(none), "pulse expires");
+-      j.whileAiming.set(true);
+-      j.recordHit(200_000_000);
++      jitter.recordHit(30_000_000);
++      check(jitter.sample(30_000_000, false).equals(none), "aim-only stops without a target; hit switch off");
++      jitter.whileAiming.set(false);
++      jitter.onHit.set(true);
++      check(jitter.sample(40_000_000, true).equals(none), "no pulse on merely aiming or enabling hits");
++      jitter.recordHit(40_000_000);
++      check(jitter.sample(40_000_000, false).pitch() == -2, "hit-only impulse even without active aim");
++      check(jitter.sample(100_000_000, false).pitch() != 0, "pulse decays over several frames");
++      check(jitter.sample(160_000_000, false).equals(none), "pulse expires");
++      jitter.whileAiming.set(true);
++      jitter.recordHit(200_000_000);
+       for (int i = 0; i < 150; i++) {
+-         var offset = j.sample(200_000_000L + i * 1_000_000L, true);
++         var offset = jitter.sample(200_000_000L + i * 1_000_000L, true);
+          check(Math.abs(offset.yaw()) <= 2 && Math.abs(offset.pitch()) <= 2, "combined bound");
+       }
+-      j.reset();
+-      check(j.sample(360_000_000, false).equals(none), "lifecycle clears visual state");
+-      for (NumberSetting zero : List.of(j.speed, j.strength)) {
++      jitter.reset();
++      check(jitter.sample(360_000_000, false).equals(none), "lifecycle clears visual state");
++      for (NumberSetting zero : List.of(jitter.speed, jitter.strength)) {
+          zero.set(0.0);
+-         j.recordHit(400_000_000);
+-         check(j.sample(401_000_000, true).equals(none), "zero " + zero.getName());
++         jitter.recordHit(400_000_000);
++         check(jitter.sample(401_000_000, true).equals(none), "zero " + zero.getName());
+          zero.reset();
+       }
+    }
+ 
++   private static void antiAimRotation() {
++      AuraAntiAim antiAim = new AuraAntiAim();
++      check(!antiAim.sample(10_000L, 30.0F, 10.0F).apply(), "AntiAim off does not change render state");
++      antiAim.enabled.set(true);
++
++      AuraAntiAim.RenderRotation rotation = antiAim.sample(10_000L, 30.0F, 10.0F);
++      check(rotation.apply() && rotation.bodyYaw() == 48.0F, "Spin starts from player yaw and advances by the configured step");
++      check(rotation.headYaw() == 0.0F && rotation.headPitch() == 89.0F, "default AntiAim head values");
++      check(antiAim.sample(10_001L, 30.0F, 10.0F).bodyYaw() == 66.0F, "Spin advances on every render sample");
++
++      antiAim.yawMode.set("Static");
++      antiAim.yawOffset.set(90.0);
++      rotation = antiAim.sample(10_002L, 30.0F, 10.0F);
++      check(rotation.bodyYaw() == 120.0F && rotation.headYaw() == 0.0F && rotation.headPitch() == 89.0F,
++         "Static yaw and default static pitch");
++      antiAim.bodyOnly.set(true);
++      check(!antiAim.headOffset.isVisible(), "head offset is hidden when rotating only the body");
++      rotation = antiAim.sample(10_003L, 30.0F, 10.0F, 40.0F, 15.0F, 22.0F);
++      check(rotation.bodyYaw() == 120.0F && rotation.headYaw() == -65.0F && rotation.headPitch() == 22.0F,
++         "Body only preserves the original world-space head orientation");
++
++      antiAim.bodyOnly.set(false);
++      antiAim.yawMode.set("Sideways");
++      check(antiAim.sample(10_004L, 30.0F, 10.0F).bodyYaw() == 120.0F, "Sideways uses the positive side when offset is nonnegative");
++      antiAim.yawOffset.set(-1.0);
++      check(antiAim.sample(10_005L, 30.0F, 10.0F).bodyYaw() == -60.0F, "Sideways uses the negative side for negative offset");
++      antiAim.yawMode.set("Backwards");
++      antiAim.yawOffset.set(0.0);
++      check(antiAim.sample(10_006L, 30.0F, 10.0F).bodyYaw() == -150.0F, "Backwards yaw");
++
++      antiAim.yawMode.set("Fake Down");
++      check(antiAim.sample(10_007L, 30.0F, 10.0F).headPitch() == 89.0F, "Fake Down pitch");
++      antiAim.yawMode.set("Fake Up");
++      antiAim.pitchValue.set(10.0);
++      check(antiAim.sample(10_008L, 30.0F, 10.0F).headPitch() == -89.0F, "Fake Up clamps positive custom values upward");
++      antiAim.yawMode.set("Spin Pitch");
++      check(antiAim.sample(10_009L, 30.0F, 10.0F).bodyYaw() == 48.0F, "Spin Pitch uses the spin yaw");
++
++      antiAim.yawMode.set("Jitter");
++      antiAim.jitterRange.set(20.0);
++      rotation = antiAim.sample(10_010L, 0.0F, 0.0F);
++      check(Math.abs(rotation.bodyYaw()) <= 26.0F && Math.abs(rotation.headPitch()) <= 10.0F, "Jitter stays within configured range");
++      antiAim.yawMode.set("Random");
++      rotation = antiAim.sample(10_011L, 0.0F, 0.0F);
++      check(Math.abs(rotation.bodyYaw()) <= 180.0F && Math.abs(rotation.headPitch()) <= 89.0F, "Random stays within yaw and pitch bounds");
++      antiAim.yawMode.set("Legit");
++      antiAim.yawOffset.set(0.0);
++      rotation = antiAim.sample(10_012L, 0.0F, 0.0F);
++      check(Math.abs(rotation.bodyYaw()) <= 47.0F && Math.abs(rotation.headPitch()) <= 45.0F, "Legit stays in its soft bounds");
++
++      antiAim.yawMode.set("Static");
++      antiAim.pitchMode.set("Up");
++      check(antiAim.sample(10_013L, 30.0F, 10.0F).headPitch() == -89.0F, "Pitch Up");
++      antiAim.pitchMode.set("Down");
++      check(antiAim.sample(10_014L, 30.0F, 10.0F).headPitch() == 89.0F, "Pitch Down");
++      antiAim.pitchMode.set("Zero");
++      check(antiAim.sample(10_015L, 30.0F, 10.0F).headPitch() == 0.0F, "Pitch Zero");
++      antiAim.pitchMode.set("Custom");
++      antiAim.pitchValue.set(30.0);
++      check(antiAim.sample(10_016L, 30.0F, 10.0F).headPitch() == 30.0F, "Custom pitch");
++      antiAim.enabled.set(false);
++      check(!antiAim.sample(10_017L, 30.0F, 10.0F).apply(), "Disabling AntiAim restores vanilla render state");
++   }
++
+    public static void main(String[] args) {
+       settings();
+-      staticClock();
+-      customClock();
+-      pause();
++      bwHelperStub();
++      profileModeMigration();
+       burst();
+-      jitter();
+-      System.out.println("Aura click effects: settings, static CPS, custom CPS, pauses, 1.8 NoDelay bursts and jitter passed.");
++      cameraJitter();
++      antiAimRotation();
++      System.out.println("Aura effects: 1.12 cooldown mode, click-mode migration, 1.8 bursts, camera jitter, AntiAim and BWHelper stub passed.");
+    }
+ }
+diff --git a/sk 26.2/src/auraTest/java/net/skycore/client/module/misc/CustomChatTextTest.java b/sk 26.2/src/auraTest/java/net/skycore/client/module/misc/CustomChatTextTest.java
+new file mode 100644
+index 00000000..38e73d51
+--- /dev/null
++++ b/sk 26.2/src/auraTest/java/net/skycore/client/module/misc/CustomChatTextTest.java	
+@@ -0,0 +1,59 @@
++package net.skycore.client.module.misc;
++
++import java.util.List;
++import net.skycore.client.config.Translations;
++
++public final class CustomChatTextTest {
++   private static void check(boolean expected, String message) {
++      if (!expected) {
++         throw new AssertionError(message);
++      }
++   }
++
++   public static void main(String[] args) {
++      String cyrillic = "ВвДдИиЧчСсОоУуБбЗзЕеМмКк";
++      check(CustomChatText.replaceLetters(cyrillic, false).equals("VvDdIi44СсOoUu6633EeMmKk"),
++         "configured Cyrillic-to-Latin replacements and unchanged С");
++      check(CustomChatText.replaceLetters(cyrillic, true).equals("VvDd1144СсOoUu6633EeMmKk"),
++         "И can use digit one instead of Latin I");
++      check(CustomChatText.replaceLetters("Сс", false).equals("Сс"), "Cyrillic С remains unchanged");
++
++      check(CustomChatText.formatOutgoing("В!", true, "[", "]", true, false).equals("*[V!]"),
++         "global marker, prefix, replacement and postfix order");
++      check(CustomChatText.formatOutgoing("В", false, "<", ">", false, false).equals("<В>"),
++         "prefix and postfix work with replacements disabled");
++      check(CustomChatText.formatOutgoing("hello", false, "", "", false, false).equals("hello"),
++         "disabled options preserve the original message");
++      check(CustomChatText.formatOutgoing("hello", false, ".", "", false, false, ".").equals("hello"),
++         "a custom prefix cannot turn ordinary chat into a client command");
++      check(CustomChatText.formatOutgoing(".friend", true, "", "", true, false, ".").equals(".friend"),
++         "existing client commands bypass all formatting");
++
++      check(CustomChatText.isCommand("/msg Alex hi", "."), "slash commands bypass chat formatting");
++      check(CustomChatText.isCommand("$hello", "."), "IRC command bypasses chat formatting");
++      check(CustomChatText.isCommand(".friend add Alex", "."), "client commands bypass chat formatting");
++      check(!CustomChatText.isCommand("Hello world", "."), "ordinary chat is formatted");
++
++      check("Player_123".equals(CustomChatText.extractKillTarget("Вы убили: Player_123! +5")),
++         "Russian kill message target extraction");
++      check("Player_123".equals(CustomChatText.extractKillTarget("Вы убили игрока: Player_123!")),
++         "Russian kill message with an optional noun");
++      check("Alex".equals(CustomChatText.extractKillTarget("You killed Alex.")), "English kill message target extraction");
++      check(CustomChatText.extractKillTarget("Welcome to the server") == null, "unrelated chat does not trigger a kill reply");
++      check("GG Alex / Alex".equals(CustomChatText.withPlayer("GG {player} / %player%", "Alex")),
++         "kill-message name placeholders");
++
++      for (String label : List.of("Custom Chat", "Customizes outgoing chat with letter replacements, prefix/postfix, global chat, spam and kill replies.",
++         "Letter replacements", "Transliterates the configured Cyrillic letters in outgoing chat messages.", "I replacement",
++         "Global chat", "Adds an asterisk before ordinary outgoing messages.", "Chat prefix", "Chat postfix", "Spammer",
++         "Spam message", "Spam delay", "Send kill message", "Kill message")) {
++         String russian = Translations.russian(label);
++         check(!russian.equals(label) && Translations.english(russian).equals(label), "translation: " + label);
++      }
++      for (String mode : List.of("I", "1")) {
++         check(Translations.english(Translations.russian(mode)).equals(mode), "replacement mode translation: " + mode);
++      }
++
++      System.out.println("Custom Chat text mapping, formatting, command bypass and kill-message parsing passed.");
++   }
++}
+diff --git a/sk 26.2/src/main/java/net/skycore/client/config/AuraClickModeMigration.java b/sk 26.2/src/main/java/net/skycore/client/config/AuraClickModeMigration.java
+new file mode 100644
+index 00000000..ea8108df
+--- /dev/null
++++ b/sk 26.2/src/main/java/net/skycore/client/config/AuraClickModeMigration.java	
+@@ -0,0 +1,59 @@
++package net.skycore.client.config;
++
++import com.google.gson.JsonElement;
++import com.google.gson.JsonObject;
++import com.google.gson.JsonPrimitive;
++import java.util.Map;
++
++/** Compatibility mapping for the Attack Aura click mode that became the retained 1.8 burst mode. */
++public final class AuraClickModeMigration {
++   public static final String SCHEMA_KEY = "_auraClickModeSchema";
++   public static final int CURRENT_SCHEMA = 1;
++
++   private AuraClickModeMigration() {
++   }
++
++   public static void migrate(JsonObject settings) {
++      if (settings == null || hasCurrentSchema(settings.get(SCHEMA_KEY))) {
++         return;
++      }
++
++      JsonElement oldMode = findClickMode(settings);
++      if (oldMode instanceof JsonPrimitive primitive && primitive.isString()) {
++         String mode = Translations.english(primitive.getAsString());
++         String migrated = migrateLegacyMode(mode);
++         if (!migrated.equals(mode)) {
++            // Add the canonical English key so it takes precedence over translated legacy keys.
++            settings.addProperty("Click mode", migrated);
++         }
++      }
++      settings.addProperty(SCHEMA_KEY, CURRENT_SCHEMA);
++   }
++
++   public static String migrateLegacyMode(String mode) {
++      if (mode == null) return null;
++      if (mode.equalsIgnoreCase("1.8 NoDelay")) return "1.8";
++      // Before the schema marker, 1.8 meant CPS; preserve the user's old cadence rather than
++      // silently turning it into a multi-attack burst.
++      if (mode.equalsIgnoreCase("1.8")) return "1.12";
++      return mode;
++   }
++
++   private static boolean hasCurrentSchema(JsonElement value) {
++      if (value == null || !value.isJsonPrimitive()) return false;
++      try {
++         return value.getAsInt() >= CURRENT_SCHEMA;
++      } catch (RuntimeException ignored) {
++         return false;
++      }
++   }
++
++   private static JsonElement findClickMode(JsonObject settings) {
++      JsonElement direct = settings.get("Click mode");
++      if (direct != null) return direct;
++      for (Map.Entry<String, JsonElement> entry : settings.entrySet()) {
++         if ("Click mode".equalsIgnoreCase(Translations.english(entry.getKey()))) return entry.getValue();
++      }
++      return null;
++   }
++}
+diff --git a/sk 26.2/src/main/java/net/skycore/client/config/ConfigManager.java b/sk 26.2/src/main/java/net/skycore/client/config/ConfigManager.java
+index 66d943f4..aa87fab4 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/config/ConfigManager.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/config/ConfigManager.java	
+@@ -239,7 +239,7 @@ public final class ConfigManager {
+                if (asJsonObject2 != null) {
+                   if (isAuraModule(clientModule)) {
+                      migrateAuraTargets(asJsonObject2);
+-                     migrateAuraClickPause(asJsonObject2);
++                     AuraClickModeMigration.migrate(asJsonObject2);
+                   }
+                   for (Setting setting : clientModule.getSettings()) {
+                      JsonElement name2 = asJsonObject2.get(setting.getName());
+@@ -695,31 +695,6 @@ public final class ConfigManager {
+       settings.add("Standard targets", standard);
+    }
+ 
+-   /** Preserve the old fixed pause when loading profiles written before the pause became a range. */
+-   private static void migrateAuraClickPause(JsonObject settings) {
+-      JsonElement legacy = auraSetting(settings, "Pause duration");
+-      if (legacy == null) {
+-         return;
+-      }
+-      if (auraSetting(settings, "Min pause duration") == null && auraSetting(settings, "Max pause duration") == null) {
+-         settings.add("Min pause duration", legacy.deepCopy());
+-         settings.add("Max pause duration", legacy.deepCopy());
+-      }
+-   }
+-
+-   private static JsonElement auraSetting(JsonObject settings, String englishName) {
+-      JsonElement direct = settings.get(englishName);
+-      if (direct != null) {
+-         return direct;
+-      }
+-      for (Entry<String, JsonElement> entry : settings.entrySet()) {
+-         if (englishName.equalsIgnoreCase(Translations.english(entry.getKey()))) {
+-            return entry.getValue();
+-         }
+-      }
+-      return null;
+-   }
+-
+    private static JsonElement mergedNoRenderConfig(JsonObject json, JsonElement jsonElement) {
+       JsonObject asJsonObject = json.getAsJsonObject("Removals");
+       JsonObject asJsonObject2 = jsonElement != null && jsonElement.isJsonObject() ? jsonElement.getAsJsonObject() : null;
+@@ -846,6 +821,9 @@ public final class ConfigManager {
+          for (Setting setting : clientModule.getSettings()) {
+             json3.add(setting.getName(), this.writeSetting(setting));
+          }
++         if (isAuraModule(clientModule)) {
++            json3.addProperty(AuraClickModeMigration.SCHEMA_KEY, AuraClickModeMigration.CURRENT_SCHEMA);
++         }
+ 
+          json2.add("settings", json3);
+          json.add(clientModule.getName(), json2);
+diff --git a/sk 26.2/src/main/java/net/skycore/client/config/Translations.java b/sk 26.2/src/main/java/net/skycore/client/config/Translations.java
+index b9574a19..c946bf4c 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/config/Translations.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/config/Translations.java	
+@@ -14,20 +14,32 @@ public final class Translations {
+       Map.entry("Прямая", "Direct"),
+       Map.entry("Rockstar Простой", "Rockstar Simple"),
+       Map.entry("Rockstar Без поворота", "Rockstar No Rotation"),
++      Map.entry("BWHelper — параметры-заглушки без реализованных действий.", "BWHelper options are placeholders; no actions are implemented."),
++      Map.entry("Выбор комнаты", "Room selection"),
++      Map.entry("Статы", "Stats"),
++      Map.entry("Hub по бинду", "Hub by bind"),
++      Map.entry("Авто выбор цвета команды", "Auto team color"),
++      Map.entry("Авто выбор ресурсов", "Auto resource selection"),
++      Map.entry("Кастомный чат", "Custom Chat"),
++      Map.entry("Настраивает исходящий чат: замены букв, общий чат, префикс/постфикс, спамер и ответы после убийства.",
++         "Customizes outgoing chat with letter replacements, prefix/postfix, global chat, spam and kill replies."),
++      Map.entry("Замены букв", "Letter replacements"),
++      Map.entry("Заменяет выбранные кириллические буквы в исходящих сообщениях.",
++         "Transliterates the configured Cyrillic letters in outgoing chat messages."),
++      Map.entry("Замена И", "I replacement"),
++      Map.entry("Латинская I", "I"),
++      Map.entry("Цифра 1", "1"),
++      Map.entry("Общий чат", "Global chat"),
++      Map.entry("Добавляет звёздочку перед обычными исходящими сообщениями.",
++         "Adds an asterisk before ordinary outgoing messages."),
++      Map.entry("Префикс чата", "Chat prefix"),
++      Map.entry("Постфикс чата", "Chat postfix"),
++      Map.entry("Спамер", "Spammer"),
++      Map.entry("Сообщение спамера", "Spam message"),
++      Map.entry("Задержка спамера", "Spam delay"),
++      Map.entry("Отправлять сообщение после убийства", "Send kill message"),
++      Map.entry("Сообщение после убийства", "Kill message"),
+       Map.entry("Режим кликов", "Click mode"),
+-      Map.entry("Режим CPS", "CPS mode"),
+-      Map.entry("Статичный CPS", "Static CPS"),
+-      Map.entry("Кастомный CPS", "Custom CPS"),
+-      Map.entry("Кликов в сек", "Clicks per second"),
+-      Map.entry("Min кликов в сек", "Min clicks per second"),
+-      Map.entry("Max кликов в сек", "Max clicks per second"),
+-      Map.entry("Бить тиками", "Tick hits"),
+-      Map.entry("Частота выключения", "Pause duration"),
+-      Map.entry("Мин. длительность паузы", "Min pause duration"),
+-      Map.entry("Макс. длительность паузы", "Max pause duration"),
+-      Map.entry("Минимальная длительность временной паузы Attack Aura после удара (миллисекунды).", "Minimum temporary Attack Aura pause after a hit (milliseconds)."),
+-      Map.entry("Максимальная длительность временной паузы Attack Aura после удара (миллисекунды).", "Maximum temporary Attack Aura pause after a hit (milliseconds)."),
+-      Map.entry("После каждого клика приостанавливает таймер ударов на указанное число миллисекунд.", "Pause the click clock after each attack (milliseconds)."),
+       Map.entry("Ударов за тик", "Attacks per tick"),
+       Map.entry("Сколько ударов отправляется за один игровой тик, пока цель остаётся в радиусе.", "Swings sent in one game tick while the target stays in range."),
+       Map.entry("Анти-кик", "Anti kick"),
+@@ -35,12 +47,45 @@ public final class Translations {
+       Map.entry("Задержка анти-кика", "Anti kick delay"),
+       Map.entry("Миллисекунды между двумя пачками ударов при включённом анти-кике.", "Milliseconds between two bursts while Anti kick is enabled."),
+       Map.entry("Сброс спринта", "Sprint reset"),
+-      Map.entry("Атакует ближайшие цели скрытой наводкой, пачками 1.8 и сбросом спринта", "Attacks nearby targets with silent aim, 1.8 bursts and sprint resets"),
++      Map.entry("Атакует ближайшие цели скрытой наводкой, пачками 1.8 и сбросом спринта", "Attacks nearby targets with silent aim, retained 1.8 bursts, and sprint resets"),
+       Map.entry("Дрожание", "Camera jitter"),
+       Map.entry("При активной наводке", "While aiming"),
+       Map.entry("При ударах", "On attacks"),
+       Map.entry("Скорость тряски", "Shake speed"),
+       Map.entry("Сила тряски", "Shake strength"),
++      Map.entry("Режим yaw", "Yaw mode"),
++      Map.entry("Режим pitch", "Pitch mode"),
++      Map.entry("Антиаим", "AntiAim"),
++      Map.entry("Режим AntiAim", "AntiAim mode"),
++      Map.entry("Режим pitch AntiAim", "AntiAim pitch mode"),
++      Map.entry("Скорость спина AntiAim", "AntiAim spin speed"),
++      Map.entry("Yaw оффсет AntiAim", "AntiAim yaw offset"),
++      Map.entry("Значение pitch AntiAim", "AntiAim pitch value"),
++      Map.entry("Оффсет головы AntiAim", "AntiAim head offset"),
++      Map.entry("Диапазон jitter AntiAim", "AntiAim jitter range"),
++      Map.entry("Интервал смены AntiAim", "AntiAim change interval"),
++      Map.entry("Только тело AntiAim", "AntiAim body only"),
++      Map.entry("Применяет только визуальные углы AntiAim к рендеру локального аватара.", "Applies anti-aim visuals to the local avatar render state only."),
++      Map.entry("По умолчанию", "Default"),
++      Map.entry("Назад", "Backward"),
++      Map.entry("Спин", "Spin"),
++      Map.entry("Статика", "Static"),
++      Map.entry("Вбок", "Sideways"),
++      Map.entry("Назад с оффсетом", "Backwards"),
++      Map.entry("Фейк вниз", "Fake Down"),
++      Map.entry("Фейк вверх", "Fake Up"),
++      Map.entry("Спин pitch", "Spin Pitch"),
++      Map.entry("Случайный", "Random"),
++      Map.entry("Легит", "Legit"),
++      Map.entry("Ноль", "Zero"),
++      Map.entry("Джиттер", "Jitter"),
++      Map.entry("Вверх", "Up"),
++      Map.entry("Вниз", "Down"),
++      Map.entry("Скорость вращения на render-сэмпл.", "Spin step applied per render sample."),
++      Map.entry("Время между случайными изменениями углов в миллисекундах.", "Time between random angle changes in milliseconds."),
++      Map.entry("Визуально вращает тело, сохраняя исходные углы головы.", "Rotates only the body visually, preserving the original head angles."),
++      Map.entry("Прыгает только при включённой Attack Aura и наличии допустимой цели.", "Jumps only while Attack Aura is enabled and has a valid target."),
++
+       Map.entry("AutoPenisBuilder: готово", "AutoPenisBuilder: done"),
+       Map.entry("AutoPenisBuilder: нет блоков", "AutoPenisBuilder: no blocks available"),
+       Map.entry("Авто", "Auto"),
+diff --git a/sk 26.2/src/main/java/net/skycore/client/mixin/AvatarRendererFixElytraFlyingTwistMixin.java b/sk 26.2/src/main/java/net/skycore/client/mixin/AvatarRendererFixElytraFlyingTwistMixin.java
+index bbf6f7ff..a62d64d8 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/mixin/AvatarRendererFixElytraFlyingTwistMixin.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/mixin/AvatarRendererFixElytraFlyingTwistMixin.java	
+@@ -8,7 +8,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.entity.Avatar;
+ import net.minecraft.world.phys.Vec3;
++import net.skycore.client.SkycoreClient;
+ import net.skycore.client.combat.RotationController;
++import net.skycore.client.module.combat.AttackAuraModule;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+@@ -53,6 +55,9 @@ public abstract class AvatarRendererFixElytraFlyingTwistMixin {
+                }
+             }
+          }
++         AttackAuraModule aura = SkycoreClient.modules().get(AttackAuraModule.class).orElse(null);
++         boolean thirdPerson = instance.options != null && !instance.options.getCameraType().isFirstPerson();
++         if (aura != null && avatar == instance.player) aura.applyAntiAimToRenderState(avatarRenderState, thirdPerson);
+       }
+    }
+ }
+diff --git a/sk 26.2/src/main/java/net/skycore/client/mixin/ClientPacketListenerRwCloseMenuMixin.java b/sk 26.2/src/main/java/net/skycore/client/mixin/ClientPacketListenerRwCloseMenuMixin.java
+index f94a660a..31204035 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/mixin/ClientPacketListenerRwCloseMenuMixin.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/mixin/ClientPacketListenerRwCloseMenuMixin.java	
+@@ -20,6 +20,7 @@ import net.skycore.client.module.combat.AutoExplosionModule;
+ import net.skycore.client.module.combat.TargetPearlModule;
+ import net.skycore.client.module.misc.AutoDuelModule;
+ import net.skycore.client.module.misc.AutoMessageModule;
++import net.skycore.client.module.misc.CustomChatModule;
+ import net.skycore.client.module.misc.ReallyWorldHelperModule;
+ import net.skycore.client.util.NeedsPacketOrderSafeHelper;
+ import net.skycore.client.util.SendDonationHelper;
+@@ -27,6 +28,7 @@ import net.skycore.client.util.SynchronizeHelper;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.ModifyVariable;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ @Mixin(ClientPacketListener.class)
+@@ -100,6 +102,7 @@ public abstract class ClientPacketListenerRwCloseMenuMixin {
+ 
+    private static boolean skycore$shouldDispatchChatPacket() {
+       return SkycoreClient.modules().get(AutoMessageModule.class).map(ClientModule::isEnabled).orElse(false)
++         || SkycoreClient.modules().get(CustomChatModule.class).map(ClientModule::isEnabled).orElse(false)
+          || SkycoreClient.modules().get(AutoDuelModule.class).map(ClientModule::isEnabled).orElse(false);
+    }
+ 
+@@ -114,6 +117,11 @@ public abstract class ClientPacketListenerRwCloseMenuMixin {
+       }
+    }
+ 
++   @ModifyVariable(method = "sendChat", at = @At("HEAD"), argsOnly = true, ordinal = 0)
++   private String skycore$customizeOutgoingChat(String text) {
++      return CustomChatModule.INSTANCE.transformOutgoingMessage(text);
++   }
++
+    @Inject(method = "sendChat", at = @At("HEAD"), cancellable = true)
+    private void skycore$handleClientCommand(String text, CallbackInfo callbackInfo) {
+       if (text != null && text.startsWith("$") && text.length() > "$".length()) {
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/ModuleManager.java b/sk 26.2/src/main/java/net/skycore/client/module/ModuleManager.java
+index 8f0db5c3..1dd69edf 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/module/ModuleManager.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/module/ModuleManager.java	
+@@ -32,8 +32,10 @@ import net.skycore.client.module.misc.AutoDuelModule;
+ import net.skycore.client.module.misc.AutoJoinerModule;
+ import net.skycore.client.module.misc.AutoMessageModule;
+ import net.skycore.client.module.misc.AutoRespawnModule;
++import net.skycore.client.module.misc.BWHelperModule;
+ import net.skycore.client.module.misc.ClickFriendModule;
+ import net.skycore.client.module.misc.ClientSoundsModule;
++import net.skycore.client.module.misc.CustomChatModule;
+ import net.skycore.client.module.misc.DeathCoordsModule;
+ import net.skycore.client.module.misc.ElytraHelperModule;
+ import net.skycore.client.module.misc.FTHelperModule;
+@@ -242,12 +244,14 @@ public final class ModuleManager {
+       this.trialRegister(TrailsModule.INSTANCE);
+       this.trialRegister(ReallyWorldHelperModule.INSTANCE);
+       this.trialRegister(FTHelperModule.INSTANCE);
++      this.trialRegister(BWHelperModule.INSTANCE);
+       this.trialRegister(IRCModule.INSTANCE);
+       this.trialRegister(DeathCoordsModule.INSTANCE);
+       this.trialRegister(ElytraHelperModule.INSTANCE);
+       this.trialRegister(ClickFriendModule.INSTANCE);
+       this.trialRegister(new ClientSoundsModule());
+       this.trialRegister(AutoMessageModule.INSTANCE);
++      this.trialRegister(CustomChatModule.INSTANCE);
+       this.trialRegister(AutoRespawnModule.INSTANCE);
+       this.trialRegister(new ClickGUIModule());
+       this.trialRegister(AutoDuelModule.INSTANCE);
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java b/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java
+index 53a74894..f7aef27e 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java	
+@@ -3,6 +3,7 @@ package net.skycore.client.module.combat;
+ import java.util.Comparator;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+@@ -101,6 +102,7 @@ public final class AttackAuraModule extends ClientModule {
+    private final AuraBurst burst = new AuraBurst();
+    private final AuraSprint sprintReset = new AuraSprint();
+    private final AuraCameraJitter jitter = new AuraCameraJitter();
++   private final AuraAntiAim antiAim = new AuraAntiAim();
+    private final BooleanSetting throughWalls;
+    private int skycoreTick;
+ 
+@@ -166,7 +168,7 @@ public final class AttackAuraModule extends ClientModule {
+    }
+ 
+    public AttackAuraModule() {
+-      super("Aura", "Attacks nearby targets with silent aim, 1.8 bursts and sprint resets", ModuleCategory.COMBAT);
++      super("Aura", "Attacks nearby targets with silent aim, retained 1.8 bursts, and sprint resets", ModuleCategory.COMBAT);
+       this.rotationBehavior = this.add(new ModeSetting("Rotation behavior", "Smooth", "Smooth", "Snaps"));
+       this.addSettings(this.clicks.settings);
+       this.addSettings(this.burst.settings);
+@@ -194,6 +196,7 @@ public final class AttackAuraModule extends ClientModule {
+       this.hitThroughDoors = this.add(new BooleanSetting("Hit through doors", false));
+       this.clientLook = this.add(new BooleanSetting("Client Look", false));
+       this.addSettings(this.jitter.settings);
++      this.addSettings(this.antiAim.settings);
+       this.rotations = new AuraRotation();
+       this.canCrit = true;
+       this.lastRotateTick = -1;
+@@ -235,6 +238,14 @@ public final class AttackAuraModule extends ClientModule {
+       return this.isEnabled() && this.target instanceof LivingEntity living ? living : null;
+    }
+ 
++   public boolean hasValidTargetForAutoJump() {
++      Minecraft mc = Minecraft.getInstance();
++      LocalPlayer player = mc.player;
++      LivingEntity living = this.currentTarget();
++      return player != null && mc.level != null && !mc.isPaused() && player.isAlive()
++         && living != null && this.isValidTarget(living);
++   }
++
+    private boolean shouldBlockAttack(LocalPlayer player) {
+       if (ElytraTargetModule.INSTANCE.isEnabled() && player.isFallFlying()) {
+          if (player.isUsingItem()) {
+@@ -309,15 +320,7 @@ public final class AttackAuraModule extends ClientModule {
+       return this.inputUnavailable(player, mc) || !RotationManager.canClaim(elytra ? 10 : ROCKSTAR_PRIORITY);
+    }
+ 
+-   private boolean pauseForClickGap(long now) {
+-      if (!this.clicks.isTemporarilyPaused(now)) return false;
+-      this.hitImminent = false;
+-      this.releaseRotationControl();
+-      return true;
+-   }
+-
+    private void updateRotation(boolean ready, AimPhase phase, long now) {
+-      if (this.pauseForClickGap(now)) return;
+       Minecraft mc = Minecraft.getInstance();
+       LocalPlayer player = mc.player;
+       if (player == null || mc.level == null || this.target == null) {
+@@ -461,7 +464,6 @@ public final class AttackAuraModule extends ClientModule {
+    private void updateBeforePhysics(PlayerTickEndEvent playerTickEndEvent) {
+       this.skycoreTick++;
+       if (this.isEnabled()) {
+-         if (this.pauseForClickGap(System.nanoTime())) return;
+          if (!CrystalAuraModule.INSTANCE.isRotating()) {
+             Minecraft instance = Minecraft.getInstance();
+             LocalPlayer player = playerTickEndEvent.player();
+@@ -734,8 +736,7 @@ public final class AttackAuraModule extends ClientModule {
+    private boolean updateAttack() {
+       Minecraft instance = Minecraft.getInstance();
+       LocalPlayer player = instance.player;
+-      if (this.pauseForClickGap(System.nanoTime())
+-         || !this.isEnabled()
++      if (!this.isEnabled()
+          || player == null
+          || instance.level == null
+          || instance.gameMode == null
+@@ -755,36 +756,26 @@ public final class AttackAuraModule extends ClientModule {
+          instance.gameMode.releaseUsingItem(player);
+       }
+ 
+-      boolean cps = this.usesCpsClicks();
+       boolean burst = this.usesBurstClicks();
+       // An axe swap per swing makes no sense inside a burst, so the shield breaker stays single-hit only.
+-      boolean axeHit = !burst && this.breakShield.get() && this.target instanceof Player player2
+-         && player2.isBlocking() && this.breakShieldPlayer(player, player2);
+-      // A shield-breaking axe swing spends the CPS click; legacy mode keeps its follow-up hit.
+-      if (!axeHit || !cps) {
+-         int swings = burst ? this.burst.attacks() : 1;
+-         for (int i = 0; i < swings; i++) {
+-            // Vanilla clears the sprint flag on a knockback hit, so the reset has to precede every swing.
+-            this.sprintReset.beforeAttack(player);
+-            instance.gameMode.attack(player, this.target);
+-            player.swing(InteractionHand.MAIN_HAND);
+-            this.attackCounter++;
+-         }
++      if (!burst && this.breakShield.get() && this.target instanceof Player player2 && player2.isBlocking()) {
++         this.breakShieldPlayer(player, player2);
+       }
+-      long now = System.nanoTime();
+-      if (burst) {
+-         this.burst.recordBurst(now, this.skycoreTick);
+-      } else if (cps) {
+-         this.clicks.recordClick(now);
+-      } else {
+-         this.clicks.reset();
++      int swings = burst ? this.burst.attacks() : 1;
++      for (int i = 0; i < swings; i++) {
++         // Vanilla clears the sprint flag on a knockback hit, so the reset has to precede every swing.
++         this.sprintReset.beforeAttack(player);
++         instance.gameMode.attack(player, this.target);
++         player.swing(InteractionHand.MAIN_HAND);
++         this.attackCounter++;
+       }
++      long now = System.nanoTime();
++      if (burst) this.burst.recordBurst(now, this.skycoreTick);
+       this.jitter.recordHit(now);
+       this.lastAttackTime = System.currentTimeMillis();
+       this.skycoreNextAttackTick = this.skycoreTick + 1;
+       this.hitImminent = false;
+       this.rotations.onAttack();
+-      if (cps) this.pauseForClickGap(now);
+       return true;
+    }
+ 
+@@ -846,7 +837,6 @@ public final class AttackAuraModule extends ClientModule {
+          Minecraft instance = Minecraft.getInstance();
+          LocalPlayer player = instance.player;
+          if (player != null && instance.level != null) {
+-            if (this.pauseForClickGap(System.nanoTime())) return;
+             if (this.movementCorrection.is("V2")) {
+                if (this.ownsActiveAim(player) && !this.inputUnavailable(player, instance) && this.isValidTarget(this.target)) {
+                   // RotationController already applies the task yaw to LocalPlayer for travel and jump physics.
+@@ -898,7 +888,6 @@ public final class AttackAuraModule extends ClientModule {
+    public void onGameUpdate() {
+       if (this.isEnabled() && Minecraft.getInstance().player != null && this.target != null) {
+          long now = System.nanoTime();
+-         if (this.pauseForClickGap(now)) return;
+          this.updateRotation(this.usesClickClock() ? this.canAttack() : this.hitImminent, AimPhase.ATTACK_SLOT, now);
+          this.updateAttack();
+       } else {
+@@ -984,17 +973,13 @@ public final class AttackAuraModule extends ClientModule {
+       return this.bypassWalls.get();
+    }
+ 
+-   public boolean usesCpsClicks() {
+-      return this.clicks.usesCps();
+-   }
+-
+    public boolean usesBurstClicks() {
+       return this.clicks.usesBurst();
+    }
+ 
+-   /** CPS clicks and 1.8 NoDelay bursts both ignore the vanilla attack cooldown and crit gating. */
++   /** The retained 1.8 burst mode ignores vanilla cooldown and critical gating. */
+    public boolean usesClickClock() {
+-      return this.usesCpsClicks() || this.usesBurstClicks();
++      return this.usesBurstClicks();
+    }
+ 
+    /** Sampled only by the local render camera, never by ray checks or the rotation controller. */
+@@ -1011,6 +996,22 @@ public final class AttackAuraModule extends ClientModule {
+       return this.jitter.sample(System.nanoTime(), aiming);
+    }
+ 
++   /** Applies AntiAim only to the local third-person render state, never to the player or outgoing packets. */
++   public void applyAntiAimToRenderState(AvatarRenderState state, boolean thirdPerson) {
++      Minecraft mc = Minecraft.getInstance();
++      if (state == null || !thirdPerson || !this.isEnabled() || mc.player == null || mc.level == null || mc.isPaused() || !mc.player.isAlive()) {
++         this.antiAim.reset();
++         return;
++      }
++      AuraAntiAim.RenderRotation rotation = this.antiAim.sample(System.currentTimeMillis(), mc.player.getYRot(), mc.player.getXRot(),
++         state.bodyRot, state.yRot, state.xRot);
++      if (rotation.apply()) {
++         state.bodyRot = rotation.bodyYaw();
++         state.yRot = rotation.headYaw();
++         state.xRot = rotation.headPitch();
++      }
++   }
++
+    public boolean isHitImminent() {
+       return this.isEnabled() && this.hitImminent;
+    }
+@@ -1041,48 +1042,46 @@ public final class AttackAuraModule extends ClientModule {
+    public boolean canAttack() {
+       Minecraft instance = Minecraft.getInstance();
+       LocalPlayer player = instance.player;
+-      if (player == null || this.pauseForClickGap(System.nanoTime())) {
++      if (player == null) {
+          return false;
+-      } else if (this.usesCpsClicks()) {
+-         // 1.8 changes the attack clock, not the acquisition range or eligibility of a target.
+-         return this.clicks.ready(System.nanoTime()) && this.isWithinAttackRange(this.target) && !instance.isPaused()
+-            && !this.isManualBlockPlacement(player, instance) && !CrystalAuraModule.INSTANCE.isRotating() && !TargetPearlModule.isRotationActive();
+-      } else if (this.usesBurstClicks()) {
+-         // 1.8 NoDelay: one burst per tick, spaced by Anti Kick; the cooldown and crit rules are skipped.
++      }
++      if (this.usesBurstClicks()) {
++         // The renamed 1.8 mode retains the old one-burst-per-tick and Anti Kick clock.
+          return this.burst.ready(System.nanoTime(), this.skycoreTick) && this.isWithinAttackRange(this.target) && !instance.isPaused()
+             && !this.isManualBlockPlacement(player, instance) && !CrystalAuraModule.INSTANCE.isRotating() && !TargetPearlModule.isRotationActive();
+-      } else if (ElytraTargetModule.INSTANCE.isEnabled() && player.isFallFlying() && this.target != null) {
++      }
++      if (ElytraTargetModule.INSTANCE.isEnabled() && player.isFallFlying() && this.target != null) {
+          return this.isWithinAttackRange(this.target) && player.getAttackStrengthScale(1.5F) > 0.92F && this.skycoreTick >= this.skycoreNextAttackTick;
++      }
++
++      float value = this.tpsSync.get() ? 1.0F : 1.5F;
++      int attackStrengthScale = this.millisSinceAttack() >= ATTACK_DELAY_MS && player.getAttackStrengthScale(value) > this.getAICooldown() ? 1 : 0;
++      // Deflecting a projectile cannot crit; the normal cooldown, reach and ray checks still apply.
++      if (this.target instanceof Projectile) {
++         return attackStrengthScale != 0;
++      }
++      int value2 = !instance.options.keyJump.isDown() && player.onGround() ? 0 : 1;
++      if (CriticalHelper.isJumpBlockedByCeiling()) {
++         return attackStrengthScale != 0;
++      } else if (AirStuckModule.INSTANCE.isFrozen()) {
++         return attackStrengthScale != 0;
+       } else {
+-         float value = this.tpsSync.get() ? 1.0F : 1.5F;
+-         int attackStrengthScale = this.millisSinceAttack() >= ATTACK_DELAY_MS && player.getAttackStrengthScale(value) > this.getAICooldown() ? 1 : 0;
+-         // Deflecting a projectile cannot crit; the normal cooldown, reach and ray checks still apply.
+-         if (this.target instanceof Projectile) {
+-            return attackStrengthScale != 0;
+-         }
+-         int value2 = !instance.options.keyJump.isDown() && player.onGround() ? 0 : 1;
+-         if (CriticalHelper.isJumpBlockedByCeiling()) {
+-            return (attackStrengthScale != 0);
+-         } else if (AirStuckModule.INSTANCE.isFrozen()) {
+-            return (attackStrengthScale != 0);
+-         } else {
+-            return this.packetCriticalsEnabled()
+-               ? attackStrengthScale != 0
+-                  && (
+-                     !this.onlyCriticals.get()
+-                        || !this.isValidAttackCondition()
+-                        || this.smartCriticals.get() && value2 == 0
+-                        || this.canPlayerCritical()
+-                        || CriticalsModule.INSTANCE.allowsAuraCritical(player)
+-                  )
+-               : attackStrengthScale != 0
+-                  && (
+-                     !this.onlyCriticals.get()
+-                        || !this.isValidAttackCondition()
+-                        || this.smartCriticals.get() && value2 == 0
+-                        || this.canPlayerCritical() && this.canCrit
+-                  );
+-         }
++         return this.packetCriticalsEnabled()
++            ? attackStrengthScale != 0
++               && (
++                  !this.onlyCriticals.get()
++                     || !this.isValidAttackCondition()
++                     || this.smartCriticals.get() && value2 == 0
++                     || this.canPlayerCritical()
++                     || CriticalsModule.INSTANCE.allowsAuraCritical(player)
++               )
++            : attackStrengthScale != 0
++               && (
++                  !this.onlyCriticals.get()
++                     || !this.isValidAttackCondition()
++                     || this.smartCriticals.get() && value2 == 0
++                     || this.canPlayerCritical() && this.canCrit
++               );
+       }
+    }
+ 
+@@ -1135,9 +1134,9 @@ public final class AttackAuraModule extends ClientModule {
+    }
+ 
+    private void resetClickEffects() {
+-      this.clicks.reset();
+       this.burst.reset();
+       this.jitter.reset();
++      this.antiAim.reset();
+    }
+ 
+    /** Missing keys in an older profile must not inherit the previous profile's live effects or Rockstar modes. */
+@@ -1150,6 +1149,7 @@ public final class AttackAuraModule extends ClientModule {
+       for (Setting<?> option : this.burst.settings) option.reset();
+       for (Setting<?> option : this.sprintReset.settings) option.reset();
+       for (Setting<?> option : this.jitter.settings) option.reset();
++      for (Setting<?> option : this.antiAim.settings) option.reset();
+    }
+ 
+    private void resetState() {
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraAntiAim.java b/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraAntiAim.java
+new file mode 100644
+index 00000000..092e73a6
+--- /dev/null
++++ b/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraAntiAim.java	
+@@ -0,0 +1,208 @@
++package net.skycore.client.module.combat;
++
++import java.util.concurrent.ThreadLocalRandom;
++import net.minecraft.util.Mth;
++import net.skycore.client.setting.BooleanSetting;
++import net.skycore.client.setting.ModeSetting;
++import net.skycore.client.setting.NumberSetting;
++import net.skycore.client.setting.Setting;
++
++/** Visual anti-aim values for the local third-person render state; never changes player or packet rotations. */
++final class AuraAntiAim {
++   record RenderRotation(boolean apply, float bodyYaw, float headYaw, float headPitch) {
++   }
++
++   final BooleanSetting enabled = new BooleanSetting("AntiAim",
++      "Applies anti-aim visuals to the local avatar render state only.", false);
++   final ModeSetting yawMode = new ModeSetting("AntiAim mode", "Spin", "Spin", "Jitter", "Static", "Sideways", "Backwards",
++      "Fake Down", "Fake Up", "Spin Pitch", "Random", "Legit");
++   final ModeSetting pitchMode = new ModeSetting("AntiAim pitch mode", "Default", "Default", "Down", "Up", "Zero", "Custom", "Jitter");
++   final NumberSetting spinSpeed = new NumberSetting("AntiAim spin speed", "", 40.0, 1.0, 100.0, 1.0, "°");
++   final NumberSetting yawOffset = new NumberSetting("AntiAim yaw offset", "", 0.0, -180.0, 180.0, 1.0, "°");
++   final NumberSetting pitchValue = new NumberSetting("AntiAim pitch value", "", 89.0, -90.0, 90.0, 1.0, "°");
++   final NumberSetting headOffset = new NumberSetting("AntiAim head offset", "", 0.0, -180.0, 180.0, 1.0, "°");
++   final NumberSetting jitterRange = new NumberSetting("AntiAim jitter range", "", 45.0, 5.0, 180.0, 1.0, "°");
++   final NumberSetting changeInterval = new NumberSetting("AntiAim change interval", "", 120.0, 20.0, 500.0, 10.0, " ms");
++   final BooleanSetting bodyOnly = new BooleanSetting("AntiAim body only", false);
++   final Setting<?>[] settings = {
++      this.enabled, this.yawMode, this.pitchMode, this.spinSpeed, this.yawOffset, this.pitchValue, this.headOffset,
++      this.jitterRange, this.changeInterval, this.bodyOnly
++   };
++
++   private float spinYaw;
++   private float jitterYaw;
++   private float jitterPitch;
++   private float randomYaw;
++   private float randomPitch;
++   private long lastYawChangeMillis;
++   private long lastPitchChangeMillis;
++   private long lastSampleMillis = Long.MIN_VALUE;
++   private String signature = "";
++
++   AuraAntiAim() {
++      this.yawMode.visibleWhen(this.enabled::get);
++      this.pitchMode.visibleWhen(this.enabled::get);
++      this.spinSpeed.visibleWhen(() -> this.enabled.get()
++         && (this.yawMode.is("Spin") || this.yawMode.is("Spin Pitch") || this.yawMode.is("Jitter")));
++      this.yawOffset.visibleWhen(() -> this.enabled.get()
++         && (this.yawMode.is("Static") || this.yawMode.is("Sideways") || this.yawMode.is("Backwards") || this.yawMode.is("Legit")));
++      this.pitchValue.visibleWhen(() -> this.enabled.get()
++         && (this.pitchMode.is("Custom") || this.yawMode.is("Static") || this.yawMode.is("Fake Down") || this.yawMode.is("Fake Up")));
++      this.headOffset.visibleWhen(() -> this.enabled.get() && !this.bodyOnly.get());
++      this.jitterRange.visibleWhen(() -> this.enabled.get() && (this.yawMode.is("Jitter") || this.pitchMode.is("Jitter")));
++      this.changeInterval.visibleWhen(() -> this.enabled.get()
++         && (this.yawMode.is("Jitter") || this.yawMode.is("Random") || this.pitchMode.is("Jitter")));
++      this.bodyOnly.visibleWhen(this.enabled::get);
++   }
++
++   RenderRotation sample(long nowMillis, float playerYaw, float playerPitch) {
++      return this.sample(nowMillis, playerYaw, playerPitch, playerYaw, 0.0F, playerPitch);
++   }
++
++   RenderRotation sample(long nowMillis, float playerYaw, float playerPitch, float originalBodyYaw, float originalHeadYaw, float originalHeadPitch) {
++      if (!this.enabled.get()) {
++         this.reset();
++         return new RenderRotation(false, 0.0F, 0.0F, 0.0F);
++      }
++      this.updateClock(nowMillis, playerYaw);
++
++      float fakeYaw = playerYaw;
++      float fakePitch = playerPitch;
++      switch (this.yawMode.get()) {
++         case "Spin" -> {
++            this.spinYaw = Mth.wrapDegrees(this.spinYaw + this.spinSpeed.get().floatValue() * 0.45F);
++            fakeYaw = this.spinYaw;
++            fakePitch = this.applyPitchMode(89.0F, nowMillis);
++         }
++         case "Jitter" -> {
++            this.updateYawJitter(nowMillis);
++            this.spinYaw = Mth.wrapDegrees(this.spinYaw + this.spinSpeed.get().floatValue() * 0.15F);
++            fakeYaw = Mth.wrapDegrees(playerYaw + this.spinYaw + this.jitterYaw);
++            fakePitch = this.applyPitchMode(Mth.clamp(this.jitterPitch, -89.0F, 89.0F), nowMillis);
++         }
++         case "Static" -> {
++            fakeYaw = Mth.wrapDegrees(playerYaw + this.yawOffset.get().floatValue());
++            fakePitch = this.applyPitchMode(this.pitchValue.get().floatValue(), nowMillis);
++         }
++         case "Sideways" -> {
++            float side = this.yawOffset.get() < 0.0 ? -90.0F : 90.0F;
++            fakeYaw = Mth.wrapDegrees(playerYaw + side);
++            fakePitch = this.applyPitchMode(0.0F, nowMillis);
++         }
++         case "Backwards" -> {
++            fakeYaw = Mth.wrapDegrees(playerYaw + 180.0F + this.yawOffset.get().floatValue());
++            fakePitch = this.applyPitchMode(0.0F, nowMillis);
++         }
++         case "Fake Down" -> {
++            fakeYaw = Mth.wrapDegrees(playerYaw + 180.0F);
++            float downPitch = this.pitchValue.get() >= 0.0 ? this.pitchValue.get().floatValue() : 89.0F;
++            fakePitch = this.applyPitchMode(downPitch, nowMillis);
++         }
++         case "Fake Up" -> {
++            fakeYaw = Mth.wrapDegrees(playerYaw + 180.0F);
++            float upPitch = this.pitchValue.get() <= 0.0 ? this.pitchValue.get().floatValue() : -89.0F;
++            fakePitch = this.applyPitchMode(upPitch, nowMillis);
++         }
++         case "Spin Pitch" -> {
++            this.spinYaw = Mth.wrapDegrees(this.spinYaw + this.spinSpeed.get().floatValue() * 0.45F);
++            fakeYaw = this.spinYaw;
++            float pitchWave = (float)Math.sin((double)nowMillis / 180.0) * 89.0F;
++            fakePitch = this.applyPitchMode(pitchWave, nowMillis);
++         }
++         case "Random" -> {
++            this.updateRandom(nowMillis);
++            fakeYaw = Mth.wrapDegrees(playerYaw + this.randomYaw);
++            fakePitch = this.applyPitchMode(this.randomPitch, nowMillis);
++         }
++         case "Legit" -> {
++            float legitOffset = this.yawOffset.get() == 0.0 ? 35.0F : this.yawOffset.get().floatValue() * 0.35F;
++            float yawWave = (float)Math.sin((double)nowMillis / 420.0) * 12.0F;
++            fakeYaw = Mth.wrapDegrees(playerYaw + legitOffset + yawWave);
++            float pitchWave = (float)Math.sin((double)nowMillis / 510.0) * 8.0F;
++            fakePitch = this.applyPitchMode(Mth.clamp(playerPitch + pitchWave, -45.0F, 45.0F), nowMillis);
++         }
++         default -> {
++            // ModeSetting rejects unknown values; keep the incoming rotations as a defensive fallback.
++         }
++      }
++
++      float headYaw = this.bodyOnly.get()
++         ? Mth.wrapDegrees(originalBodyYaw + originalHeadYaw - fakeYaw)
++         : this.headOffset.get().floatValue();
++      float headPitch = this.bodyOnly.get() ? originalHeadPitch : fakePitch;
++      return new RenderRotation(true, fakeYaw, headYaw, headPitch);
++   }
++
++   void reset() {
++      this.spinYaw = 0.0F;
++      this.jitterYaw = 0.0F;
++      this.jitterPitch = 0.0F;
++      this.randomYaw = 0.0F;
++      this.randomPitch = 0.0F;
++      this.lastYawChangeMillis = 0L;
++      this.lastPitchChangeMillis = 0L;
++      this.lastSampleMillis = Long.MIN_VALUE;
++      this.signature = "";
++   }
++
++   private float applyPitchMode(float fallback, long nowMillis) {
++      return switch (this.pitchMode.get()) {
++         case "Down" -> 89.0F;
++         case "Up" -> -89.0F;
++         case "Zero" -> 0.0F;
++         case "Custom" -> this.pitchValue.get().floatValue();
++         case "Jitter" -> {
++            if (nowMillis - this.lastPitchChangeMillis >= this.changeInterval.get().longValue()) {
++               float range = this.jitterRange.get().floatValue();
++               this.jitterPitch = randomFloat(-range, range);
++               this.lastPitchChangeMillis = nowMillis;
++            }
++            yield Mth.clamp(this.jitterPitch, -89.0F, 89.0F);
++         }
++         default -> fallback;
++      };
++   }
++
++   private void updateYawJitter(long nowMillis) {
++      if (nowMillis - this.lastYawChangeMillis >= this.changeInterval.get().longValue()) {
++         float range = this.jitterRange.get().floatValue();
++         this.jitterYaw = randomFloat(-range, range);
++         this.jitterPitch = randomFloat(-range * 0.5F, range * 0.5F);
++         this.lastYawChangeMillis = nowMillis;
++      }
++   }
++
++   private void updateRandom(long nowMillis) {
++      if (nowMillis - this.lastYawChangeMillis >= this.changeInterval.get().longValue()) {
++         this.randomYaw = randomFloat(-180.0F, 180.0F);
++         this.randomPitch = randomFloat(-89.0F, 89.0F);
++         if (Math.abs(this.randomPitch) < 30.0F) {
++            this.randomPitch = ThreadLocalRandom.current().nextBoolean() ? 89.0F : -89.0F;
++         }
++         this.lastYawChangeMillis = nowMillis;
++      }
++   }
++
++   private void updateClock(long nowMillis, float playerYaw) {
++      String nextSignature = this.yawMode.get() + "|" + this.pitchMode.get() + "|" + this.spinSpeed.get() + "|" + this.yawOffset.get()
++         + "|" + this.pitchValue.get() + "|" + this.headOffset.get() + "|" + this.jitterRange.get() + "|" + this.changeInterval.get()
++         + "|" + this.bodyOnly.get();
++      boolean stale = this.lastSampleMillis != Long.MIN_VALUE
++         && (nowMillis < this.lastSampleMillis || nowMillis - this.lastSampleMillis > 5_000L);
++      if (!nextSignature.equals(this.signature) || stale || this.lastSampleMillis == Long.MIN_VALUE) {
++         this.spinYaw = playerYaw;
++         this.jitterYaw = 0.0F;
++         this.jitterPitch = 0.0F;
++         this.randomYaw = 0.0F;
++         this.randomPitch = 0.0F;
++         this.lastYawChangeMillis = 0L;
++         this.lastPitchChangeMillis = 0L;
++      }
++      this.signature = nextSignature;
++      this.lastSampleMillis = nowMillis;
++   }
++
++   private static float randomFloat(float min, float max) {
++      return ThreadLocalRandom.current().nextFloat(min, max);
++   }
++}
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraBurst.java b/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraBurst.java
+index baa7f51f..4bc39eaf 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraBurst.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraBurst.java	
+@@ -5,7 +5,7 @@ import net.skycore.client.setting.NumberSetting;
+ import net.skycore.client.setting.Setting;
+ 
+ /**
+- * 1.8 NoDelay attack clock, ported from MotherHack Aura
++ * Retained 1.8 burst clock, ported from MotherHack Aura
+  * (MotherHack/src/main/java/fun/motherhack/modules/impl/combat/Aura.java: attacksPerTick,
+  * antiKick, antiKickDelay). A burst is handed to the module once per game tick, the vanilla
+  * attack cooldown is never consulted, and Anti Kick spaces bursts out in wall-clock time.
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraClicks.java b/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraClicks.java
+index 9848c0cc..5969b1d7 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraClicks.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/module/combat/AuraClicks.java	
+@@ -1,105 +1,16 @@
+ package net.skycore.client.module.combat;
+ 
+-import java.util.concurrent.ThreadLocalRandom;
+-import java.util.random.RandomGenerator;
+-import net.skycore.client.setting.BooleanSetting;
+ import net.skycore.client.setting.ModeSetting;
+-import net.skycore.client.setting.NumberSetting;
+ import net.skycore.client.setting.Setting;
+ 
+-/** Client-thread scheduler for 1.8 clicks and the temporary post-hit pause. */
++/** Selects the legacy cooldown-based cadence or the retained 1.8 burst cadence. */
+ final class AuraClicks {
+-   static final String NO_DELAY = "1.8 NoDelay";
++   static final String BURST_MODE = "1.8";
+ 
+-   final ModeSetting mode = new ModeSetting("Click mode", "1.12", "1.12", "1.8", NO_DELAY);
+-   final ModeSetting pattern = new ModeSetting("CPS mode", "Static CPS", "Static CPS", "Custom CPS");
+-   final NumberSetting fixed = new NumberSetting("Clicks per second", 10, 1, 35, 1);
+-   final NumberSetting min = new NumberSetting("Min clicks per second", 8, 1, 35, 1);
+-   final NumberSetting max = new NumberSetting("Max clicks per second", 12, 1, 35, 1);
+-   final BooleanSetting tickHits = new BooleanSetting("Tick hits", false);
+-   final NumberSetting minPauseMs = new NumberSetting("Min pause duration", "Minimum temporary Attack Aura pause after a hit (milliseconds).", 0.1, 0.0, 0.45, 0.01, " ms");
+-   final NumberSetting maxPauseMs = new NumberSetting("Max pause duration", "Maximum temporary Attack Aura pause after a hit (milliseconds).", 0.1, 0.0, 0.45, 0.01, " ms");
+-   final Setting<?>[] settings = {mode, pattern, fixed, min, max, tickHits, minPauseMs, maxPauseMs};
+-   private final RandomGenerator random;
+-   private boolean scheduled;
+-   private long nextClick;
+-   private boolean pauseScheduled;
+-   private long pauseUntil;
++   final ModeSetting mode = new ModeSetting("Click mode", "1.12", "1.12", BURST_MODE);
++   final Setting<?>[] settings = {mode};
+ 
+-   AuraClicks() {
+-      this(ThreadLocalRandom.current());
+-   }
+-
+-   AuraClicks(RandomGenerator random) {
+-      this.random = random;
+-      pattern.visibleWhen(this::usesCps);
+-      fixed.visibleWhen(() -> usesCps() && pattern.is("Static CPS"));
+-      min.visibleWhen(() -> usesCps() && pattern.is("Custom CPS"));
+-      max.visibleWhen(min::isVisible);
+-      tickHits.visibleWhen(this::usesCps);
+-      minPauseMs.visibleWhen(() -> usesCps() && tickHits.get());
+-      maxPauseMs.visibleWhen(minPauseMs::isVisible);
+-   }
+-
+-   boolean usesCps() {
+-      return mode.is("1.8");
+-   }
+-
+-   /** MotherHack-style NoDelay clock: bursts of attacks per tick instead of a CPS schedule. */
+    boolean usesBurst() {
+-      return mode.is(NO_DELAY);
+-   }
+-
+-   boolean ready(long now) {
+-      return !scheduled || now - nextClick >= 0;
+-   }
+-
+-   void recordClick(long now) {
+-      int cps = fixed.get().intValue();
+-      boolean variable = false;
+-      if (pattern.is("Custom CPS")) {
+-         // Adapted from Rockstar/src/main/java/moscow/rockstar/module/combat/Aura.java#getAttackDelayMs (inclusive, order-independent bounds).
+-         int a = min.get().intValue();
+-         int b = max.get().intValue();
+-         variable = a != b;
+-         cps = variable ? random.nextInt(Math.min(a, b), Math.max(a, b) + 1) : a;
+-      }
+-      long period = Math.round(1_000_000_000.0 / cps);
+-      // A fixed rate can absorb modest frame lateness without drifting. A variable delay starts
+-      // at the real click so the next sampled interval is never shortened below the custom bounds.
+-      // Leave at least a third of a fixed beat between clicks; drop entire missed beats, never queue a burst.
+-      long late = now - nextClick;
+-      long credit = !variable && scheduled && late >= 0 && late < period ? Math.min(late, period * 2 / 3) : 0;
+-      nextClick = now + period - credit;
+-      scheduled = true;
+-
+-      long pause = tickHits.get() ? randomPauseNanos() : 0;
+-      this.pauseUntil = now + pause;
+-      this.pauseScheduled = pause > 0;
+-   }
+-
+-   boolean isTemporarilyPaused(long now) {
+-      if (!pauseScheduled) {
+-         return false;
+-      }
+-      if (!usesCps() || !tickHits.get()) {
+-         pauseScheduled = false;
+-         return false;
+-      }
+-      return now - pauseUntil < 0;
+-   }
+-
+-   private long randomPauseNanos() {
+-      int first = (int)Math.round(minPauseMs.get() * 100.0);
+-      int second = (int)Math.round(maxPauseMs.get() * 100.0);
+-      int lower = Math.min(first, second);
+-      int upper = Math.max(first, second);
+-      int hundredthsOfMs = lower == upper ? lower : random.nextInt(lower, upper + 1);
+-      return hundredthsOfMs * 10_000L;
+-   }
+-
+-   void reset() {
+-      scheduled = false;
+-      pauseScheduled = false;
++      return mode.is(BURST_MODE);
+    }
+ }
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/misc/BWHelperModule.java b/sk 26.2/src/main/java/net/skycore/client/module/misc/BWHelperModule.java
+new file mode 100644
+index 00000000..e8569269
+--- /dev/null
++++ b/sk 26.2/src/main/java/net/skycore/client/module/misc/BWHelperModule.java	
+@@ -0,0 +1,22 @@
++package net.skycore.client.module.misc;
++
++import net.skycore.client.module.ClientModule;
++import net.skycore.client.module.ModuleCategory;
++import net.skycore.client.setting.BooleanSetting;
++
++/**
++ * UI-only placeholder for the requested BWHelper settings. The options intentionally do not run actions.
++ */
++public final class BWHelperModule extends ClientModule {
++   public static final BWHelperModule INSTANCE = new BWHelperModule();
++
++   private final BooleanSetting roomSelection = this.add(new BooleanSetting("Room selection", false));
++   private final BooleanSetting stats = this.add(new BooleanSetting("Stats", false));
++   private final BooleanSetting hubOnBind = this.add(new BooleanSetting("Hub by bind", false));
++   private final BooleanSetting teamColor = this.add(new BooleanSetting("Auto team color", false));
++   private final BooleanSetting resourceSelection = this.add(new BooleanSetting("Auto resource selection", false));
++
++   private BWHelperModule() {
++      super("BWHelper", "BWHelper options are placeholders; no actions are implemented.", ModuleCategory.MISC);
++   }
++}
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/misc/CustomChatModule.java b/sk 26.2/src/main/java/net/skycore/client/module/misc/CustomChatModule.java
+new file mode 100644
+index 00000000..5279278d
+--- /dev/null
++++ b/sk 26.2/src/main/java/net/skycore/client/module/misc/CustomChatModule.java	
+@@ -0,0 +1,133 @@
++package net.skycore.client.module.misc;
++
++import net.minecraft.ChatFormatting;
++import net.minecraft.client.Minecraft;
++import net.minecraft.network.protocol.Packet;
++import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
++import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
++import net.skycore.client.SkycoreClient;
++import net.skycore.client.event.PacketReceiveEvent;
++import net.skycore.client.module.ClientModule;
++import net.skycore.client.module.ModuleCategory;
++import net.skycore.client.setting.BooleanSetting;
++import net.skycore.client.setting.ModeSetting;
++import net.skycore.client.setting.NumberSetting;
++import net.skycore.client.setting.StringSetting;
++
++public final class CustomChatModule extends ClientModule {
++   public static final CustomChatModule INSTANCE = new CustomChatModule();
++
++   private final BooleanSetting letterReplacements = this.add(new BooleanSetting("Letter replacements",
++      "Transliterates the configured Cyrillic letters in outgoing chat messages.", true));
++   private final ModeSetting iReplacement = this.add(new ModeSetting("I replacement", "I", "I", "1"));
++   private final BooleanSetting globalChat = this.add(new BooleanSetting("Global chat",
++      "Adds an asterisk before ordinary outgoing messages.", false));
++   private final StringSetting prefix = this.add(new StringSetting("Chat prefix", "", 64));
++   private final StringSetting postfix = this.add(new StringSetting("Chat postfix", "", 64));
++   private final BooleanSetting spammer = this.add(new BooleanSetting("Spammer", false));
++   private final StringSetting spamMessage = this.add(new StringSetting("Spam message", "", 256));
++   private final NumberSetting spamDelay = this.add(new NumberSetting("Spam delay", "", 1000.0, 500.0, 60000.0, 100.0, " ms"));
++   private final BooleanSetting sendKillMessage = this.add(new BooleanSetting("Send kill message", false));
++   private final StringSetting killMessage = this.add(new StringSetting("Kill message", "", 256));
++
++   private boolean spammerWasEnabled;
++   private long lastSpamNanos;
++
++   private CustomChatModule() {
++      super("Custom Chat", "Customizes outgoing chat with letter replacements, prefix/postfix, global chat, spam and kill replies.",
++         ModuleCategory.MISC);
++      this.iReplacement.visibleWhen(this.letterReplacements::get);
++      this.spamMessage.visibleWhen(this.spammer::get);
++      this.spamDelay.visibleWhen(this.spammer::get);
++      this.killMessage.visibleWhen(this.sendKillMessage::get);
++      SkycoreClient.events().subscribe(PacketReceiveEvent.class, this::onPacket);
++   }
++
++   /** Called by ClientPacketListener.sendChat before vanilla signs and sends the message. */
++   public String transformOutgoingMessage(String text) {
++      if (!this.isEnabled() || text == null || text.isEmpty()) {
++         return text;
++      }
++      return CustomChatText.formatOutgoing(text, this.globalChat.get(), this.prefix.get(), this.postfix.get(),
++         this.letterReplacements.get(), this.iReplacement.is("1"), this.clientCommandPrefix());
++   }
++
++   @Override
++   protected void onEnable() {
++      this.spammerWasEnabled = false;
++      this.lastSpamNanos = 0L;
++   }
++
++   @Override
++   protected void onDisable() {
++      this.spammerWasEnabled = false;
++      this.lastSpamNanos = 0L;
++   }
++
++   @Override
++   protected void onTick() {
++      if (!this.spammer.get()) {
++         this.spammerWasEnabled = false;
++         return;
++      }
++
++      long now = System.nanoTime();
++      if (!this.spammerWasEnabled) {
++         this.spammerWasEnabled = true;
++         this.lastSpamNanos = now;
++         return;
++      }
++
++      long delayNanos = this.spamDelay.get().longValue() * 1_000_000L;
++      if (now - this.lastSpamNanos < delayNanos) {
++         return;
++      }
++      this.lastSpamNanos = now;
++
++      String message = this.spamMessage.get();
++      Minecraft minecraft = Minecraft.getInstance();
++      if (message == null || message.isBlank() || CustomChatText.isCommand(message, this.clientCommandPrefix())
++         || minecraft.player == null || minecraft.player.connection == null) {
++         return;
++      }
++      minecraft.player.connection.sendChat(message);
++   }
++
++   private void onPacket(PacketReceiveEvent event) {
++      if (!this.isEnabled() || !this.sendKillMessage.get()) {
++         return;
++      }
++
++      String received = chatText(event.getPacket());
++      if (received == null) {
++         return;
++      }
++      String victim = CustomChatText.extractKillTarget(ChatFormatting.stripFormatting(received));
++      String template = this.killMessage.get();
++      if (victim == null || template == null || template.isBlank()) {
++         return;
++      }
++
++      String message = CustomChatText.withPlayer(template, victim);
++      Minecraft minecraft = Minecraft.getInstance();
++      if (message.isBlank() || CustomChatText.isCommand(message, this.clientCommandPrefix())
++         || minecraft.player == null || minecraft.player.connection == null) {
++         return;
++      }
++      minecraft.player.connection.sendChat(message);
++   }
++
++   private String clientCommandPrefix() {
++      return SkycoreClient.commands() == null ? null : SkycoreClient.commands().getPrefix();
++   }
++
++   private static String chatText(Packet<?> packet) {
++      if (packet instanceof ClientboundSystemChatPacket systemChatPacket) {
++         return systemChatPacket.content() == null ? null : systemChatPacket.content().getString();
++      }
++      if (packet instanceof ClientboundDisguisedChatPacket disguisedChatPacket) {
++         return disguisedChatPacket.message() == null ? null : disguisedChatPacket.message().getString();
++      }
++      return null;
++   }
++}
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/misc/CustomChatText.java b/sk 26.2/src/main/java/net/skycore/client/module/misc/CustomChatText.java
+new file mode 100644
+index 00000000..81b3f62b
+--- /dev/null
++++ b/sk 26.2/src/main/java/net/skycore/client/module/misc/CustomChatText.java	
+@@ -0,0 +1,156 @@
++package net.skycore.client.module.misc;
++
++import java.util.Locale;
++
++/** Pure text helpers used by Custom Chat and its headless tests. */
++final class CustomChatText {
++   private static final String[] KILL_MARKERS = {"вы убили", "you killed"};
++
++   private CustomChatText() {
++   }
++
++   static boolean isCommand(String text, String commandPrefix) {
++      return text != null && (text.startsWith("/") || text.startsWith("$")
++         || commandPrefix != null && !commandPrefix.isEmpty() && text.startsWith(commandPrefix));
++   }
++
++   static String formatOutgoing(String message, boolean globalChat, String prefix, String postfix, boolean replaceLetters, boolean useOne,
++      String commandPrefix) {
++      if (message == null || isCommand(message, commandPrefix)) {
++         return message;
++      }
++      String formatted = formatOutgoing(message, globalChat, prefix, postfix, replaceLetters, useOne);
++      return isCommand(formatted, commandPrefix) ? message : formatted;
++   }
++
++   static String formatOutgoing(String message, boolean globalChat, String prefix, String postfix, boolean replaceLetters, boolean useOne) {
++      if (message == null) {
++         return null;
++      }
++
++      StringBuilder formatted = new StringBuilder(message.length() + 1 + length(prefix) + length(postfix));
++      if (globalChat) {
++         formatted.append('*');
++      }
++      if (prefix != null) {
++         formatted.append(prefix);
++      }
++      formatted.append(message);
++      if (postfix != null) {
++         formatted.append(postfix);
++      }
++
++      String result = formatted.toString();
++      return replaceLetters ? replaceLetters(result, useOne) : result;
++   }
++
++   static String replaceLetters(String text, boolean useOne) {
++      if (text == null || text.isEmpty()) {
++         return text;
++      }
++
++      StringBuilder replaced = new StringBuilder(text.length());
++      for (int i = 0; i < text.length(); i++) {
++         char character = text.charAt(i);
++         replaced.append(switch (character) {
++            case 'В' -> 'V';
++            case 'в' -> 'v';
++            case 'Д' -> 'D';
++            case 'д' -> 'd';
++            case 'И' -> useOne ? '1' : 'I';
++            case 'и' -> useOne ? '1' : 'i';
++            case 'Ч', 'ч' -> '4';
++            case 'С', 'с' -> character;
++            case 'О' -> 'O';
++            case 'о' -> 'o';
++            case 'У' -> 'U';
++            case 'у' -> 'u';
++            case 'Б' -> '6';
++            case 'б' -> '6';
++            case 'З' -> '3';
++            case 'з' -> '3';
++            case 'Е' -> 'E';
++            case 'е' -> 'e';
++            case 'М' -> 'M';
++            case 'м' -> 'm';
++            case 'К' -> 'K';
++            case 'к' -> 'k';
++            default -> character;
++         });
++      }
++      return replaced.toString();
++   }
++
++   static String extractKillTarget(String message) {
++      if (message == null || message.isBlank()) {
++         return null;
++      }
++
++      String lowered = message.toLowerCase(Locale.ROOT);
++      int markerIndex = -1;
++      String marker = null;
++      for (String candidate : KILL_MARKERS) {
++         int index = lowered.indexOf(candidate);
++         if (index >= 0 && (markerIndex < 0 || index < markerIndex)) {
++            markerIndex = index;
++            marker = candidate;
++         }
++      }
++      if (marker == null) {
++         return null;
++      }
++
++      String remainder = trimPunctuation(message.substring(markerIndex + marker.length()));
++      String loweredRemainder = remainder.toLowerCase(Locale.ROOT);
++      for (String optionalPrefix : new String[]{"игрока", "игрок"}) {
++         if (loweredRemainder.startsWith(optionalPrefix)
++            && loweredRemainder.length() > optionalPrefix.length()
++            && (Character.isWhitespace(loweredRemainder.charAt(optionalPrefix.length()))
++               || loweredRemainder.charAt(optionalPrefix.length()) == ':')) {
++            remainder = trimPunctuation(remainder.substring(optionalPrefix.length()));
++            break;
++         }
++      }
++      if (remainder.isEmpty()) {
++         return null;
++      }
++
++      int separator = 0;
++      while (separator < remainder.length() && !Character.isWhitespace(remainder.charAt(separator))) {
++         separator++;
++      }
++      String target = trimPunctuation(remainder.substring(0, separator));
++      return target.isEmpty() ? null : target;
++   }
++
++   private static String trimPunctuation(String text) {
++      int start = 0;
++      int end = text.length();
++      while (start < end && isPunctuation(text.charAt(start))) {
++         start++;
++      }
++      while (end > start && isPunctuation(text.charAt(end - 1))) {
++         end--;
++      }
++      return text.substring(start, end);
++   }
++
++   private static boolean isPunctuation(char character) {
++      return Character.isWhitespace(character) || switch (character) {
++         case '!', '.', ',', ':', ';', '»', '«', '[', ']', '(', ')', '{', '}', '<', '>' -> true;
++         default -> false;
++      };
++   }
++
++   static String withPlayer(String template, String playerName) {
++      if (template == null) {
++         return "";
++      }
++      String name = playerName == null ? "" : playerName;
++      return template.replace("{player}", name).replace("%player%", name);
++   }
++
++   private static int length(String text) {
++      return text == null ? 0 : text.length();
++   }
++}
+diff --git a/sk 26.2/src/main/java/net/skycore/client/module/movement/AutoJumpModule.java b/sk 26.2/src/main/java/net/skycore/client/module/movement/AutoJumpModule.java
+index ad4a48ea..1dde92a2 100644
+--- a/sk 26.2/src/main/java/net/skycore/client/module/movement/AutoJumpModule.java	
++++ b/sk 26.2/src/main/java/net/skycore/client/module/movement/AutoJumpModule.java	
+@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
+ import net.skycore.client.SkycoreClient;
+ import net.skycore.client.module.ClientModule;
+ import net.skycore.client.module.ModuleCategory;
+-import net.skycore.client.module.ModuleManager;
+ import net.skycore.client.module.combat.AttackAuraModule;
+ 
+ public final class AutoJumpModule extends ClientModule {
+@@ -12,21 +11,16 @@ public final class AutoJumpModule extends ClientModule {
+ 
+    @Override
+    protected void onTick() {
+-      Minecraft instance = Minecraft.getInstance();
+-      ModuleManager moduleManager = SkycoreClient.modules();
+-      AttackAuraModule attackAuraModule = moduleManager.get(AttackAuraModule.class).orElse(null);
+-      if (instance.player != null && attackAuraModule != null) {
+-         if (attackAuraModule.isEnabled()) {
+-            if (attackAuraModule.currentTarget() != null) {
+-               if (instance.player.onGround()) {
+-                  instance.player.jumpFromGround();
+-               }
+-            }
+-         }
++      Minecraft mc = Minecraft.getInstance();
++      if (mc.player == null || !mc.player.onGround() || mc.isPaused()) return;
++
++      AttackAuraModule aura = SkycoreClient.modules().get(AttackAuraModule.class).orElse(null);
++      if (aura != null && aura.hasValidTargetForAutoJump()) {
++         mc.player.jumpFromGround();
+       }
+    }
+ 
+    private AutoJumpModule() {
+-      super("Auto Jump", "Jumps when Aura acquires a target", ModuleCategory.MOVEMENT);
++      super("Auto Jump", "Jumps only while Attack Aura is enabled and has a valid target.", ModuleCategory.MOVEMENT);
+    }
+ }
