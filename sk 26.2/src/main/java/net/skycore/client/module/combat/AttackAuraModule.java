@@ -103,7 +103,7 @@ public final class AttackAuraModule extends ClientModule {
    private final AuraBurst burst = new AuraBurst();
    private final AuraSprint sprintReset = new AuraSprint();
    private final AuraCameraJitter jitter = new AuraCameraJitter();
-   private final AuraFakeRat fakeRat = new AuraFakeRat();
+   private final AuraAntiAim antiAim = new AuraAntiAim();
    private final AuraJumpPeak jumpPeak = new AuraJumpPeak();
    private final BooleanSetting throughWalls;
    private int skycoreTick;
@@ -198,7 +198,7 @@ public final class AttackAuraModule extends ClientModule {
       this.hitThroughDoors = this.add(new BooleanSetting("Hit through doors", false));
       this.clientLook = this.add(new BooleanSetting("Client Look", false));
       this.addSettings(this.jitter.settings);
-      this.addSettings(this.fakeRat.settings);
+      this.addSettings(this.antiAim.settings);
       this.rotations = new AuraRotation();
       this.canCrit = true;
       this.lastRotateTick = -1;
@@ -1003,16 +1003,20 @@ public final class AttackAuraModule extends ClientModule {
       return this.jitter.sample(System.nanoTime(), aiming);
    }
 
-   /** Applies FakeRat to an already-extracted local render state only; the player and packet rotations are untouched. */
-   public void applyFakeRatToRenderState(AvatarRenderState state, boolean thirdPerson) {
+   /** Applies AntiAim only to the local third-person render state, never to the player or outgoing packets. */
+   public void applyAntiAimToRenderState(AvatarRenderState state, boolean thirdPerson) {
       Minecraft mc = Minecraft.getInstance();
       if (state == null || !thirdPerson || !this.isEnabled() || mc.player == null || mc.level == null || mc.isPaused() || !mc.player.isAlive()) {
-         this.fakeRat.reset();
+         this.antiAim.reset();
          return;
       }
-      AuraFakeRat.RenderRotation rotation = this.fakeRat.sample(System.nanoTime(), state.yRot, state.xRot);
-      if (rotation.applyYaw()) state.yRot = rotation.yaw();
-      if (rotation.applyPitch()) state.xRot = rotation.pitch();
+      AuraAntiAim.RenderRotation rotation = this.antiAim.sample(System.currentTimeMillis(), mc.player.getYRot(), mc.player.getXRot(),
+         state.bodyRot, state.yRot, state.xRot);
+      if (rotation.apply()) {
+         state.bodyRot = rotation.bodyYaw();
+         state.yRot = rotation.headYaw();
+         state.xRot = rotation.headPitch();
+      }
    }
 
    public boolean isHitImminent() {
@@ -1154,7 +1158,7 @@ public final class AttackAuraModule extends ClientModule {
    private void resetClickEffects() {
       this.burst.reset();
       this.jitter.reset();
-      this.fakeRat.reset();
+      this.antiAim.reset();
       this.jumpPeak.reset();
    }
 
@@ -1168,7 +1172,7 @@ public final class AttackAuraModule extends ClientModule {
       for (Setting<?> option : this.burst.settings) option.reset();
       for (Setting<?> option : this.sprintReset.settings) option.reset();
       for (Setting<?> option : this.jitter.settings) option.reset();
-      for (Setting<?> option : this.fakeRat.settings) option.reset();
+      for (Setting<?> option : this.antiAim.settings) option.reset();
    }
 
    private void resetState() {

@@ -23,7 +23,7 @@ public final class AuraClickEffectsTest {
       AuraClicks clicks = new AuraClicks();
       AuraBurst burst = new AuraBurst();
       AuraCameraJitter cameraJitter = new AuraCameraJitter();
-      AuraFakeRat fakeRat = new AuraFakeRat();
+      AuraAntiAim antiAim = new AuraAntiAim();
 
       check(clicks.mode.getModes().equals(List.of("1.12", "1.8")) && !clicks.usesBurst(), "click modes/default");
       check(clicks.settings.length == 1, "the removed CPS options are not registered");
@@ -42,46 +42,45 @@ public final class AuraClickEffectsTest {
       check(!cameraJitter.enabled.get() && !cameraJitter.whileAiming.isVisible() && !cameraJitter.onHit.isVisible()
          && !cameraJitter.speed.isVisible() && !cameraJitter.strength.isVisible(), "camera jitter off by default");
 
-      check(!fakeRat.enabled.get(), "FakeRat off by default");
-      check(fakeRat.yawMode.getModes().equals(List.of("Default", "Backward", "Sideway Left", "Sideway Right", "Slow Spin",
-         "Fast Spin", "Ultra Fast Spin", "Jitter", "Custom Spin", "Custom")), "yaw modes and no redundant Off");
-      check(fakeRat.pitchMode.getModes().equals(List.of("Up", "Down", "Default", "Jitter", "Custom")), "pitch modes and no redundant Off");
-      check(!fakeRat.yawMode.isVisible() && !fakeRat.pitchMode.isVisible() && !fakeRat.jitterSpeed.isVisible()
-         && !fakeRat.customYaw.isVisible() && !fakeRat.customPitch.isVisible(), "FakeRat controls hidden while disabled");
-      fakeRat.enabled.set(true);
-      check(fakeRat.yawMode.isVisible() && fakeRat.pitchMode.isVisible(), "FakeRat exposes its modes when enabled");
-      limits(fakeRat.jitterSpeed, 0, 20, 0.1);
-      limits(fakeRat.jitterStrength, 0, 5, 0.1);
-      limits(fakeRat.customYaw, 0, 360, 1);
-      limits(fakeRat.customPitch, -90, 90, 1);
-      limits(fakeRat.spinSpeed, 0, 100, 1);
-      limits(fakeRat.switchFrequency, 0, 10, 1);
-      limits(fakeRat.switchDuration, 0.5, 4, 0.1);
+      check(!antiAim.enabled.get(), "AntiAim off by default");
+      check(antiAim.yawMode.getModes().equals(List.of("Spin", "Jitter", "Static", "Sideways", "Backwards", "Fake Down",
+         "Fake Up", "Spin Pitch", "Random", "Legit")), "AntiAim yaw modes");
+      check(antiAim.pitchMode.getModes().equals(List.of("Default", "Down", "Up", "Zero", "Custom", "Jitter")), "AntiAim pitch modes");
+      check(!antiAim.yawMode.isVisible() && !antiAim.pitchMode.isVisible() && !antiAim.spinSpeed.isVisible()
+         && !antiAim.headOffset.isVisible() && !antiAim.bodyOnly.isVisible(), "AntiAim controls hidden while disabled");
+      antiAim.enabled.set(true);
+      check(antiAim.yawMode.isVisible() && antiAim.pitchMode.isVisible(), "AntiAim exposes modes when enabled");
+      limits(antiAim.spinSpeed, 1, 100, 1);
+      limits(antiAim.yawOffset, -180, 180, 1);
+      check(antiAim.yawOffset.get() == 0.0, "AntiAim yaw offset defaults to neutral");
+      limits(antiAim.pitchValue, -90, 90, 1);
+      limits(antiAim.headOffset, -180, 180, 1);
+      limits(antiAim.jitterRange, 5, 180, 1);
+      limits(antiAim.changeInterval, 20, 500, 10);
+      antiAim.yawMode.set("Jitter");
+      check(antiAim.spinSpeed.isVisible() && antiAim.jitterRange.isVisible() && antiAim.changeInterval.isVisible(),
+         "AntiAim jitter controls visible");
+      antiAim.yawMode.set("Static");
+      check(antiAim.yawOffset.isVisible() && antiAim.pitchValue.isVisible(), "AntiAim static controls visible");
+      antiAim.pitchMode.set("Jitter");
+      check(antiAim.jitterRange.isVisible() && antiAim.changeInterval.isVisible(), "AntiAim pitch jitter controls visible");
+      antiAim.yawMode.set("Random");
+      check(!antiAim.jitterRange.isVisible() && antiAim.changeInterval.isVisible(), "Random exposes only its interval, not jitter range");
+      antiAim.yawMode.set("Static");
+      antiAim.pitchMode.set("Default");
 
-      fakeRat.yawMode.set("Jitter");
-      check(fakeRat.jitterSpeed.isVisible() && fakeRat.jitterStrength.isVisible(), "jitter settings visible for yaw jitter");
-      fakeRat.yawMode.set("Custom");
-      fakeRat.pitchMode.set("Custom");
-      check(fakeRat.customYaw.isVisible() && fakeRat.customPitch.isVisible() && fakeRat.customJitter.isVisible()
-         && fakeRat.customSpin.isVisible(), "custom controls visible");
-      check(!fakeRat.spinSpeed.isVisible(), "custom spin settings stay hidden until enabled");
-      fakeRat.customSpin.set(true);
-      check(fakeRat.spinSpeed.isVisible() && fakeRat.switchSides.isVisible(), "custom spin settings visible");
-      fakeRat.switchSides.set(true);
-      check(fakeRat.switchFrequency.isVisible() && fakeRat.switchDuration.isVisible(), "side-switch settings visible");
-
-      for (Setting<?>[] group : List.of(clicks.settings, burst.settings, cameraJitter.settings, fakeRat.settings)) {
+      for (Setting<?>[] group : List.of(clicks.settings, burst.settings, cameraJitter.settings, antiAim.settings)) {
          for (Setting<?> setting : group) {
             String russian = Translations.russian(setting.getName());
             check(!russian.equals(setting.getName()) && Translations.english(russian).equals(setting.getName()),
                "translation: " + setting.getName());
          }
       }
-      for (String mode : fakeRat.yawMode.getModes()) {
-         check(Translations.english(Translations.russian(mode)).equals(mode), "yaw translation: " + mode);
+      for (String mode : antiAim.yawMode.getModes()) {
+         check(Translations.english(Translations.russian(mode)).equals(mode), "AntiAim yaw translation: " + mode);
       }
-      for (String mode : fakeRat.pitchMode.getModes()) {
-         check(Translations.english(Translations.russian(mode)).equals(mode), "pitch translation: " + mode);
+      for (String mode : antiAim.pitchMode.getModes()) {
+         check(Translations.english(Translations.russian(mode)).equals(mode), "AntiAim pitch translation: " + mode);
       }
    }
 
@@ -182,64 +181,68 @@ public final class AuraClickEffectsTest {
       }
    }
 
-   private static void fakeRatRotation() {
-      AuraFakeRat fakeRat = new AuraFakeRat();
-      fakeRat.enabled.set(true);
-      AuraFakeRat.RenderRotation rotation = fakeRat.sample(0, 37.0F, 12.0F);
-      check(!rotation.applyYaw() && !rotation.applyPitch(), "Default preserves vanilla head rotation");
+   private static void antiAimRotation() {
+      AuraAntiAim antiAim = new AuraAntiAim();
+      check(!antiAim.sample(10_000L, 30.0F, 10.0F).apply(), "AntiAim off does not change render state");
+      antiAim.enabled.set(true);
 
-      fakeRat.yawMode.set("Backward");
-      rotation = fakeRat.sample(0, 37.0F, 12.0F);
-      check(rotation.applyYaw() && Math.abs(Math.abs(rotation.yaw()) - 180.0F) < 1e-5 && !rotation.applyPitch(), "backward yaw");
-      fakeRat.yawMode.set("Sideway Left");
-      check(fakeRat.sample(10, 0, 0).yaw() == -90.0F, "left yaw");
-      fakeRat.yawMode.set("Sideway Right");
-      check(fakeRat.sample(20, 0, 0).yaw() == 90.0F, "right yaw");
+      AuraAntiAim.RenderRotation rotation = antiAim.sample(10_000L, 30.0F, 10.0F);
+      check(rotation.apply() && rotation.bodyYaw() == 48.0F, "Spin starts from player yaw and advances by the configured step");
+      check(rotation.headYaw() == 0.0F && rotation.headPitch() == 89.0F, "default AntiAim head values");
+      check(antiAim.sample(10_001L, 30.0F, 10.0F).bodyYaw() == 66.0F, "Spin advances on every render sample");
 
-      fakeRat.yawMode.set("Slow Spin");
-      fakeRat.sample(0, 0, 0);
-      check(fakeRat.sample(1_000_000_000L, 0, 0).yaw() == 30.0F, "slow spin preset is 30 degrees per second");
-      fakeRat.yawMode.set("Fast Spin");
-      fakeRat.sample(0, 0, 0);
-      check(fakeRat.sample(500_000_000L, 0, 0).yaw() == 90.0F, "fast spin preset is 180 degrees per second");
-      fakeRat.yawMode.set("Ultra Fast Spin");
-      fakeRat.sample(0, 0, 0);
-      float ultraFastHalfTurn = fakeRat.sample(250_000_000L, 0, 0).yaw();
-      check(Math.abs(Math.abs(ultraFastHalfTurn) - 180.0F) < 1e-5, "ultra-fast spin preset is 720 degrees per second");
+      antiAim.yawMode.set("Static");
+      antiAim.yawOffset.set(90.0);
+      rotation = antiAim.sample(10_002L, 30.0F, 10.0F);
+      check(rotation.bodyYaw() == 120.0F && rotation.headYaw() == 0.0F && rotation.headPitch() == 89.0F,
+         "Static yaw and default static pitch");
+      antiAim.bodyOnly.set(true);
+      check(!antiAim.headOffset.isVisible(), "head offset is hidden when rotating only the body");
+      rotation = antiAim.sample(10_003L, 30.0F, 10.0F, 40.0F, 15.0F, 22.0F);
+      check(rotation.bodyYaw() == 120.0F && rotation.headYaw() == -65.0F && rotation.headPitch() == 22.0F,
+         "Body only preserves the original world-space head orientation");
 
-      fakeRat.yawMode.set("Jitter");
-      fakeRat.jitterSpeed.set(10.0);
-      fakeRat.jitterStrength.set(2.0);
-      fakeRat.sample(0, 0, 0);
-      check(Math.abs(fakeRat.sample(25_000_000L, 0, 0).yaw() - 2.0F) < 1e-5, "FakeRat jitter phase and strength");
+      antiAim.bodyOnly.set(false);
+      antiAim.yawMode.set("Sideways");
+      check(antiAim.sample(10_004L, 30.0F, 10.0F).bodyYaw() == 120.0F, "Sideways uses the positive side when offset is nonnegative");
+      antiAim.yawOffset.set(-1.0);
+      check(antiAim.sample(10_005L, 30.0F, 10.0F).bodyYaw() == -60.0F, "Sideways uses the negative side for negative offset");
+      antiAim.yawMode.set("Backwards");
+      antiAim.yawOffset.set(0.0);
+      check(antiAim.sample(10_006L, 30.0F, 10.0F).bodyYaw() == -150.0F, "Backwards yaw");
 
-      fakeRat.yawMode.set("Custom Spin");
-      fakeRat.spinSpeed.set(1.0);
-      fakeRat.switchSides.set(false);
-      fakeRat.sample(0, 0, 0);
-      check(fakeRat.sample(250_000_000L, 0, 0).yaw() == 5.0F, "custom speed is degrees per tick at 20 TPS");
-      check(AuraFakeRat.spinAngle(1.0, 90.0, false, 0.0, 0.5) == 90.0F, "zero switch frequency keeps one direction");
-      double beforeReverse = AuraFakeRat.spinAngle(1.25, 100.0, true, 1.0, 0.5);
-      double afterReverse = AuraFakeRat.spinAngle(1.5, 100.0, true, 1.0, 0.5);
-      check(afterReverse < beforeReverse, "side switch smoothly reverses angular velocity");
+      antiAim.yawMode.set("Fake Down");
+      check(antiAim.sample(10_007L, 30.0F, 10.0F).headPitch() == 89.0F, "Fake Down pitch");
+      antiAim.yawMode.set("Fake Up");
+      antiAim.pitchValue.set(10.0);
+      check(antiAim.sample(10_008L, 30.0F, 10.0F).headPitch() == -89.0F, "Fake Up clamps positive custom values upward");
+      antiAim.yawMode.set("Spin Pitch");
+      check(antiAim.sample(10_009L, 30.0F, 10.0F).bodyYaw() == 48.0F, "Spin Pitch uses the spin yaw");
 
-      fakeRat.yawMode.set("Custom");
-      fakeRat.pitchMode.set("Custom");
-      fakeRat.customSpin.set(false);
-      fakeRat.customJitter.set(false);
-      fakeRat.customYaw.set(270.0);
-      fakeRat.customPitch.set(-30.0);
-      rotation = fakeRat.sample(1_000_000_000L, 0, 0);
-      check(rotation.applyYaw() && rotation.yaw() == -90.0F, "custom yaw wraps around the head axis");
-      check(rotation.applyPitch() && rotation.pitch() == -30.0F, "custom pitch");
-      fakeRat.pitchMode.set("Up");
-      check(fakeRat.sample(1_100_000_000L, 0, 0).pitch() == -90.0F, "pitch up");
-      fakeRat.pitchMode.set("Down");
-      check(fakeRat.sample(1_200_000_000L, 0, 0).pitch() == 90.0F, "pitch down");
-      fakeRat.yawMode.set("Default");
-      fakeRat.pitchMode.set("Default");
-      fakeRat.reset();
-      check(!fakeRat.sample(2_000_000_000L, 0, 0).applyYaw(), "visual state resets to Default");
+      antiAim.yawMode.set("Jitter");
+      antiAim.jitterRange.set(20.0);
+      rotation = antiAim.sample(10_010L, 0.0F, 0.0F);
+      check(Math.abs(rotation.bodyYaw()) <= 26.0F && Math.abs(rotation.headPitch()) <= 10.0F, "Jitter stays within configured range");
+      antiAim.yawMode.set("Random");
+      rotation = antiAim.sample(10_011L, 0.0F, 0.0F);
+      check(Math.abs(rotation.bodyYaw()) <= 180.0F && Math.abs(rotation.headPitch()) <= 89.0F, "Random stays within yaw and pitch bounds");
+      antiAim.yawMode.set("Legit");
+      antiAim.yawOffset.set(0.0);
+      rotation = antiAim.sample(10_012L, 0.0F, 0.0F);
+      check(Math.abs(rotation.bodyYaw()) <= 47.0F && Math.abs(rotation.headPitch()) <= 45.0F, "Legit stays in its soft bounds");
+
+      antiAim.yawMode.set("Static");
+      antiAim.pitchMode.set("Up");
+      check(antiAim.sample(10_013L, 30.0F, 10.0F).headPitch() == -89.0F, "Pitch Up");
+      antiAim.pitchMode.set("Down");
+      check(antiAim.sample(10_014L, 30.0F, 10.0F).headPitch() == 89.0F, "Pitch Down");
+      antiAim.pitchMode.set("Zero");
+      check(antiAim.sample(10_015L, 30.0F, 10.0F).headPitch() == 0.0F, "Pitch Zero");
+      antiAim.pitchMode.set("Custom");
+      antiAim.pitchValue.set(30.0);
+      check(antiAim.sample(10_016L, 30.0F, 10.0F).headPitch() == 30.0F, "Custom pitch");
+      antiAim.enabled.set(false);
+      check(!antiAim.sample(10_017L, 30.0F, 10.0F).apply(), "Disabling AntiAim restores vanilla render state");
    }
 
    private static void jumpPeak() {
@@ -273,8 +276,8 @@ public final class AuraClickEffectsTest {
       profileModeMigration();
       burst();
       cameraJitter();
-      fakeRatRotation();
+      antiAimRotation();
       jumpPeak();
-      System.out.println("Aura effects: click-mode migration, 1.8 bursts, camera jitter, FakeRat, BWHelper stub and 1.12 jump apex passed.");
+      System.out.println("Aura effects: click-mode migration, 1.8 bursts, camera jitter, AntiAim, BWHelper stub and 1.12 jump apex passed.");
    }
 }

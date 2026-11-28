@@ -57,7 +57,7 @@ public abstract class AvatarRendererFixElytraFlyingTwistMixin {
          }
          AttackAuraModule aura = SkycoreClient.modules().get(AttackAuraModule.class).orElse(null);
          boolean thirdPerson = instance.options != null && !instance.options.getCameraType().isFirstPerson();
-         if (aura != null) aura.applyFakeRatToRenderState(avatarRenderState, thirdPerson);
+         if (aura != null && avatar == instance.player) aura.applyAntiAimToRenderState(avatarRenderState, thirdPerson);
       }
    }
 }
