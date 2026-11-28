@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import net.skycore.client.config.AuraClickModeMigration;
 import net.skycore.client.config.Translations;
+import net.skycore.client.module.misc.BWHelperModule;
 import net.skycore.client.setting.NumberSetting;
 import net.skycore.client.setting.Setting;
 
@@ -82,6 +83,20 @@ public final class AuraClickEffectsTest {
       for (String mode : fakeRat.pitchMode.getModes()) {
          check(Translations.english(Translations.russian(mode)).equals(mode), "pitch translation: " + mode);
       }
+   }
+
+   private static void bwHelperStub() {
+      BWHelperModule module = BWHelperModule.INSTANCE;
+      List<String> expected = List.of("Room selection", "Stats", "Hub by bind", "Auto team color", "Auto resource selection");
+      check(!module.isEnabled(), "BWHelper stub starts disabled");
+      check(module.getSettings().stream().map(Setting::getName).toList().equals(expected), "BWHelper exposes all requested placeholder options");
+      for (Setting<?> setting : module.getSettings()) {
+         check(Boolean.FALSE.equals(setting.get()), "BWHelper option is off by default: " + setting.getName());
+         String russian = Translations.russian(setting.getName());
+         check(!russian.equals(setting.getName()) && Translations.english(russian).equals(setting.getName()),
+            "BWHelper translation: " + setting.getName());
+      }
+      check(Translations.russian(module.getDescription()).contains("заглушки"), "BWHelper description states that it is a stub");
    }
 
    private static void profileModeMigration() {
@@ -254,11 +269,12 @@ public final class AuraClickEffectsTest {
 
    public static void main(String[] args) {
       settings();
+      bwHelperStub();
       profileModeMigration();
       burst();
       cameraJitter();
       fakeRatRotation();
       jumpPeak();
-      System.out.println("Aura effects: click-mode migration, 1.8 bursts, camera jitter, FakeRat rendering values and 1.12 jump apex passed.");
+      System.out.println("Aura effects: click-mode migration, 1.8 bursts, camera jitter, FakeRat, BWHelper stub and 1.12 jump apex passed.");
    }
 }

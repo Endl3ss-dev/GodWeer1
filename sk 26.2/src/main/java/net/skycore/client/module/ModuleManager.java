@@ -32,6 +32,7 @@ import net.skycore.client.module.misc.AutoDuelModule;
 import net.skycore.client.module.misc.AutoJoinerModule;
 import net.skycore.client.module.misc.AutoMessageModule;
 import net.skycore.client.module.misc.AutoRespawnModule;
+import net.skycore.client.module.misc.BWHelperModule;
 import net.skycore.client.module.misc.ClickFriendModule;
 import net.skycore.client.module.misc.ClientSoundsModule;
 import net.skycore.client.module.misc.DeathCoordsModule;
@@ -242,6 +243,7 @@ public final class ModuleManager {
       this.trialRegister(TrailsModule.INSTANCE);
       this.trialRegister(ReallyWorldHelperModule.INSTANCE);
       this.trialRegister(FTHelperModule.INSTANCE);
+      this.trialRegister(BWHelperModule.INSTANCE);
       this.trialRegister(IRCModule.INSTANCE);
       this.trialRegister(DeathCoordsModule.INSTANCE);
       this.trialRegister(ElytraHelperModule.INSTANCE);
