@@ -53,7 +53,6 @@ import net.skycore.client.module.ClientModule;
 import net.skycore.client.module.ModuleCategory;
 import net.skycore.client.module.ModuleManager;
 import net.skycore.client.module.movement.AirStuckModule;
-import net.skycore.client.module.movement.AutoJumpModule;
 import net.skycore.client.setting.Setting;
 import net.skycore.client.setting.NumberSetting;
 import net.skycore.client.setting.ModeSetting;
@@ -104,7 +103,6 @@ public final class AttackAuraModule extends ClientModule {
    private final AuraSprint sprintReset = new AuraSprint();
    private final AuraCameraJitter jitter = new AuraCameraJitter();
    private final AuraAntiAim antiAim = new AuraAntiAim();
-   private final AuraJumpPeak jumpPeak = new AuraJumpPeak();
    private final BooleanSetting throughWalls;
    private int skycoreTick;
 
@@ -469,10 +467,6 @@ public final class AttackAuraModule extends ClientModule {
          if (!CrystalAuraModule.INSTANCE.isRotating()) {
             Minecraft instance = Minecraft.getInstance();
             LocalPlayer player = playerTickEndEvent.player();
-            if (player != null && instance.level != null) {
-               this.jumpPeak.observe(player.tickCount, player.getDeltaMovement().y, player.onGround(), player.fallDistance,
-                  this.isValidAttackCondition());
-            }
             if (player == null || instance.level == null) {
                this.resetState();
             } else if (this.disableOnDeath.get() && !player.isAlive()) {
@@ -781,7 +775,6 @@ public final class AttackAuraModule extends ClientModule {
       this.lastAttackTime = System.currentTimeMillis();
       this.skycoreNextAttackTick = this.skycoreTick + 1;
       this.hitImminent = false;
-      if (this.jumpPeak.isAtPeak()) this.jumpPeak.consumePeak();
       this.rotations.onAttack();
       return true;
    }
@@ -1067,10 +1060,6 @@ public final class AttackAuraModule extends ClientModule {
       if (this.target instanceof Projectile) {
          return attackStrengthScale != 0;
       }
-      if (this.shouldWaitForJumpPeak(player)) {
-         // The apex is the single 1.12 hit window; Only crits does not veto this explicitly requested hit.
-         return attackStrengthScale != 0 && this.jumpPeak.isAtPeak();
-      }
       int value2 = !instance.options.keyJump.isDown() && player.onGround() ? 0 : 1;
       if (CriticalHelper.isJumpBlockedByCeiling()) {
          return attackStrengthScale != 0;
@@ -1094,17 +1083,6 @@ public final class AttackAuraModule extends ClientModule {
                      || this.canPlayerCritical() && this.canCrit
                );
       }
-   }
-
-   private boolean shouldWaitForJumpPeak(LocalPlayer player) {
-      if (!this.clicks.mode.is("1.12") || !(this.target instanceof LivingEntity)) {
-         return false;
-      }
-      if (this.jumpPeak.isJumpArcActive()) {
-         return true;
-      }
-      return AutoJumpModule.INSTANCE.isEnabled() && player.onGround() && this.hasValidTargetForAutoJump()
-         && this.isValidAttackCondition() && !CriticalHelper.isJumpBlockedByCeiling();
    }
 
    private void bypassBlocks(LocalPlayer player, LivingEntity entity) {
@@ -1159,7 +1137,6 @@ public final class AttackAuraModule extends ClientModule {
       this.burst.reset();
       this.jitter.reset();
       this.antiAim.reset();
-      this.jumpPeak.reset();
    }
 
    /** Missing keys in an older profile must not inherit the previous profile's live effects or Rockstar modes. */

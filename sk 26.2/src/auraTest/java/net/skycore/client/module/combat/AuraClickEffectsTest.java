@@ -245,31 +245,6 @@ public final class AuraClickEffectsTest {
       check(!antiAim.sample(10_017L, 30.0F, 10.0F).apply(), "Disabling AntiAim restores vanilla render state");
    }
 
-   private static void jumpPeak() {
-      AuraJumpPeak peak = new AuraJumpPeak();
-      peak.observe(1, 0.42, false, 0.0F, true);
-      peak.observe(2, 0.33, false, 0.0F, true);
-      peak.observe(3, 0.24, false, 0.0F, true);
-      peak.observe(4, 0.15, false, 0.0F, true);
-      peak.observe(5, 0.06, false, 0.0F, true);
-      check(peak.isJumpArcActive() && !peak.isAtPeak(), "ascending jump is not attack-ready");
-      peak.observe(6, -0.03, false, 0.0F, true);
-      check(peak.isJumpArcActive() && peak.isAtPeak(), "first descending sample with no fall distance is the apex window");
-      peak.consumePeak();
-      check(!peak.isAtPeak() && peak.isJumpArcActive(), "the apex can be consumed only once");
-      peak.observe(6, -0.03, false, 0.0F, true);
-      check(!peak.isAtPeak(), "duplicate update in the same player tick cannot reopen the apex");
-      peak.observe(7, -0.12, false, 0.08F, true);
-      check(!peak.isAtPeak() && peak.isJumpArcActive(), "landing approach is outside the apex window");
-      peak.observe(8, 0.0, true, 0.0F, true);
-      check(!peak.isAtPeak() && !peak.isJumpArcActive(), "ground contact ends the jump arc");
-
-      AuraJumpPeak falling = new AuraJumpPeak();
-      falling.observe(1, -0.08, false, 0.0F, true);
-      falling.observe(2, -0.16, false, 0.08F, true);
-      check(!falling.isJumpArcActive() && !falling.isAtPeak(), "walking off a ledge is not a jump peak");
-   }
-
    public static void main(String[] args) {
       settings();
       bwHelperStub();
@@ -277,7 +252,6 @@ public final class AuraClickEffectsTest {
       burst();
       cameraJitter();
       antiAimRotation();
-      jumpPeak();
-      System.out.println("Aura effects: click-mode migration, 1.8 bursts, camera jitter, AntiAim, BWHelper stub and 1.12 jump apex passed.");
+      System.out.println("Aura effects: 1.12 cooldown mode, click-mode migration, 1.8 bursts, camera jitter, AntiAim and BWHelper stub passed.");
    }
 }
