@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
 import net.skycore.client.mixin.MultiPlayerGameModeEnsureHasSentCarriedItemAccessor;
+import net.skycore.client.module.misc.ItemSaverModule;
 
 public final class UseItemHelper {
    public static void useItem(InteractionHand interactionHand) {
@@ -248,9 +249,13 @@ public final class UseItemHelper {
       Minecraft instance = Minecraft.getInstance();
       LocalPlayer player = instance.player;
       if (player != null && instance.gameMode != null) {
-         RunWithBypassHelper.runWithBypass(() -> {
-            instance.gameMode.handleContainerInput(player.containerMenu.containerId, value, value2, containerInput, player);
-         });
+         // Item Saver: while a shop menu is saved on the server the local containerMenu is the
+         // player's inventory menu, not the shop, so an inventory-slot click would go to the wrong
+         // menu (silently dropped) or hit the saved shop at unrelated slot ids. Skip it.
+         if (ItemSaverModule.INSTANCE.isScreenSaved()) {
+            return;
+         }
+         instance.gameMode.handleContainerInput(player.containerMenu.containerId, value, value2, containerInput, player);
       }
    }
 

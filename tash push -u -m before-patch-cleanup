@@ -1,0 +1,303 @@
+[1mdiff --git a/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java b/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java[m
+[1mindex 53a74894d..229b65da5 100644[m
+[1m--- a/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java[m	
+[1m+++ b/sk 26.2/src/main/java/net/skycore/client/module/combat/AttackAuraModule.java[m	
+[36m@@ -3,6 +3,7 @@[m [mpackage net.skycore.client.module.combat;[m
+ import java.util.Comparator;[m
+ import net.minecraft.client.Minecraft;[m
+ import net.minecraft.client.player.LocalPlayer;[m
+[32m+[m[32mimport net.minecraft.client.renderer.entity.state.AvatarRenderState;[m
+ import net.minecraft.core.BlockPos;[m
+ import net.minecraft.core.Direction;[m
+ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;[m
+[36m@@ -101,6 +102,7 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+    private final AuraBurst burst = new AuraBurst();[m
+    private final AuraSprint sprintReset = new AuraSprint();[m
+    private final AuraCameraJitter jitter = new AuraCameraJitter();[m
+[32m+[m[32m   private final AuraAntiAim antiAim = new AuraAntiAim();[m
+    private final BooleanSetting throughWalls;[m
+    private int skycoreTick;[m
+ [m
+[36m@@ -166,7 +168,7 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+    }[m
+ [m
+    public AttackAuraModule() {[m
+[31m-      super("Aura", "Attacks nearby targets with silent aim, 1.8 bursts and sprint resets", ModuleCategory.COMBAT);[m
+[32m+[m[32m      super("Aura", "Attacks nearby targets with silent aim, retained 1.8 bursts, and sprint resets", ModuleCategory.COMBAT);[m
+       this.rotationBehavior = this.add(new ModeSetting("Rotation behavior", "Smooth", "Smooth", "Snaps"));[m
+       this.addSettings(this.clicks.settings);[m
+       this.addSettings(this.burst.settings);[m
+[36m@@ -194,6 +196,7 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+       this.hitThroughDoors = this.add(new BooleanSetting("Hit through doors", false));[m
+       this.clientLook = this.add(new BooleanSetting("Client Look", false));[m
+       this.addSettings(this.jitter.settings);[m
+[32m+[m[32m      this.addSettings(this.antiAim.settings);[m
+       this.rotations = new AuraRotation();[m
+       this.canCrit = true;[m
+       this.lastRotateTick = -1;[m
+[36m@@ -235,6 +238,14 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+       return this.isEnabled() && this.target instanceof LivingEntity living ? living : null;[m
+    }[m
+ [m
+[32m+[m[32m   public boolean hasValidTargetForAutoJump() {[m
+[32m+[m[32m      Minecraft mc = Minecraft.getInstance();[m
+[32m+[m[32m      LocalPlayer player = mc.player;[m
+[32m+[m[32m      LivingEntity living = this.currentTarget();[m
+[32m+[m[32m      return player != null && mc.level != null && !mc.isPaused() && player.isAlive()[m
+[32m+[m[32m         && living != null && this.isValidTarget(living);[m
+[32m+[m[32m   }[m
+[32m+[m
+    private boolean shouldBlockAttack(LocalPlayer player) {[m
+       if (ElytraTargetModule.INSTANCE.isEnabled() && player.isFallFlying()) {[m
+          if (player.isUsingItem()) {[m
+[36m@@ -309,15 +320,7 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+       return this.inputUnavailable(player, mc) || !RotationManager.canClaim(elytra ? 10 : ROCKSTAR_PRIORITY);[m
+    }[m
+ [m
+[31m-   private boolean pauseForClickGap(long now) {[m
+[31m-      if (!this.clicks.isTemporarilyPaused(now)) return false;[m
+[31m-      this.hitImminent = false;[m
+[31m-      this.releaseRotationControl();[m
+[31m-      return true;[m
+[31m-   }[m
+[31m-[m
+    private void updateRotation(boolean ready, AimPhase phase, long now) {[m
+[31m-      if (this.pauseForClickGap(now)) return;[m
+       Minecraft mc = Minecraft.getInstance();[m
+       LocalPlayer player = mc.player;[m
+       if (player == null || mc.level == null || this.target == null) {[m
+[36m@@ -461,7 +464,6 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+    private void updateBeforePhysics(PlayerTickEndEvent playerTickEndEvent) {[m
+       this.skycoreTick++;[m
+       if (this.isEnabled()) {[m
+[31m-         if (this.pauseForClickGap(System.nanoTime())) return;[m
+          if (!CrystalAuraModule.INSTANCE.isRotating()) {[m
+             Minecraft instance = Minecraft.getInstance();[m
+             LocalPlayer player = playerTickEndEvent.player();[m
+[36m@@ -734,8 +736,7 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+    private boolean updateAttack() {[m
+       Minecraft instance = Minecraft.getInstance();[m
+       LocalPlayer player = instance.player;[m
+[31m-      if (this.pauseForClickGap(System.nanoTime())[m
+[31m-         || !this.isEnabled()[m
+[32m+[m[32m      if (!this.isEnabled()[m
+          || player == null[m
+          || instance.level == null[m
+          || instance.gameMode == null[m
+[36m@@ -755,36 +756,26 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+          instance.gameMode.releaseUsingItem(player);[m
+       }[m
+ [m
+[31m-      boolean cps = this.usesCpsClicks();[m
+       boolean burst = this.usesBurstClicks();[m
+       // An axe swap per swing makes no sense inside a burst, so the shield breaker stays single-hit only.[m
+[31m-      boolean axeHit = !burst && this.breakShield.get() && this.target instanceof Player player2[m
+[31m-         && player2.isBlocking() && this.breakShieldPlayer(player, player2);[m
+[31m-      // A shield-breaking axe swing spends the CPS click; legacy mode keeps its follow-up hit.[m
+[31m-      if (!axeHit || !cps) {[m
+[31m-         int swings = burst ? this.burst.attacks() : 1;[m
+[31m-         for (int i = 0; i < swings; i++) {[m
+[31m-            // Vanilla clears the sprint flag on a knockback hit, so the reset has to precede every swing.[m
+[31m-            this.sprintReset.beforeAttack(player);[m
+[31m-            instance.gameMode.attack(player, this.target);[m
+[31m-            player.swing(InteractionHand.MAIN_HAND);[m
+[31m-            this.attackCounter++;[m
+[31m-         }[m
+[32m+[m[32m      if (!burst && this.breakShield.get() && this.target instanceof Player player2 && player2.isBlocking()) {[m
+[32m+[m[32m         this.breakShieldPlayer(player, player2);[m
+       }[m
+[31m-      long now = System.nanoTime();[m
+[31m-      if (burst) {[m
+[31m-         this.burst.recordBurst(now, this.skycoreTick);[m
+[31m-      } else if (cps) {[m
+[31m-         this.clicks.recordClick(now);[m
+[31m-      } else {[m
+[31m-         this.clicks.reset();[m
+[32m+[m[32m      int swings = burst ? this.burst.attacks() : 1;[m
+[32m+[m[32m      for (int i = 0; i < swings; i++) {[m
+[32m+[m[32m         // Vanilla clears the sprint flag on a knockback hit, so the reset has to precede every swing.[m
+[32m+[m[32m         this.sprintReset.beforeAttack(player);[m
+[32m+[m[32m         instance.gameMode.attack(player, this.target);[m
+[32m+[m[32m         player.swing(InteractionHand.MAIN_HAND);[m
+[32m+[m[32m         this.attackCounter++;[m
+       }[m
+[32m+[m[32m      long now = System.nanoTime();[m
+[32m+[m[32m      if (burst) this.burst.recordBurst(now, this.skycoreTick);[m
+       this.jitter.recordHit(now);[m
+       this.lastAttackTime = System.currentTimeMillis();[m
+       this.skycoreNextAttackTick = this.skycoreTick + 1;[m
+       this.hitImminent = false;[m
+       this.rotations.onAttack();[m
+[31m-      if (cps) this.pauseForClickGap(now);[m
+       return true;[m
+    }[m
+ [m
+[36m@@ -846,7 +837,6 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+          Minecraft instance = Minecraft.getInstance();[m
+          LocalPlayer player = instance.player;[m
+          if (player != null && instance.level != null) {[m
+[31m-            if (this.pauseForClickGap(System.nanoTime())) return;[m
+             if (this.movementCorrection.is("V2")) {[m
+                if (this.ownsActiveAim(player) && !this.inputUnavailable(player, instance) && this.isValidTarget(this.target)) {[m
+                   // RotationController already applies the task yaw to LocalPlayer for travel and jump physics.[m
+[36m@@ -898,7 +888,6 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+    public void onGameUpdate() {[m
+       if (this.isEnabled() && Minecraft.getInstance().player != null && this.target != null) {[m
+          long now = System.nanoTime();[m
+[31m-         if (this.pauseForClickGap(now)) return;[m
+          this.updateRotation(this.usesClickClock() ? this.canAttack() : this.hitImminent, AimPhase.ATTACK_SLOT, now);[m
+          this.updateAttack();[m
+       } else {[m
+[36m@@ -984,17 +973,13 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+       return this.bypassWalls.get();[m
+    }[m
+ [m
+[31m-   public boolean usesCpsClicks() {[m
+[31m-      return this.clicks.usesCps();[m
+[31m-   }[m
+[31m-[m
+    public boolean usesBurstClicks() {[m
+       return this.clicks.usesBurst();[m
+    }[m
+ [m
+[31m-   /** CPS clicks and 1.8 NoDelay bursts both ignore the vanilla attack cooldown and crit gating. */[m
+[32m+[m[32m   /** The retained 1.8 burst mode ignores vanilla cooldown and critical gating. */[m
+    public boolean usesClickClock() {[m
+[31m-      return this.usesCpsClicks() || this.usesBurstClicks();[m
+[32m+[m[32m      return this.usesBurstClicks();[m
+    }[m
+ [m
+    /** Sampled only by the local render camera, never by ray checks or the rotation controller. */[m
+[36m@@ -1011,6 +996,22 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+       return this.jitter.sample(System.nanoTime(), aiming);[m
+    }[m
+ [m
+[32m+[m[32m   /** Applies AntiAim only to the local third-person render state, never to the player or outgoing packets. */[m
+[32m+[m[32m   public void applyAntiAimToRenderState(AvatarRenderState state, boolean thirdPerson) {[m
+[32m+[m[32m      Minecraft mc = Minecraft.getInstance();[m
+[32m+[m[32m      if (state == null || !thirdPerson || !this.isEnabled() || mc.player == null || mc.level == null || mc.isPaused() || !mc.player.isAlive()) {[m
+[32m+[m[32m         this.antiAim.reset();[m
+[32m+[m[32m         return;[m
+[32m+[m[32m      }[m
+[32m+[m[32m      AuraAntiAim.RenderRotation rotation = this.antiAim.sample(System.currentTimeMillis(), mc.player.getYRot(), mc.player.getXRot(),[m
+[32m+[m[32m         state.bodyRot, state.yRot, state.xRot);[m
+[32m+[m[32m      if (rotation.apply()) {[m
+[32m+[m[32m         state.bodyRot = rotation.bodyYaw();[m
+[32m+[m[32m         state.yRot = rotation.headYaw();[m
+[32m+[m[32m         state.xRot = rotation.headPitch();[m
+[32m+[m[32m      }[m
+[32m+[m[32m   }[m
+[32m+[m
+    public boolean isHitImminent() {[m
+       return this.isEnabled() && this.hitImminent;[m
+    }[m
+[36m@@ -1041,48 +1042,46 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+    public boolean canAttack() {[m
+       Minecraft instance = Minecraft.getInstance();[m
+       LocalPlayer player = instance.player;[m
+[31m-      if (player == null || this.pauseForClickGap(System.nanoTime())) {[m
+[32m+[m[32m      if (player == null) {[m
+          return false;[m
+[31m-      } else if (this.usesCpsClicks()) {[m
+[31m-         // 1.8 changes the attack clock, not the acquisition range or eligibility of a target.[m
+[31m-         return this.clicks.ready(System.nanoTime()) && this.isWithinAttackRange(this.target) && !instance.isPaused()[m
+[31m-            && !this.isManualBlockPlacement(player, instance) && !CrystalAuraModule.INSTANCE.isRotating() && !TargetPearlModule.isRotationActive();[m
+[31m-      } else if (this.usesBurstClicks()) {[m
+[31m-         // 1.8 NoDelay: one burst per tick, spaced by Anti Kick; the cooldown and crit rules are skipped.[m
+[32m+[m[32m      }[m
+[32m+[m[32m      if (this.usesBurstClicks()) {[m
+[32m+[m[32m         // The renamed 1.8 mode retains the old one-burst-per-tick and Anti Kick clock.[m
+          return this.burst.ready(System.nanoTime(), this.skycoreTick) && this.isWithinAttackRange(this.target) && !instance.isPaused()[m
+             && !this.isManualBlockPlacement(player, instance) && !CrystalAuraModule.INSTANCE.isRotating() && !TargetPearlModule.isRotationActive();[m
+[31m-      } else if (ElytraTargetModule.INSTANCE.isEnabled() && player.isFallFlying() && this.target != null) {[m
+[32m+[m[32m      }[m
+[32m+[m[32m      if (ElytraTargetModule.INSTANCE.isEnabled() && player.isFallFlying() && this.target != null) {[m
+          return this.isWithinAttackRange(this.target) && player.getAttackStrengthScale(1.5F) > 0.92F && this.skycoreTick >= this.skycoreNextAttackTick;[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      float value = this.tpsSync.get() ? 1.0F : 1.5F;[m
+[32m+[m[32m      int attackStrengthScale = this.millisSinceAttack() >= ATTACK_DELAY_MS && player.getAttackStrengthScale(value) > this.getAICooldown() ? 1 : 0;[m
+[32m+[m[32m      // Deflecting a projectile cannot crit; the normal cooldown, reach and ray checks still apply.[m
+[32m+[m[32m      if (this.target instanceof Projectile) {[m
+[32m+[m[32m         return attackStrengthScale != 0;[m
+[32m+[m[32m      }[m
+[32m+[m[32m      int value2 = !instance.options.keyJump.isDown() && player.onGround() ? 0 : 1;[m
+[32m+[m[32m      if (CriticalHelper.isJumpBlockedByCeiling()) {[m
+[32m+[m[32m         return attackStrengthScale != 0;[m
+[32m+[m[32m      } else if (AirStuckModule.INSTANCE.isFrozen()) {[m
+[32m+[m[32m         return attackStrengthScale != 0;[m
+       } else {[m
+[31m-         float value = this.tpsSync.get() ? 1.0F : 1.5F;[m
+[31m-         int attackStrengthScale = this.millisSinceAttack() >= ATTACK_DELAY_MS && player.getAttackStrengthScale(value) > this.getAICooldown() ? 1 : 0;[m
+[31m-         // Deflecting a projectile cannot crit; the normal cooldown, reach and ray checks still apply.[m
+[31m-         if (this.target instanceof Projectile) {[m
+[31m-            return attackStrengthScale != 0;[m
+[31m-         }[m
+[31m-         int value2 = !instance.options.keyJump.isDown() && player.onGround() ? 0 : 1;[m
+[31m-         if (CriticalHelper.isJumpBlockedByCeiling()) {[m
+[31m-            return (attackStrengthScale != 0);[m
+[31m-         } else if (AirStuckModule.INSTANCE.isFrozen()) {[m
+[31m-            return (attackStrengthScale != 0);[m
+[31m-         } else {[m
+[31m-            return this.packetCriticalsEnabled()[m
+[31m-               ? attackStrengthScale != 0[m
+[31m-                  && ([m
+[31m-                     !this.onlyCriticals.get()[m
+[31m-                        || !this.isValidAttackCondition()[m
+[31m-                        || this.smartCriticals.get() && value2 == 0[m
+[31m-                        || this.canPlayerCritical()[m
+[31m-                        || CriticalsModule.INSTANCE.allowsAuraCritical(player)[m
+[31m-                  )[m
+[31m-               : attackStrengthScale != 0[m
+[31m-                  && ([m
+[31m-                     !this.onlyCriticals.get()[m
+[31m-                        || !this.isValidAttackCondition()[m
+[31m-                        || this.smartCriticals.get() && value2 == 0[m
+[31m-                        || this.canPlayerCritical() && this.canCrit[m
+[31m-                  );[m
+[31m-         }[m
+[32m+[m[32m         return this.packetCriticalsEnabled()[m
+[32m+[m[32m            ? attackStrengthScale != 0[m
+[32m+[m[32m               && ([m
+[32m+[m[32m                  !this.onlyCriticals.get()[m
+[32m+[m[32m                     || !this.isValidAttackCondition()[m
+[32m+[m[32m                     || this.smartCriticals.get() && value2 == 0[m
+[32m+[m[32m                     || this.canPlayerCritical()[m
+[32m+[m[32m                     || CriticalsModule.INSTANCE.allowsAuraCritical(player)[m
+[32m+[m[32m               )[m
+[32m+[m[32m            : attackStrengthScale != 0[m
+[32m+[m[32m               && ([m
+[32m+[m[32m                  !this.onlyCriticals.get()[m
+[32m+[m[32m                     || !this.isValidAttackCondition()[m
+[32m+[m[32m                     || this.smartCriticals.get() && value2 == 0[m
+[32m+[m[32m                     || this.canPlayerCritical() && this.canCrit[m
+[32m+[m[32m               );[m
+       }[m
+    }[m
+ [m
+[36m@@ -1135,9 +1134,9 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+    }[m
+ [m
+    private void resetClickEffects() {[m
+[31m-      this.clicks.reset();[m
+       this.burst.reset();[m
+       this.jitter.reset();[m
+[32m+[m[32m      this.antiAim.reset();[m
+    }[m
+ [m
+    /** Missing keys in an older profile must not inherit the previous profile's live effects or Rockstar modes. */[m
+[36m@@ -1150,6 +1149,7 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+       for (Setting<?> option : this.burst.settings) option.reset();[m
+       for (Setting<?> option : this.sprintReset.settings) option.reset();[m
+       for (Setting<?> option : this.jitter.settings) option.reset();[m
+[32m+[m[32m      for (Setting<?> option : this.antiAim.settings) option.reset();[m
+    }[m
+ [m
+    private void resetState() {[m
+[36m@@ -1160,4 +1160,4 @@[m [mpublic final class AttackAuraModule extends ClientModule {[m
+       this.lastRotateTick = -1;[m
+       this.releaseRotationControl();[m
+    }[m
+[31m-}[m
+[32m+[m[32m}[m
+\ No newline at end of file[m

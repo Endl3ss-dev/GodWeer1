@@ -56,6 +56,7 @@ import net.skycore.client.event.PlayerTickEndEvent;
 import net.skycore.client.event.Subscription;
 import net.skycore.client.module.ClientModule;
 import net.skycore.client.module.ModuleCategory;
+import net.skycore.client.module.misc.ItemSaverModule;
 import net.skycore.client.setting.BooleanSetting;
 import net.skycore.client.setting.ModeSetting;
 import net.skycore.client.setting.NumberSetting;
@@ -568,6 +569,13 @@ public final class ScaffoldModule extends ClientModule {
                yield -1;
             }
             int selected = player.getInventory().getSelectedSlot();
+            if (ItemSaverModule.INSTANCE.isScreenSaved()) {
+               // Item Saver holds a server container: a creative-style SWAP would target the saved
+               // shop menu, and its trailing close packet is dropped by the saver. Use the hotbar.
+               this.selectSlotSilently(minecraft, hotbarSlot);
+               yield selected;
+            }
+
             this.swapContainerSlot(minecraft, inventorySlot, selected);
             this.tellySwapSlot = inventorySlot;
             yield selected;
@@ -1172,6 +1180,12 @@ public final class ScaffoldModule extends ClientModule {
    private boolean placeWithInventorySwitch(Minecraft minecraft, PlacementTarget target) {
       int inventorySlot = this.findInventoryBlockSlot(minecraft.player);
       if (inventorySlot < 0) {
+         return this.placeWithNormalSwitch(minecraft, target);
+      }
+
+      // Item Saver holds a server container on the inventory menu: a SWAP on it would reach the
+      // saved shop menu, so fall back to the hotbar switch instead.
+      if (ItemSaverModule.INSTANCE.isScreenSaved()) {
          return this.placeWithNormalSwitch(minecraft, target);
       }
 

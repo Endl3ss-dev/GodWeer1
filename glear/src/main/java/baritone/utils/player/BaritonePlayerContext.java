@@ -1,0 +1,66 @@
+package baritone.utils.player;
+
+import baritone.api.cache.IWorldData;
+import baritone.api.utils.BetterBlockPos;
+import baritone.api.utils.IPlayerContext;
+import baritone.api.utils.IPlayerController;
+import baritone.api.utils.RayTraceUtils;
+import baritone.api.utils.Rotation;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+
+public final class BaritonePlayerContext implements IPlayerContext {
+   private final baritone.Baritone baritone;
+   private final Minecraft mc;
+   private final IPlayerController playerController;
+
+   @Override
+   public Rotation playerRotations() {
+      return this.baritone.getLookBehavior().getEffectiveRotation().orElseGet(() -> IPlayerContext.super.playerRotations());
+   }
+
+   public BaritonePlayerContext(baritone.Baritone var1, Minecraft var2) {
+      this.baritone = var1;
+      this.mc = var2;
+      this.playerController = new BaritonePlayerController(var2);
+   }
+
+   @Override
+   public IPlayerController playerController() {
+      return this.playerController;
+   }
+
+   @Override
+   public Level world() {
+      return this.mc.level;
+   }
+
+   @Override
+   public HitResult objectMouseOver() {
+      return RayTraceUtils.rayTraceTowards(this.player(), this.playerRotations(), this.playerController().getBlockReachDistance());
+   }
+
+   @Override
+   public IWorldData worldData() {
+      return this.baritone.getWorldProvider().getCurrentWorld();
+   }
+
+   @Override
+   public LocalPlayer player() {
+      return this.mc.player;
+   }
+
+   @Override
+   public BetterBlockPos viewerPos() {
+      Entity var1 = this.mc.getCameraEntity();
+      return var1 == null ? this.playerFeet() : BetterBlockPos.from(var1.blockPosition());
+   }
+
+   @Override
+   public Minecraft minecraft() {
+      return this.mc;
+   }
+}

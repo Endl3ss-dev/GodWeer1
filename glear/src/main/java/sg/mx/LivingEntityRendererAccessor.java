@@ -1,0 +1,27 @@
+package sg.mx;
+
+import sg.ec.combat.*;
+import sg.ec.movement.*;
+import sg.ec.render.*;
+import sg.ec.misc.*;
+import sg.ec.autobuy.*;
+
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Invoker;
+
+@Mixin({LivingEntityRenderer.class})
+public interface LivingEntityRendererAccessor {
+   @Invoker("addLayer")
+   boolean invokeAddFeature(RenderLayer<?, ?> var1);
+
+   @Invoker("setupRotations")
+   void invokeSetupTransforms(LivingEntityRenderState var1, PoseStack var2, float var3, float var4);
+
+   @Invoker("scale")
+   void invokeScale(LivingEntityRenderState var1, PoseStack var2);
+}

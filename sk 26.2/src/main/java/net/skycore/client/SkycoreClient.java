@@ -21,6 +21,7 @@ import net.skycore.client.module.KeyBinds;
 import net.skycore.client.module.ModuleManager;
 import net.skycore.client.module.combat.CrystalAuraModule;
 import net.skycore.client.module.combat.ElytraTargetModule;
+import net.skycore.client.module.misc.ItemSaverModule;
 import net.skycore.client.module.render.Box3DModule;
 import net.skycore.client.module.render.ClickGUIModule;
 import net.skycore.client.module.render.CometsModule;
@@ -145,6 +146,11 @@ public final class SkycoreClient implements ClientModInitializer {
          long windowHandle = minecraft.getWindow().handle();
 
          for (ClientModule clientModule : MODULES.getModules()) {
+            // ItemSaver сам обрабатывает бин в KeyEvent/MouseButtonEvent,
+            // пока есть сохранения. Бин-луп не должен его выключать.
+            if (clientModule instanceof ItemSaverModule && ItemSaverModule.shouldBlockBindLoop()) {
+               continue;
+            }
             int keyBind = clientModule.getKeyBind();
             if (keyBind >= 0 && !KeyBinds.isPrimaryMouseButton(keyBind)) {
                BINDS.update(clientModule, KeyBinds.isPressed(windowHandle, keyBind));

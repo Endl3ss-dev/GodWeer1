@@ -1,0 +1,2090 @@
+{
+  "project": "Dimasik Client",
+  "minecraft_version": "26.2",
+  "fabric_loader_version": "0.19.5",
+  "total_modules": 223,
+  "category_distribution": {
+    "AUTOBUY": 1,
+    "COMBAT": 36,
+    "MISC": 78,
+    "MOVEMENT": 33,
+    "RENDER": 75
+  },
+  "categories": {
+    "MISC": [
+      "ACDetectorModule",
+      "AhHelperModule",
+      "AimingItemsModule",
+      "AntiServerSwapModule",
+      "AppleFarmerModule",
+      "AutoAcceptModule",
+      "AutoBotFarmModule",
+      "AutoBuildModule",
+      "AutoCommandsModule",
+      "AutoContractModule",
+      "AutoDuelModule",
+      "AutoExtinguishModule",
+      "AutoFarmModule",
+      "AutoFishModule",
+      "AutoFixModule",
+      "AutoInventoryModule",
+      "AutoJoinerModule",
+      "AutoLeaveModule",
+      "AutoMessageModule",
+      "AutoPotionSwapModule",
+      "AutoRespawnModule",
+      "AutoToolModule",
+      "AutoVaultModule",
+      "AutoWardenModule",
+      "BaritoneModule",
+      "BetterF3Module",
+      "BlockGhosterModule",
+      "BotsModule",
+      "BrowserMusicPlayerModule",
+      "ChestStealerModule",
+      "ClickFriendModule",
+      "ClickPearlModule",
+      "ClientSoundsModule",
+      "CommandFixerModule",
+      "CreamyKeysModule",
+      "DiscordRPCModule",
+      "EcExploitModule",
+      "ElytraSwapModule",
+      "FakeRekModule",
+      "FastBreakModule",
+      "FreeCamModule",
+      "FreeLookModule",
+      "FuntimeHelperModule",
+      "GroundLootModule",
+      "GuiFixRWModule",
+      "HeadSwapModule",
+      "HolyWorldHelperModule",
+      "HomeScannerModule",
+      "HpHelperModule",
+      "InventorySortModule",
+      "InvExploitModule",
+      "IRCModule",
+      "ItemFinderModule",
+      "ItemHelperModule",
+      "ItemScrollerModule",
+      "KeyFinderModule",
+      "KillMessageModule",
+      "KitHelperModule",
+      "LeaveTrackerModule",
+      "LockSlotModule",
+      "NameProtectModule",
+      "NoInteractModule",
+      "NukerModule",
+      "OpenWallsModule",
+      "OptimizationModule",
+      "PacketDebugModule",
+      "PartyModule",
+      "PlayerEmotesModule",
+      "PotionSwapModule",
+      "PulseEmuModule",
+      "PvpSafeModule",
+      "RwHelperModule",
+      "ScoreboardHPModule",
+      "StaffSearcherModule",
+      "TapeMouseModule",
+      "TestModule",
+      "TotemSoundModule",
+      "UseTrackerModule"
+    ],
+    "COMBAT": [
+      "AiAimbotModule",
+      "AimAssistModule",
+      "AimbotModule",
+      "AiTesterModule",
+      "AnchorAuraModule",
+      "AntiBotModule",
+      "AntiCrystalModule",
+      "AntiThorsModule",
+      "ArrowSwapModule",
+      "AttackAuraModule",
+      "AutoDodgeModule",
+      "AutoExplosionModule",
+      "AutoPotionModule",
+      "AutoShiftModule",
+      "AutoSwapModule",
+      "AutoThrowModule",
+      "AutoTotemModule",
+      "AutoTrapModule",
+      "AutoWebTrapModule",
+      "BacktrackModule",
+      "BlockerModule",
+      "CriticalsModule",
+      "CrystalAuraModule",
+      "CrystalOptimizerModule",
+      "ElytraTargetModule",
+      "FastBowModule",
+      "HitBoxModule",
+      "NoEntityTraceModule",
+      "NoFriendDamageModule",
+      "PvPHelperModule",
+      "RedBallExploitModule",
+      "SpearExploitModule",
+      "TargetPearlModule",
+      "TestAutoPotionModule",
+      "TriggerBotModule",
+      "VelocityModule"
+    ],
+    "MOVEMENT": [
+      "AirJumpModule",
+      "AirStuckModule",
+      "AutoSprintModule",
+      "ElytraBoosterModule",
+      "ElytraFlyModule",
+      "ElytraMotionModule",
+      "FakeLagModule",
+      "FlightModule",
+      "GodModeModule",
+      "GrimGlideModule",
+      "GuiMoveModule",
+      "JesusModule",
+      "NoClipModule",
+      "NoDelayModule",
+      "NoFallModule",
+      "NoPushModule",
+      "NoSlowModule",
+      "NoWebControllerModule",
+      "NoWebModule",
+      "PearlBoostModule",
+      "PearlHelperModule",
+      "PearlModule",
+      "SpearBoostModule",
+      "SpearFlightModule",
+      "SpeedModule",
+      "SpiderModule",
+      "StrafeModule",
+      "TargetStrafeModule",
+      "TimerModule",
+      "TpBackModule",
+      "TPLootModule",
+      "WaterSpeedModule",
+      "WindHopModule"
+    ],
+    "RENDER": [
+      "AmbienceModule",
+      "AntiAimModule",
+      "ArmorDurabilityModule",
+      "ArrowsModule",
+      "AspectRatioModule",
+      "AtmosphereModule",
+      "BeautifulModule",
+      "BetterMinecraftModule",
+      "BlockESPModule",
+      "BlockOverlayModule",
+      "BowChargeModule",
+      "CarModule",
+      "ChamsModule",
+      "ChinaHatModule",
+      "ClickGuiModule",
+      "CosmeticModule",
+      "CrosshairModule",
+      "CubeFieldModule",
+      "CubesModule",
+      "CursorModule",
+      "CustomCrystalModule",
+      "CustomFontModule",
+      "DeathAnimationModule",
+      "DeathManagerModule",
+      "EntityESPModule",
+      "ESPModule",
+      "FakePlayerModule",
+      "FireFlyModule",
+      "FireworkESPModule",
+      "FogAtmosphereModule",
+      "FogBloomModule",
+      "FullBrightModule",
+      "GhostHitModule",
+      "HandsModule",
+      "HeatVeilModule",
+      "HitEffectModule",
+      "HitMarkersModule",
+      "HitWaveModule",
+      "HoleESPModule",
+      "HudModule",
+      "ImpactNovaModule",
+      "InvokerModule",
+      "ItemPhysicsModule",
+      "JumpCircleModule",
+      "KillCardsModule",
+      "KillEffectsModule",
+      "KillSprayModule",
+      "LineGlyphsModule",
+      "MotionBlurModule",
+      "MusicPlayerHudModule",
+      "NBTTooltipsModule",
+      "ParticlesModule",
+      "PictureModule",
+      "PlayerAlertModule",
+      "PredictionModule",
+      "RainModule",
+      "RegionHelperModule",
+      "RemovalsModule",
+      "RGESPModule",
+      "SaturationModule",
+      "SeeInvisibleModule",
+      "ShaderMistModule",
+      "ShulkerViewModule",
+      "SkeletonESPModule",
+      "SpearMaskirovkaModule",
+      "SwingAnimationsModule",
+      "TNTEffectModule",
+      "TNTTimerModule",
+      "TracersModule",
+      "TrailsModule",
+      "TrapIndicatorModule",
+      "ViewModelModule",
+      "VoidButterfliesModule",
+      "WardenESPModule",
+      "WorldParticlesModule"
+    ],
+    "AUTOBUY": [
+      "FunTimeModule"
+    ]
+  },
+  "modules": [
+    {
+      "class": "FunTimeModule",
+      "name": "FunTime",
+      "description": "AutoBuy",
+      "category": "AUTOBUY",
+      "package": "sg.ec.autobuy",
+      "qualified_name": "sg.ec.autobuy.FunTimeModule"
+    },
+    {
+      "class": "AiAimbotModule",
+      "name": "AiAimbot",
+      "description": "Функция для разработчиков",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AiAimbotModule"
+    },
+    {
+      "class": "AiTesterModule",
+      "name": "AiTester",
+      "description": "Функция для разработчиков",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AiTesterModule"
+    },
+    {
+      "class": "AimAssistModule",
+      "name": "AimAssist",
+      "description": "Агрессивно наводит прицел на ближайшего игрока в зоне захвата",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AimAssistModule"
+    },
+    {
+      "class": "AimbotModule",
+      "name": "Aimbot",
+      "description": "Автоматически наводится на энтити при спуске стрелы",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AimbotModule"
+    },
+    {
+      "class": "AnchorAuraModule",
+      "name": "AnchorAura",
+      "description": "Взрывает якорь возрождения рядом с целью",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AnchorAuraModule"
+    },
+    {
+      "class": "AntiBotModule",
+      "name": "AntiBot",
+      "description": "Игнорирует ботов от античита",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AntiBotModule"
+    },
+    {
+      "class": "AntiCrystalModule",
+      "name": "AntiCrystal",
+      "description": "Закрывает опасный обсидиан от установки кристаллов",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AntiCrystalModule"
+    },
+    {
+      "class": "AntiThorsModule",
+      "name": "AntiThors",
+      "description": "Убирает отбрасывание от шипов при полёте на элитрах",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AntiThorsModule"
+    },
+    {
+      "class": "ArrowSwapModule",
+      "name": "ArrowSwap",
+      "description": "Колесо для свапа стрел в инвентаре",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.ArrowSwapModule"
+    },
+    {
+      "class": "AttackAuraModule",
+      "name": "AttackAura",
+      "description": "Автоматически наводится и атакует выбранную цель",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AttackAuraModule"
+    },
+    {
+      "class": "AutoPotionModule",
+      "name": "Auto Potion",
+      "description": "Автоматически использует зелья, бросая их под себя",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoPotionModule"
+    },
+    {
+      "class": "AutoThrowModule",
+      "name": "Auto Throw",
+      "description": "Автоматически бросает взрывное зелье исцеления",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoThrowModule"
+    },
+    {
+      "class": "AutoDodgeModule",
+      "name": "AutoDodge",
+      "description": "Корректирует движение при угрозе попадания снаряда",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoDodgeModule"
+    },
+    {
+      "class": "AutoExplosionModule",
+      "name": "AutoExplosion",
+      "description": "Автоматически устанавливает и взрывает кристал",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoExplosionModule"
+    },
+    {
+      "class": "AutoShiftModule",
+      "name": "AutoShift",
+      "description": "Автоматически приседает при ударе",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoShiftModule"
+    },
+    {
+      "class": "AutoSwapModule",
+      "name": "AutoSwap",
+      "description": "Автоматически перемещает предметы между главной и второй руками",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoSwapModule"
+    },
+    {
+      "class": "AutoTotemModule",
+      "name": "AutoTotem",
+      "description": "Автоматически берет тотем при различных факторах",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoTotemModule"
+    },
+    {
+      "class": "AutoTrapModule",
+      "name": "AutoTrap",
+      "description": "Закрывает противника обсидианом и передаёт цель AutoWebTrap и CrystalAura",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoTrapModule"
+    },
+    {
+      "class": "AutoWebTrapModule",
+      "name": "AutoWebTrap",
+      "description": "Ловит цель в паутину и передаёт её CrystalAura",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.AutoWebTrapModule"
+    },
+    {
+      "class": "BacktrackModule",
+      "name": "Backtrack",
+      "description": "Сохраняет прошлые позиции игроков для BackTrack",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.BacktrackModule"
+    },
+    {
+      "class": "BlockerModule",
+      "name": "Blocker",
+      "description": "Застраивает ноги обсидианом со всех сторон чтоб не бахали ",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.BlockerModule"
+    },
+    {
+      "class": "CriticalsModule",
+      "name": "Criticals",
+      "description": "Позволяет наносить критические удары",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.CriticalsModule"
+    },
+    {
+      "class": "CrystalAuraModule",
+      "name": "CrystalAura",
+      "description": "Автоматически ставит обсидиан/кристал в выгодных условиях",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.CrystalAuraModule"
+    },
+    {
+      "class": "CrystalOptimizerModule",
+      "name": "CrystalOptimizer",
+      "description": "Ускоряет исчезновение кристаллов после удара",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.CrystalOptimizerModule"
+    },
+    {
+      "class": "ElytraTargetModule",
+      "name": "ElytraTarget",
+      "description": "Наведение и перегон цели на элитрах",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.ElytraTargetModule"
+    },
+    {
+      "class": "FastBowModule",
+      "name": "FastBow",
+      "description": "Убирает задержку при стрельбе из лука",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.FastBowModule"
+    },
+    {
+      "class": "HitBoxModule",
+      "name": "HitBox",
+      "description": "Расширяет хитбоксы игроков по X и Y",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.HitBoxModule"
+    },
+    {
+      "class": "NoEntityTraceModule",
+      "name": "NoEntityTrace",
+      "description": "Отменяет урон по сущностям",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.NoEntityTraceModule"
+    },
+    {
+      "class": "NoFriendDamageModule",
+      "name": "NoFriendDamage",
+      "description": "Отменяет урон по друзьям",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.NoFriendDamageModule"
+    },
+    {
+      "class": "PvPHelperModule",
+      "name": "PvPHelper",
+      "description": "AutoMace, AntiMace, SpearBoost, InstaCart, WindPearl и ComboAssist",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.PvPHelperModule"
+    },
+    {
+      "class": "RedBallExploitModule",
+      "name": "RedBall Exploit",
+      "description": "Шар крови после тотема с перезарядкой и возвратом предмета",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.RedBallExploitModule"
+    },
+    {
+      "class": "SpearExploitModule",
+      "name": "SpearExploit",
+      "description": "Short movement impulse before a spear strike",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.SpearExploitModule"
+    },
+    {
+      "class": "TargetPearlModule",
+      "name": "TargetPearl",
+      "description": "Кидает пёрл в траекторию чужого эндер жемчуга",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.TargetPearlModule"
+    },
+    {
+      "class": "TestAutoPotionModule",
+      "name": "TestAutoPotion",
+      "description": "",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.TestAutoPotionModule"
+    },
+    {
+      "class": "TriggerBotModule",
+      "name": "TriggerBot",
+      "description": "Автоматически атакует существ в радиусе",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.TriggerBotModule"
+    },
+    {
+      "class": "VelocityModule",
+      "name": "Velocity",
+      "description": "Отключает откидывание",
+      "category": "COMBAT",
+      "package": "sg.ec.combat",
+      "qualified_name": "sg.ec.combat.VelocityModule"
+    },
+    {
+      "class": "ACDetectorModule",
+      "name": "ACDetector",
+      "description": "Определяет вероятный античит по Ping и доступным командам",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ACDetectorModule"
+    },
+    {
+      "class": "AhHelperModule",
+      "name": "AhHelper",
+      "description": "Помощник аукциона",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AhHelperModule"
+    },
+    {
+      "class": "AimingItemsModule",
+      "name": "AimingItems",
+      "description": "Автоматически прицеливается на ценные предметы",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AimingItemsModule"
+    },
+    {
+      "class": "AntiServerSwapModule",
+      "name": "AntiServerSwap",
+      "description": "",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AntiServerSwapModule"
+    },
+    {
+      "class": "AppleFarmerModule",
+      "name": "Apple Farmer",
+      "description": "Автоматически фармит яблоки",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AppleFarmerModule"
+    },
+    {
+      "class": "AutoVaultModule",
+      "name": "Auto Vault",
+      "description": "Автоматически открывает вольты, когда в них крутится нужный предмет",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoVaultModule"
+    },
+    {
+      "class": "AutoWardenModule",
+      "name": "Auto Warden",
+      "description": "Автоматизирует фарм варденов на анархии",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoWardenModule"
+    },
+    {
+      "class": "AutoAcceptModule",
+      "name": "AutoAccept",
+      "description": "Принимает запросы после мини-стопа и окончания КТ",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoAcceptModule"
+    },
+    {
+      "class": "AutoBotFarmModule",
+      "name": "AutoBotFarm",
+      "description": "Выполняет БП ботами и передаёт награды",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoBotFarmModule"
+    },
+    {
+      "class": "AutoBuildModule",
+      "name": "AutoBuild",
+      "description": "Автоматическая стройка по схематикам из папки Dimasik/schematics",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoBuildModule"
+    },
+    {
+      "class": "AutoCommandsModule",
+      "name": "AutoCommands",
+      "description": "Отправляет команды и сообщения в чат с задержками",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoCommandsModule"
+    },
+    {
+      "class": "AutoContractModule",
+      "name": "AutoContract",
+      "description": "Автоматически ищет цель, на указанном вами грифе",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoContractModule"
+    },
+    {
+      "class": "AutoDuelModule",
+      "name": "AutoDuel",
+      "description": "Автоматически отправляет вызов на дуэль игрокам",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoDuelModule"
+    },
+    {
+      "class": "AutoExtinguishModule",
+      "name": "AutoExtinguish",
+      "description": "Автоматически сбивает рукой обычный и синий огонь рядом",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoExtinguishModule"
+    },
+    {
+      "class": "AutoFarmModule",
+      "name": "AutoFarm",
+      "description": "Собирает урожай и складывает в сундуки",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoFarmModule"
+    },
+    {
+      "class": "AutoFishModule",
+      "name": "AutoFish",
+      "description": "Автоматизирует процесс рыбалки",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoFishModule"
+    },
+    {
+      "class": "AutoFixModule",
+      "name": "AutoFix",
+      "description": "Чинит предметы после окончания PVP режима",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoFixModule"
+    },
+    {
+      "class": "AutoInventoryModule",
+      "name": "AutoInventory",
+      "description": "Автоматически собирает инвентарь",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoInventoryModule"
+    },
+    {
+      "class": "AutoJoinerModule",
+      "name": "AutoJoiner",
+      "description": "Авто заход на гриф RW",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoJoinerModule"
+    },
+    {
+      "class": "AutoLeaveModule",
+      "name": "AutoLeave",
+      "description": "Уходит с сервера при опасных условиях выбранным способом",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoLeaveModule"
+    },
+    {
+      "class": "AutoMessageModule",
+      "name": "AutoMessage",
+      "description": "Отправляет сообщение",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoMessageModule"
+    },
+    {
+      "class": "AutoPotionSwapModule",
+      "name": "AutoPotionSwap",
+      "description": "",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoPotionSwapModule"
+    },
+    {
+      "class": "AutoRespawnModule",
+      "name": "AutoRespawn",
+      "description": "Автоматически возраждается",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoRespawnModule"
+    },
+    {
+      "class": "AutoToolModule",
+      "name": "AutoTool",
+      "description": "Автоматически берет в руку лучший инструмент для ломания блока",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.AutoToolModule"
+    },
+    {
+      "class": "BaritoneModule",
+      "name": "Baritone",
+      "description": "Управление Baritone и его префиксом",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.BaritoneModule"
+    },
+    {
+      "class": "BetterF3Module",
+      "name": "BetterF3",
+      "description": "Заменяет стандартный F3 компактной панелью: FPS, пинг, координаты, скорость",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.BetterF3Module"
+    },
+    {
+      "class": "BlockGhosterModule",
+      "name": "BlockGhoster",
+      "description": "Изменяет пакеты установки блоков",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.BlockGhosterModule"
+    },
+    {
+      "class": "BotsModule",
+      "name": "Bots",
+      "description": "Подключение и управление ботами",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.BotsModule"
+    },
+    {
+      "class": "ChestStealerModule",
+      "name": "ChestStealer",
+      "description": "Автоматически забирает предметы из контейнера",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ChestStealerModule"
+    },
+    {
+      "class": "ClickFriendModule",
+      "name": "ClickFriend",
+      "description": "",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ClickFriendModule"
+    },
+    {
+      "class": "ClickPearlModule",
+      "name": "ClickPearl",
+      "description": "Кидает пёрл по бинду",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ClickPearlModule"
+    },
+    {
+      "class": "ClientSoundsModule",
+      "name": "ClientSounds",
+      "description": "Звуки модулей, клавиатуры и ClickGui",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ClientSoundsModule"
+    },
+    {
+      "class": "CommandFixerModule",
+      "name": "CommandFixer",
+      "description": "Исправляет раскладку и регистр серверных команд",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.CommandFixerModule"
+    },
+    {
+      "class": "CreamyKeysModule",
+      "name": "CreamyKeys",
+      "description": "Механические звуки нажатий клавиатуры и мыши",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.CreamyKeysModule"
+    },
+    {
+      "class": "DiscordRPCModule",
+      "name": "DiscordRPC",
+      "description": "Отображает клиент в активности дискорда",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.DiscordRPCModule"
+    },
+    {
+      "class": "EcExploitModule",
+      "name": "EcExploit",
+      "description": "Сохраняет открытый эндер-сундук после закрытия интерфейса",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.EcExploitModule"
+    },
+    {
+      "class": "ElytraSwapModule",
+      "name": "ElytraSwap",
+      "description": "Помощник элитр",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ElytraSwapModule"
+    },
+    {
+      "class": "FakeRekModule",
+      "name": "FakeRek",
+      "description": "Визуальная подмена данных выбранного игрока",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.FakeRekModule"
+    },
+    {
+      "class": "FastBreakModule",
+      "name": "FastBreak",
+      "description": "Позволяет быстро ломать блоки",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.FastBreakModule"
+    },
+    {
+      "class": "FreeCamModule",
+      "name": "FreeCam",
+      "description": "Свободная камера",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.FreeCamModule"
+    },
+    {
+      "class": "FreeLookModule",
+      "name": "FreeLook",
+      "description": "Позволяет осмотреться от третьего лица без отображения другим игрокам",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.FreeLookModule"
+    },
+    {
+      "class": "FuntimeHelperModule",
+      "name": "Funtime Helper",
+      "description": "Помощник для сервера Funtime",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.FuntimeHelperModule"
+    },
+    {
+      "class": "GroundLootModule",
+      "name": "GroundLoot",
+      "description": "Подсветка и тост, если рядом на земле донат, осколки, элитры, тотем или голова",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.GroundLootModule"
+    },
+    {
+      "class": "GuiFixRWModule",
+      "name": "GuiFixRW",
+      "description": "Исправляет выброс предметов из открытых контейнеров",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.GuiFixRWModule"
+    },
+    {
+      "class": "HeadSwapModule",
+      "name": "HeadSwap",
+      "description": "Свапает добавленный предмет на голову и обратно",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.HeadSwapModule"
+    },
+    {
+      "class": "HolyWorldHelperModule",
+      "name": "HolyWorld Helper",
+      "description": "Помощник для сервера HolyWorld",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.HolyWorldHelperModule"
+    },
+    {
+      "class": "HomeScannerModule",
+      "name": "HomeScanner",
+      "description": "Сканирует дома и создаёт pvp1–pvpN через /pvp",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.HomeScannerModule"
+    },
+    {
+      "class": "HpHelperModule",
+      "name": "HpHelper",
+      "description": "Красит мир в красный, когда мало здоровья",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.HpHelperModule"
+    },
+    {
+      "class": "IRCModule",
+      "name": "IRC",
+      "description": "Глобальный чат пользователей клиента",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.IRCModule"
+    },
+    {
+      "class": "InvExploitModule",
+      "name": "InvExploit",
+      "description": "Показывает инвентарь цели через бота",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.InvExploitModule"
+    },
+    {
+      "class": "InventorySortModule",
+      "name": "InventorySort",
+      "description": "Сортирует инвентарь по выбранному шаблону",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.InventorySortModule"
+    },
+    {
+      "class": "ItemFinderModule",
+      "name": "ItemFinder",
+      "description": "Запоминает предметы после закрытия сундука и подсвечивает их в мире",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ItemFinderModule"
+    },
+    {
+      "class": "ItemHelperModule",
+      "name": "ItemHelper",
+      "description": "Использует предметы и выпивает баффы по удержанию бинда",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ItemHelperModule"
+    },
+    {
+      "class": "ItemScrollerModule",
+      "name": "ItemScroller",
+      "description": "Упрощает перемещение предметов",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ItemScrollerModule"
+    },
+    {
+      "class": "KeyFinderModule",
+      "name": "KeyFinder",
+      "description": "Автоматически ищет ключ-карты на ReallyWorld",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.KeyFinderModule"
+    },
+    {
+      "class": "KillMessageModule",
+      "name": "KillMessage",
+      "description": "Пишет кастомные сообщения после убийства и сноса тотема",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.KillMessageModule"
+    },
+    {
+      "class": "KitHelperModule",
+      "name": "KitHelper",
+      "description": "Предупреждает, если нет тотема или мало гепла, перлов и бафов",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.KitHelperModule"
+    },
+    {
+      "class": "LeaveTrackerModule",
+      "name": "LeaveTracker",
+      "description": "Отслеживает координаты, на которых пропадают дальние игроки",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.LeaveTrackerModule"
+    },
+    {
+      "class": "LockSlotModule",
+      "name": "LockSlot",
+      "description": "Блокирует выкидывание предметов из выбранных слотов хотбара",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.LockSlotModule"
+    },
+    {
+      "class": "BrowserMusicPlayerModule",
+      "name": "MusicPlayer",
+      "description": "Плеер того, что играет в браузере",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.BrowserMusicPlayerModule"
+    },
+    {
+      "class": "NameProtectModule",
+      "name": "NameProtect",
+      "description": "Скрывает ваш ник и ники друзей",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.NameProtectModule"
+    },
+    {
+      "class": "NoInteractModule",
+      "name": "NoInteract",
+      "description": "Запрещает взаимодействие с выбранными блоками и стойками для брони",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.NoInteractModule"
+    },
+    {
+      "class": "NukerModule",
+      "name": "Nuker",
+      "description": "Наводится на выбранные блоки и ломает их",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.NukerModule"
+    },
+    {
+      "class": "OpenWallsModule",
+      "name": "Open Walls",
+      "description": "Позволяет открывать сундуки через стены",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.OpenWallsModule"
+    },
+    {
+      "class": "OptimizationModule",
+      "name": "Optimization",
+      "description": "Повышает FPS за счёт оптимизации частиц, тайлов, дистанции, облаков и теней",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.OptimizationModule"
+    },
+    {
+      "class": "PacketDebugModule",
+      "name": "PacketDebug",
+      "description": "Выводит получаемые пакеты в консоль",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.PacketDebugModule"
+    },
+    {
+      "class": "PartyModule",
+      "name": "Party",
+      "description": "Общие светящиеся метки для участников IRC-группы",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.PartyModule"
+    },
+    {
+      "class": "PlayerEmotesModule",
+      "name": "PlayerEmotes",
+      "description": "Колесо эмоций",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.PlayerEmotesModule"
+    },
+    {
+      "class": "PotionSwapModule",
+      "name": "PotionSwap",
+      "description": "Колесо для быстрого выбора и броска зелий",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.PotionSwapModule"
+    },
+    {
+      "class": "PulseEmuModule",
+      "name": "PulseEmu",
+      "description": "Показывает значок у подтверждённых сервисом игроков Pulse",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.PulseEmuModule"
+    },
+    {
+      "class": "PvpSafeModule",
+      "name": "Pvp Safe",
+      "description": "Во время ПВП блокирует выход с сервера и команды выхода (/hub /limbo /an /anarchy)",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.PvpSafeModule"
+    },
+    {
+      "class": "RwHelperModule",
+      "name": "RwHelper",
+      "description": "Помощник донат-предметов ReallyWorld",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.RwHelperModule"
+    },
+    {
+      "class": "ScoreboardHPModule",
+      "name": "Scoreboard HP",
+      "description": "Получает здоровье из скорборда",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.ScoreboardHPModule"
+    },
+    {
+      "class": "StaffSearcherModule",
+      "name": "StaffSearcher",
+      "description": "Ищет скрытый персонал ReallyWorld",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.StaffSearcherModule"
+    },
+    {
+      "class": "TapeMouseModule",
+      "name": "TapeMouse",
+      "description": "Автоматический клик левой кнопкой мыши",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.TapeMouseModule"
+    },
+    {
+      "class": "TestModule",
+      "name": "Test",
+      "description": "",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.TestModule"
+    },
+    {
+      "class": "TotemSoundModule",
+      "name": "TotemSound",
+      "description": "Дополнительный звук при сносе тотема противнику",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.TotemSoundModule"
+    },
+    {
+      "class": "UseTrackerModule",
+      "name": "UseTracker",
+      "description": "Уведомления об использовании предметов игроками",
+      "category": "MISC",
+      "package": "sg.ec.misc",
+      "qualified_name": "sg.ec.misc.UseTrackerModule"
+    },
+    {
+      "class": "AirJumpModule",
+      "name": "AirJump",
+      "description": "Прыжок в воздухе",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.AirJumpModule"
+    },
+    {
+      "class": "AirStuckModule",
+      "name": "AirStuck",
+      "description": "Замораживает модель игрока в воздухе",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.AirStuckModule"
+    },
+    {
+      "class": "AutoSprintModule",
+      "name": "AutoSprint",
+      "description": "Автоматически включает режим бега",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.AutoSprintModule"
+    },
+    {
+      "class": "ElytraBoosterModule",
+      "name": "ElytraBooster",
+      "description": "Усиливает ускорение от фейерверков при полёте на элитрах",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.ElytraBoosterModule"
+    },
+    {
+      "class": "ElytraFlyModule",
+      "name": "ElytraFly",
+      "description": "Управляет полётом на элитрах",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.ElytraFlyModule"
+    },
+    {
+      "class": "ElytraMotionModule",
+      "name": "ElytraMotion",
+      "description": "Останавливает полёт рядом с целью",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.ElytraMotionModule"
+    },
+    {
+      "class": "FakeLagModule",
+      "name": "FakeLag",
+      "description": "Добавляет лаги для игрока",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.FakeLagModule"
+    },
+    {
+      "class": "FlightModule",
+      "name": "Flight",
+      "description": "Полёт и ускорение полёта",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.FlightModule"
+    },
+    {
+      "class": "GodModeModule",
+      "name": "GodMode",
+      "description": "Режимы GodMode для ReallyWorld",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.GodModeModule"
+    },
+    {
+      "class": "GrimGlideModule",
+      "name": "GrimGlide",
+      "description": "Делает вас быстрее на элитрах на ReallyWorld",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.GrimGlideModule"
+    },
+    {
+      "class": "GuiMoveModule",
+      "name": "GuiMove",
+      "description": "Свободное перемещение в гуишках",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.GuiMoveModule"
+    },
+    {
+      "class": "JesusModule",
+      "name": "Jesus",
+      "description": "Ходьба по воде",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.JesusModule"
+    },
+    {
+      "class": "NoClipModule",
+      "name": "NoClip",
+      "description": "Позволяет вам ходить через стены и двери",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.NoClipModule"
+    },
+    {
+      "class": "NoDelayModule",
+      "name": "NoDelay",
+      "description": "Убирает задержки",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.NoDelayModule"
+    },
+    {
+      "class": "NoFallModule",
+      "name": "NoFall",
+      "description": "Убирает урон от падения",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.NoFallModule"
+    },
+    {
+      "class": "NoPushModule",
+      "name": "NoPush",
+      "description": "Убирает отталкивание от блоков и игроков",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.NoPushModule"
+    },
+    {
+      "class": "NoSlowModule",
+      "name": "NoSlow",
+      "description": "Убирает замедление",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.NoSlowModule"
+    },
+    {
+      "class": "NoWebModule",
+      "name": "NoWeb",
+      "description": "Свободное перемещение в паутине",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.NoWebModule"
+    },
+    {
+      "class": "NoWebControllerModule",
+      "name": "NoWebController",
+      "description": "Позволяет взаимодействовать с объектами сквозь паутину",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.NoWebControllerModule"
+    },
+    {
+      "class": "PearlModule",
+      "name": "Pearl",
+      "description": "Кидает пёрку под углом в блок чтобы войти внутрь",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.PearlModule"
+    },
+    {
+      "class": "PearlBoostModule",
+      "name": "PearlBoost",
+      "description": "Увеличивает буст эндер-жемчуга по Y",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.PearlBoostModule"
+    },
+    {
+      "class": "PearlHelperModule",
+      "name": "PearlHelper",
+      "description": "Кидает пёрку в щель у полублока или стола зачарований при полёте на элитрах",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.PearlHelperModule"
+    },
+    {
+      "class": "SpearBoostModule",
+      "name": "SpearBoost",
+      "description": "Бустит при использовании копья",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.SpearBoostModule"
+    },
+    {
+      "class": "SpearFlightModule",
+      "name": "SpearFlight",
+      "description": "Полёт с копьём с Рывком",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.SpearFlightModule"
+    },
+    {
+      "class": "SpeedModule",
+      "name": "Speed",
+      "description": "Ускоряет скорость передвижения",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.SpeedModule"
+    },
+    {
+      "class": "SpiderModule",
+      "name": "Spider",
+      "description": "Лазит по стенам",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.SpiderModule"
+    },
+    {
+      "class": "StrafeModule",
+      "name": "Strafe",
+      "description": "Быстрое перемещение",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.StrafeModule"
+    },
+    {
+      "class": "TPLootModule",
+      "name": "TPLoot",
+      "description": "Телепортируется к ценным предметам",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.TPLootModule"
+    },
+    {
+      "class": "TargetStrafeModule",
+      "name": "TargetStrafe",
+      "description": "Стрейф вокруг цели ауры",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.TargetStrafeModule"
+    },
+    {
+      "class": "TimerModule",
+      "name": "Timer",
+      "description": "Ускоряет вас на некоторое время",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.TimerModule"
+    },
+    {
+      "class": "TpBackModule",
+      "name": "TpBack",
+      "description": "Возвращает назад после падения",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.TpBackModule"
+    },
+    {
+      "class": "WaterSpeedModule",
+      "name": "WaterSpeed",
+      "description": "Ускорение в воде",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.WaterSpeedModule"
+    },
+    {
+      "class": "WindHopModule",
+      "name": "WindHop",
+      "description": "Прыгает и использует заряд ветра под игрока",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.WindHopModule"
+    },
+    {
+      "class": "AmbienceModule",
+      "name": "Ambience",
+      "description": "Изменение погоды мира",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.AmbienceModule"
+    },
+    {
+      "class": "AntiAimModule",
+      "name": "AntiAim",
+      "description": "Визуальные антиаимы как в HVH читах",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.AntiAimModule"
+    },
+    {
+      "class": "ArmorDurabilityModule",
+      "name": "ArmorDurability",
+      "description": "Показывает прочность брони",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ArmorDurabilityModule"
+    },
+    {
+      "class": "ArrowsModule",
+      "name": "Arrows",
+      "description": "Указатели на игроков",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ArrowsModule"
+    },
+    {
+      "class": "AspectRatioModule",
+      "name": "AspectRatio",
+      "description": "Изменяет соотношение сторон экрана",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.AspectRatioModule"
+    },
+    {
+      "class": "AtmosphereModule",
+      "name": "Atmosphere",
+      "description": "Времена года: снежная зима, золотая осень, тёплое лето и цветущая весна",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.AtmosphereModule"
+    },
+    {
+      "class": "BeautifulModule",
+      "name": "Beautiful",
+      "description": "Мокрые поверхности, отражения и звуки дождя",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.BeautifulModule"
+    },
+    {
+      "class": "BetterMinecraftModule",
+      "name": "Better Minecraft",
+      "description": "Улучшает майнкрафт",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.BetterMinecraftModule"
+    },
+    {
+      "class": "BlockESPModule",
+      "name": "BlockESP",
+      "description": "Подсвечивает выбранные блоки и сущности",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.BlockESPModule"
+    },
+    {
+      "class": "BlockOverlayModule",
+      "name": "BlockOverlay",
+      "description": "Шейдерная подсветка граней блока под прицелом",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.BlockOverlayModule"
+    },
+    {
+      "class": "BowChargeModule",
+      "name": "BowCharge",
+      "description": "Энергетические нити при натяжении лука и импульс при выстреле",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.BowChargeModule"
+    },
+    {
+      "class": "CarModule",
+      "name": "Car",
+      "description": "Локальный транспорт перед игроком",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CarModule"
+    },
+    {
+      "class": "ChamsModule",
+      "name": "Chams",
+      "description": "Шейдерная заливка и обводка моделей",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ChamsModule"
+    },
+    {
+      "class": "ChinaHatModule",
+      "name": "ChinaHat",
+      "description": "Конус над головой игрока",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ChinaHatModule"
+    },
+    {
+      "class": "ClickGuiModule",
+      "name": "ClickGui",
+      "description": "Главное меню чита",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ClickGuiModule"
+    },
+    {
+      "class": "CosmeticModule",
+      "name": "Cosmetic",
+      "description": "Меню косметики",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CosmeticModule"
+    },
+    {
+      "class": "CrosshairModule",
+      "name": "Crosshair",
+      "description": "Кастомный прицел",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CrosshairModule"
+    },
+    {
+      "class": "CubeFieldModule",
+      "name": "CubeField",
+      "description": "Кубики вокруг игрока — прыгают и крутятся",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CubeFieldModule"
+    },
+    {
+      "class": "CubesModule",
+      "name": "Cubes",
+      "description": "Парящие кубы и треугольники вокруг игрока",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CubesModule"
+    },
+    {
+      "class": "CursorModule",
+      "name": "Cursor",
+      "description": "Курсор красной морды",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CursorModule"
+    },
+    {
+      "class": "CustomCrystalModule",
+      "name": "CustomCrystal",
+      "description": "Шейдер и анимация кристалла",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CustomCrystalModule"
+    },
+    {
+      "class": "CustomFontModule",
+      "name": "CustomFont",
+      "description": "Заменяет шрифт Minecraft шрифтами клиента",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.CustomFontModule"
+    },
+    {
+      "class": "DeathAnimationModule",
+      "name": "DeathAnimation",
+      "description": "После смерти камера кружит вокруг тела, а на экране вылезает жёсткая плашка.",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.DeathAnimationModule"
+    },
+    {
+      "class": "DeathManagerModule",
+      "name": "DeathManager",
+      "description": "Метка на месте смерти",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.DeathManagerModule"
+    },
+    {
+      "class": "ESPModule",
+      "name": "ESP",
+      "description": "Подцветка игроков",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ESPModule"
+    },
+    {
+      "class": "EntityESPModule",
+      "name": "EntityESP",
+      "description": "Подсвечивает выбранные сущности",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.EntityESPModule"
+    },
+    {
+      "class": "FakePlayerModule",
+      "name": "FakePlayer",
+      "description": "Создаёт и настраивает несколько фейковых игроков",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.FakePlayerModule"
+    },
+    {
+      "class": "FireFlyModule",
+      "name": "FireFly",
+      "description": "Светлячки вокруг игрока",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.FireFlyModule"
+    },
+    {
+      "class": "FireworkESPModule",
+      "name": "FireworkESP",
+      "description": "Показывает места запуска фейерверков",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.FireworkESPModule"
+    },
+    {
+      "class": "FogAtmosphereModule",
+      "name": "FogAtmosphere",
+      "description": "Низкий объёмный туман и солнечные лучи",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.FogAtmosphereModule"
+    },
+    {
+      "class": "FogBloomModule",
+      "name": "FogBloom",
+      "description": "Обычный туман с мягким свечением по глубине",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.FogBloomModule"
+    },
+    {
+      "class": "FullBrightModule",
+      "name": "FullBright",
+      "description": "Плавно осветляет тёмные места и сохраняет атмосферу мира",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.FullBrightModule"
+    },
+    {
+      "class": "GhostHitModule",
+      "name": "GhostHit",
+      "description": "Призрак цели при ударе и тотеме",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.GhostHitModule"
+    },
+    {
+      "class": "HandsModule",
+      "name": "Hands",
+      "description": "Визуальные эффекты рук от первого лица",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.HandsModule"
+    },
+    {
+      "class": "HeatVeilModule",
+      "name": "HeatVeil",
+      "description": "Локальное дрожание горячего воздуха над лавой, огнём и печами",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.HeatVeilModule"
+    },
+    {
+      "class": "HitEffectModule",
+      "name": "HitEffect",
+      "description": "Пузырь / сфера / маркер / Шейдер при ударе",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.HitEffectModule"
+    },
+    {
+      "class": "HitMarkersModule",
+      "name": "HitMarkers",
+      "description": "Маркеры попадания и плавающий урон",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.HitMarkersModule"
+    },
+    {
+      "class": "HitWaveModule",
+      "name": "HitWave",
+      "description": "Запускает световую волну по всем прогруженным блокам",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.HitWaveModule"
+    },
+    {
+      "class": "HoleESPModule",
+      "name": "HoleESP",
+      "description": "Позиции под кристалл и обсидиан",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.HoleESPModule"
+    },
+    {
+      "class": "HudModule",
+      "name": "Hud",
+      "description": "Интерфейс клиента",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.HudModule"
+    },
+    {
+      "class": "ImpactNovaModule",
+      "name": "ImpactNova",
+      "description": "Шейдерная накладка на модель после удара",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ImpactNovaModule"
+    },
+    {
+      "class": "InvokerModule",
+      "name": "Invoker",
+      "description": "Три сферы вокруг игрока",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.InvokerModule"
+    },
+    {
+      "class": "ItemPhysicsModule",
+      "name": "ItemPhysics",
+      "description": "Реалистичная физика предметов на земле",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ItemPhysicsModule"
+    },
+    {
+      "class": "JumpCircleModule",
+      "name": "JumpCircle",
+      "description": "Создаёт визуальный эффект при прыжке",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.JumpCircleModule"
+    },
+    {
+      "class": "KillCardsModule",
+      "name": "KillCards",
+      "description": "Карточки последних убийств в стиле CS2",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.KillCardsModule"
+    },
+    {
+      "class": "KillEffectsModule",
+      "name": "KillEffects",
+      "description": "Эффекты при убийстве и тотеме",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.KillEffectsModule"
+    },
+    {
+      "class": "KillSprayModule",
+      "name": "KillSpray",
+      "description": "Спрей с логотипом Dimasik на месте килла",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.KillSprayModule"
+    },
+    {
+      "class": "LineGlyphsModule",
+      "name": "LineGlyphs",
+      "description": "Неоновые ломаные линии вокруг игрока",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.LineGlyphsModule"
+    },
+    {
+      "class": "MotionBlurModule",
+      "name": "MotionBlur",
+      "description": "Физически основанный MotionBlur, очень сильно повышает плавность картинки.",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.MotionBlurModule"
+    },
+    {
+      "class": "MusicPlayerHudModule",
+      "name": "MusicPlayer",
+      "description": "Обложка, управление и текст текущего трека",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.MusicPlayerHudModule"
+    },
+    {
+      "class": "NBTTooltipsModule",
+      "name": "NBTTooltips",
+      "description": "Показывает данные предмета при наведении с Shift и F3+H",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.NBTTooltipsModule"
+    },
+    {
+      "class": "ParticlesModule",
+      "name": "Particles",
+      "description": "Частицы от ударов, тотемов и движения",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ParticlesModule"
+    },
+    {
+      "class": "PictureModule",
+      "name": "Picture",
+      "description": "Рисует картинку над головой",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.PictureModule"
+    },
+    {
+      "class": "PlayerAlertModule",
+      "name": "PlayerAlert",
+      "description": "Дуга-индикатор урона/хила вокруг прицела",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.PlayerAlertModule"
+    },
+    {
+      "class": "PredictionModule",
+      "name": "Prediction",
+      "description": "Траектория метательных предметов",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.PredictionModule"
+    },
+    {
+      "class": "RGESPModule",
+      "name": "RG ESP",
+      "description": "Показывает контур региона из ответа на /rg i",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.RGESPModule"
+    },
+    {
+      "class": "RainModule",
+      "name": "Rain",
+      "description": "Стабильные влажные отражения на поверхности",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.RainModule"
+    },
+    {
+      "class": "RegionHelperModule",
+      "name": "RegionHelper",
+      "description": "Помощник разметки регионов по чанкам",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.RegionHelperModule"
+    },
+    {
+      "class": "RemovalsModule",
+      "name": "Removals",
+      "description": "Убирает выбранные визуальные элементы",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.RemovalsModule"
+    },
+    {
+      "class": "SaturationModule",
+      "name": "Saturation",
+      "description": "Расширенная цветокоррекция игры",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.SaturationModule"
+    },
+    {
+      "class": "SeeInvisibleModule",
+      "name": "SeeInvisible",
+      "description": "Показывает невидимых сущностей",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.SeeInvisibleModule"
+    },
+    {
+      "class": "ShaderMistModule",
+      "name": "ShaderMist",
+      "description": "Шейдерное небо Pulsar",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ShaderMistModule"
+    },
+    {
+      "class": "ShulkerViewModule",
+      "name": "ShulkerView",
+      "description": "Показывает содержимое шалкеров в инвентаре, в руке и на земле",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ShulkerViewModule"
+    },
+    {
+      "class": "SkeletonESPModule",
+      "name": "SkeletonESP",
+      "description": "Рендерит скелет игроков линиями",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.SkeletonESPModule"
+    },
+    {
+      "class": "SpearMaskirovkaModule",
+      "name": "SpearMaskirovka",
+      "description": "Меняет вид и убирает звуки копья",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.SpearMaskirovkaModule"
+    },
+    {
+      "class": "SwingAnimationsModule",
+      "name": "SwingAnimations",
+      "description": "Анимирует вашу руку",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.SwingAnimationsModule"
+    },
+    {
+      "class": "TNTEffectModule",
+      "name": "TNTEffect",
+      "description": "Ударная волна при взрыве TNT",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.TNTEffectModule"
+    },
+    {
+      "class": "TNTTimerModule",
+      "name": "TNTTimer",
+      "description": "Время до взрыва динамита",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.TNTTimerModule"
+    },
+    {
+      "class": "TracersModule",
+      "name": "Tracers",
+      "description": "Рисует линии к энтити",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.TracersModule"
+    },
+    {
+      "class": "TrailsModule",
+      "name": "Trails",
+      "description": "Шлейф рывка",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.TrailsModule"
+    },
+    {
+      "class": "TrapIndicatorModule",
+      "name": "TrapIndicator",
+      "description": "Указывает направление на трапки рядом",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.TrapIndicatorModule"
+    },
+    {
+      "class": "ViewModelModule",
+      "name": "ViewModel",
+      "description": "Положение предметов в руках",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.ViewModelModule"
+    },
+    {
+      "class": "VoidButterfliesModule",
+      "name": "VoidButterflies",
+      "description": "Бабочки пустоты на всех гранях блоков",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.VoidButterfliesModule"
+    },
+    {
+      "class": "WardenESPModule",
+      "name": "Warden ESP",
+      "description": "Отображает сундуки в городе варденов с таймером возрождения",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.WardenESPModule"
+    },
+    {
+      "class": "WorldParticlesModule",
+      "name": "WorldParticles",
+      "description": "Частицы вокруг игрока",
+      "category": "RENDER",
+      "package": "sg.ec.render",
+      "qualified_name": "sg.ec.render.WorldParticlesModule"
+    }
+  ],
+  "obfuscation_patterns": {
+    "variable_renaming": [
+      {
+        "pattern": "var\\d+",
+        "description": "Decompiler synthetic local variable index",
+        "example": "var1, var2, var10000"
+      },
+      {
+        "pattern": "arg\\d+",
+        "description": "Decompiler synthetic parameter index",
+        "example": "arg0, arg1"
+      }
+    ],
+    "unicode_identifiers": [
+      {
+        "pattern": "[\\u0400-\\u04FF]+",
+        "description": "Cyrillic characters used as identifier names",
+        "example": "Н, Щ, З, ь, Я, лб, Ец"
+      },
+      {
+        "pattern": "[\\u4E00-\\u9FFF]+",
+        "description": "CJK Unified Ideographs used as identifier names",
+        "example": "诶, 必, 西, 弟"
+      }
+    ],
+    "mangled_methods": [
+      {
+        "pattern": "method_\\d+(__\\w+)?",
+        "description": "Loom/Fabric intermediate and decompiler mangled method names",
+        "example": "method_36, method_439__Runnable_1c18r9tArray1"
+      },
+      {
+        "pattern": "field_\\d+(__\\w+)?",
+        "description": "Loom/Fabric intermediate and decompiler mangled field names",
+        "example": "field_41d__Future_151sp2z"
+      },
+      {
+        "pattern": "hMI5_0\\$\\w+",
+        "description": "Mixin synthetic accessor/invoker prefixes",
+        "example": "hMI5_0$getTransform, hMI5_0$setRenderAsBlock"
+      }
+    ]
+  },
+  "packages": {
+    "sg.ec": "Core client modules, managers, settings, GUI, rendering, and utilities",
+    "sg.mx": "Fabric Mixin implementations hooking Minecraft client runtime",
+    "baritone": "Pathfinding and automated movement engine integration",
+    "offline.safety": "Offline environment checks and safety wrappers",
+    "ru.dreamix.protection": "Client marker and environment metadata",
+    "u05pS": "Cryptographic and security utility adapters",
+    "sg.ec.combat": "Combat modules (Aura, AutoTotem, HitBoxes, AutoDodge, etc.)",
+    "sg.ec.movement": "Movement modules (Flight, Speed, Elytra, NoClip, GuiMove, etc.)",
+    "sg.ec.render": "Visual and rendering modules (ESP, Tracers, HUD, ClickGUI, ChinaHat, etc.)",
+    "sg.ec.misc": "Miscellaneous utility and automation modules (AutoFish, AhHelper, MiddleClick, etc.)",
+    "sg.ec.autobuy": "Auction autobuy modules"
+  }
+}

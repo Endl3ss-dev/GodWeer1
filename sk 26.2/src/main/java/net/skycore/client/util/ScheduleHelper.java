@@ -14,7 +14,6 @@ import net.skycore.client.module.KeyBinds;
 import net.skycore.client.module.combat.ArrowSwapModule;
 import net.skycore.client.module.combat.AutoSwapModule;
 import net.skycore.client.module.combat.AutoTotemModule;
-import net.skycore.client.module.misc.ReallyWorldHelperModule;
 import net.skycore.client.module.player.ClickPearlModule;
 
 public final class ScheduleHelper {
@@ -106,7 +105,6 @@ public final class ScheduleHelper {
       ClickPearlModule.INSTANCE.cancelPendingAction();
       ArrowSwapModule.INSTANCE.cancelPendingAction();
       AutoSwapModule.INSTANCE.cancelPendingAction();
-      ReallyWorldHelperModule.INSTANCE.cancelPendingAction();
       var optional = SkycoreClient.modules().get(AutoTotemModule.class);
       Consumer<net.skycore.client.module.combat.AutoTotemModule> consumer = AutoTotemModule::cancelPendingAction;
       optional.ifPresent(consumer);

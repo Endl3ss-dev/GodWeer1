@@ -30,7 +30,6 @@ import net.skycore.client.config.FriendManager;
 import net.skycore.client.module.ClientModule;
 import net.skycore.client.module.ModuleCategory;
 import net.skycore.client.module.ModuleManager;
-import net.skycore.client.module.misc.StreamerModeModule;
 import net.skycore.client.util.BeginFrameHelper;
 import net.skycore.client.util.CaptureLevelProjectionHelper;
 import net.skycore.client.setting.ColorSetting;
@@ -43,7 +42,6 @@ import net.skycore.client.util.IconStackHelper;
 import net.skycore.client.util.InterBoldHelper;
 import net.skycore.client.util.NeedsFallbackHelper;
 import net.skycore.client.util.ReplaceLiteralHelper;
-import net.skycore.client.util.ScoreboardModeHelper;
 import net.skycore.client.util.TextHeightHelper;
 import net.skycore.client.setting.BooleanSetting;
 import net.skycore.client.util.WriteHexByteHelper;
@@ -68,7 +66,6 @@ public final class NameTagsModule extends ClientModule {
    private final ColorSetting boxBottomColor;
    private static final float ITEM_SIZE = 12.0F;
    private final BooleanSetting equipmentGlint;
-   private boolean cachedStreamerMode;
    private final ColorSetting boxTopColor;
    private static final float HEAD_OFFSET = 0.12F;
    private static final int HEALTH_VALUE_COLOR = WriteHexByteHelper.rgb(255, 85, 85);
@@ -257,14 +254,9 @@ public final class NameTagsModule extends ClientModule {
       });
    }
 
-   private Component applyNameProtect(LivingEntity entity, Component text) {
-      if (entity instanceof Player player && StreamerModeModule.INSTANCE.isEnabled()) {
-         Minecraft instance = Minecraft.getInstance();
+   private Component applyCustomName(LivingEntity entity, Component text) {
+      if (entity instanceof Player player) {
          String gameProfile = player.getGameProfile().name();
-         if (player == instance.player) {
-            return Component.literal(StreamerModeModule.getCustomName());
-         }
-
          if (!FriendManager.INSTANCE.isFriend(gameProfile)) {
             return text;
          }
@@ -273,12 +265,9 @@ public final class NameTagsModule extends ClientModule {
          if (display != null && !display.isEmpty()) {
             return Component.empty().append(ReplaceLiteralHelper.replaceLiteral(text, gameProfile, display));
          }
-
-         String customName = StreamerModeModule.getCustomName(gameProfile);
-         return !gameProfile.equals(customName) ? Component.empty().append(ReplaceLiteralHelper.replaceLiteral(text, gameProfile, customName)) : Component.empty().append(text);
-      } else {
-         return text;
       }
+
+      return text;
    }
 
    private static boolean shouldSkipLeading(int value, String text, boolean condition) {
@@ -305,7 +294,7 @@ public final class NameTagsModule extends ClientModule {
          float computedValue3 = 3.0F * coordinate2;
          float width = 3.9F * coordinate2;
          NeedsFallbackHelper needsFallbackHelper = this.cachedName(entity, textHeightHelper, height, SkycoreClient.themes().textPrimary());
-         String labelHealth = this.health.get() ? Integer.toString((int)Math.ceil(ScoreboardModeHelper.getLabelHealth(entity))) : null;
+         String labelHealth = this.health.get() ? Integer.toString((int)Math.ceil(entity.getHealth() + entity.getAbsorptionAmount())) : null;
          float value = labelHealth == null ? 0.0F : measure(textHeightHelper, "[", height, computedValue);
          float value2 = labelHealth == null ? 0.0F : measure(textHeightHelper, labelHealth, height, computedValue);
          float computedValue4 = width + needsFallbackHelper.width() + width;
@@ -388,11 +377,9 @@ public final class NameTagsModule extends ClientModule {
          if (instance.level != null && instance.player != null && instance.getWindow() != null) {
             this.frameTime = System.nanoTime();
             if (this.cachedPrivilege != this.privilege.get()
-               || this.cachedStreamerMode != StreamerModeModule.INSTANCE.isEnabled()
                || this.cachedFriendRevision != FriendManager.INSTANCE.revision()) {
                this.nameCache.clear();
                this.cachedPrivilege = this.privilege.get();
-               this.cachedStreamerMode = StreamerModeModule.INSTANCE.isEnabled();
                this.cachedFriendRevision = FriendManager.INSTANCE.revision();
             }
 
@@ -477,7 +464,7 @@ public final class NameTagsModule extends ClientModule {
          text = ReplaceLiteralHelper.stripRankSymbols(text);
       }
 
-      return this.applyNameProtect(entity, text);
+      return this.applyCustomName(entity, text);
    }
 
    private boolean isLivingTargetSelected(LivingEntity entity) {

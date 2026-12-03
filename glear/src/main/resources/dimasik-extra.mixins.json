@@ -1,0 +1,30 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "package": "sg.mx",
+  "client": [
+    "ClientChunkCacheBaritoneMixin",
+    "ClientChunkStorageBaritoneMixin",
+    "ClientPacketBaritoneEventsMixin",
+    "CommandSuggestionsBaritoneMixin",
+    "ConnectionBaritonePacketEventsMixin",
+    "EntityBaritoneMovementRotationMixin",
+    "EntityRenderDispatcherMixin",
+    "ItemStackBaritoneHashMixin",
+    "LevelRendererBaritoneRenderMixin",
+    "LivingEntityBaritoneRotationMixin",
+    "LocalPlayerBaritoneInputMixin",
+    "LootContextBuilderMixin",
+    "LootTableMixin",
+    "MinecraftBaritoneEventsMixin",
+    "PalettedContainerDataBaritoneAccessor",
+    "PalettedContainerMixin",
+    "RenderPipelinesMixin",
+    "RenderTypeBaritoneFactoryMixin",
+    "ScreenBaritoneCommandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "vertex": "dimasik:core/panel_background",
+  "fragment": "dimasik:core/panel_background",
+  "samplers": [],
+  "uniforms": [{ "name": "PanelBackground", "type": "float", "count": 12, "values": [0.0] }]
+}

@@ -1,0 +1,38 @@
+package sg.mx;
+
+import sg.ec.combat.*;
+import sg.ec.movement.*;
+import sg.ec.render.*;
+import sg.ec.misc.*;
+import sg.ec.autobuy.*;
+
+
+import baritone.utils.accessor.IPlayerControllerMP;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.core.BlockPos;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
+
+@Mixin({MultiPlayerGameMode.class})
+public abstract class MultiPlayerGameModeBaritoneAccessor implements IPlayerControllerMP {
+   @Accessor("isDestroying")
+   @Override
+   public abstract void setIsHittingBlock(boolean var1);
+
+   @Accessor("isDestroying")
+   @Override
+   public abstract boolean isHittingBlock();
+
+   @Accessor("destroyBlockPos")
+   @Override
+   public abstract BlockPos getCurrentBlock();
+
+   @Invoker("ensureHasSentCarriedItem")
+   @Override
+   public abstract void callSyncCurrentPlayItem();
+
+   @Accessor("destroyDelay")
+   @Override
+   public abstract void setDestroyDelay(int var1);
+}

@@ -40,32 +40,27 @@ tasks.register('testAuraClicks', JavaExec) {
     classpath = sourceSets.auraTest.runtimeClasspath
     mainClass = 'net.skycore.client.module.combat.AuraClickEffectsTest'
 }
-tasks.register('testRockstarAura', JavaExec) {
-    dependsOn 'auraTestClasses'
-    classpath = sourceSets.auraTest.runtimeClasspath
-    mainClass = 'net.skycore.client.module.combat.RockstarAuraTest'
-}
 tasks.register('testScaffold', JavaExec) {
     dependsOn 'auraTestClasses'
     classpath = sourceSets.auraTest.runtimeClasspath
     mainClass = 'net.skycore.client.module.movement.ScaffoldModuleTest'
-}
-tasks.register('testSlabPass', JavaExec) {
-    dependsOn 'auraTestClasses'
-    classpath = sourceSets.auraTest.runtimeClasspath
-    mainClass = 'net.skycore.client.module.movement.SlabPassModuleTest'
 }
 tasks.register('testFreezeClip', JavaExec) {
     dependsOn 'auraTestClasses'
     classpath = sourceSets.auraTest.runtimeClasspath
     mainClass = 'net.skycore.client.module.movement.FreezeClipModuleTest'
 }
-tasks.register('testTestBridge', JavaExec) {
+tasks.register('testCustomChat', JavaExec) {
     dependsOn 'auraTestClasses'
     classpath = sourceSets.auraTest.runtimeClasspath
-    mainClass = 'net.skycore.client.module.misc.TestBridgeModuleTest'
+    mainClass = 'net.skycore.client.module.misc.CustomChatTextTest'
 }
-tasks.named('check') { dependsOn 'testAuraClicks', 'testRockstarAura', 'testScaffold', 'testSlabPass', 'testFreezeClip', 'testTestBridge' }
+tasks.register('testItemSaver', JavaExec) {
+    dependsOn 'auraTestClasses'
+    classpath = sourceSets.auraTest.runtimeClasspath
+    mainClass = 'net.skycore.client.module.misc.ItemSaverModuleTest'
+}
+tasks.named('check') { dependsOn 'testAuraClicks', 'testScaffold', 'testFreezeClip', 'testCustomChat', 'testItemSaver' }
 
 loom {
     runs {

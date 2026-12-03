@@ -33,10 +33,7 @@
     "GameRendererDuplisheHitMixin",
     "BossHealthOverlayRemoveBossBarMixin",
     "HudRemoveVignetteMixin",
-    "HudProtectScoreboardTextMixin",
     "HudHideEffectIconsMixin",
-    "StringDecomposerProtectTextMixin",
-    "PlayerTeamProtectDecoratedNameMixin",
     "KeyboardInputAutoTakeoffJumpHeadMixin",
     "MouseHandlerHandleSilentTurnMixin",
     "MultiPlayerGameModeAutoMaceBeforeAttackMixin",
@@ -53,7 +50,6 @@
     "AbstractClientPlayerCapeSimulateMixin",
     "LocalPlayerPreUpdateMixin",
     "LocalPlayerElytraMotionMixin",
-    "LocalPlayerQueueInventoryCloseMixin",
     "LivingEntityCancelTravelWhenAirStuckMixin",
     "LivingEntityCustomSwingDurationMixin",
     "FireworkRocketEntityCaptureLookMixin",
@@ -118,7 +114,11 @@
     "LivingEntityGetEffectiveGravityAccessor",
     "ChannelGetSourceAccessor",
     "SoundEngineDynamicSoundTickMixin",
-    "RenderPipelinesSnippetAccessor"
+    "RenderPipelinesSnippetAccessor",
+    "ItemSaverContainerCloseMixin",
+    "MinecraftItemSaverMenuSwapMixin",
+    "MinecraftItemSaverManualPlaceMixin",
+    "MinecraftItemSaverAttackMixin"
   ],
   "injectors": {
     "defaultRequire": 1

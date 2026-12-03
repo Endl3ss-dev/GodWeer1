@@ -1,0 +1,6 @@
+{
+  "vertex": "dimasik:core/gui_reveal",
+  "fragment": "dimasik:core/gui_reveal",
+  "samplers": [{ "name": "UiSampler" }, { "name": "BaseSampler" }],
+  "uniforms": [{ "name": "GuiReveal", "type": "float", "count": 16, "values": [0.0] }]
+}

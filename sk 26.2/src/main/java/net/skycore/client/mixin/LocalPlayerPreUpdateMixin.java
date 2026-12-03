@@ -1,6 +1,5 @@
 package net.skycore.client.mixin;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.skycore.client.SkycoreClient;
@@ -11,7 +10,6 @@ import net.skycore.client.event.PlayerTickEndEvent;
 import net.skycore.client.event.PlayerTickStartEvent;
 import net.skycore.client.module.combat.AimbotModule;
 import net.skycore.client.module.combat.CriticalsModule;
-import net.skycore.client.module.movement.GuiMoveModule;
 import net.skycore.client.util.BeforeMovementHelper;
 import net.skycore.client.util.ScheduleHelper;
 import net.skycore.client.util.SynchronizeHelper;
@@ -47,14 +45,6 @@ public abstract class LocalPlayerPreUpdateMixin {
    private void skycore$experienceBeforeMovement(CallbackInfo callbackInfo) {
       ScheduleHelper.beforeMovement();
       BeforeMovementHelper.beforeMovement((LocalPlayer)(Object)this);
-   }
-
-   @Inject(method = "closeContainer", at = @At("HEAD"), cancellable = true)
-   private void skycore$closeContainer(CallbackInfo callbackInfo) {
-      LocalPlayer player = (LocalPlayer)(Object)this;
-      if (player == Minecraft.getInstance().player && GuiMoveModule.INSTANCE.interceptInventoryClose()) {
-         callbackInfo.cancel();
-      }
    }
 
    @Inject(method = "tick", at = @At("TAIL"))

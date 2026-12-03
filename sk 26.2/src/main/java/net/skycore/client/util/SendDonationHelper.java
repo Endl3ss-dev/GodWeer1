@@ -19,7 +19,7 @@ public final class SendDonationHelper {
    public static void sendChannel(String text, Component text2) {
       Minecraft instance = Minecraft.getInstance();
       if (instance.player != null && text2 != null) {
-         String text3 = text != null && !text.isBlank() ? text : "IRC";
+         String text3 = text != null && !text.isBlank() ? text : "SkyCore";
          MutableComponent mutableComponent = Component.empty();
          MutableComponent mutableComponent2 = gradientTag("[" + text3 + "]");
          MutableComponent mutableComponent3 = mutableComponent.append(mutableComponent2);
@@ -59,10 +59,6 @@ public final class SendDonationHelper {
 
    public static void sendParty(Component text) {
       sendChannel("PARTY", text);
-   }
-
-   public static void sendIrc(Component text) {
-      sendChannel("IRC", text);
    }
 
    public static void sendChannel(String text, String text2) {
@@ -124,9 +120,5 @@ public final class SendDonationHelper {
       }
 
       return mutableComponent;
-   }
-
-   public static void sendIrc(String text) {
-      sendChannel("IRC", text);
    }
 }

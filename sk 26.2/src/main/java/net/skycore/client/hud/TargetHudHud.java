@@ -25,7 +25,6 @@ import net.skycore.client.util.BeginFrameHelper;
 import net.skycore.client.util.CurrentGuiGraphicsExtractorHelper;
 import net.skycore.client.util.DrawDigitHelper;
 import net.skycore.client.util.InterBoldHelper;
-import net.skycore.client.util.ScoreboardModeHelper;
 import net.skycore.client.util.TextHeightHelper;
 import org.joml.Matrix3x2fStack;
 
@@ -117,8 +116,8 @@ public final class TargetHudHud {
          this.visibleTarget = entity;
          if (this.animatedTarget != entity) {
             this.animatedTarget = entity;
-            this.displayedHealth = Math.max(0.0F, ScoreboardModeHelper.getDisplayHealth(entity));
-            this.healthValue = (int)Math.ceil(ScoreboardModeHelper.getLabelHealth(entity));
+            this.displayedHealth = Math.max(0.0F, entity.getHealth());
+            this.healthValue = (int)Math.ceil(entity.getHealth() + entity.getAbsorptionAmount());
             this.previousHealthValue = this.healthValue;
             this.healthTransitionAt = nowNanos;
          }
@@ -127,7 +126,7 @@ public final class TargetHudHud {
       this.alpha = moveTowards(this.alpha, entity == null ? 0.0F : 1.0F, 5.5F * computedValue);
       if (this.visibleTarget != null && !(this.alpha <= 0.001F)) {
          LivingEntity entity2 = entity != null ? entity : this.visibleTarget;
-         float displayHealth = Math.max(0.0F, ScoreboardModeHelper.getDisplayHealth(entity2));
+         float displayHealth = Math.max(0.0F, entity2.getHealth());
          float computedValue2 = Math.abs(displayHealth - this.displayedHealth);
          float clampedValue = clamp(4.0F + computedValue2 * 2.35F, 4.0F, 30.0F);
          float computedValue3 = 1.0F - (float)Math.exp(-clampedValue * computedValue);
@@ -136,7 +135,7 @@ public final class TargetHudHud {
             this.displayedHealth = displayHealth;
          }
 
-         int labelHealth = (int)Math.ceil(ScoreboardModeHelper.getLabelHealth(entity2));
+         int labelHealth = (int)Math.ceil(entity2.getHealth() + entity2.getAbsorptionAmount());
          if (labelHealth != this.healthValue) {
             this.previousHealthValue = this.healthValue;
             this.healthValue = labelHealth;

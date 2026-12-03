@@ -331,30 +331,6 @@ public final class BindsHud {
          return Items.ARROW.getDefaultInstance();
       }
 
-      if ("ReallyWorld Helper".equals(name)) {
-         if ("Anti flight key".equals(name2)) {
-            return Items.FIREWORK_STAR.getDefaultInstance();
-         }
-
-         if ("Trap key".equals(name2)) {
-            return Items.HEART_OF_THE_SEA.getDefaultInstance();
-         }
-      }
-
-      if ("FT Helper".equals(name)) {
-         if ("Open Shulker".equals(name2)) {
-            return Items.SHULKER_BOX.getDefaultInstance();
-         }
-
-         if ("Wind Charge".equals(name2)) {
-            return Items.WIND_CHARGE.getDefaultInstance();
-         }
-
-         if (name2.toLowerCase().contains("potion") || "Holy Water".equals(name2) || "Popper".equals(name2)) {
-            return Items.SPLASH_POTION.getDefaultInstance();
-         }
-      }
-
       if ("Auto Swap".equals(name)) {
          if ("Helmet Swap Key".equals(name2)) {
             return Items.ELYTRA.getDefaultInstance();

@@ -22,5 +22,4 @@ physically.
 
 This is an outright position clip: strict movement anticheats can see
 and reject it, and there is no ground check behind the wall — if there
-is void behind it, you fall. For the physical ways through slab
-barriers see `slab-pass.md`.
+is void behind it, you fall.

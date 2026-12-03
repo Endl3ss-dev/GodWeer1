@@ -1,0 +1,27 @@
+package sg.mx;
+
+import sg.ec.combat.*;
+import sg.ec.movement.*;
+import sg.ec.render.*;
+import sg.ec.misc.*;
+import sg.ec.autobuy.*;
+
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelPart;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import sg.ec.ModelBendingRenderer;
+
+@Mixin({ModelPart.class})
+public class ModelPartMixin {
+   @Inject(
+      method = {"translateAndRotate"},
+      at = {@At("HEAD")}
+   )
+   private void applyEmoteUpperBodyBend(PoseStack var1, CallbackInfo var2) {
+      ModelBendingRenderer.applyPartBend((ModelPart)(Object)this, var1);
+   }
+}

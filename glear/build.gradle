@@ -1,0 +1,64 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = "sg.ec"
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        name = 'MeteorDev'
+        url = 'https://maven.meteordev.org/releases/'
+    }
+}
+
+loom {
+    runs {
+        client {
+            vmArg "-XX:+UnlockDiagnosticVMOptions"
+            vmArg "-XX:-BytecodeVerificationRemote"
+            vmArg "-Xmx3G"
+            programArg "--username"
+            programArg "tmereadysrs"
+        }
+    }
+    accessWidenerPath = file("src/main/resources/dimasik.accesswidener")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
+
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+    it.options.compilerArgs += ['-nowarn', '-Xlint:none', '-proc:none', '-Xmaxerrs', '100000']
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

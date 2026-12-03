@@ -11,6 +11,7 @@ import net.skycore.client.SkycoreClient;
 import net.skycore.client.event.PacketReceiveEvent;
 import net.skycore.client.event.PacketSendEvent;
 import net.skycore.client.module.combat.CriticalsModule;
+import net.skycore.client.module.misc.ItemSaverModule;
 import net.skycore.client.util.BeginSuppressViaPosRotHelper;
 import net.skycore.client.util.ConsumeSilentHelper;
 import net.skycore.client.util.NeedsPacketOrderSafeHelper;
@@ -55,6 +56,9 @@ public abstract class ConnectionPrepareViaNativeConnectMixin {
       if (BeginSuppressViaPosRotHelper.shouldDropViaPosRot(packet)) {
          callbackInfo.cancel();
       } else if (ShouldDropFailedUseOnHelper.shouldDropFailedUseOn(packet)) {
+         callbackInfo.cancel();
+      } else if (ItemSaverModule.shouldSuppressContainerClose(packet)) {
+         // Item Saver holds a hidden container: a close sent on its behalf would end the saved menu.
          callbackInfo.cancel();
       } else if (!ConsumeSilentHelper.consumeSilent(packet)) {
          if (SynchronizeHelper.isActive()) {

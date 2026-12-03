@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dimasik:item/item_replacer/sword/rw_item_trident",
+    "particle": "#layer0"
+  }
+}

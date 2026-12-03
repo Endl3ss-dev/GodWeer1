@@ -1,0 +1,133 @@
+package sg.ec;
+
+import sg.ec.combat.*;
+import sg.ec.movement.*;
+import sg.ec.render.*;
+import sg.ec.misc.*;
+import sg.ec.autobuy.*;
+
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.Map.Entry;
+
+public final class ModuleConfigMigration {
+   private static final String ATTACK_AURA_SECTION = new String("AttackAura");
+   private static final String TEST_AURA_SECTION = new String("TestAura");
+   private static final String LEGACY_AURA_PRESENCE_KEY = new String("Aura");
+   private static final String LEGACY_AURA_TYPE_KEY = new String("Aura");
+   private static final String LEGACY_AURA_SECTION_KEY = new String("Aura");
+   private static final String SETTINGS_PRESENCE_KEY = new String("Settings");
+   private static final String SETTINGS_TYPE_KEY = new String("Settings");
+   private static final String SETTINGS_SECTION_KEY = new String("Settings");
+   private static final String ROTATION_TYPE_PRESENCE_KEY = new String("Тип ротации");
+   private static final String ROTATION_TYPE_VALUE_KEY = new String("Тип ротации");
+   private static final String DEFAULT_LEGACY_ROTATION = new String("Matrix");
+   private static final String FALLBACK_ROTATION_MODE = new String("Плавная");
+   private static final String ENABLED_STATE_KEY = new String("State");
+   private static final String MODE_KEY = new String("Mode");
+   private static final String OLD_ATTACK_RANGE_KEY = new String("Дистанция атаки");
+   private static final String ATTACK_RANGE_KEY = new String("Дистанция");
+   private static final String OLD_ROTATION_RANGE_KEY = new String("Дистанция ротации");
+   private static final String PRE_ATTACK_RANGE_KEY = new String("Дистанция перед аттакой");
+   private static final String OLD_SNAP_TICKS_KEY = new String("Тики");
+   private static final String SNAP_TICKS_KEY = new String("Тики снапов");
+   private static final String OLD_NEURO_MODEL_KEY = new String("Нейро-модель");
+   private static final String NEURO_MODE_KEY = new String("Нейро-режим");
+   private static final String OLD_MOVEMENT_CORRECTION_KEY = new String("Коррекция движения");
+   private static final String MOVEMENT_CORRECTION_KEY = new String("Коррекция");
+   private static final String CORRECTION_PRESENCE_KEY = new String("Коррекция");
+   private static final String OLD_FULL_CORRECTION_MODE = new String("Полноценная");
+   private static final String CORRECTION_VALUE_KEY = new String("Коррекция");
+   private static final String CORRECTION_OUTPUT_KEY = new String("Коррекция");
+   private static final String FULL_CORRECTION_MODE = new String("Полная");
+   private static final String ROTATION_BINDS_PRESENCE_KEY = new String("Тип ротации Binds");
+   private static final String ROTATION_BINDS_TYPE_KEY = new String("Тип ротации Binds");
+   private static final String ROTATION_BINDS_SECTION_KEY = new String("Тип ротации Binds");
+   private static final String MODE_BINDS_KEY = new String("Mode Binds");
+   private static final String OUTPUT_SETTINGS_KEY = new String("Settings");
+   private static final String ЩЗ衣 = new String("Matrix");
+   private static final String ЩЗХ = new String("Snap");
+   private static final String ЩЗ1 = new String("FuntimeSnap");
+   private static final String ЩЗн = new String("Neuro");
+   private static final String SMOOTH_MODE = new String("Плавная");
+   private static final String SNAP_MODE = new String("Снапы");
+   private static final String FUNTIME_MODE = new String("Фантайм");
+   private static final String NEURO_MODE = new String("Нейро");
+
+   private static String mapLegacyRotation(String mode) {
+      return switch (mode) {
+         case "Matrix" -> SMOOTH_MODE;
+         case "Snap" -> SNAP_MODE;
+         case "FuntimeSnap" -> FUNTIME_MODE;
+         case "Neuro" -> NEURO_MODE;
+         default -> null;
+      };
+   }
+
+   public static JsonObject migrateAura(JsonObject modules) {
+      if (modules == null) {
+         return null;
+      } else {
+         for (String section : new String[]{ATTACK_AURA_SECTION, TEST_AURA_SECTION}) {
+            if (modules.has(section) && modules.get(section).isJsonObject()) {
+               return modules.getAsJsonObject(section).deepCopy();
+            }
+         }
+
+         if (modules.has(LEGACY_AURA_PRESENCE_KEY) && modules.get(LEGACY_AURA_TYPE_KEY).isJsonObject()) {
+            JsonObject aura = modules.getAsJsonObject(LEGACY_AURA_SECTION_KEY).deepCopy();
+            JsonObject settings = aura.has(SETTINGS_PRESENCE_KEY) && aura.get(SETTINGS_TYPE_KEY).isJsonObject()
+               ? aura.getAsJsonObject(SETTINGS_SECTION_KEY)
+               : new JsonObject();
+            String legacyRotation = settings.has(ROTATION_TYPE_PRESENCE_KEY) ? settings.get(ROTATION_TYPE_VALUE_KEY).getAsString() : DEFAULT_LEGACY_ROTATION;
+            String rotationMode = mapLegacyRotation(legacyRotation);
+            if (rotationMode == null) {
+               rotationMode = FALLBACK_ROTATION_MODE;
+               aura.addProperty(ENABLED_STATE_KEY, false);
+            }
+
+            settings.addProperty(MODE_KEY, rotationMode);
+            copySettingAlias(settings, OLD_ATTACK_RANGE_KEY, ATTACK_RANGE_KEY);
+            copySettingAlias(settings, OLD_ROTATION_RANGE_KEY, PRE_ATTACK_RANGE_KEY);
+            copySettingAlias(settings, OLD_SNAP_TICKS_KEY, SNAP_TICKS_KEY);
+            copySettingAlias(settings, OLD_NEURO_MODEL_KEY, NEURO_MODE_KEY);
+            copySettingAlias(settings, OLD_MOVEMENT_CORRECTION_KEY, MOVEMENT_CORRECTION_KEY);
+            if (settings.has(CORRECTION_PRESENCE_KEY) && OLD_FULL_CORRECTION_MODE.equals(settings.get(CORRECTION_VALUE_KEY).getAsString())) {
+               settings.addProperty(CORRECTION_OUTPUT_KEY, FULL_CORRECTION_MODE);
+            }
+
+            if (settings.has(ROTATION_BINDS_PRESENCE_KEY) && settings.get(ROTATION_BINDS_TYPE_KEY).isJsonObject()) {
+               JsonObject modeBinds = new JsonObject();
+
+               for (Entry binding : settings.getAsJsonObject(ROTATION_BINDS_SECTION_KEY).entrySet()) {
+                  String mappedMode = mapLegacyRotation((String)binding.getKey());
+                  if (mappedMode != null) {
+                     modeBinds.add(mappedMode, ((JsonElement)binding.getValue()).deepCopy());
+                  }
+               }
+
+               settings.add(MODE_BINDS_KEY, modeBinds);
+            }
+
+            aura.add(OUTPUT_SETTINGS_KEY, settings);
+            return aura;
+         } else {
+            return null;
+         }
+      }
+   }
+
+   private static void copySettingAlias(JsonObject settings, String oldKey, String newKey) {
+      if (settings.has(oldKey) && !settings.has(newKey)) {
+         settings.add(newKey, settings.get(oldKey).deepCopy());
+      }
+
+      if (settings.has(oldKey + " Binds") && !settings.has(newKey + " Binds")) {
+         settings.add(newKey + " Binds", settings.get(oldKey + " Binds").deepCopy());
+      }
+   }
+
+   private ModuleConfigMigration() {
+   }
+}
