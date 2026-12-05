@@ -72,6 +72,21 @@ public final class AttackReadiness implements MinecraftAccess {
       throw new UnsupportedOperationException(НЕ8);
    }
 
+   /**
+    * Gate for the 1.8 burst clock (see AuraBurst): distance, aim ray, block ray (the
+    * "Не бить через стены" bypass) and don't-attack-while-using from the same Settings,
+    * but deliberately without the attack-strength scale, the crit conditions and the
+    * 10-tick timer reset that {@link #т(LivingEntity, Settings)} enforces — the burst
+    * clock owns the cadence in that mode.
+    */
+   public static boolean burstReady(LivingEntity var0, AttackReadiness.Settings var1) {
+      boolean var2 = MC.player.distanceTo(var0) <= var1.Щв;
+      boolean var3 = !var1.Зм || RaycastHelper.И(new Vector2f(MC.player.getYRot(), MC.player.getXRot()), (double)var1.Щв).getType() == Type.ENTITY;
+      boolean var4 = !var1.Зи || RaycastHelper.Л(new Vector2f(MC.player.getYRot(), MC.player.getXRot()), (double)var1.Щв).getType() != Type.BLOCK;
+      boolean var5 = !var1.ЗМ || !MC.player.isUsingItem();
+      return var1.Зч && var2 && var3 && var4 && var5;
+   }
+
    public static boolean т(LivingEntity var0, AttackReadiness.Settings var1) {
       boolean var2 = MC.player.distanceTo(var0) <= var1.Щв;
       boolean var3 = MC.player.getAttackStrengthScale(var1.Зь ? ServerTickRateEstimator.getTickRateDelta() : 1.5F) > 0.92F;
