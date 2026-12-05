@@ -10,9 +10,17 @@ import sg.ec.autobuy.*;
 
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
@@ -59,6 +67,30 @@ public class AttackAuraModule extends Module {
    private boolean лЯ;
    private boolean лЦ;
    private final ModelRotationStrategy modelRotationStrategy;
+   // --- Combat core ported from sk 26.2 Aura (AttackAuraModule). The sk options excluded by the
+   // task are deliberately absent here: Through walls / Hit through doors (glear AttackReadiness
+   // bypass is kept instead), AntiAim (glear AntiAimModule), and Camera jitter ("Дрожание").
+   // The 1.8 burst clock (AuraClicks/AuraBurst) was added back on a later request together with
+   // "Режим кликов" (AuraHumanClicks): human click imitation that only applies in the 1.8 mode.
+   private final AuraTargets auraTargets = new AuraTargets();
+   private final AuraSprint auraSprint = new AuraSprint();
+   private final AuraClicks clicks = new AuraClicks();
+   private final AuraBurst burst = new AuraBurst();
+   private final AuraHumanClicks humanClicks = new AuraHumanClicks();
+   private final AuraHvHRotationStrategy auraHvHRotationStrategy;
+   private final BooleanSetting breakShieldSetting;
+   private final BooleanSetting disableOnDeathSetting;
+   private boolean canCrit;
+   private long lastAttackTime;
+   private long attackCounter;
+   private int auraTick;
+   private int nextAttackTick;
+   private static final long ATTACK_DELAY_MS = 473L;
+   private static final String SKYCORE_HVH_MODE = new String("HvH");
+   private static final String SKYCORE_ALL_SORT = new String("Все");
+   private static final String SKYCORE_ONLY_CRITS = new String("Только криты");
+   private static final String SKYCORE_ONLY_WITH_SPACE = new String("Только с пробелом");
+   private static final String SKYCORE_TPS_SYNC = new String("Синхронизация с тпс");
    private int АЧ;
    private final EventListener<WorldRenderEvent> worldRenderEventListener;
    private final EventListener<PlayerTickEvent.Post> postListener;
@@ -364,6 +396,9 @@ public class AttackAuraModule extends Module {
             } else {
                this.rotationStrategy = null;
             }
+         } else if (this.modeSetting.is(SKYCORE_HVH_MODE)) {
+            // sk 26.2 Aura rotation mode: the only rotation left in sk (see AuraHvHRotationStrategy).
+            this.rotationStrategy = this.auraHvHRotationStrategy;
          } else if (this.modeSetting.is(Щщ8)) {
             this.rotationStrategy = this.modelRotationStrategy;
          }
@@ -371,6 +406,13 @@ public class AttackAuraModule extends Module {
    }
 
    public void р(ClientWorldTickEvent var1) {
+      this.auraTick++;
+      if (this.disableOnDeathSetting.getValue() && MC.player != null && !MC.player.isAlive()) {
+         // sk 26.2: "Disable on death" (default true) turns the module off in updateBeforePhysics.
+         this.disable();
+         return;
+      }
+
       this.аи();
       this.ае();
       this.а9();
@@ -457,7 +499,7 @@ public class AttackAuraModule extends Module {
    public AttackAuraModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.COMBAT);
       this.modeSetting = new ModeSetting(
-         Щжф, new SettingOption(Щжл), new SettingOption(ЩжД), new SettingOption(ЩжШ), new SettingOption(ЩжР), new SettingOption(Щжз)
+         Щжф, new SettingOption(Щжл), new SettingOption(ЩжД), new SettingOption(ЩжШ), new SettingOption(ЩжР), new SettingOption(Щжз), new SettingOption(SKYCORE_HVH_MODE)
       );
       this.distanceSetting = new SliderSetting(Щжр, 3.0F, 1.0F, 5.0F).withStep(0.1F);
       this.fovSetting = new SliderSetting(Щжг, 90.0F, 1.0F, 180.0F).withStep(1.0F).visibleWhen(() -> this.modeSetting.is(Щ7衣));
@@ -614,6 +656,10 @@ public class AttackAuraModule extends Module {
       this.Ч = null;
       this.rotationStrategy = null;
       this.modelRotationStrategy = new ModelRotationStrategy(null, this::method_420__LivingEntity_2zo57r);
+      this.auraHvHRotationStrategy = new AuraHvHRotationStrategy(null, this::method_420__LivingEntity_2zo57r);
+      this.breakShieldSetting = new BooleanSetting("Ломать щит", true);
+      this.disableOnDeathSetting = new BooleanSetting("Отключать при смерти", true);
+      this.canCrit = true;
       this.АЧ = 0;
       this.worldRenderEventListener = this::П西;
       this.postListener = this::б;
@@ -636,6 +682,16 @@ public class AttackAuraModule extends Module {
             }
          }
       };
+      // The 1.8 burst group and "Режим кликов" only exist while the 1.8 mode is selected; the
+      // jitter sliders additionally hide under Normal Click, which is static by definition.
+      this.burst.attacksPerTick.visibleWhen(this::usesBurstClicks);
+      this.burst.antiKick.visibleWhen(this::usesBurstClicks);
+      this.burst.antiKickDelay.visibleWhen(() -> this.usesBurstClicks() && this.burst.antiKick.getValue());
+      this.humanClicks.mode.visibleWhen(this::usesBurstClicks);
+      this.humanClicks.variance.visibleWhen(() -> this.usesBurstClicks() && !this.humanClicks.isNormal());
+      this.humanClicks.doubleClickChance.visibleWhen(() -> this.usesBurstClicks() && !this.humanClicks.isNormal());
+      this.humanClicks.pauseChance.visibleWhen(() -> this.usesBurstClicks() && !this.humanClicks.isNormal());
+      this.humanClicks.drift.visibleWhen(() -> this.usesBurstClicks() && !this.humanClicks.isNormal());
       this.addSettings(new Setting[]{this.fovSetting, this.fovCircleColorSetting, this.fovCircleOpacitySetting});
       this.addSettings(
          new Setting[]{
@@ -646,6 +702,21 @@ public class AttackAuraModule extends Module {
             this.ЕО,
             this.sortModeSetting,
             this.targetsSetting,
+            this.auraTargets.profile,
+            this.auraTargets.bedWars,
+            this.auraTargets.standard,
+            this.breakShieldSetting,
+            this.disableOnDeathSetting,
+            this.auraSprint.mode,
+            this.clicks.mode,
+            this.burst.attacksPerTick,
+            this.burst.antiKick,
+            this.burst.antiKickDelay,
+            this.humanClicks.mode,
+            this.humanClicks.variance,
+            this.humanClicks.doubleClickChance,
+            this.humanClicks.pauseChance,
+            this.humanClicks.drift,
             this.clientRotationSetting,
             this.targetDisplaySetting,
             this.typeSetting,
@@ -735,6 +806,14 @@ public class AttackAuraModule extends Module {
    }
 
    @Override
+   public void onEnable() {
+      // sk 26.2 onEnable: lastAttackTime = 0, canCrit = true (burst/jitter/anti-aim resets are
+      // excluded together with those options).
+      this.lastAttackTime = 0L;
+      this.canCrit = true;
+   }
+
+   @Override
    public void onDisable() {
       if (this.rotationStrategy != null) {
          this.rotationStrategy.setTargetPosition((Vec3)null);
@@ -744,6 +823,8 @@ public class AttackAuraModule extends Module {
       this.rotationStrategy = null;
       this.лЯ = false;
       this.лЦ = false;
+      this.burst.reset();
+      this.humanClicks.reset();
       this.modelRotationStrategy.onDeactivate();
       DimasikClient.getInstance().getManagers().getRotationStrategies().setSelectedStrategy(null);
    }
@@ -762,6 +843,8 @@ public class AttackAuraModule extends Module {
          this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.ARMOR);
       } else if (this.sortModeSetting.is(ЩщУ)) {
          this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.DISTANCE);
+      } else if (this.sortModeSetting.is(SKYCORE_ALL_SORT)) {
+         this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.ALL);
       }
 
       if (var1.т8()) {
@@ -773,6 +856,7 @@ public class AttackAuraModule extends Module {
       this.лЦ = false;
       if (this.Ч != null && MC.player != null && MC.level != null && this.method_38(this.Ч)) {
          this.аЪ();
+         this.refreshCanCrit();
          if (this.optionsSetting.isSelected(Щщю)
             && MC.player.getOffhandItem().getItem() == Items.SHIELD
             && MC.player.getUsedItemHand() == InteractionHand.OFF_HAND) {
@@ -788,19 +872,273 @@ public class AttackAuraModule extends Module {
             this.field_417__Hxn794s6kJ2wRi7L_eSgog4rFcsyiY90c_uff2j5.э(this.optionsSetting.isSelected(Щщм));
          }
 
-         this.лЦ = AttackReadiness.т(this.Ч, this.field_417__Hxn794s6kJ2wRi7L_eSgog4rFcsyiY90c_uff2j5);
-         if (this.лЦ && !ShieldBreakActions.tryBreakShield(this.Ч)) {
-            MC.gameMode.attack(MC.player, this.Ч);
-            MC.player.swing(InteractionHand.MAIN_HAND);
-            TargetBladeRenderer.н(this.Ч);
-            if (this.rotationStrategy != null) {
-               this.rotationStrategy.onAttack();
-            }
+         // glear AttackReadiness stays the raycast/through-walls gate (kept per task); the sk
+         // canAttack() cadence + crit gates are ANDed on top. canAttack() runs first on purpose:
+         // AttackReadiness.т() resets its internal 10-tick timer on success, and that reset must
+         // only happen when the sk gates also pass (i.e. an attack is really going to happen).
+         // In the 1.8 burst mode the burst clock owns the cadence instead, so the gate is the
+         // burstReady variant (same Settings, no cooldown/crit/timer); "Режим кликов" then
+         // humanizes burst size and interval, with CPS still sourced from "Атак за тик".
+         boolean burstMode = this.usesBurstClicks();
+         this.лЦ = this.canAttack()
+            && (burstMode
+               ? AttackReadiness.burstReady(this.Ч, this.field_417__Hxn794s6kJ2wRi7L_eSgog4rFcsyiY90c_uff2j5)
+               : AttackReadiness.т(this.Ч, this.field_417__Hxn794s6kJ2wRi7L_eSgog4rFcsyiY90c_uff2j5));
+         // An axe swap per swing makes no sense inside a burst, so shield breaking stays
+         // single-hit only (sk 26.2 keeps the same rule).
+         if (this.лЦ && !burstMode && this.breakShieldSetting.getValue() && ShieldBreakActions.tryBreakShield(this.Ч)) {
+            this.lastAttackTime = System.currentTimeMillis();
+            this.nextAttackTick = this.auraTick + 1;
+         } else if (this.лЦ) {
+            int baseDelayTicks = burstMode ? this.burst.baseDelayTicks() : 0;
+            int swings = burstMode ? this.humanClicks.nextBurstSize(this.burst.attacks(), baseDelayTicks) : 1;
+            if (swings <= 0) {
+               // Human pause from "Режим кликов" (or a budget below one click): no swing this
+               // burst, but the burst clock still records, so a pause costs exactly one interval
+               // and the owed clicks are repaid by the following bursts. lastAttackTime is
+               // refreshed as well: the pause is still an attack attempt as far as the 1.12
+               // cooldown bookkeeping is concerned, and a stale timestamp would otherwise make a
+               // mode switch right after a pause fire instantly with a fully charged cooldown.
+               this.lastAttackTime = System.currentTimeMillis();
+               this.burst.recordBurst(this.auraTick, this.humanClicks.nextDelayTicks(baseDelayTicks));
+               this.лЦ = false;
+            } else {
+               for (int i = 0; i < swings; i++) {
+                  // sk 26.2: sprint reset immediately before every swing.
+                  this.auraSprint.beforeAttack(MC.player);
+                  MC.gameMode.attack(MC.player, this.Ч);
+                  MC.player.swing(InteractionHand.MAIN_HAND);
+                  this.attackCounter++;
+               }
+               TargetBladeRenderer.н(this.Ч);
+               if (this.rotationStrategy != null) {
+                  this.rotationStrategy.onAttack();
+               }
 
-            MC.options.keyUse.setDown(GLFW.glfwGetMouseButton(MC.getWindow().handle(), MC.options.keyUse.key.getValue()) == 1);
+               MC.options.keyUse.setDown(GLFW.glfwGetMouseButton(MC.getWindow().handle(), MC.options.keyUse.key.getValue()) == 1);
+               this.lastAttackTime = System.currentTimeMillis();
+               if (burstMode) {
+                  // The burst clock, not nextAttackTick (that one only gates the elytra branch of
+                  // canAttack, which the burst branch returns before), owns the 1.8 cadence.
+                  this.burst.recordBurst(this.auraTick, this.humanClicks.nextDelayTicks(baseDelayTicks));
+               } else {
+                  this.nextAttackTick = this.auraTick + 1;
+               }
+            }
          }
 
          this.field_417__Hxn794s6kJ2wRi7L_eSgog4rFcsyiY90c_uff2j5.method_30(false);
+      }
+   }
+
+   // --- Everything below in this block is ported from sk 26.2 AttackAuraModule (same Minecraft
+   // 26.2 / Java 25, so the vanilla calls are unchanged). The camera jitter hook and the AntiAim
+   // render-state hook stay excluded per task; sk's ray-trace/through-walls check is replaced by
+   // the existing glear AttackReadiness gate (the burstReady variant in the 1.8 mode).
+
+   /** sk name: true while the 1.8 burst click mode ("Режим атак" = 1.8) is selected. */
+   public boolean usesBurstClicks() {
+      return this.clicks.usesBurst();
+   }
+
+   /** sk name for the existing glear target getter {@link #method_420__LivingEntity_2zo57r()}. */
+   public LivingEntity currentTarget() {
+      return this.isEnabled() && this.Ч != null ? this.Ч : null;
+   }
+
+   public boolean canPlayerCritical() {
+      LocalPlayer player = MC.player;
+      if (player == null) {
+         return false;
+      }
+
+      if (!player.hasEffect(MobEffects.LEVITATION)) {
+         if (!player.hasEffect(MobEffects.BLINDNESS)) {
+            if (!player.isInWater()) {
+               if (!player.isEyeInFluid(FluidTags.WATER) && !player.isEyeInFluid(FluidTags.LAVA) && !player.getAbilities().flying) {
+                  if (!player.isFallFlying() && !player.onClimbable()) {
+                     if (!player.isPassenger() && !player.onGround() && player.getDeltaMovement().y < 0.0 && player.fallDistance > 0.0) {
+                        return true;
+                     }
+                  }
+               }
+            }
+         }
+      }
+
+      return false;
+   }
+
+   public boolean isValidAttackCondition() {
+      LocalPlayer player = MC.player;
+      if (player == null) {
+         return false;
+      }
+
+      if (!player.hasEffect(MobEffects.LEVITATION)) {
+         if (!player.hasEffect(MobEffects.BLINDNESS) && !player.isInWater()) {
+            if (!player.isEyeInFluid(FluidTags.WATER)) {
+               if (!player.isEyeInFluid(FluidTags.LAVA)) {
+                  if (!player.getInBlockState().is(Blocks.COBWEB) && !player.getAbilities().flying && !player.isFallFlying()) {
+                     if (!player.onClimbable() && !player.isPassenger()) {
+                        return true;
+                     }
+                  }
+               }
+            }
+         }
+      }
+
+      return false;
+   }
+
+   public float getAICooldown() {
+      LocalPlayer player = MC.player;
+      if (player == null) {
+         return 0.93F;
+      } else {
+         ItemStack mainHandItem = player.getMainHandItem();
+         if (!mainHandItem.isEmpty() && mainHandItem.getItem() != Items.AIR) {
+            return !mainHandItem.is(ItemTags.AXES) && !mainHandItem.is(Items.WOODEN_SHOVEL) ? 0.93F : 0.95F;
+         } else {
+            return 0.9F;
+         }
+      }
+   }
+
+   public long millisSinceAttack() {
+      return System.currentTimeMillis() - this.lastAttackTime;
+   }
+
+   /**
+    * sk attackDistance(): ElytraTarget range while gliding, AirStuck distance while frozen,
+    * otherwise the module attack range. In glear the same values are written into
+    * AttackReadiness.Settings by {@code аЪ()}; this accessor mirrors sk for parity.
+    */
+   public double attackDistance() {
+      LocalPlayer player = MC.player;
+      if (player != null && player.isFallFlying()) {
+         ElytraTargetModule elytraTarget = DimasikClient.getInstance().getManagers().getModules().getElytraTarget();
+         if (elytraTarget != null && elytraTarget.isEnabled()) {
+            return elytraTarget.getAttackDistanceSetting().getValue();
+         }
+      }
+
+      if (DimasikClient.getInstance().getManagers().getModules().getAirStuck().I0()) {
+         return DimasikClient.getInstance().getManagers().getModules().getAirStuck().getDistanceSetting().getValue();
+      }
+
+      return this.distanceSetting.getValue();
+   }
+
+   private void refreshCanCrit() {
+      if (this.Ч == null) {
+         this.canCrit = false;
+      } else if (DimasikClient.getInstance().getManagers().getModules().getAirStuck().I0()) {
+         // sk: AirStuckModule.INSTANCE.isFrozen(). glear AirStuck has no public frozen flag;
+         // I0() (enabled && extra-distance) is the signal аЪ() already uses for AirStuck.
+         this.canCrit = true;
+      } else {
+         if (MC.player.fallDistance > 0.1F) {
+            InputPredictor inputPredictor = InputPredictor.simulateLocalPlayer(1);
+            if (inputPredictor.onGround()) {
+               this.canCrit = false;
+               return;
+            }
+         }
+
+         this.canCrit = true;
+      }
+   }
+
+   private boolean allowsAuraCritical() {
+      CriticalsModule criticals = DimasikClient.getInstance().getManagers().getModules().getCriticals();
+      LocalPlayer player = MC.player;
+      if (criticals == null || !criticals.isEnabled() || player == null || player.isInWater() || player.isInLava() || player.isFallFlying()) {
+         return false;
+      } else if (criticals.method_39_423()) {
+         // glear slow-falling mode, same predicate sk uses via usesSlowFallingMode().
+         return !player.onGround() && player.fallDistance >= 0.001F;
+      } else {
+         // sk also required its Criticals "В паутине" toggle here; that setting is private in
+         // glear CriticalsModule without a getter, so the in-web signal AttackReadiness uses
+         // (WebSlowdownState) stands in for it.
+         return ((WebSlowdownState) player).dimas$isInWeb();
+      }
+   }
+
+   private boolean isManualBlockPlacement() {
+      LocalPlayer player = MC.player;
+      if (player == null || MC.gui.screen() != null || MC.options == null) {
+         return false;
+      }
+      if (!MC.options.keyUse.isDown()) {
+         return false;
+      }
+      if (player.isFallFlying()) {
+         return false;
+      }
+      if (!(player.getMainHandItem().getItem() instanceof BlockItem)) {
+         return false;
+      }
+      if (MC.hitResult != null) {
+         return MC.hitResult.getType() == HitResult.Type.BLOCK;
+      }
+
+      return false;
+   }
+
+   /**
+    * sk canAttack(). In the 1.8 mode the retained burst clock replaces cooldown and crit
+    * gating entirely (one burst per tick, Anti-kick spacing in {@link AuraBurst}); range,
+    * aim raycast and the glear through-walls bypass are enforced by the AttackReadiness
+    * gate that calls this. In the 1.12 mode what remains from sk is the 473 ms +
+    * item-cooldown cadence and the crit logic (Only crits / Smart crits = glear
+    * "Только с пробелом" / canPlayerCritical / predicted canCrit / packet Criticals),
+    * plus the manual-block-placement and elytra next-tick gates. The sk projectile
+    * branch does not apply: glear targets are always LivingEntity.
+    */
+   private boolean canAttack() {
+      LocalPlayer player = MC.player;
+      if (player == null || this.Ч == null) {
+         return false;
+      }
+      if (this.isManualBlockPlacement()) {
+         return false;
+      }
+      if (this.usesBurstClicks()) {
+         // sk 1.8: one burst per game tick at most, Anti-kick spacing measured in ticks.
+         return this.burst.ready(this.auraTick) && !MC.isPaused();
+      }
+
+      ElytraTargetModule elytraTarget = DimasikClient.getInstance().getManagers().getModules().getElytraTarget();
+      if (elytraTarget != null && elytraTarget.isEnabled() && player.isFallFlying()) {
+         return this.auraTick >= this.nextAttackTick;
+      }
+
+      float partialTick = this.optionsSetting.isSelected(SKYCORE_TPS_SYNC) ? 1.0F : 1.5F;
+      if (this.millisSinceAttack() < ATTACK_DELAY_MS || player.getAttackStrengthScale(partialTick) <= this.getAICooldown()) {
+         return false;
+      }
+      if (CriticalHelper.isJumpBlockedByCeiling()) {
+         return true;
+      } else if (DimasikClient.getInstance().getManagers().getModules().getAirStuck().I0()) {
+         return true;
+      } else if (!this.optionsSetting.isSelected(SKYCORE_ONLY_CRITS)) {
+         return true;
+      } else if (!this.isValidAttackCondition()) {
+         return true;
+      } else {
+         boolean smartGround = this.optionsSetting.isSelected(SKYCORE_ONLY_WITH_SPACE)
+            && !MC.options.keyJump.isDown() && player.onGround();
+         if (smartGround) {
+            return true;
+         }
+         CriticalsModule criticals = DimasikClient.getInstance().getManagers().getModules().getCriticals();
+         boolean packetCriticals = criticals != null && criticals.isEnabled();
+         return packetCriticals
+            ? this.canPlayerCritical() || this.allowsAuraCritical()
+            : this.canPlayerCritical() && this.canCrit;
       }
    }
 

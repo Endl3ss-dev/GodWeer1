@@ -86,11 +86,25 @@ public final class EntityTargetQuery implements MinecraftAccess {
    }
 
    public static LivingEntity method_33(LivingEntity var0, EntityTargetQuery.TargetFilter var1) {
+      // Ported from sk 26.2 AttackAuraModule.targetOrder "All": armor, then health, then distance,
+      // then entity id as the final tiebreak (sk appended thenComparingInt(Entity::getId) to every mode).
+      Comparator<LivingEntity> base;
+      if (var1.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.ALL) {
+         base = Comparator.<LivingEntity, Boolean>comparing(var1x -> var0 != var1x)
+            .thenComparingDouble(LivingEntity::getArmorValue)
+            .thenComparingDouble(EntityHealthUtils::getHealth)
+            .thenComparingDouble(MC.player::distanceToSqr)
+            .thenComparingInt(Entity::getId);
+      } else {
+         base = Comparator.<LivingEntity, Boolean>comparing(var1x -> var0 != var1x)
+            .thenComparingDouble(method_33__ToDoubleFunction_fble1n(var1));
+      }
+
       return method_33__List_1wvunsu(var1)
          .stream()
          .min(
             SelectedPlayerHighlight.prioritizeSelected(
-               Comparator.<LivingEntity, Boolean>comparing(var1x -> var0 != var1x).thenComparingDouble(method_33__ToDoubleFunction_fble1n(var1)),
+               base,
                var0x -> var0x instanceof Player var1x ? var1x.getGameProfile().name() : null
             )
          )
@@ -101,7 +115,8 @@ public final class EntityTargetQuery implements MinecraftAccess {
       AUTO,
       HEALTH,
       ARMOR,
-      DISTANCE;
+      DISTANCE,
+      ALL;
    }
 
    public static class TargetFilter {

@@ -26,6 +26,12 @@ public final class ModuleConfigMigration {
    private static final String FALLBACK_ROTATION_MODE = new String("Плавная");
    private static final String ENABLED_STATE_KEY = new String("State");
    private static final String MODE_KEY = new String("Mode");
+   private static final String CLICK_MODE_KEY = new String("Режим атак");
+   private static final String NORMAL_MODE = new String("1.12");
+   private static final String BURST_MODE = new String("1.8");
+   private static final String LEGACY_1_8_NODELAY = new String("1.8 NoDelay");
+   private static final String LEGACY_CPS_KEY = new String("CPS");
+   private static final String LEGACY_CPS_1_8 = new String("1.8");
    private static final String OLD_ATTACK_RANGE_KEY = new String("Дистанция атаки");
    private static final String ATTACK_RANGE_KEY = new String("Дистанция");
    private static final String OLD_ROTATION_RANGE_KEY = new String("Дистанция ротации");
@@ -97,6 +103,8 @@ public final class ModuleConfigMigration {
                settings.addProperty(CORRECTION_OUTPUT_KEY, FULL_CORRECTION_MODE);
             }
 
+            migrateLegacyClickMode(settings);
+
             if (settings.has(ROTATION_BINDS_PRESENCE_KEY) && settings.get(ROTATION_BINDS_TYPE_KEY).isJsonObject()) {
                JsonObject modeBinds = new JsonObject();
 
@@ -115,6 +123,34 @@ public final class ModuleConfigMigration {
          } else {
             return null;
          }
+      }
+   }
+
+   /**
+    * Click mode aliases, mirroring the skycore migration: a legacy Aura with the old
+    * "1.8 NoDelay" option keeps NoDelay (now "Режим атак" = 1.8), and an old CPS option named
+    * "1.8" becomes the vanilla-cooldown 1.12 mode instead of silently turning the burst on.
+    * The setting keeps its Russian name, so no key alias is needed for existing configs — only
+    * configs that still carry the skycore-era option names go through this.
+    */
+   private static void migrateLegacyClickMode(JsonObject settings) {
+      if (!settings.has(CLICK_MODE_KEY)) {
+         if (settings.has(LEGACY_1_8_NODELAY)) {
+            settings.addProperty(CLICK_MODE_KEY, BURST_MODE);
+            return;
+         }
+
+         if (settings.has(LEGACY_CPS_KEY)
+            && settings.get(LEGACY_CPS_KEY).isJsonPrimitive()
+            && LEGACY_CPS_1_8.equals(settings.get(LEGACY_CPS_KEY).getAsString())) {
+            settings.addProperty(CLICK_MODE_KEY, NORMAL_MODE);
+         }
+
+         return;
+      }
+
+      if (settings.get(CLICK_MODE_KEY).isJsonPrimitive() && LEGACY_1_8_NODELAY.equals(settings.get(CLICK_MODE_KEY).getAsString())) {
+         settings.addProperty(CLICK_MODE_KEY, BURST_MODE);
       }
    }
 
