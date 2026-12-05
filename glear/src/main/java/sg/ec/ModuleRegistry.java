@@ -98,6 +98,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final WindHopModule windHop = new WindHopModule();
    private final FastBreakModule fastBreak = new FastBreakModule();
    private final NukerModule nuker = new NukerModule();
+   private final ScaffoldModule scaffold = new ScaffoldModule();
    private final SwingAnimationsModule swingAnimations = new SwingAnimationsModule();
    private final ViewModelModule viewModel = new ViewModelModule();
    private final GuiMoveModule guiMove = new GuiMoveModule();
@@ -740,6 +741,10 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.nuker;
    }
 
+   public ScaffoldModule getScaffold() {
+      return this.scaffold;
+   }
+
    public TpBackModule getTpBack() {
       return this.tpBack;
    }
@@ -1096,6 +1101,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.targetPearl);
       this.add(this.fastBreak);
       this.add(this.nuker);
+      this.add(this.scaffold);
       this.add(this.autoRespawn);
       this.add(this.windHop);
       this.add(this.autoSprint);
