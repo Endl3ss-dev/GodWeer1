@@ -68,6 +68,8 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final ElytraBoosterModule elytraBooster = new ElytraBoosterModule();
    private final ElytraFlyModule elytraFly = new ElytraFlyModule();
    private final ElytraFlyV2Module elytraFlyV2 = new ElytraFlyV2Module();
+   private final ElytraFlyCrashModule elytraFlyCrash = new ElytraFlyCrashModule();
+   private final ElytraFlyClimbModule elytraFlyClimb = new ElytraFlyClimbModule();
    private final ElytraMotionModule elytraMotion = new ElytraMotionModule();
    private final AmbienceModule ambience = new AmbienceModule();
    private final ESPModule eSP = new ESPModule();
@@ -644,6 +646,14 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public ElytraFlyV2Module getElytraFlyV2() {
       return this.elytraFlyV2;
+   }
+
+   public ElytraFlyCrashModule getElytraFlyCrash() {
+      return this.elytraFlyCrash;
+   }
+
+   public ElytraFlyClimbModule getElytraFlyClimb() {
+      return this.elytraFlyClimb;
    }
 
    public AntiCrystalModule getAntiCrystal() {
@@ -1251,6 +1261,8 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.elytraBooster);
       this.add(this.elytraFly);
       this.add(this.elytraFlyV2);
+      this.add(this.elytraFlyCrash);
+      this.add(this.elytraFlyClimb);
       this.add(this.elytraMotion);
       this.add(this.ambience);
       this.add(this.hands);
