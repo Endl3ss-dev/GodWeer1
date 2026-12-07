@@ -37,7 +37,6 @@ public class AttackAuraModule extends Module {
    private final MultiToggleSetting optionsSetting;
    private final ModeSetting ЕО;
    private final ModeSetting sortModeSetting;
-   private final MultiToggleSetting targetsSetting;
    private final BooleanSetting clientRotationSetting;
    private final ModeSetting targetDisplaySetting;
    private final SliderSetting bladeCountSetting;
@@ -138,11 +137,6 @@ public class AttackAuraModule extends Module {
    private static final String Щж6 = new String("Дистанция");
    private static final String Щж8 = new String("Здоровье");
    private static final String Щжю = new String("Броня");
-   private static final String Щжм = new String("Таргеты");
-   private static final String Щжь = new String("Игроки");
-   private static final String Щжи = new String("Голые");
-   private static final String Щже = new String("Друзья");
-   private static final String ЩжМ = new String("Мобы");
    private static final String Щжч = new String("Ротация от клиента");
    private static final String Щжп = new String("Отображение цели");
    private static final String ЩжЫ = new String("Квадрат");
@@ -340,7 +334,15 @@ public class AttackAuraModule extends Module {
       DimasikClient.getInstance().getManagers().getModules().getRedBallExploit().г(this.Ч);
    }
 
+   /**
+    * Selection predicate shared by acquisition, target locking and the final pre-hit check.
+    * The Aura "Профиль целей" is applied first so every other rule (FOV, sort, distance) only
+    * ever sees entities the profile allows; the profile replaces the old "Таргеты" switches.
+    */
    private boolean method_38(LivingEntity var1) {
+      if (MC.player == null || !this.auraTargets.allows(MC.player, var1)) {
+         return false;
+      }
       if (!this.modeSetting.is(ЩщЯ)) {
          return true;
       } else {
@@ -519,9 +521,6 @@ public class AttackAuraModule extends Module {
       );
       this.ЕО = new ModeSetting(Щж4, new SettingOption(Щжя), new SettingOption(Щж5), new SettingOption(Щжэ));
       this.sortModeSetting = new ModeSetting(Щж2, new SettingOption(Щж6), new SettingOption(Щж8), new SettingOption(Щжю));
-      this.targetsSetting = new MultiToggleSetting(
-         Щжм, new SettingOption(Щжь, true), new SettingOption(Щжи, true), new SettingOption(Щже, false), new SettingOption(ЩжМ, true)
-      );
       this.clientRotationSetting = new BooleanSetting(Щжч, false).visibleWhen(() -> FabricLoader.getInstance().isDevelopmentEnvironment());
       this.targetDisplaySetting = new ModeSetting(
          Щжп,
@@ -701,7 +700,6 @@ public class AttackAuraModule extends Module {
             this.optionsSetting,
             this.ЕО,
             this.sortModeSetting,
-            this.targetsSetting,
             this.auraTargets.profile,
             this.auraTargets.bedWars,
             this.auraTargets.standard,
@@ -833,10 +831,6 @@ public class AttackAuraModule extends Module {
       this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(this::method_38);
       ElytraTargetModule var1 = DimasikClient.getInstance().getManagers().getModules().getElytraTarget();
       this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.衣(this.distanceSetting.getValue() + this.attackDistanceSetting.getValue());
-      this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.衣(this.targetsSetting.isSelected(Щщ西));
-      this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Н(this.targetsSetting.isSelected(ЩщК));
-      this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.method_5f(this.targetsSetting.isSelected(Щщ弟));
-      this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Ы(this.targetsSetting.isSelected(ЩщО));
       if (this.sortModeSetting.is(ЩщВ)) {
          this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.HEALTH);
       } else if (this.sortModeSetting.is(ЩщЬ)) {

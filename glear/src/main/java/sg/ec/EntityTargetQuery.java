@@ -35,24 +35,13 @@ public final class EntityTargetQuery implements MinecraftAccess {
                   }
                }
 
-               if (var4 instanceof Player) {
-                  Player var7 = (Player)var4;
-                  if (DimasikClient.getInstance().getManagers().getFriends().containsName(var7.getGameProfile().name())) {
-                     if (var0.А) {
-                        var1.add(var7);
-                     }
-                  } else if (var7.getArmorValue() == 0) {
-                     if (var0.т) {
-                        var1.add(var7);
-                     }
-                  } else if (var0.Г) {
-                     var1.add(var7);
-                  }
-               } else if (var4 instanceof Mob) {
-                  Mob var6 = (Mob)var4;
-                  if (var0.г) {
-                     var1.add(var6);
-                  }
+               // Category selection belongs to the Aura "Профиль целей" setting now: it already
+               // decides players/bare/friends/mobs plus team, invisibility, creative and bot rules,
+               // so the old friend/bare/mob switches would only contradict it. The profile is passed
+               // in as the predicate from AttackAuraModule; only players and mobs stay reachable
+               // here until this query is widened to other LivingEntity kinds.
+               if (var4 instanceof Player || var4 instanceof Mob) {
+                  var1.add(var4);
                }
             }
          }

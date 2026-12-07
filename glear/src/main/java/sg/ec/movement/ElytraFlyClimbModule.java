@@ -17,9 +17,9 @@ import sg.ec.SliderSetting;
 /**
  * ElytraFlyClimb — sustained altitude gain without fireworks.
  *
- * <p>This is the one part of flight the gravity-based approach cannot give you: cancelling the
- * gravity term (what {@link ElytraFlyV2Module} does) holds altitude, but it cannot <em>gain</em>
- * height, because a glide only trades height for speed. Sustained climbing needs thrust.
+ * <p>This is the one part of flight a gravity-based approach cannot give you: cancelling the
+ * gravity term of the glide step holds altitude, but it cannot <em>gain</em> height, because a
+ * glide only trades height for speed. Sustained climbing needs thrust.
  *
  * <p>The module feeds a small vertical impulse in one of two ways:
  *
