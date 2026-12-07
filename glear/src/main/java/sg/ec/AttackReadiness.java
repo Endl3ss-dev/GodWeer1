@@ -22,11 +22,23 @@ public final class AttackReadiness implements MinecraftAccess {
    private static final float НЕэ = 0.92F;
    private static final float НЕ2 = 1.5F;
    private static final float НЕ6 = 0.92F;
+   /**
+    * Partial tick passed to {@code getAttackStrengthScale} when "Синхронизация с тпс" is on.
+    *
+    * <p>This used to be {@code ServerTickRateEstimator.getTickRateDelta()}, which returns
+    * {@code clampedTps - 20.0} — a delta around zero, not a multiplier. Below 20 TPS it went
+    * negative, and at full 20 TPS it was exactly {@code 0.0}, so the attack strength reported by
+    * vanilla was 0 and the gate blocked every attack until the 10-tick timer expired. Whenever it
+    * did pass, it passed on a nearly uncharged cooldown, which is why hits landed for a fraction of
+    * a heart. sk 26.2 uses a plain {@code 1.0F} here (see AttackAuraModule.canAttack), so this
+    * mirrors sk and the module's own {@code canAttack} consistently.
+    */
+   private static final float TPS_SYNC_PARTIAL_TICK = 1.0F;
    private static final PlayerTickTimer с = new PlayerTickTimer();
 
    public static boolean 衣(LivingEntity var0, AttackReadiness.Settings var1) {
       boolean var2 = MC.player.distanceTo(var0) <= var1.Щв;
-      boolean sx = MC.player.getAttackStrengthScale(var1.Зь ? ServerTickRateEstimator.getTickRateDelta() : 1.5F) > 0.92F;
+      boolean sx = MC.player.getAttackStrengthScale(var1.Зь ? TPS_SYNC_PARTIAL_TICK : 1.5F) > 0.92F;
       boolean sxx = с.hasElapsed(10);
       boolean sxxx = !var1.З8 || MC.player.fallDistance > 0.0 && !MC.player.onGround() || var1.Зю && MC.player.onGround() && !MC.options.keyJump.isDown();
       boolean sxxxx = MC.player.isInWater() && !MC.options.keyJump.isDown()
@@ -49,7 +61,7 @@ public final class AttackReadiness implements MinecraftAccess {
          return false;
       } else {
          boolean var4 = var0.method_417__Vec3_1tpvibv().distanceTo(var1.method_417__Vec3_1tpvibv()) <= (double)var2.Щв;
-         boolean var5 = var0.с(var2.Зь ? ServerTickRateEstimator.getTickRateDelta() : 1.5F) > 0.92F;
+         boolean var5 = var0.с(var2.Зь ? TPS_SYNC_PARTIAL_TICK : 1.5F) > 0.92F;
          boolean var6 = с.hasElapsed(10 - var0.method_32_441());
          boolean var7 = !var2.З8 || var0.method_41d__double() > 0.0 && !var0.I5() || var2.Зю && var0.I5() && !MC.options.keyJump.isDown();
          boolean var8 = MC.level.getBlockState(BlockPos.containing(var0.method_417__Vec3_1tpvibv())).getBlock() == Blocks.WATER && !MC.options.keyJump.isDown()
@@ -89,7 +101,7 @@ public final class AttackReadiness implements MinecraftAccess {
 
    public static boolean т(LivingEntity var0, AttackReadiness.Settings var1) {
       boolean var2 = MC.player.distanceTo(var0) <= var1.Щв;
-      boolean var3 = MC.player.getAttackStrengthScale(var1.Зь ? ServerTickRateEstimator.getTickRateDelta() : 1.5F) > 0.92F;
+      boolean var3 = MC.player.getAttackStrengthScale(var1.Зь ? TPS_SYNC_PARTIAL_TICK : 1.5F) > 0.92F;
       boolean var4 = с.hasElapsed(10);
       boolean var5 = !var1.З8 || MC.player.fallDistance > 0.0 && !MC.player.onGround() || var1.Зю && MC.player.onGround() && !MC.options.keyJump.isDown();
       boolean var6 = MC.player.isInWater() && !MC.options.keyJump.isDown()
