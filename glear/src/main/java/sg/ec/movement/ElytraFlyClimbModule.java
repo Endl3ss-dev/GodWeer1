@@ -19,20 +19,21 @@ import sg.ec.SliderSetting;
  *
  * <p>This is the one part of flight a gravity-based approach cannot give you: cancelling the
  * gravity term of the glide step holds altitude, but it cannot <em>gain</em> height, because a
- * glide only trades height for speed. Sustained climbing needs thrust.
+ * glide only trades height for speed. Sustained climbing needs thrust, fed every tick through the
+ * same {@link GlidingVelocityEvent} pass the other flight modules use, so it composes with them.
  *
- * <p>The module feeds a small vertical impulse in one of two ways:
+ * <p><b>Speed envelope.</b> Vanilla glide movement is validated by the server, so raising speed is
+ * not free: the movement still has to look like a glide. The useful headroom comes from the fact
+ * that a glide converts a dive into a climb, so the vertical component is allowed to exceed the
+ * horizontal one by a bounded factor ({@link #CLIMB_SPEED_SHARE}) instead of being pinned to a flat
+ * speed cap. A flat cap was the reason the climb felt slow to start: it discarded most of every
+ * impulse, and because the glide step multiplies the vertical velocity by {@code 0.98} each tick,
+ * the real climb rate settled far below the configured thrust.
  *
- * <ul>
- *   <li>{@code Тяга} — a flat upward push every tick, capped so the accumulated speed stays inside
- *       what the server accepts for glide movement;</li>
- *   <li>{@code Плавный} — the push tapers off as the target height above the take-off point is
- *       approached, so the player settles at a ceiling instead of oscillating around it.</li>
- * </ul>
- *
- * <p>Height is measured from the ground under the player, so the ceiling follows the terrain when
- * flying over it. The impulse is applied in the same {@link GlidingVelocityEvent} pass as the other
- * flight modules, so it composes with them instead of fighting them.
+ * <p><b>Ceiling.</b> {@code Высота} is measured from the ground level recorded when the glide
+ * starts. It is only trusted when that ground is close by; taking off high above the terrain would
+ * otherwise turn the ceiling into "current height plus the setting" and silently disable it.
+ * When the level is unknown the module falls back to a plain additive climb.
  */
 public final class ElytraFlyClimbModule extends Module {
    private static final String MODULE_NAME = new String("ElytraFlyClimb");
@@ -43,13 +44,19 @@ public final class ElytraFlyClimbModule extends Module {
 
    /** Default per-tick upward impulse. */
    private static final float DEFAULT_THRUST = 0.05F;
-   /** Default ceiling above the ground, in blocks. */
+   /** Default ceiling above the take-off level, in blocks. */
    private static final float DEFAULT_CEILING = 30.0F;
    /**
-    * Hard cap on the upward component. Vanilla glide movement is validated, and pushing beyond
-    * roughly one block per tick turns a plausible glide into a rejected position update.
+    * How many times the horizontal speed the upward component may reach. Reachable because a
+    * glide legitimately turns dives into climbs; the factor bounds it so movement stays plausible.
     */
-   private static final double MAX_UPWARD_SPEED = 0.95;
+   private static final double CLIMB_SPEED_SHARE = 4.0;
+   /** Vertical speed that is never exceeded, in blocks per tick. */
+   private static final double MAX_UPWARD_SPEED = 1.0;
+   /** Horizontal speed assumed when the glide is nearly standing still. */
+   private static final double MIN_HORIZONTAL_SPEED = 0.2;
+   /** Above this height the recorded ground level would be meaningless for a ceiling. */
+   private static final double MAX_TRUSTED_GROUND = 6.0;
    /** Share of the ceiling below which smoothing has already faded the thrust out. */
    private static final double SMOOTH_FADE = 0.8;
 
@@ -61,7 +68,7 @@ public final class ElytraFlyClimbModule extends Module {
    private final EventListener<PlayerTickEvent> playerTickEventListener;
 
    private int lastTick = Integer.MIN_VALUE;
-   /** Ground height recorded on the tick the current glide started. */
+   /** Take-off ground height, or {@code NaN} when it could not be trusted. */
    private double groundLevel = Double.NaN;
    private boolean wasGliding;
 
@@ -85,9 +92,10 @@ public final class ElytraFlyClimbModule extends Module {
          return;
       }
       if (!this.wasGliding) {
-         // Sample the ground once per glide; recomputing it every tick would make the ceiling
-         // chase whatever the player is currently flying over and cancel the climb.
-         this.groundLevel = MC.player.getY() - this.heightAboveGround();
+         // Sample the ground once per glide. Recomputing it every tick would make the ceiling chase
+         // whatever the player flies over and cancel the climb.
+         double ground = this.heightAboveGround();
+         this.groundLevel = ground <= MAX_TRUSTED_GROUND ? MC.player.getY() - ground : Double.NaN;
          this.wasGliding = true;
       }
    }
@@ -108,6 +116,9 @@ public final class ElytraFlyClimbModule extends Module {
          return;
       }
 
+      // The ceiling goes first on purpose: it has to be able to scale the impulse down, but it must
+      // not be checked against the speed cap afterwards, otherwise holding a high cruise altitude
+      // would need an impulse the cap has already thrown away.
       if (this.smooth.getValue() && !Double.isNaN(this.groundLevel)) {
          double above = MC.player.getY() - this.groundLevel;
          double target = this.ceiling.getValue().doubleValue();
@@ -123,12 +134,24 @@ public final class ElytraFlyClimbModule extends Module {
 
       Vec3 velocity = event.getVelocity();
       double nextY = velocity.y + value;
-      if (nextY > MAX_UPWARD_SPEED) {
-         // Keep the already-climbed part of the impulse instead of dropping the whole tick.
-         nextY = Math.max(velocity.y, MAX_UPWARD_SPEED);
+      double cap = this.upwardCap(velocity);
+      if (nextY > cap) {
+         // Keep whatever climb is still allowed instead of dropping the whole tick's impulse.
+         nextY = Math.max(velocity.y, cap);
       }
 
       event.setVelocity(new Vec3(velocity.x, nextY, velocity.z));
+   }
+
+   /**
+    * Highest upward component allowed this tick. Expressed relative to the current horizontal speed
+    * rather than as a flat number: the validation a glide has to pass tolerates a steep climb much
+    * more readily than an implausibly fast level glide, so tying the cap to speed keeps the whole
+    * movement inside what a real dive could have produced.
+    */
+   private double upwardCap(Vec3 velocity) {
+      double horizontal = Math.max(velocity.horizontalDistance(), MIN_HORIZONTAL_SPEED);
+      return Math.min(MAX_UPWARD_SPEED, horizontal * CLIMB_SPEED_SHARE);
    }
 
    /** Distance from the player's feet to the first solid block below, capped at 64 blocks. */
@@ -146,7 +169,7 @@ public final class ElytraFlyClimbModule extends Module {
       return eye.y - hit.getLocation().y;
    }
 
-   /** Height above the recorded take-off level, or -1 when no glide is active. */
+   /** Height above the recorded take-off level, or -1 when no glide is active or it is unknown. */
    public double climbedHeight() {
       if (MC.player == null || !MC.player.isFallFlying() || Double.isNaN(this.groundLevel)) {
          return -1.0;
