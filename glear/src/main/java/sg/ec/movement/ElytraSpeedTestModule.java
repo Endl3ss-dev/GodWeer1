@@ -51,7 +51,8 @@ public final class ElytraSpeedTestModule extends Module {
    private static final float HUD_X = 6.0F;
    private static final float HUD_Y = 120.0F;
    private static final float LINE_HEIGHT = 11.0F;
-   private static final float HUD_FONT_SIZE = 12.0F;
+   /** Point size for the HUD text; drawText takes it as an int, not a float. */
+   private static final int HUD_FONT_SIZE = 12;
 
    private final ElytraSpeedMeter meter = new ElytraSpeedMeter();
    private final SliderSetting window = new SliderSetting(LABEL_WINDOW, 2000.0F, 500.0F, 10000.0F).withStep(250.0F);

@@ -67,7 +67,8 @@ public final class TestBypassModule extends Module {
    private static final float HUD_X = 6.0F;
    private static final float HUD_Y = 150.0F;
    private static final float LINE_HEIGHT = 11.0F;
-   private static final float HUD_FONT_SIZE = 12.0F;
+   /** Point size for the HUD text; drawText takes it as an int, not a float. */
+   private static final int HUD_FONT_SIZE = 12;
 
    private final BooleanSetting autoCapture = new BooleanSetting(LABEL_CAPTURE, true);
    private final SliderSetting duration = new SliderSetting(LABEL_DURATION, DEFAULT_DURATION_MS, 1000.0F, 30000.0F).withStep(500.0F);
