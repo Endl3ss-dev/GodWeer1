@@ -435,6 +435,16 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
          helpEntry("show", "Траектория последнего замера"),
          helpEntry("clear", "Очистить историю")
       );
+      this.addCommand(
+         new TestBypassCommand(),
+         "Записывает попытки полёта и флаги анти-чита в сессию",
+         helpEntry("create <название>", "Создать сессию"),
+         helpEntry("del <название>", "Удалить сессию"),
+         helpEntry("list", "Сессии и попытки"),
+         helpEntry("view <номер>", "Содержимое попытки"),
+         helpEntry("folder", "Открыть папку сессий"),
+         helpEntry("start | stop", "Начать или закончить попытку")
+      );
       this.addCommand(new VerticalClipCommand(), З_7, helpEntry(З_l, З_о), helpEntry(З_Ъ, З_й), helpEntry(З_Я, З_Ц));
       this.addCommand(
          new TeleportCommand(),
