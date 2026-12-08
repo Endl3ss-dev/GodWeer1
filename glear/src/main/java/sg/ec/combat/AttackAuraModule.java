@@ -1116,7 +1116,11 @@ public class AttackAuraModule extends Module {
 
       ElytraTargetModule elytraTarget = DimasikClient.getInstance().getManagers().getModules().getElytraTarget();
       if (elytraTarget != null && elytraTarget.isEnabled() && player.isFallFlying()) {
-         return this.auraTick >= this.nextAttackTick;
+         // sk gates this branch on the attack charge as well: "getAttackStrengthScale(1.5F) > 0.92F".
+         // Without it the elytra branch ignored the cooldown completely and fired on a vanilla tick
+         // interval, i.e. on a barely charged swing - the "0.5 hp hit" symptom. The charge is read
+         // with a plain 1.5F partial tick, so it means the same thing as the sk check.
+         return this.auraTick >= this.nextAttackTick && player.getAttackStrengthScale(1.5F) > 0.92F;
       }
 
       float partialTick = this.optionsSetting.isSelected(SKYCORE_TPS_SYNC) ? 1.0F : 1.5F;

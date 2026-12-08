@@ -100,8 +100,19 @@ public class CriticalsModule extends Module {
       this.addSettings(new Setting[]{this.activationConditionsSetting, this.attackAccelerationSetting});
    }
 
+   /**
+    * sk 26.2 {@code CriticalsModule.usesSlowFallingMode}: the same conditions minus one. sk also
+    * requires {@code !player.isFallFlying()}, so the slow-fall crit route does not claim the player
+    * while gliding. AttackAura uses this flag to decide whether the per-tick attack has to wait for
+    * the end-of-tick pass; without the elytra exclusion the elytra branch and the post-tick pass
+    * could both fire, spending two swings on one attack.
+    */
    public boolean method_39_423() {
-      return this.isEnabled() && this.activationConditionsSetting.isSelected(Зы弟) && MC.player != null && MC.player.hasEffect(MobEffects.SLOW_FALLING);
+      return this.isEnabled()
+         && this.activationConditionsSetting.isSelected(Зы弟)
+         && MC.player != null
+         && MC.player.hasEffect(MobEffects.SLOW_FALLING)
+         && !MC.player.isFallFlying();
    }
 
    private void method_41b_43f__void() {
