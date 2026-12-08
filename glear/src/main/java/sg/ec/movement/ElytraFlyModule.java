@@ -8,21 +8,33 @@ import net.minecraft.world.phys.Vec3;
 import sg.ec.BooleanSetting;
 import sg.ec.EventListener;
 import sg.ec.GlidingVelocityEvent;
+import sg.ec.ModeSetting;
 import sg.ec.Module;
 import sg.ec.ModuleCategory;
 import sg.ec.PlayerTickEvent;
 import sg.ec.Setting;
+import sg.ec.SettingOption;
 import sg.ec.SliderSetting;
 
 /**
  * ElytraFly — sustained altitude gain without fireworks.
  *
- * <p>This is the one part of flight a gravity-based approach cannot give you: cancelling the
- * gravity term of the glide step holds altitude, but it cannot <em>gain</em> height, because a
- * glide only trades height for speed. Sustained climbing needs thrust, fed every tick through the
- * same {@link GlidingVelocityEvent} pass the other flight modules use, so it composes with them.
+ * <p>Flight here comes in two flavours, selectable with {@code Режим}:
  *
- * <p><b>Speed envelope.</b> Vanilla glide movement is validated by the server, so raising speed is
+ * <ul>
+ *   <li>{@code Угол} (default) — pure vanilla physics. The module only steers pitch: it pushes the
+ *       nose down while the glide is slower than {@code Разгон} so the dive converts height into
+ *       speed, and pulls the nose up once the speed passes {@code Рывок} so the speed converts back
+ *       into height. No velocity is ever injected, which is why this mode survives Grim's movement
+ *       simulation. The control loop mirrors {@code Pitch40Infinite} from MotherHack's ElytraPlus,
+ *       with the high-altitude entry requirement dropped.</li>
+ *   <li>{@code Тяга} (legacy) — a per-tick upward impulse added through {@link GlidingVelocityEvent}.
+ *       It climbs reliably on servers with a lenient or absent movement check, but Grim rejects the
+ *       unaccounted acceleration immediately (every tick logs {@code failed Simulation}). Kept as an
+ *       option for those servers, not as the default.</li>
+ * </ul>
+ *
+ * <p><b>Speed envelope (Тяга).</b> Vanilla glide movement is validated by the server, so raising speed is
  * not free: the movement still has to look like a glide. The useful headroom comes from the fact
  * that a glide converts a dive into a climb, so the vertical component is allowed to exceed the
  * horizontal one by a bounded factor ({@link #CLIMB_SPEED_SHARE}) instead of being pinned to a flat
@@ -38,14 +50,30 @@ import sg.ec.SliderSetting;
 public final class ElytraFlyModule extends Module {
    private static final String MODULE_NAME = new String("ElytraFly");
    private static final String MODULE_DESCRIPTION = new String("Набирает высоту на элитре без фейерверков");
+   private static final String LABEL_MODE = new String("Режим");
    private static final String LABEL_THRUST = new String("Тяга");
    private static final String LABEL_CEILING = new String("Высота");
    private static final String LABEL_SMOOTH = new String("Плавный набор");
+   private static final String LABEL_MIN_SPEED = new String("Разгон, км/ч");
+   private static final String LABEL_MAX_SPEED = new String("Рывок, км/ч");
+   private static final String MODE_ANGLE = new String("Угол");
+   private static final String MODE_THRUST = new String("Тяга");
 
    /** Default per-tick upward impulse. */
    private static final float DEFAULT_THRUST = 0.05F;
    /** Default ceiling above the take-off level, in blocks. */
    private static final float DEFAULT_CEILING = 30.0F;
+   /** Dive threshold for {@code Угол}, in km/h (MotherHack Pitch40Infinite default: 25). */
+   private static final float DEFAULT_MIN_SPEED = 25.0F;
+   /** Pull-up threshold for {@code Угол}, in km/h (MotherHack Pitch40Infinite default: 150). */
+   private static final float DEFAULT_MAX_SPEED = 150.0F;
+   /** Pitch limits for {@code Угол}; positive is nose down. */
+   private static final float ANGLE_MIN = -40.0F;
+   private static final float ANGLE_MAX = 40.0F;
+   /** Pitch change per tick for {@code Угол}, matching Pitch40Infinite. */
+   private static final float ANGLE_STEP = 3.0F;
+   /** Blocks per tick per km/h; 1 block/tick = 20 blocks/s = 72 km/h. */
+   private static final double KMH_PER_BLOCK_PER_TICK = 72.0;
    /**
     * How many times the horizontal speed the upward component may reach. Reachable because a
     * glide legitimately turns dives into climbs; the factor bounds it so movement stays plausible.
@@ -60,9 +88,21 @@ public final class ElytraFlyModule extends Module {
    /** Share of the ceiling below which smoothing has already faded the thrust out. */
    private static final double SMOOTH_FADE = 0.8;
 
-   private final SliderSetting thrust = new SliderSetting(LABEL_THRUST, DEFAULT_THRUST, 0.0F, 0.12F).withStep(0.005F);
-   private final SliderSetting ceiling = new SliderSetting(LABEL_CEILING, DEFAULT_CEILING, 5.0F, 90.0F).withStep(5.0F);
-   private final BooleanSetting smooth = new BooleanSetting(LABEL_SMOOTH, true);
+   private final ModeSetting modeSetting = new ModeSetting(LABEL_MODE, new SettingOption(MODE_ANGLE), new SettingOption(MODE_THRUST));
+   private final SliderSetting thrust = new SliderSetting(LABEL_THRUST, DEFAULT_THRUST, 0.0F, 0.12F)
+      .withStep(0.005F)
+      .visibleWhen(() -> this.modeSetting.is(MODE_THRUST));
+   private final SliderSetting ceiling = new SliderSetting(LABEL_CEILING, DEFAULT_CEILING, 5.0F, 90.0F)
+      .withStep(5.0F)
+      .visibleWhen(() -> this.modeSetting.is(MODE_THRUST));
+   private final BooleanSetting smooth = new BooleanSetting(LABEL_SMOOTH, true)
+      .visibleWhen(() -> this.modeSetting.is(MODE_THRUST));
+   private final SliderSetting minSpeed = new SliderSetting(LABEL_MIN_SPEED, DEFAULT_MIN_SPEED, 10.0F, 70.0F)
+      .withStep(1.0F)
+      .visibleWhen(() -> this.modeSetting.is(MODE_ANGLE));
+   private final SliderSetting maxSpeed = new SliderSetting(LABEL_MAX_SPEED, DEFAULT_MAX_SPEED, 50.0F, 170.0F)
+      .withStep(1.0F)
+      .visibleWhen(() -> this.modeSetting.is(MODE_ANGLE));
 
    private final EventListener<GlidingVelocityEvent> glidingVelocityEventListener;
    private final EventListener<PlayerTickEvent> playerTickEventListener;
@@ -71,12 +111,16 @@ public final class ElytraFlyModule extends Module {
    /** Take-off ground height, or {@code NaN} when it could not be trusted. */
    private double groundLevel = Double.NaN;
    private boolean wasGliding;
+   /** Current target pitch for {@code Угол}; reset at the start of every glide. */
+   private float infinitePitch;
+   /** Direction of the {@code Угол} control loop: false = dive to gain speed, true = climb. */
+   private boolean infiniteClimb;
 
    public ElytraFlyModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.MOVEMENT);
       this.glidingVelocityEventListener = this::onGlidingVelocity;
       this.playerTickEventListener = this::onPlayerTick;
-      this.addSettings(new Setting[]{this.thrust, this.ceiling, this.smooth});
+      this.addSettings(new Setting[]{this.modeSetting, this.minSpeed, this.maxSpeed, this.thrust, this.ceiling, this.smooth});
    }
 
    @Override
@@ -84,6 +128,8 @@ public final class ElytraFlyModule extends Module {
       this.lastTick = Integer.MIN_VALUE;
       this.groundLevel = Double.NaN;
       this.wasGliding = false;
+      this.infinitePitch = 0.0F;
+      this.infiniteClimb = false;
    }
 
    private void onPlayerTick(PlayerTickEvent event) {
@@ -97,10 +143,39 @@ public final class ElytraFlyModule extends Module {
          double ground = this.heightAboveGround();
          this.groundLevel = ground <= MAX_TRUSTED_GROUND ? MC.player.getY() - ground : Double.NaN;
          this.wasGliding = true;
+         // Fresh glide starts level, whatever the previous one ended on.
+         this.infinitePitch = 0.0F;
+         this.infiniteClimb = false;
+      }
+
+      if (this.modeSetting.is(MODE_ANGLE)) {
+         this.updateAngleControl();
       }
    }
 
+   /**
+    * Grim-safe control loop: plain pitch input, vanilla glide physics. Dive while slow, pull up
+    * once fast, and hold the direction between the thresholds the same way Pitch40Infinite does;
+    * the hysteresis makes the glide porpoise instead of oscillating every tick.
+    */
+   private void updateAngleControl() {
+      Vec3 velocity = MC.player.getDeltaMovement();
+      double speedKmh = Math.hypot(velocity.x, velocity.z) * KMH_PER_BLOCK_PER_TICK;
+      if (speedKmh < this.minSpeed.getValue().doubleValue()) {
+         this.infiniteClimb = false;
+      } else if (speedKmh > this.maxSpeed.getValue().doubleValue()) {
+         this.infiniteClimb = true;
+      }
+
+      // Positive pitch is nose down, so climbing subtracts the step; MC clamps sign the same way Pitch40Infinite does.
+      this.infinitePitch = Math.max(ANGLE_MIN, Math.min(ANGLE_MAX, this.infinitePitch + (this.infiniteClimb ? -ANGLE_STEP : ANGLE_STEP)));
+      MC.player.setXRot(this.infinitePitch);
+   }
+
    private void onGlidingVelocity(GlidingVelocityEvent event) {
+      if (!this.modeSetting.is(MODE_THRUST)) {
+         return;
+      }
       if (MC.player == null || MC.level == null || !MC.player.isFallFlying()) {
          return;
       }
