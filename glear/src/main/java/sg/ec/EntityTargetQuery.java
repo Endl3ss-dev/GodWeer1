@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.function.ToDoubleFunction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -62,32 +61,71 @@ public final class EntityTargetQuery implements MinecraftAccess {
       throw new UnsupportedOperationException(ЩК4);
    }
 
-   private static ToDoubleFunction<? super LivingEntity> method_33__ToDoubleFunction_fble1n(EntityTargetQuery.TargetFilter var0) {
-      if (var0.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.HEALTH) {
-         return EntityHealthUtils::getHealth;
-      } else if (var0.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.ARMOR) {
-         return LivingEntity::getArmorValue;
-      } else {
-         return var0.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.DISTANCE
-            ? MC.player::distanceToSqr
-            : MC.player::distanceToSqr;
-      }
+   /**
+    * Distance used by the sorts, matching sk 26.2 {@code targetOrder}: the strict distance while on
+    * the ground, the plain entity distance while gliding (Backtrack shifts hitboxes, so the strict
+    * variant would rank targets by their past position).
+    */
+   private static Comparator<LivingEntity> distanceComparator(boolean flying) {
+      return flying
+         ? Comparator.comparingDouble(e -> MC.player.distanceTo(e))
+         : Comparator.comparingDouble(CriticalHelper::getStrictDistance);
    }
 
+   /**
+    * Health used by the sorts, matching sk 26.2 {@code getEntityHealth}: the scoreboard-visible
+    * health plus absorption, weighted by the target's armour for players. Sorting on raw
+    * {@code getHealth()} ignores armour, so a fully armoured target would be picked over a nearly
+    * dead one that dies sooner.
+    */
+   private static double sortHealth(LivingEntity entity) {
+      float visibleHealth = EntityHealthUtils.getHealth(entity) + entity.getAbsorptionAmount();
+      if (entity instanceof Player player) {
+         return visibleHealth * ((double)player.getArmorValue() / 20.0);
+      }
+      return visibleHealth;
+   }
+
+   /**
+    * Picks the best target, mirroring sk 26.2 {@code AttackAuraModule.findTarget} + {@code targetOrder}.
+    *
+    * <p>The previous implementation prefixed every comparator with
+    * {@code comparing(candidate -> current != candidate)}, which pinned the module to its current
+    * target until that target died: a nearer, healthier or lower-armour enemy never won the
+    * comparison, so "Тип сортировки" had no visible effect. sk has no such rule - the current
+    * target only keeps priority through {@code SelectedPlayerHighlight} - so the prefix is gone and
+    * every mode now orders purely by its own keys, with the current target as a tiebreak instead.
+    *
+    * <p>Ground sorting uses the strict distance and the armour-weighted health of sk; sorting by
+    * raw distance to the entity while gliding matches sk's {@code flying} branch.
+    */
    public static LivingEntity method_33(LivingEntity var0, EntityTargetQuery.TargetFilter var1) {
-      // Ported from sk 26.2 AttackAuraModule.targetOrder "All": armor, then health, then distance,
-      // then entity id as the final tiebreak (sk appended thenComparingInt(Entity::getId) to every mode).
+      boolean flying = MC.player != null && MC.player.isFallFlying();
+      Comparator<LivingEntity> distance = distanceComparator(flying);
+      // sk: "All" ranks the highest armour first on the ground, lowest first in the other modes.
+      boolean highestArmorFirst = !flying && var1.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.ALL;
+      Comparator<LivingEntity> armor = Comparator.comparingDouble(
+         e -> highestArmorFirst ? -e.getArmorValue() : (double)e.getArmorValue()
+      );
+      Comparator<LivingEntity> health = Comparator.comparingDouble(EntityTargetQuery::sortHealth);
+
       Comparator<LivingEntity> base;
       if (var1.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.ALL) {
-         base = Comparator.<LivingEntity, Boolean>comparing(var1x -> var0 != var1x)
-            .thenComparingDouble(LivingEntity::getArmorValue)
-            .thenComparingDouble(EntityHealthUtils::getHealth)
-            .thenComparingDouble(MC.player::distanceToSqr)
-            .thenComparingInt(Entity::getId);
+         base = armor.thenComparing(health).thenComparing(distance);
+      } else if (var1.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.ARMOR) {
+         base = armor.thenComparing(distance);
+      } else if (var1.field_417__cCSVaCuFLEOR5i6a_Xg01Sq9h78TTU7qD_163w5rk == EntityTargetQuery.SortMode.HEALTH) {
+         base = health.thenComparing(distance);
       } else {
-         base = Comparator.<LivingEntity, Boolean>comparing(var1x -> var0 != var1x)
-            .thenComparingDouble(method_33__ToDoubleFunction_fble1n(var1));
+         // DISTANCE, and AUTO's fallback: plain distance ordering.
+         base = distance;
       }
+
+      // The current target only breaks exact ties (sk: thenComparingInt(Entity::getId)); it never
+      // outranks a genuinely better candidate.
+      base = base.thenComparingInt(
+         e -> e == var0 ? -1 : e.getId()
+      );
 
       return method_33__List_1wvunsu(var1)
          .stream()

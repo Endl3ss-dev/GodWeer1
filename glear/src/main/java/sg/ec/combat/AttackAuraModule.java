@@ -229,9 +229,6 @@ public class AttackAuraModule extends Module {
    private static final String ЩщК = new String("Голые");
    private static final String Щщ弟 = new String("Друзья");
    private static final String ЩщО = new String("Мобы");
-   private static final String ЩщВ = new String("Здоровье");
-   private static final String ЩщЬ = new String("Броня");
-   private static final String ЩщУ = new String("Дистанция");
    private static final String Щщб = new String("Fov");
    private static final float ЩщС = 255.0F;
    private static final float Щщд = 100.0F;
@@ -520,7 +517,12 @@ public class AttackAuraModule extends Module {
          new SettingOption(ЩжЦ, true)
       );
       this.ЕО = new ModeSetting(Щж4, new SettingOption(Щжя), new SettingOption(Щж5), new SettingOption(Щжэ));
-      this.sortModeSetting = new ModeSetting(Щж2, new SettingOption(Щж6), new SettingOption(Щж8), new SettingOption(Щжю));
+      // Order matters: DISTANCE is first so the default ("Дистанция") is the mode that actually
+      // fights back - the old list defaulted to "Здоровье" while the field defaulted to HEALTH,
+      // so the UI showed one option and the field carried another.
+      this.sortModeSetting = new ModeSetting(
+         Щж2, new SettingOption(Щж6), new SettingOption(Щж8), new SettingOption(Щжю), new SettingOption(SKYCORE_ALL_SORT)
+      );
       this.clientRotationSetting = new BooleanSetting(Щжч, false).visibleWhen(() -> FabricLoader.getInstance().isDevelopmentEnvironment());
       this.targetDisplaySetting = new ModeSetting(
          Щжп,
@@ -831,14 +833,21 @@ public class AttackAuraModule extends Module {
       this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(this::method_38);
       ElytraTargetModule var1 = DimasikClient.getInstance().getManagers().getModules().getElytraTarget();
       this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.衣(this.distanceSetting.getValue() + this.attackDistanceSetting.getValue());
-      if (this.sortModeSetting.is(ЩщВ)) {
+      // The setting's own option names are the source of truth here. The old code compared against
+      // ЩщВ/ЩщЬ/ЩщУ ("Здоровье"/"Броня"/"Дистанция", used by "Тип сортировки" upstream) while the
+      // options added to this setting are Щж6/Щж8/Щжю, so no branch ever matched, the filter kept its
+      // field default and every sort mode behaved identically. Mapping through the option constants
+      // of this very setting keeps the two lists from drifting apart again.
+      if (this.sortModeSetting.is(Щж8)) {
          this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.HEALTH);
-      } else if (this.sortModeSetting.is(ЩщЬ)) {
+      } else if (this.sortModeSetting.is(Щжю)) {
          this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.ARMOR);
-      } else if (this.sortModeSetting.is(ЩщУ)) {
-         this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.DISTANCE);
       } else if (this.sortModeSetting.is(SKYCORE_ALL_SORT)) {
          this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.ALL);
+      } else {
+         // "Дистанция" and any unknown option: order by distance, which is what a killaura user
+         // expects when the setting is simply left alone.
+         this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u.Р(EntityTargetQuery.SortMode.DISTANCE);
       }
 
       if (var1.т8()) {
