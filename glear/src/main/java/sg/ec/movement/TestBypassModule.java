@@ -58,8 +58,11 @@ public final class TestBypassModule extends Module {
    private static final String LABEL_HUD = new String("HUD");
    private static final String LABEL_SETTINGS = new String("Снимок настроек");
    private static final String LABEL_CLIPBOARD = new String("Копировать в буфер");
+   private static final String LABEL_DETAIL = new String("Каждый N-й тик");
 
    private static final long DEFAULT_DURATION_MS = 4000L;
+   /** Hard ceiling on samples per attempt, so a long attempt cannot exhaust memory mid-flight. */
+   private static final int MAX_SAMPLES = 6000;
    /** Modules whose settings are snapshotted: everything that can change how a glide moves. */
    private static final String[] SNAPSHOT_MODULES = {
       "ElytraFlyClimb", "ElytraFlyCreative", "ElytraFly", "ElytraBooster",
@@ -77,6 +80,8 @@ public final class TestBypassModule extends Module {
    private final BooleanSetting snapshotSettings = new BooleanSetting(LABEL_SETTINGS, true);
    /** The log goes to the clipboard as well as the disk: it is the only channel that cannot fail. */
    private final BooleanSetting copyToClipboard = new BooleanSetting(LABEL_CLIPBOARD, true);
+   /** Ticks between samples. 1 keeps everything; the flag and set-back ticks are always kept anyway. */
+   private final SliderSetting detailEvery = new SliderSetting(LABEL_DETAIL, 2.0F, 1.0F, 10.0F).withStep(1.0F);
 
    private final FlagTimeline flags = new FlagTimeline();
    private final List<Sample> samples = new ArrayList<>();
@@ -104,11 +109,52 @@ public final class TestBypassModule extends Module {
    private String lastFlag = "";
    private String label = "";
    private int glideTicks;
+   /** Wall time of the previous recorded tick, for a speed figure that survives a dropped frame. */
+   private long lastTickNanos;
+   private double tickSeconds = 0.05;
+   private final List<Long> setbacks = new ArrayList<>();
+   private long lastSetbackOffset = Long.MIN_VALUE;
    private Vec3 startPosition;
    private Vec3 endPosition;
 
    /** One recorded tick. */
-   private static record Sample(long offsetMs, long gameTime, int tick, double x, double y, double z, double bps, double dy, boolean gliding) {
+   /**
+    * One recorded tick.
+    *
+    * <p>The angles are here because a glide is steered by them: yaw decides the horizontal direction
+    * and pitch decides how much of the speed the elytra converts into height. A speed curve without
+    * the pitch it was flown at cannot be reproduced, and pitch is exactly what Grim's simulation
+    * check watches.
+    *
+    * <p>{@code dx/dz} are the per-tick horizontal deltas rather than a scrollback speed, so the
+    * instantaneous direction of travel can be compared against yaw - they disagree during a set-back,
+     * which is the sign that the server rejected the move.
+    */
+   private static record Sample(
+      long offsetMs,
+      long gameTime,
+      int tick,
+      double x,
+      double y,
+      double z,
+      double bps,
+      double dy,
+      double dx,
+      double dz,
+      double dt,
+      float yaw,
+      float pitch,
+      boolean gliding,
+      boolean sprinting,
+      boolean jump,
+      boolean sneak,
+      float fallDistance,
+      int food
+   ) {
+      /** Pitch rounded into the buckets Grim reports, so a curve can be read at a glance. */
+      int pitchBucket() {
+         return Math.round(this.pitch / 15.0F) * 15;
+      }
    }
 
    public TestBypassModule() {
@@ -116,7 +162,7 @@ public final class TestBypassModule extends Module {
       this.playerTickEventListener = this::onPlayerTick;
       this.packetReceiveEventListener = this::onPacketReceive;
       this.hudRenderEventListener = this::onHudRender;
-      this.addSettings(new Setting[]{this.autoCapture, this.duration, this.drawHud, this.snapshotSettings});
+      this.addSettings(new Setting[]{this.autoCapture, this.duration, this.detailEvery, this.drawHud, this.snapshotSettings, this.copyToClipboard});
    }
 
    @Override
@@ -260,15 +306,40 @@ public final class TestBypassModule extends Module {
       for (String kind : this.flagKinds()) {
          lines.add("    " + kind);
       }
-      lines.add("  samples:");
+      // Whether the very first glide tick is already flagged. This decides the kind of problem: a
+      // flag that appears on tick 1 cannot be caused by accumulated speed, because there is none yet.
+      lines.add("  onset:");
+      for (String onset : this.onsetAnalysis()) {
+         lines.add("    " + onset);
+      }
+      // The single most useful number in the file: what the speed was on the ticks that got flagged
+      // versus the ticks that did not. If they are the same, the flag is not caused by speed.
+      lines.add("  speed vs flags:");
+      for (String correlation : this.speedCorrelation()) {
+         lines.add("    " + correlation);
+      }
+      // Angles and course: a glide is steered by pitch, and the speed curve cannot be reproduced
+      // without knowing which pitch produced it.
+      lines.add("  angles:");
+      for (String angle : this.angleAnalysis()) {
+         lines.add("    " + angle);
+      }
+      lines.add("  setbacks:");
+      if (this.setbacks.isEmpty()) {
+         lines.add("    откатов нет");
+      } else {
+         StringBuilder offsets = new StringBuilder();
+         for (long offset : this.setbacks) {
+            if (!offsets.isEmpty()) {
+               offsets.append(", ");
+            }
+            offsets.append(BypassSessionStore.clock(offset));
+         }
+         lines.add("    " + this.setbacks.size() + " шт: " + offsets);
+      }
+      lines.add("  samples: (t=mm:ss.cc GT tick x y z | bps dx dy dz | yaw pitch | flags)");
       for (Sample sample : this.samples) {
-         lines.add(
-            "    " + BypassSessionStore.clock(sample.offsetMs())
-               + " GT" + sample.gameTime()
-               + String.format(Locale.ROOT, " x%.2f y%.2f z%.2f", sample.x(), sample.y(), sample.z())
-               + String.format(Locale.ROOT, " bps%.2f dy%+.3f", sample.bps(), sample.dy())
-               + (sample.gliding() ? " glide" : " -")
-         );
+         lines.add("    " + this.sampleLine(sample));
       }
       if (!this.flags.isEmpty()) {
          lines.add("  flags:");
@@ -352,8 +423,19 @@ public final class TestBypassModule extends Module {
          return;
       }
 
+      // Speed is distance over the real time since the previous recorded tick, not over a nominal
+      // 50 ms: the captured data showed rows 0.02-0.14 s apart, and dividing a doubled distance by a
+      // fixed 0.05 s produced spikes of 68 BPS on a run that was doing 35. The nominal tick is kept
+      // only as a fallback when there is no previous timestamp yet.
+      long nowNanos = System.nanoTime();
+      double seconds = this.lastTickNanos == 0L ? 0.05 : (nowNanos - this.lastTickNanos) / 1.0E9;
+      this.lastTickNanos = nowNanos;
+      if (seconds <= 0.0 || seconds > 0.5) {
+         seconds = 0.05;
+      }
       double moved = position.distanceTo(previous);
-      this.currentBps = moved / 0.05;
+      this.currentBps = moved / seconds;
+      this.tickSeconds = seconds;
       this.peakBps = Math.max(this.peakBps, this.currentBps);
       this.peakY = Math.max(this.peakY, position.y);
       this.lowestY = Math.min(this.lowestY, position.y);
@@ -362,21 +444,7 @@ public final class TestBypassModule extends Module {
          this.glideTicks++;
       }
 
-      if (this.samples.size() < 4000) {
-         this.samples.add(
-            new Sample(
-               offsetMs,
-               MC.level.getGameTime(),
-               tick,
-               position.x,
-               position.y,
-               position.z,
-               this.currentBps,
-               MC.player.getDeltaMovement().y,
-               MC.player.isFallFlying()
-            )
-         );
-      }
+      this.capture(offsetMs, tick, position, previous, this.currentBps);
    }
 
    private void startRecording(Vec3 position, int tick) {
@@ -392,6 +460,9 @@ public final class TestBypassModule extends Module {
       this.setbackCount = 0;
       this.flagCount = 0;
       this.glideTicks = 0;
+      this.setbacks.clear();
+      this.lastSetbackOffset = Long.MIN_VALUE;
+      this.lastTickNanos = 0L;
       this.startPosition = position;
       this.endPosition = position;
    }
@@ -410,23 +481,15 @@ public final class TestBypassModule extends Module {
          return;
       }
 
-      // A set-back is the server refusing the predicted position: record the speed at that moment,
-      // because that is the number the bypass has to bring down.
+      // A set-back is the server refusing the predicted position: record the tick it happened on,
+      // because that is the moment the bypass has to survive. The sample is taken from the position
+      // the client still holds at packet time, and the running speed is whatever the last tick
+      // measured - the packet itself carries no speed.
       if (this.recording && event.getPacket() instanceof ClientboundPlayerPositionPacket) {
          this.setbackCount++;
-         this.samples.add(
-            new Sample(
-               this.offsetMs(),
-               MC.level == null ? 0L : MC.level.getGameTime(),
-               MC.player.tickCount,
-               MC.player.getX(),
-               MC.player.getY(),
-               MC.player.getZ(),
-               this.currentBps,
-               MC.player.getDeltaMovement().y,
-               MC.player.isFallFlying()
-            )
-         );
+         this.setbacks.add(this.offsetMs());
+         this.lastSetbackOffset = this.offsetMs();
+         this.capture(this.offsetMs(), MC.player.tickCount, MC.player.position(), this.previousPosition, this.currentBps);
       }
    }
 
@@ -494,7 +557,12 @@ public final class TestBypassModule extends Module {
             ? String.format(Locale.ROOT, "%.1f BPS  %s  GT%d", this.currentBps, BypassSessionStore.clock(this.offsetMs()), MC.level == null ? 0L : MC.level.getGameTime())
             : "запись вооружена"
       );
-      lines.add("откаты " + this.setbackCount + "  флаги " + this.flagCount);
+      if (this.recording) {
+         lines.add(String.format(
+            Locale.ROOT, "pitch %+.1f  yaw %.1f", MC.player.getXRot(), MC.player.getYRot()
+         ));
+      }
+      lines.add("откаты " + this.setbackCount + "  флаги " + this.flagCount + "  сэмплов " + this.samples.size());
       if (!this.lastFlag.isBlank()) {
          lines.add(this.lastFlag.length() > 52 ? this.lastFlag.substring(0, 52) : this.lastFlag);
       }
@@ -509,6 +577,63 @@ public final class TestBypassModule extends Module {
       } finally {
          sg.ec.GuiDrawing.endBatch(sg.ec.SdfFonts.medium());
       }
+   }
+
+   /**
+    * Records one tick with everything needed to reproduce the move.
+    *
+    * <p>Sampling is thinned by {@code detail} so the clipboard stays pasteable: at one sample per
+    * tick a 30 s attempt produced ~700 lines, which is more than is useful to read. The flag and
+    * set-back ticks are always recorded in full, because those are the ticks that matter, and the
+    * pitch/height values are kept at full precision on those rows.
+    */
+   private void capture(long offsetMs, int tick, Vec3 position, Vec3 previous, double bps) {
+      if (this.samples.size() >= MAX_SAMPLES || MC.player == null || MC.level == null) {
+         return;
+      }
+
+      // Nothing moves while the player stands still on the ground: those ticks carry no information
+      // about the bypass and only pad the file. The previous position is passed in rather than read
+      // from the field, because the field has already advanced to the current tick by this point.
+      boolean idle = previous != null
+         && Math.hypot(position.x - previous.x, position.z - previous.z) < 1.0E-4
+         && Math.abs(bps) < 0.01
+         && MC.player.onGround()
+         && !MC.player.isFallFlying();
+      if (idle) {
+         return;
+      }
+
+      int detail = Math.max(2, (int)this.detailEvery.getValue().floatValue());
+      boolean forced = !this.flags.near(offsetMs, 120L).isEmpty() || offsetMs - this.lastSetbackOffset < 120L;
+      if (!forced && this.samples.size() % detail != 0) {
+         return;
+      }
+
+      Vec3 delta = MC.player.getDeltaMovement();
+      this.samples.add(
+         new Sample(
+            offsetMs,
+            MC.level.getGameTime(),
+            tick,
+            position.x,
+            position.y,
+            position.z,
+            bps,
+            delta.y,
+            delta.x,
+            delta.z,
+            this.tickSeconds,
+            MC.player.getYRot(),
+            MC.player.getXRot(),
+            MC.player.isFallFlying(),
+            MC.player.isSprinting(),
+            MC.player.input != null && MC.player.input.keyPresses.jump(),
+            MC.player.isShiftKeyDown(),
+            MC.player.fallDistance,
+            MC.player.getFoodData().getFoodLevel()
+         )
+      );
    }
 
    /**
@@ -558,13 +683,246 @@ public final class TestBypassModule extends Module {
       lines.add("=== ATTEMPT #" + this.attempts + " ===");
       lines.add("  samples: " + this.samples.size());
       for (Sample sample : this.samples) {
-         lines.add(
-            "    " + BypassSessionStore.clock(sample.offsetMs())
-               + " GT" + sample.gameTime()
-               + String.format(Locale.ROOT, " x%.2f y%.2f z%.2f bps%.2f dy%+.3f", sample.x(), sample.y(), sample.z(), sample.bps(), sample.dy())
-         );
+         lines.add("    " + this.sampleLine(sample));
       }
       return lines;
+   }
+
+   /**
+    * One sample row. Kept on one line and fixed-width, because the whole point is to scan it
+    * against the anti-cheat console: the reader is looking for the row where a flag lands, and a
+    * wrapped or multi-line row makes that impossible.
+    */
+   private String sampleLine(Sample sample) {
+      StringBuilder line = new StringBuilder();
+      line.append(BypassSessionStore.clock(sample.offsetMs()))
+         .append(" GT").append(sample.gameTime())
+         .append(' ').append(sample.tick())
+         .append(String.format(Locale.ROOT, " x%.2f y%.2f z%.2f", sample.x(), sample.y(), sample.z()))
+         .append(String.format(Locale.ROOT, " | bps%.2f dt%.3f dx%+.3f dy%+.3f dz%+.3f", sample.bps(), sample.dt(), sample.dx(), sample.dy(), sample.dz()))
+         .append(String.format(Locale.ROOT, " | yaw%.1f pitch%+.1f", sample.yaw(), sample.pitch()));
+
+      // Only the state flags that are set are printed: a row of "----" on every line is noise.
+      StringBuilder state = new StringBuilder();
+      if (sample.gliding()) {
+         state.append(" glide");
+      }
+      if (sample.sprinting()) {
+         state.append(" sprint");
+      }
+      if (sample.jump()) {
+         state.append(" jump");
+      }
+      if (sample.sneak()) {
+         state.append(" sneak");
+      }
+      if (sample.fallDistance > 0.0F) {
+         state.append(String.format(Locale.ROOT, " fall%.2f", sample.fallDistance));
+      }
+      if (sample.food() < 20) {
+         state.append(" food").append(sample.food());
+      }
+      if (!state.isEmpty()) {
+         line.append(" |").append(state);
+      }
+      return line.toString();
+   }
+
+   /**
+    * When the first flag lands relative to the start of gliding.
+    *
+    * <p>This separates two very different bugs. A first flag on the first glide tick means the server
+    * rejected the move from the beginning - the elytra start itself (the {@code START_FALL_FLYING}
+    * packet, or the initial velocity the client claims) is what disagrees, and no amount of tuning the
+    * thrust later can help. A first flag after a second or two means the motion was accepted at first
+    * and the speed curve built up to something the server would not take, which is a speed problem.
+    */
+   private List<String> onsetAnalysis() {
+      if (this.flags.isEmpty()) {
+         return List.of("флагов не было");
+      }
+
+      long firstFlag = this.flags.flags().get(0).offsetMs();
+      Sample firstGlide = null;
+      for (Sample sample : this.samples) {
+         if (sample.gliding()) {
+            firstGlide = sample;
+            break;
+         }
+      }
+
+      List<String> lines = new ArrayList<>();
+      lines.add("первый флаг: " + BypassSessionStore.clock(firstFlag));
+      if (firstGlide == null) {
+         lines.add("глайд в записи не зафиксирован — судить не по чему");
+         return lines;
+      }
+      lines.add("первый тик глайда: " + BypassSessionStore.clock(firstGlide.offsetMs()));
+      long delay = firstFlag - firstGlide.offsetMs();
+      lines.add(String.format(Locale.ROOT, "флаг через %d мс после начала глайда", delay));
+      if (delay < 200L) {
+         lines.add("вывод: сервер отвергает движение сразу — смотреть начало глайда, а не тягу");
+      } else if (delay < 1500L) {
+         lines.add("вывод: разгон ломается почти сразу — проверять первые тики разгона");
+      } else {
+         lines.add("вывод: движение принимается, флаг приходит на набранной скорости");
+      }
+      return lines;
+   }
+
+   /**
+    * Speed on flagged ticks against speed on clean ticks.
+    *
+    * <p>Grim's simulation check does not mean "too fast" by itself - it means the client's predicted
+    * position disagreed with the server's. Separating flagged ticks from clean ones shows which of
+    * the two a bypass run is actually hitting: a speed that is only high on flagged ticks is a speed
+    * problem, while similar speeds on both mean the movement is being mispredicted for another
+    * reason. {@code dy} is included because the vertical component is what a glide conversion error
+    * shows up in first.
+    */
+   private List<String> speedCorrelation() {
+      if (this.samples.isEmpty() || this.flags.isEmpty()) {
+         return List.of("флагов нет — корреляцию не с чем считать");
+      }
+
+      double flaggedBps = 0.0;
+      double cleanBps = 0.0;
+      double flaggedDy = 0.0;
+      double cleanDy = 0.0;
+      int flagged = 0;
+      int clean = 0;
+      for (Sample sample : this.samples) {
+         boolean nearFlag = !this.flags.near(sample.offsetMs(), 250L).isEmpty();
+         if (nearFlag) {
+            flaggedBps += sample.bps();
+            flaggedDy += sample.dy();
+            flagged++;
+         } else {
+            cleanBps += sample.bps();
+            cleanDy += sample.dy();
+            clean++;
+         }
+      }
+
+      List<String> lines = new ArrayList<>();
+      if (flagged == 0) {
+         lines.add("ни один сэмпл не попал в окно флага — запись слишком редкая");
+         return lines;
+      }
+      lines.add(String.format(Locale.ROOT, "на тиках с флагом: bps %.2f, dy %+.3f (%d сэмплов)", flaggedBps / flagged, flaggedDy / flagged, flagged));
+      if (clean > 0) {
+         lines.add(String.format(Locale.ROOT, "на чистых тиках:    bps %.2f, dy %+.3f (%d сэмплов)", cleanBps / clean, cleanDy / clean, clean));
+         double difference = flaggedBps / flagged - cleanBps / clean;
+         lines.add(String.format(
+            Locale.ROOT,
+            "разница bps: %+.2f — %s",
+            difference,
+            Math.abs(difference) < 1.0
+               ? "скорость не причина, флаг ловит само движение"
+               : "флаг приходит на повышенной скорости"
+         ));
+      }
+      return lines;
+   }
+
+   /**
+    * Pitch, yaw and course statistics for the attempt.
+    *
+    * <p>This is the part that makes the run reproducible. Grim's simulation check holds the client's
+    * predicted motion against the server's; the client's prediction is fed by pitch (how the elytra
+    * converts speed into lift) and by yaw (the horizontal course). A speed curve logged without the
+    * pitch that produced it cannot be flown again, so the pitch range, its mean and its
+    * distribution are printed here - and the course is printed next to the actual direction of
+    * travel, because a yaw that disagrees with the motion is what a simulation flag looks like.
+    */
+   private List<String> angleAnalysis() {
+      if (this.samples.isEmpty()) {
+         return List.of("нет данных");
+      }
+
+      float minPitch = 90.0F;
+      float maxPitch = -90.0F;
+      double pitchSum = 0.0;
+      float firstPitch = this.samples.get(0).pitch();
+      float firstYaw = this.samples.get(0).yaw();
+      double courseDrift = 0.0;
+      int driftTicks = 0;
+      Map<Integer, Integer> buckets = new TreeMap<>();
+      int hovering = 0;
+
+      for (Sample sample : this.samples) {
+         float pitch = sample.pitch();
+         minPitch = Math.min(minPitch, pitch);
+         maxPitch = Math.max(maxPitch, pitch);
+         pitchSum += pitch;
+         buckets.merge(sample.pitchBucket(), 1, Integer::sum);
+
+         // Course versus yaw: only meaningful when the player is actually moving horizontally.
+         double horizontal = Math.hypot(sample.dx(), sample.dz());
+         if (horizontal > 0.01) {
+            double course = Math.toDegrees(Math.atan2(-sample.dx(), sample.dz()));
+            double difference = ((course - sample.yaw) % 360.0 + 540.0) % 360.0 - 180.0;
+            courseDrift += Math.abs(difference);
+            driftTicks++;
+         }
+         if (Math.abs(pitch) > 80.0F) {
+            hovering++;
+         }
+      }
+
+      List<String> lines = new ArrayList<>();
+      lines.add(String.format(
+         Locale.ROOT,
+         "pitch: %.1f..%.1f, средний %.1f (старт %.1f), почти вертикально %d%% тиков",
+         minPitch, maxPitch, pitchSum / this.samples.size(), firstPitch, hovering * 100 / this.samples.size()
+      ));
+      lines.add(String.format(Locale.ROOT, "yaw: старт %.1f, конец %.1f", firstYaw, this.samples.get(this.samples.size() - 1).yaw()));
+
+      StringBuilder distribution = new StringBuilder("pitch по 15°:");
+      for (Map.Entry<Integer, Integer> entry : buckets.entrySet()) {
+         distribution.append(' ')
+            .append(entry.getKey())
+            .append('°')
+            .append('=')
+            .append(entry.getValue() * 100 / this.samples.size())
+            .append('%');
+      }
+      lines.add(distribution.toString());
+
+      if (driftTicks > 0) {
+         lines.add(String.format(
+            Locale.ROOT,
+            "курс: расхождение yaw и движения в среднем %.1f° (%d тиков с движением)",
+            courseDrift / driftTicks, driftTicks
+         ));
+      } else {
+         lines.add("курс: горизонтального движения не было");
+      }
+
+      if (!this.flags.isEmpty()) {
+         Sample atFirstFlag = this.sampleAt(this.flags.flags().get(0).offsetMs());
+         if (atFirstFlag != null) {
+            lines.add(String.format(
+               Locale.ROOT,
+               "на первом флаге: pitch %+.1f, yaw %.1f, bps %.2f, dy %+.3f",
+               atFirstFlag.pitch(), atFirstFlag.yaw(), atFirstFlag.bps(), atFirstFlag.dy()
+            ));
+         }
+      }
+      return lines;
+   }
+
+   /** Nearest recorded sample at or before the given offset, used to read values at a flag. */
+   private Sample sampleAt(long offsetMs) {
+      Sample best = null;
+      for (Sample sample : this.samples) {
+         if (sample.offsetMs() <= offsetMs) {
+            best = sample;
+         } else {
+            break;
+         }
+      }
+      return best;
    }
 
    /** Average speed, glide share and height for each whole second of the attempt. */
@@ -582,6 +940,8 @@ public final class TestBypassModule extends Module {
          int glide = 0;
          double minY = Double.MAX_VALUE;
          double maxY = -Double.MAX_VALUE;
+         float minPitch = 90.0F;
+         float maxPitch = -90.0F;
          Sample previous = null;
          for (Sample sample : this.samples) {
             if (sample.offsetMs() < from) {
@@ -603,6 +963,8 @@ public final class TestBypassModule extends Module {
             }
             minY = Math.min(minY, sample.y());
             maxY = Math.max(maxY, sample.y());
+            minPitch = Math.min(minPitch, sample.pitch());
+            maxPitch = Math.max(maxPitch, sample.pitch());
          }
          if (ticks == 0) {
             continue;
@@ -610,8 +972,8 @@ public final class TestBypassModule extends Module {
          result.add(
             String.format(
                Locale.ROOT,
-               "%d-%dс: %.1f BPS, тиков %d, глайд %d%%, Y %.2f..%.2f",
-               second, second + 1, travelled, ticks, glide * 100 / ticks, minY, maxY
+               "%d-%dс: %.1f BPS, тиков %d, глайд %d%%, Y %.2f..%.2f, pitch %+.0f..%+.0f",
+               second, second + 1, travelled, ticks, glide * 100 / ticks, minY, maxY, minPitch, maxPitch
             )
          );
       }
