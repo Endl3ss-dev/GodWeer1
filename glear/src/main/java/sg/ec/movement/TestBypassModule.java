@@ -148,7 +148,7 @@ public final class TestBypassModule extends Module {
       boolean sprinting,
       boolean jump,
       boolean sneak,
-      float fallDistance,
+      double fallDistance,
       int food
    ) {
       /** Pitch rounded into the buckets Grim reports, so a curve can be read at a glance. */
@@ -716,7 +716,7 @@ public final class TestBypassModule extends Module {
       if (sample.sneak()) {
          state.append(" sneak");
       }
-      if (sample.fallDistance > 0.0F) {
+      if (sample.fallDistance > 0.0) {
          state.append(String.format(Locale.ROOT, " fall%.2f", sample.fallDistance));
       }
       if (sample.food() < 20) {
