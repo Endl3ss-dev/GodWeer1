@@ -50,6 +50,7 @@ public final class TestBypassCommand extends ClientCommand {
          )
          .then(this.literal("folder").executes(context -> this.folder()))
          .then(this.literal("path").executes(context -> this.path()))
+         .then(this.literal("copy").executes(context -> this.copy()))
          .then(
             this.literal("use")
                .then(
@@ -73,6 +74,7 @@ public final class TestBypassCommand extends ClientCommand {
       ChatMessages.show(".testbypass view <номер> — содержимое попытки");
       ChatMessages.show(".testbypass folder — открыть папку сессий");
       ChatMessages.show(".testbypass path — показать пути и их состояние");
+      ChatMessages.show(".testbypass copy — скопировать весь лог в буфер обмена");
       ChatMessages.show(".testbypass use <название> — выбрать сессию без создания");
       ChatMessages.show(".testbypass start | stop — начать или закончить попытку");
       return 1;
@@ -192,6 +194,20 @@ public final class TestBypassCommand extends ClientCommand {
       } else {
          ChatMessages.show("Текущая сессия не выбрана.");
       }
+      return 1;
+   }
+
+   /** Copies the whole log to the clipboard, so a run can be pasted without touching the disk. */
+   private int copy() {
+      TestBypassModule module = this.module();
+      if (module == null) {
+         ChatMessages.show("Модуль TestBypass не найден.");
+         return 0;
+      }
+      if (module.copyAll() == 0) {
+         return 0;
+      }
+      ChatMessages.show("Лог в буфере обмена — вставь через Ctrl+V.");
       return 1;
    }
 

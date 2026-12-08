@@ -185,6 +185,15 @@ public final class BypassSessionStore {
       return result;
    }
 
+   /** Whole session log as text, used when copying everything to the clipboard. */
+   public static String readSession(String name) throws IOException {
+      Path log = sessionDir(name).resolve(LOG_FILE);
+      if (!Files.exists(log)) {
+         return "";
+      }
+      return Files.readString(log, StandardCharsets.UTF_8);
+   }
+
    /** Attempt headers in one session, used by {@code list}. */
    public static List<String> attemptHeaders(String name) {
       Path log = sessionDir(name).resolve(LOG_FILE);

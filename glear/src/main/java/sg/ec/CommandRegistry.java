@@ -444,6 +444,7 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
          helpEntry("view <номер>", "Содержимое попытки"),
          helpEntry("folder", "Открыть папку сессий"),
          helpEntry("path", "Показать пути и их состояние"),
+         helpEntry("copy", "Скопировать весь лог в буфер обмена"),
          helpEntry("start | stop", "Начать или закончить попытку")
       );
       this.addCommand(new VerticalClipCommand(), З_7, helpEntry(З_l, З_о), helpEntry(З_Ъ, З_й), helpEntry(З_Я, З_Ц));

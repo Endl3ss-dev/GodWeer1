@@ -57,6 +57,7 @@ public final class TestBypassModule extends Module {
    private static final String LABEL_DURATION = new String("Длительность, мс");
    private static final String LABEL_HUD = new String("HUD");
    private static final String LABEL_SETTINGS = new String("Снимок настроек");
+   private static final String LABEL_CLIPBOARD = new String("Копировать в буфер");
 
    private static final long DEFAULT_DURATION_MS = 4000L;
    /** Modules whose settings are snapshotted: everything that can change how a glide moves. */
@@ -74,6 +75,8 @@ public final class TestBypassModule extends Module {
    private final SliderSetting duration = new SliderSetting(LABEL_DURATION, DEFAULT_DURATION_MS, 1000.0F, 30000.0F).withStep(500.0F);
    private final BooleanSetting drawHud = new BooleanSetting(LABEL_HUD, true);
    private final BooleanSetting snapshotSettings = new BooleanSetting(LABEL_SETTINGS, true);
+   /** The log goes to the clipboard as well as the disk: it is the only channel that cannot fail. */
+   private final BooleanSetting copyToClipboard = new BooleanSetting(LABEL_CLIPBOARD, true);
 
    private final FlagTimeline flags = new FlagTimeline();
    private final List<Sample> samples = new ArrayList<>();
@@ -280,15 +283,34 @@ public final class TestBypassModule extends Module {
       lines.add("=== END ATTEMPT #" + this.attempts);
       lines.add("");
 
+      // The clipboard is written first and independently of the disk: writing a file is the step
+      // that keeps failing, and the attempt data is already built by this point, so losing it to a
+      // failed Files.writeString would be the worst possible outcome.
+      boolean copied = false;
+      if (this.copyToClipboard.getValue()) {
+         copied = this.copy(lines);
+      }
+
+      boolean written = false;
       try {
          BypassSessionStore.append(this.session, lines);
-         ChatMessages.show(
-            "Попытка #" + this.attempts + " записана: avg " + String.format(Locale.ROOT, "%.1f", average)
-               + " BPS, пик " + String.format(Locale.ROOT, "%.1f", this.peakBps)
-               + ", откатов " + this.setbackCount + ", флагов " + this.flagCount
-         );
+         written = true;
       } catch (IOException exception) {
-         ChatMessages.show("Не удалось записать попытку: " + exception.getMessage());
+         ChatMessages.show("Не удалось записать файл: " + exception.getMessage());
+      }
+
+      ChatMessages.show(
+         "Попытка #" + this.attempts + ": avg " + String.format(Locale.ROOT, "%.1f", average)
+            + " BPS, пик " + String.format(Locale.ROOT, "%.1f", this.peakBps)
+            + ", откатов " + this.setbackCount + ", флагов " + this.flagCount
+      );
+      if (copied) {
+         ChatMessages.show("Скопировано в буфер — вставь в чат ИИ (Ctrl+V).");
+      } else if (written) {
+         ChatMessages.show("Записано в файл сессии.");
+      }
+      if (!written && !copied) {
+         ChatMessages.show("Ни файл, ни буфер не вышли — попытка только в чате выше.");
       }
 
       this.flags.reset(0L);
@@ -487,6 +509,62 @@ public final class TestBypassModule extends Module {
       } finally {
          sg.ec.GuiDrawing.endBatch(sg.ec.SdfFonts.medium());
       }
+   }
+
+   /**
+    * Puts the attempt text on the clipboard. This is the reliable channel: it needs no writable
+    * folder and no permissions, and the text can be pasted straight into a chat with the assistant.
+    * Failures are reported rather than thrown - a missing clipboard must not lose the attempt.
+    */
+   public boolean copy(List<String> lines) {
+      try {
+         String text = String.join("\n", lines);
+         MC.keyboardHandler.setClipboard(text);
+         return true;
+      } catch (Throwable throwable) {
+         ChatMessages.show("Буфер недоступен: " + throwable.getClass().getSimpleName());
+         return false;
+      }
+   }
+
+   /** Copies everything recorded so far, from memory and from the session file when it exists. */
+   public int copyAll() {
+      StringBuilder builder = new StringBuilder();
+      for (String session : BypassSessionStore.listSessions()) {
+         builder.append("# сессия: ").append(session).append('\n');
+         try {
+            builder.append(BypassSessionStore.readSession(session)).append('\n');
+         } catch (IOException exception) {
+            builder.append("<не прочитать: ").append(exception.getMessage()).append(">\n");
+         }
+      }
+
+      if (builder.isEmpty()) {
+         // Nothing reached the disk, so the in-memory attempt is all there is.
+         if (this.samples.isEmpty()) {
+            ChatMessages.show("Нечего копировать: ни файлов, ни записанной попытки.");
+            return 0;
+         }
+         ChatMessages.show("Файлов нет, копирую последнюю попытку из памяти.");
+         return this.copy(this.lastAttemptText()) ? 1 : 0;
+      }
+
+      return this.copy(List.of(builder.toString().strip())) ? 1 : 0;
+   }
+
+   /** Text of the attempt currently finishing, kept so it can be copied without the disk. */
+   private List<String> lastAttemptText() {
+      List<String> lines = new ArrayList<>();
+      lines.add("=== ATTEMPT #" + this.attempts + " ===");
+      lines.add("  samples: " + this.samples.size());
+      for (Sample sample : this.samples) {
+         lines.add(
+            "    " + BypassSessionStore.clock(sample.offsetMs())
+               + " GT" + sample.gameTime()
+               + String.format(Locale.ROOT, " x%.2f y%.2f z%.2f bps%.2f dy%+.3f", sample.x(), sample.y(), sample.z(), sample.bps(), sample.dy())
+         );
+      }
+      return lines;
    }
 
    /** Average speed, glide share and height for each whole second of the attempt. */
