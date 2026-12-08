@@ -426,6 +426,15 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
       this.addCommand(new FriendCommand(), З_Д, helpEntry(З_Ш, З_Р), helpEntry(З_з, З_р), helpEntry(З_Г, З_т), helpEntry(З_А, З_г));
       this.addCommand(new AttackAuraTargetCommand(), З_Ж, helpEntry("", З_Э), helpEntry(З_Й, З_Ф), helpEntry(З_Ю, З_ъ));
       this.addCommand(new MacroCommand(), З_Л, helpEntry(З_O, З_Т), helpEntry(З_Ч, З_в), helpEntry(З_ж, З_щ));
+      this.addCommand(
+         new SpeedTestCommand(),
+         "Замеряет BPS и траекторию полёта на элитре",
+         helpEntry("start [метка]", "Начать замер"),
+         helpEntry("stop", "Закончить и записать попытку"),
+         helpEntry("list", "Таблица попыток"),
+         helpEntry("show", "Траектория последнего замера"),
+         helpEntry("clear", "Очистить историю")
+      );
       this.addCommand(new VerticalClipCommand(), З_7, helpEntry(З_l, З_о), helpEntry(З_Ъ, З_й), helpEntry(З_Я, З_Ц));
       this.addCommand(
          new TeleportCommand(),
