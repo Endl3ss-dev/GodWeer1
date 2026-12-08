@@ -258,6 +258,7 @@ public final class ModuleBrowserGroups {
                case "NoFall":
                   yield MOVEMENT_AIR_GROUP;
                case "ElytraFly":
+               case "ElytraPlus":
                case "ElytraBooster":
                case "ElytraMotion":
                case "GrimGlide":

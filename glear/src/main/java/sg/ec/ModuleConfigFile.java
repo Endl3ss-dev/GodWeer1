@@ -161,6 +161,7 @@ public class ModuleConfigFile extends ConfigFile {
       if (!var2.isEmpty()) {
          JsonParser var3 = new JsonParser();
          JsonObject var4 = var3.parse(var2).getAsJsonObject();
+         ModuleConfigMigration.migrateElytraRename(var4);
          х(var4, var1);
       }
    }
@@ -231,6 +232,7 @@ public class ModuleConfigFile extends ConfigFile {
       if (!var1.isEmpty()) {
          JsonParser var2 = new JsonParser();
          JsonObject var3 = var2.parse(var1).getAsJsonObject();
+         ModuleConfigMigration.migrateElytraRename(var3);
 
          for (Module var5 : DimasikClient.getInstance().getManagers().getModules()) {
             х(var3, var5);

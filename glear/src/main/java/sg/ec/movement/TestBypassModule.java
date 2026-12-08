@@ -65,7 +65,7 @@ public final class TestBypassModule extends Module {
    private static final int MAX_SAMPLES = 6000;
    /** Modules whose settings are snapshotted: everything that can change how a glide moves. */
    private static final String[] SNAPSHOT_MODULES = {
-      "ElytraFlyClimb", "ElytraFlyCreative", "ElytraFly", "ElytraBooster",
+      "ElytraFly", "ElytraFlyCreative", "ElytraPlus", "ElytraBooster",
       "ElytraMotion", "GrimGlide", "Flight", "ElytraSpeedTest"
    };
    private static final float HUD_X = 6.0F;

@@ -67,7 +67,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final AutoSprintModule autoSprint = new AutoSprintModule();
    private final ElytraBoosterModule elytraBooster = new ElytraBoosterModule();
    private final ElytraFlyModule elytraFly = new ElytraFlyModule();
-   private final ElytraFlyClimbModule elytraFlyClimb = new ElytraFlyClimbModule();
+   private final ElytraPlusModule elytraPlus = new ElytraPlusModule();
    private final ElytraFlyCreativeModule elytraFlyCreative = new ElytraFlyCreativeModule();
    private final ElytraSpeedTestModule elytraSpeedTest = new ElytraSpeedTestModule();
    private final TestBypassModule testBypass = new TestBypassModule();
@@ -645,8 +645,8 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.elytraFly;
    }
 
-   public ElytraFlyClimbModule getElytraFlyClimb() {
-      return this.elytraFlyClimb;
+   public ElytraPlusModule getElytraPlus() {
+      return this.elytraPlus;
    }
 
    public ElytraFlyCreativeModule getElytraFlyCreative() {
@@ -1265,7 +1265,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.noSlow);
       this.add(this.elytraBooster);
       this.add(this.elytraFly);
-      this.add(this.elytraFlyClimb);
+      this.add(this.elytraPlus);
       this.add(this.elytraFlyCreative);
       this.add(this.elytraSpeedTest);
       this.add(this.testBypass);
