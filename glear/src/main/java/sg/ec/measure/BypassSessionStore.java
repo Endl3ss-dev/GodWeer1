@@ -48,6 +48,33 @@ public final class BypassSessionStore {
       return FabricLoader.getInstance().getGameDir().resolve(ROOT_DIRECTORY).toAbsolutePath().normalize();
    }
 
+   /** The game directory the sessions are relative to, for diagnosing a "folder is empty" report. */
+   public static Path gameDir() {
+      return FabricLoader.getInstance().getGameDir().toAbsolutePath().normalize();
+   }
+
+   /**
+    * Creates the root and reports what happened, so a "nothing was created" report can be answered
+    * without guessing. Returns {@code null} when the folder is writable, otherwise the reason.
+    */
+   public static String ensureRoot() {
+      Path root = root();
+      try {
+         Files.createDirectories(root);
+         if (!Files.isWritable(root)) {
+            return "папка не доступна для записи: " + root;
+         }
+         return null;
+      } catch (IOException exception) {
+         return exception.getClass().getSimpleName() + ": " + exception.getMessage();
+      }
+   }
+
+   /** True when the root exists and holds at least one session folder. */
+   public static boolean hasAnySession() {
+      return !listSessions().isEmpty();
+   }
+
    /** Folder of one named session. */
    public static Path sessionDir(String name) {
       return root().resolve(sanitize(name));

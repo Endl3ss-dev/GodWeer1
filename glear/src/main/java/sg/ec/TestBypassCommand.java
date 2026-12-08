@@ -49,6 +49,7 @@ public final class TestBypassCommand extends ClientCommand {
                )
          )
          .then(this.literal("folder").executes(context -> this.folder()))
+         .then(this.literal("path").executes(context -> this.path()))
          .then(
             this.literal("use")
                .then(
@@ -71,6 +72,7 @@ public final class TestBypassCommand extends ClientCommand {
       ChatMessages.show(".testbypass list — сессии и попытки");
       ChatMessages.show(".testbypass view <номер> — содержимое попытки");
       ChatMessages.show(".testbypass folder — открыть папку сессий");
+      ChatMessages.show(".testbypass path — показать пути и их состояние");
       ChatMessages.show(".testbypass use <название> — выбрать сессию без создания");
       ChatMessages.show(".testbypass start | stop — начать или закончить попытку");
       return 1;
@@ -160,6 +162,36 @@ public final class TestBypassCommand extends ClientCommand {
          // Fall through to printing the path; opening a folder is a convenience, not a requirement.
       }
       ChatMessages.show("Папка сессий: " + path);
+      return 1;
+   }
+
+   /**
+    * Prints every path involved and whether it exists. This exists because "the folder is empty" is
+    * ambiguous: the game directory may not be the one the user is looking at, the folder may not be
+    * writable, or the session may have been created under a name that got sanitized.
+    */
+   private int path() {
+      java.nio.file.Path gameDir = BypassSessionStore.gameDir();
+      java.nio.file.Path root = BypassSessionStore.root();
+      ChatMessages.show("Игровая папка: " + gameDir);
+      ChatMessages.show("Сессии: " + root);
+      ChatMessages.show("Корень существует: " + java.nio.file.Files.isDirectory(root)
+         + ", доступен для записи: " + (java.nio.file.Files.isDirectory(root) && java.nio.file.Files.isWritable(root)));
+
+      String problem = BypassSessionStore.ensureRoot();
+      if (problem != null) {
+         ChatMessages.show("Ошибка создания корня: " + problem);
+      } else {
+         ChatMessages.show("Корень в порядке, сессий найдено: " + BypassSessionStore.listSessions().size());
+      }
+
+      TestBypassModule module = this.module();
+      if (module != null && !module.session().isBlank()) {
+         java.nio.file.Path log = BypassSessionStore.sessionDir(module.session()).resolve("session.log");
+         ChatMessages.show("Текущая сессия: " + module.session() + ", лог существует: " + java.nio.file.Files.exists(log));
+      } else {
+         ChatMessages.show("Текущая сессия не выбрана.");
+      }
       return 1;
    }
 

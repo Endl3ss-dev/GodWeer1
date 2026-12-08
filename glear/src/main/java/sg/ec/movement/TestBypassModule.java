@@ -100,6 +100,9 @@ public final class TestBypassModule extends Module {
    private int flagCount;
    private String lastFlag = "";
    private String label = "";
+   private int glideTicks;
+   private Vec3 startPosition;
+   private Vec3 endPosition;
 
    /** One recorded tick. */
    private static record Sample(long offsetMs, long gameTime, int tick, double x, double y, double z, double bps, double dy, boolean gliding) {
@@ -125,13 +128,22 @@ public final class TestBypassModule extends Module {
    // --- Session control, driven by the command ---------------------------------
 
    public void createSession(String name) {
+      // The root is checked separately: a failure to create it is the one case where the folder stays
+      // empty for a reason the user cannot see, so the reason is reported verbatim.
+      String rootProblem = BypassSessionStore.ensureRoot();
+      if (rootProblem != null) {
+         ChatMessages.show("Не удалось создать корневую папку сессий: " + rootProblem);
+         ChatMessages.show("Игровая папка: " + BypassSessionStore.gameDir());
+         return;
+      }
       try {
          BypassSessionStore.create(name);
          this.session = name;
          this.attempts = BypassSessionStore.attemptCount(name);
-         ChatMessages.show("Сессия \"" + name + "\" создана: " + BypassSessionStore.sessionDir(name));
+         ChatMessages.show("Сессия \"" + name + "\" создана.");
+         ChatMessages.show("Файл: " + BypassSessionStore.sessionDir(name).resolve("session.log"));
       } catch (IOException exception) {
-         ChatMessages.show("Не удалось создать сессию: " + exception.getMessage());
+         ChatMessages.show("Не удалось создать сессию: " + exception.getClass().getSimpleName() + ": " + exception.getMessage());
       }
    }
 
@@ -213,7 +225,15 @@ public final class TestBypassModule extends Module {
       lines.add("=== ATTEMPT #" + this.attempts + " " + (this.label.isBlank() ? "" : "(" + this.label + ")"));
       lines.add("  started: " + BypassSessionStore.stamp());
       lines.add("  duration: " + BypassSessionStore.clock(durationMs) + " (" + durationMs + " ms)");
-      lines.add("  server TPS: " + String.format(Locale.ROOT, "%.1f", ServerTickRateEstimator.getTicksPerSecond()));
+      lines.add("  start GT: " + this.startGameTime + ", start tick: " + this.startTick);
+      lines.add("  server TPS: " + String.format(Locale.ROOT, "%.1f", ServerTickRateEstimator.getTicksPerSecond())
+         + ", ping: " + this.ping() + " ms");
+      lines.add("  server: " + this.serverAddress());
+      lines.add("  protocol: " + this.protocolLabel());
+      lines.add("  start position: " + this.startPosition());
+      lines.add("  end position: " + this.endPosition());
+      lines.add("  glide ticks: " + this.glideTicks + " из " + this.samples.size()
+         + ", откатов: " + this.setbackCount + ", флагов: " + this.flagCount);
       lines.add("  settings:");
       if (this.snapshotSettings.getValue()) {
          lines.addAll(this.settingsLines());
@@ -226,6 +246,17 @@ public final class TestBypassModule extends Module {
          + ", lowest " + String.format(Locale.ROOT, "%.2f", this.lowestY)
          + ", setbacks " + this.setbackCount
          + ", flags " + this.flagCount);
+      // Per-second breakdown: the whole point of the log is to see where a run loses speed, and a
+      // single average cannot show whether a bypass starts slow or stays slow.
+      lines.add("  per second:");
+      for (String second : this.perSecond()) {
+         lines.add("    " + second);
+      }
+      // Flags grouped by name: repeated identical flags mean one systematic problem, not many.
+      lines.add("  flag kinds:");
+      for (String kind : this.flagKinds()) {
+         lines.add("    " + kind);
+      }
       lines.add("  samples:");
       for (Sample sample : this.samples) {
          lines.add(
@@ -304,6 +335,10 @@ public final class TestBypassModule extends Module {
       this.peakBps = Math.max(this.peakBps, this.currentBps);
       this.peakY = Math.max(this.peakY, position.y);
       this.lowestY = Math.min(this.lowestY, position.y);
+      this.endPosition = position;
+      if (MC.player.isFallFlying()) {
+         this.glideTicks++;
+      }
 
       if (this.samples.size() < 4000) {
          this.samples.add(
@@ -334,6 +369,9 @@ public final class TestBypassModule extends Module {
       this.flags.reset(this.startNanos);
       this.setbackCount = 0;
       this.flagCount = 0;
+      this.glideTicks = 0;
+      this.startPosition = position;
+      this.endPosition = position;
    }
 
    private void onPacketReceive(PacketReceiveEvent event) {
@@ -449,6 +487,111 @@ public final class TestBypassModule extends Module {
       } finally {
          sg.ec.GuiDrawing.endBatch(sg.ec.SdfFonts.medium());
       }
+   }
+
+   /** Average speed, glide share and height for each whole second of the attempt. */
+   private List<String> perSecond() {
+      List<String> result = new ArrayList<>();
+      if (this.samples.isEmpty()) {
+         return List.of("нет данных");
+      }
+      long duration = this.samples.get(this.samples.size() - 1).offsetMs();
+      for (long second = 0L; second * 1000L < duration; second++) {
+         long from = second * 1000L;
+         long to = from + 1000L;
+         double travelled = 0.0;
+         int ticks = 0;
+         int glide = 0;
+         double minY = Double.MAX_VALUE;
+         double maxY = -Double.MAX_VALUE;
+         Sample previous = null;
+         for (Sample sample : this.samples) {
+            if (sample.offsetMs() < from) {
+               previous = sample;
+               continue;
+            }
+            if (sample.offsetMs() >= to) {
+               break;
+            }
+            if (previous != null && previous.offsetMs() >= from) {
+               travelled += Math.sqrt(
+                  square(sample.x() - previous.x()) + square(sample.y() - previous.y()) + square(sample.z() - previous.z())
+               );
+            }
+            previous = sample;
+            ticks++;
+            if (sample.gliding()) {
+               glide++;
+            }
+            minY = Math.min(minY, sample.y());
+            maxY = Math.max(maxY, sample.y());
+         }
+         if (ticks == 0) {
+            continue;
+         }
+         result.add(
+            String.format(
+               Locale.ROOT,
+               "%d-%dс: %.1f BPS, тиков %d, глайд %d%%, Y %.2f..%.2f",
+               second, second + 1, travelled, ticks, glide * 100 / ticks, minY, maxY
+            )
+         );
+      }
+      return result;
+   }
+
+   /** Flags grouped by their normalized text, with counts and the first offset of each. */
+   private List<String> flagKinds() {
+      if (this.flags.isEmpty()) {
+         return List.of("флагов нет");
+      }
+      Map<String, int[]> counts = new TreeMap<>();
+      for (FlagTimeline.Flag flag : this.flags.flags()) {
+         // Numbers vary per repetition (simulation counters, coordinates), so they are stripped to
+         // group the same complaint together.
+         String key = "[" + flag.engine() + "] " + flag.text().replaceAll("\\d+", "#");
+         int[] data = counts.computeIfAbsent(key, ignored -> new int[]{0, (int)flag.offsetMs()});
+         data[0]++;
+      }
+      List<String> result = new ArrayList<>();
+      for (Map.Entry<String, int[]> entry : counts.entrySet()) {
+         result.add(entry.getValue()[0] + "x, впервые на " + BypassSessionStore.clock(entry.getValue()[1]) + ": " + entry.getKey());
+      }
+      return result;
+   }
+
+   private int ping() {
+      if (MC.getConnection() == null || MC.player == null) {
+         return -1;
+      }
+      var info = MC.getConnection().getPlayerInfo(MC.player.getUUID());
+      return info == null ? -1 : info.getLatency();
+   }
+
+   private String serverAddress() {
+      if (MC.getCurrentServer() != null) {
+         return MC.getCurrentServer().ip;
+      }
+      return MC.getConnection() == null || MC.getConnection().getServerData() == null
+         ? "одиночная игра"
+         : MC.getConnection().getServerData().ip;
+   }
+
+   private String protocolLabel() {
+      var version = sg.ec.ClientProtocolVersion.getTargetVersion();
+      return version == null ? "native" : version.getName();
+   }
+
+   private String startPosition() {
+      return this.startPosition == null
+         ? "?"
+         : String.format(Locale.ROOT, "x%.2f y%.2f z%.2f", this.startPosition.x, this.startPosition.y, this.startPosition.z);
+   }
+
+   private String endPosition() {
+      return this.endPosition == null
+         ? "?"
+         : String.format(Locale.ROOT, "x%.2f y%.2f z%.2f", this.endPosition.x, this.endPosition.y, this.endPosition.z);
    }
 
    public boolean isRecording() {
