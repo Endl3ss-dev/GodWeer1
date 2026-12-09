@@ -154,6 +154,33 @@ public final class ModuleConfigMigration {
       }
    }
 
+   /**
+    * Flight module rename, kept for configs written before the rename: the old {@code ElytraFly}
+    * (the 1.17.1 ViaFabric bypass) became {@code ElytraPlus}, and {@code ElytraFlyClimb} took over
+    * the {@code ElytraFly} name. Sections are MOVED, not copied, so a config saved by the renamed
+    * build is never resurrected or re-migrated on the next launch.
+    *
+    * <p>Order matters: the old {@code ElytraFly} section has to be moved out of the way first,
+    * otherwise the climb module's settings would be loaded from the wrong section. Each move is
+    * skipped when the target already exists, which also makes the pass idempotent.
+    */
+   public static void migrateElytraRename(JsonObject modules) {
+      if (modules == null) {
+         return;
+      }
+
+      renameSection(modules, "ElytraFly", "ElytraPlus");
+      renameSection(modules, "ElytraFlyClimb", "ElytraFly");
+   }
+
+   private static void renameSection(JsonObject modules, String from, String to) {
+      if (!modules.has(from) || !modules.get(from).isJsonObject() || modules.has(to)) {
+         return;
+      }
+
+      modules.add(to, modules.remove(from));
+   }
+
    private static void copySettingAlias(JsonObject settings, String oldKey, String newKey) {
       if (settings.has(oldKey) && !settings.has(newKey)) {
          settings.add(newKey, settings.get(oldKey).deepCopy());

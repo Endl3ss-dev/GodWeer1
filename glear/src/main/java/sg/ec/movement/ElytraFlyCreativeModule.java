@@ -24,7 +24,7 @@ import sg.ec.SliderSetting;
  * ElytraFlyCreative — the 1.17.1 fall-flying bypass for ViaFabric, ported from the
  * {@code ElytraFly} module in the {@code ctln} client.
  *
- * <p><b>Why a separate module.</b> {@link ElytraFlyClimbModule} edits the velocity vanilla computed
+ * <p><b>Why a separate module.</b> {@link ElytraFlyModule} edits the velocity vanilla computed
  * for the glide, which only exists while the server actually believes the player is gliding. On a
  * 1.17.1 protocol the elytra step is computed differently and, more importantly, servers of that era
  * accept a glide whose motion is produced by creative flight. The bypass therefore does not touch

@@ -2,12 +2,12 @@
   "project": "Dimasik Client",
   "minecraft_version": "26.2",
   "fabric_loader_version": "0.19.5",
-  "total_modules": 223,
+  "total_modules": 224,
   "category_distribution": {
     "AUTOBUY": 1,
     "COMBAT": 36,
     "MISC": 78,
-    "MOVEMENT": 33,
+    "MOVEMENT": 34,
     "RENDER": 75
   },
   "categories": {
@@ -135,6 +135,7 @@
       "AutoSprintModule",
       "ElytraBoosterModule",
       "ElytraFlyModule",
+      "ElytraPlusModule",
       "ElytraMotionModule",
       "FakeLagModule",
       "FlightModule",
@@ -1199,9 +1200,17 @@
       "qualified_name": "sg.ec.movement.ElytraBoosterModule"
     },
     {
+      "class": "ElytraPlusModule",
+      "name": "ElytraPlus",
+      "description": "Управляет полётом на элитрах",
+      "category": "MOVEMENT",
+      "package": "sg.ec.movement",
+      "qualified_name": "sg.ec.movement.ElytraPlusModule"
+    },
+    {
       "class": "ElytraFlyModule",
       "name": "ElytraFly",
-      "description": "Управляет полётом на элитрах",
+      "description": "Набирает высоту на элитре без фейерверков",
       "category": "MOVEMENT",
       "package": "sg.ec.movement",
       "qualified_name": "sg.ec.movement.ElytraFlyModule"
