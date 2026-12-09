@@ -928,7 +928,7 @@ public final class ElytraFlyModule extends Module {
       // Durability warning (ctln: damageValue > 380, at most every 100 ticks + explode sound).
       if (chest.getDamageValue() > 380 && MC.player.tickCount % 100 == 0) {
          ChatMessages.show("ElytraFly: элитра почти сломана");
-         MC.player.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 10.0F, 1.0F);
+         MC.player.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), 10.0F, 1.0F);
       }
    }
 
