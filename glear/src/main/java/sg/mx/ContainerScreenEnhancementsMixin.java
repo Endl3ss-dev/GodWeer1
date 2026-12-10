@@ -88,7 +88,6 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
    @Unique
    private Button autoBuyButton;
    @Unique
-   @Unique
    private long lastHoveredDropAt;
    @Unique
    private final ElapsedTimer itemScrollerTimer = new ElapsedTimer();
@@ -471,28 +470,28 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
             this.ensureAutoBuyButton();
 
             if (this.takeAllButton != null) {
-               this.takeAllButton.visible = !autoJoinerActive;
+               this.takeAllButton.visible = true;
             }
 
             if (this.putAllButton != null) {
-               this.putAllButton.visible = !autoJoinerActive;
+               this.putAllButton.visible = true;
             }
 
             if (this.throwAllButton != null) {
-               this.throwAllButton.visible = !autoJoinerActive;
+               this.throwAllButton.visible = true;
             }
 
             boolean bulkActive = this.pendingAction != ContainerScreenEnhancementsMixin.BulkAction.NONE;
             if (this.takeAllButton != null) {
-               this.takeAllButton.active = !autoJoinerActive && !bulkActive && this.hasItems(0, this.getContainerSlotCount());
+               this.takeAllButton.active = !bulkActive && this.hasItems(0, this.getContainerSlotCount());
             }
 
             if (this.putAllButton != null) {
-               this.putAllButton.active = !autoJoinerActive && !bulkActive && this.hasItems(this.getContainerSlotCount(), this.handler().slots.size());
+               this.putAllButton.active = !bulkActive && this.hasItems(this.getContainerSlotCount(), this.handler().slots.size());
             }
 
             if (this.throwAllButton != null) {
-               this.throwAllButton.active = !autoJoinerActive && !bulkActive && this.hasItems(0, this.getContainerSlotCount());
+               this.throwAllButton.active = !bulkActive && this.hasItems(0, this.getContainerSlotCount());
             }
 
             if (this.autoBuyButton != null) {

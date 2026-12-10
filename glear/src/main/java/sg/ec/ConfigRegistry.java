@@ -153,15 +153,12 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       this.add(this.swingAnimations);
       this.add(this.macros);
       this.add(this.friends);
-      this.add(this.chestStealer);
       this.add(this.headSwap);
-      this.add(this.inventorySort);
       this.add(this.blockEsp);
       this.add(this.nuker);
       this.add(this.hudLayout);
       this.add(this.soundpad);
       this.add(this.mainMenu);
-      this.add(this.serverBookmarks);
       themes.setChangeListener(this.theme::save);
       soundpad.setChangeListener(this.soundpad::save);
       this.registerShutdownSave();

@@ -173,7 +173,7 @@ public class TargetPearlModule extends Module {
    private static final double Щ4弟 = 0.42;
 
    private float method_428__float() {
-      return Щ4Ы;
+      return (float)Щ4Ы;
    }
 
    private Vec3 О() {
