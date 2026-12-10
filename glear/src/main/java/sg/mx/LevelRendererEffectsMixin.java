@@ -123,7 +123,9 @@ public class LevelRendererEffectsMixin {
       )}
    )
    private void captureOpaqueDepthForWorldEffects(CallbackInfo callback) {
-      if (!RainModule.г5()) {
+      // Копия непрозрачной глубины нужна только эффектам, читающим depth. Без них это лишний
+      // полноэкранный blit каждый кадр, поэтому проверка стоит до обращения к таргету.
+      if (!RainModule.г5() && SceneEffectDepthManager.worldEffectsActive()) {
          SceneEffectDepthManager.captureOpaqueDepth(Minecraft.getInstance().gameRenderer.mainRenderTarget());
       }
    }
@@ -211,6 +213,13 @@ public class LevelRendererEffectsMixin {
       )}
    )
    private void saveWorldDepthBeforeGizmoClear(CommandEncoder encoder, GpuTexture depthTexture, double clearDepth, Operation<Void> original) {
+      // Сохранение и восстановление глубины — два полноэкранных blit каждый кадр. Они нужны только
+      // нашим эффектам, которые рисуют поверх мира и читают depth; если таких нет, пропускаем.
+      if (!SceneEffectDepthManager.worldEffectsActive()) {
+         original.call(new Object[]{encoder, depthTexture, clearDepth});
+         return;
+      }
+
       RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
       if (mainTarget != null && mainTarget.getDepthTexture() == depthTexture && !depthTexture.isClosed()) {
          this.ensureGizmoDepthBackup(mainTarget);

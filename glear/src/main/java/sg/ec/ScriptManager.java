@@ -532,7 +532,10 @@ public final class ScriptManager implements AutoCloseable {
    }
 
    public static void onServerBlockUpdate(ClientLevel level, BlockPos position, BlockState state) {
-      if (instance != null && !instance.closed && !UnhookState.诶Б()) {
+      // Сбор изменений блоков нужен только включённым скриптам. Без них это работа на каждое
+      // обновление блока от сервера: immutable(), снятие с кэша, Map.ofEntries из восьми строк
+      // и копия состояния блока. В обычной игре без скриптов — чистые потери.
+      if (instance != null && !instance.closed && !UnhookState.诶Б() && instance.hasEnabledScripts()) {
          ScriptBlockUpdates.onServerBlockUpdate(level, position, state);
       }
    }

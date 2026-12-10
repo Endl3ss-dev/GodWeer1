@@ -180,8 +180,6 @@
     "EntityNameCacheMixin",
     "FontManagerCacheInvalidationMixin",
     "FontResultCacheMixin",
-    "GuiExtractionThrottleMixin",
-    "GuiRendererThrottleMixin",
     "GuiRenderStateMixin",
     "GuiRenderNodeListMixin",
     "MutableComponentMixin",

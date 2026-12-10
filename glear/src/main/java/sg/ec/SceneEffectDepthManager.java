@@ -79,12 +79,27 @@ public final class SceneEffectDepthManager {
       }
    }
 
+   /**
+    * Есть ли вообще потребитель глубины в этом кадре.
+    *
+    * <p>Обе копии полноэкранной глубины (непрозрачная и финальная) нужны только тем эффектам,
+    * которые читают depth как текстуру. Если ни один такой эффект не включён, копировать нечего
+    * и незачем: одна копия на 1920x1080 — это ~8 МБ трафика видеопамяти, и в кадре таких копий
+    * было до четырёх. Поэтому проверка вынесена в отдельный метод и используется всеми хуками.
+    */
+   public static boolean worldEffectsActive() {
+      DimasikClient client = DimasikClient.getInstance();
+      if (client == null || UnhookState.诶Б()) {
+         return false;
+      }
+
+      return client.getEventBus().hasActiveListeners(WorldRenderEvent.class)
+         || client.getEventBus().hasActiveListeners(WorldSceneEffectsEvent.class);
+   }
+
    public static void captureOpaqueDepth(RenderTarget target) {
       if (hasValidDepth(target) && capturedTarget == null) {
-         DimasikClient client = DimasikClient.getInstance();
-         if (client != null
-            && !UnhookState.诶Б()
-            && (client.getEventBus().hasActiveListeners(WorldRenderEvent.class) || client.getEventBus().hasActiveListeners(WorldSceneEffectsEvent.class))) {
+         if (worldEffectsActive()) {
             opaqueDepth = ensureTarget(opaqueDepth, аЬК, target);
             opaqueDepth.copyDepthFrom(target);
             capturedTarget = target;

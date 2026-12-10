@@ -303,17 +303,24 @@ public class GameRendererMixin implements WorldEffectRenderer {
    )
    private void renderWorldEffectsFallback(DeltaTracker var1, CallbackInfo var2) {
       if (!RainModule.г5()) {
+         // Две полноэкранные копии глубины нужны только эффектам, которые читают depth.
+         // Если таких нет, не копируем ничего: это самые дорогие операции в кадре.
+         boolean depthNeeded = SceneEffectDepthManager.worldEffectsActive();
          PrismaticChamsRenderer.ПO();
          PrismaticChamsRenderer.Пв();
          this.renderShaderSkyEffects();
          CrystalWallRenderer.method_39_425();
-         SceneEffectDepthManager.useOpaqueDepth(this.minecraft.gameRenderer.mainRenderTarget());
+         if (depthNeeded) {
+            SceneEffectDepthManager.useOpaqueDepth(this.minecraft.gameRenderer.mainRenderTarget());
+         }
 
          try {
             this.dimasik$renderWorldEffects();
             WorldRenderBuffers.shared().flush();
          } finally {
-            SceneEffectDepthManager.restoreFinalDepth();
+            if (depthNeeded) {
+               SceneEffectDepthManager.restoreFinalDepth();
+            }
          }
 
          this.renderSceneEffects();
