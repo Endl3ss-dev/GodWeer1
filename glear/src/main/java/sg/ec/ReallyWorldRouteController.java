@@ -8,7 +8,6 @@ import sg.ec.autobuy.*;
 
 
 import java.util.Locale;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.SectionPos;
@@ -166,7 +165,10 @@ public final class ReallyWorldRouteController {
    }
 
    private static void O(LocalPlayer var0) {
-      if (!var0.getAbilities().flying) {
+      // Полёт включается только тогда, когда сервер уже разрешил его (mayfly). Иначе
+      // клиентское abilities.flying расходится с серверным режимом и игрок «летает» там,
+      // где сервер этого не разрешал.
+      if (!var0.getAbilities().flying && var0.getAbilities().mayfly) {
          var0.getAbilities().flying = true;
          var0.onUpdateAbilities();
       }
