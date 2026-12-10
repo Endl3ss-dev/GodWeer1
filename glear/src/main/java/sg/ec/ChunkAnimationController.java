@@ -121,8 +121,12 @@ public final class ChunkAnimationController {
    }
 
    public void РС() {
-      this.З.clear();
-      this.П = null;
+      // Вызывается на каждую секцию рендера каждый кадр, пока модуль выключен. clear() на
+      // WeakHashMap не бесплатен (внутри expungeStaleEntries), поэтому пустую карту не трогаем.
+      if (!this.З.isEmpty() || this.П != null) {
+         this.З.clear();
+         this.П = null;
+      }
    }
 
    public void method_32(RenderSection var1) {

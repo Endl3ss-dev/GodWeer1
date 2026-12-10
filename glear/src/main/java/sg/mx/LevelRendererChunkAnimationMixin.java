@@ -35,8 +35,10 @@ public class LevelRendererChunkAnimationMixin {
       )}
    )
    private void animateSection(Args arguments, @Local RenderSection section) {
+      // Проверка стоит здесь, а не только внутри: метод вызывается на каждую секцию кадра,
+      // и без раннего выхода выключенный модуль всё равно платил за вход и очистку карты.
       BetterMinecraftModule animationModule = module();
-      if (animationModule != null) {
+      if (animationModule != null && animationModule.isEnabled() && animationModule.chunkAnimationSetting.getValue()) {
          Vec3 offset = animationModule.field_417__aRPclqLaEPv3NXl9_4ido7n.method_32(section, animationModule);
          if (offset.lengthSqr() > 1.0E-12) {
             Matrix4fc matrix = (Matrix4fc)arguments.get(0);
