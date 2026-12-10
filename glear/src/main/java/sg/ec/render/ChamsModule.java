@@ -144,6 +144,11 @@ public class ChamsModule extends Module {
    public float method_42d__float(LivingEntityRenderState var1) {
       if (var1 == null) {
          return 0.0F;
+      } else if (!this.isEnabled()) {
+         // Метод вызывается на КАЖДУЮ сущность каждый кадр (через getRenderType и через
+         // submitModel). При выключенном модуле ответ всегда 0, и раньше путь до него
+         // проходил через чЕ(), ключ сущности и обращение к Map анимаций.
+         return 0.0F;
       } else {
          this.чЕ();
          int var2 = method_441__int(var1);
