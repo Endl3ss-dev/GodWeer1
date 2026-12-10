@@ -2835,5 +2835,11 @@
   "Время эффекта": "Effect duration",
   "Скорость частиц": "Filings animation speed",
   "Весна": "Spring",
-  "Времена года: снежная зима, золотая осень, тёплое лето и цветущая весна": "Seasons: snowy winter, golden autumn, warm summer and spring blossoms"
+  "Времена года: снежная зима, золотая осень, тёплое лето и цветущая весна": "Seasons: snowy winter, golden autumn, warm summer and spring blossoms",
+  "Открывает последнюю открытую панель клиента по горячей клавише": "Reopens the last client panel by hotkey",
+  "Открыть последний интерфейс": "Reopen last interface",
+  "ScreenReturn: панели недоступны без мира": "ScreenReturn: panels are unavailable without a world",
+  "ScreenReturn: ни один интерфейс ещё не открывался": "ScreenReturn: no interface has been opened yet",
+  "Разрешает ставить блоки в режиме приключения": "Allows placing blocks in Adventure mode",
+  "Только в приключении": "Adventure mode only"
 }

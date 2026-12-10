@@ -150,6 +150,7 @@
     "ConnectScreenMixin",
     "PauseScreenMixin",
     "GuiScreenTransitionHooksMixin",
+    "GuiScreenReturnCaptureMixin",
     "ContainerScreenEnhancementsMixin",
     "InventoryScreenMixin",
     "LevelLoadingScreenMixin",
