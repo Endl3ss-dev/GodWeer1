@@ -220,8 +220,7 @@ public final class AimAssistModule extends Module {
    }
 
    private boolean method_428__boolean() {
-      return this.isEnabled() && this.clientLookSetting.getValue() && this.field_417__Player_z1vgfo != null && this.field_41d__Vec3_1tpvibv != null
-         : false;
+      return this.isEnabled() && this.clientLookSetting.getValue() && this.field_417__Player_z1vgfo != null && this.field_41d__Vec3_1tpvibv != null;
    }
 
    private void д(PlayerTickEvent var1) {

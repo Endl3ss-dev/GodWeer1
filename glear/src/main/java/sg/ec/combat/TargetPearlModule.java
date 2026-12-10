@@ -173,8 +173,7 @@ public class TargetPearlModule extends Module {
    private static final double Щ4弟 = 0.42;
 
    private float method_428__float() {
-      ModuleRegistry var1 = DimasikClient.getInstance().getManagers().getModules();
-      return var1.getRwHelper() != null ? var1.getRwHelper().шТ() : 6.0F;
+      return Щ4Ы;
    }
 
    private Vec3 О() {
