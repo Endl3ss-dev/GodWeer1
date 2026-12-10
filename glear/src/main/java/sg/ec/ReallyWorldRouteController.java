@@ -8,6 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import java.util.Locale;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.SectionPos;
