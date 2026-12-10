@@ -56,7 +56,6 @@ import sg.ec.Frame60HzEvent;
 import sg.ec.HoldMyItemsIntegration;
 import sg.ec.LivingHandAnimationState;
 import sg.ec.misc.OpenWallsModule;
-import sg.ec.misc.PvpSafeModule;
 import sg.ec.RenderFrameStartEvent;
 import sg.ec.RenderResourceLifecycle;
 import sg.ec.RuntimeBrandHider;
@@ -329,9 +328,6 @@ public class MinecraftClientLifecycleHooksMixin {
       cancellable = true
    )
    private void blockPvpDisconnect(CallbackInfo callback) {
-      if (PvpSafeModule.method_42b__boolean()) {
-         callback.cancel();
-      }
    }
 
    @Inject(
@@ -340,9 +336,6 @@ public class MinecraftClientLifecycleHooksMixin {
       cancellable = true
    )
    private void blockPvpTransferDisconnect(boolean transferring, CallbackInfo callback) {
-      if (PvpSafeModule.method_42b__boolean()) {
-         callback.cancel();
-      }
    }
 
    @Inject(

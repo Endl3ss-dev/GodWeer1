@@ -262,8 +262,7 @@ public final class BotSessionManager {
    }
 
    public void нl(String var1) {
-      this.method_41a__rpp1dTKyPPBFM5Qe_cvw0er(var1).startStaffSearch();
-      ChatMessages.show("Бот " + var1 + ": поиск стаффа запущен. Остановить: .bot stop " + var1);
+      ChatMessages.show("Модуль StaffSearcher удалён из клиента.");
    }
 
    private void l0() {

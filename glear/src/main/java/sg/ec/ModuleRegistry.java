@@ -84,7 +84,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final NoFriendDamageModule noFriendDamage = new NoFriendDamageModule();
    private final NoEntityTraceModule noEntityTrace = new NoEntityTraceModule();
    private final AutoAcceptModule autoAccept = new AutoAcceptModule();
-   private final StaffSearcherModule staffSearcher = new StaffSearcherModule();
    private final FakeLagModule fakeLag = new FakeLagModule();
    private final OpenWallsModule openWalls = new OpenWallsModule();
    private final NoPushModule noPush = new NoPushModule();
@@ -106,7 +105,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final PlayerAlertModule playerAlert = new PlayerAlertModule();
    private final SpeedModule speed = new SpeedModule();
    private final SpearFlightModule spearFlight = new SpearFlightModule();
-   private final GuiFixRWModule guiFixRW = new GuiFixRWModule();
    private final RedBallExploitModule redBallExploit = new RedBallExploitModule();
    private final CrystalOptimizerModule crystalOptimizer = new CrystalOptimizerModule();
    private final FlightModule flight = new FlightModule();
@@ -117,7 +115,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final AirJumpModule airJump = new AirJumpModule();
    private final FreeLookModule freeLook = new FreeLookModule();
    private final ClickPearlModule clickPearl = new ClickPearlModule();
-   private final PotionSwapModule potionSwap = new PotionSwapModule();
    private final FakePlayerModule fakePlayer = new FakePlayerModule();
    private final AspectRatioModule aspectRatio = new AspectRatioModule();
    private final TrailsModule trails = new TrailsModule();
@@ -127,11 +124,8 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final AutoPotionModule autoPotion = new AutoPotionModule();
    private final AutoThrowModule autoThrow = new AutoThrowModule();
    private final ElytraSwapModule elytraSwap = new ElytraSwapModule();
-   private final HeadSwapModule headSwap = new HeadSwapModule();
    private final AutoExplosionModule autoExplosion = new AutoExplosionModule();
-   private final LeaveTrackerModule leaveTracker = new LeaveTrackerModule();
    private final UseTrackerModule useTracker = new UseTrackerModule();
-   private final PvpSafeModule pvpSafe = new PvpSafeModule();
    private final FireworkESPModule fireworkESP = new FireworkESPModule();
    private final LockSlotModule lockSlot = new LockSlotModule();
    private final AutoCommandsModule autoCommands = new AutoCommandsModule();
@@ -183,10 +177,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final CursorModule cursor = new CursorModule();
    private final AntiServerSwapModule antiServerSwap = new AntiServerSwapModule();
    private final ArmorDurabilityModule armorDurability = new ArmorDurabilityModule();
-   private final KillMessageModule killMessage = new KillMessageModule();
-   private final HpHelperModule hpHelper = new HpHelperModule();
    private final AnchorAuraModule anchorAura = new AnchorAuraModule();
-   private final PlayerEmotesModule playerEmotes = new PlayerEmotesModule();
    private final BetterMinecraftModule betterMinecraft = new BetterMinecraftModule();
    private final TestAutoPotionModule testAutoPotion = new TestAutoPotionModule();
    private final ChamsModule chams = new ChamsModule();
@@ -360,9 +351,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.packetDebug;
    }
 
-   public LeaveTrackerModule getLeaveTracker() {
-      return this.leaveTracker;
-   }
 
    public AirJumpModule getAirJump() {
       return this.airJump;
@@ -392,9 +380,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.particles;
    }
 
-   public HpHelperModule getHpHelper() {
-      return this.hpHelper;
-   }
 
    public AutoToolModule getAutoTool() {
       return this.autoTool;
@@ -442,9 +427,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.shaderMist;
    }
 
-   public HeadSwapModule getHeadSwap() {
-      return this.headSwap;
-   }
 
    public FreeLookModule getFreeLook() {
       return this.freeLook;
@@ -462,9 +444,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.chams;
    }
 
-   public KillMessageModule getKillMessage() {
-      return this.killMessage;
-   }
 
    public ArmorDurabilityModule getArmorDurability() {
       return this.armorDurability;
@@ -586,9 +565,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.pearl;
    }
 
-   public GuiFixRWModule getGuiFixRW() {
-      return this.guiFixRW;
-   }
 
    public TriggerBotModule getTriggerBot() {
       return this.triggerBot;
@@ -626,9 +602,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.lockSlot;
    }
 
-   public PlayerEmotesModule getPlayerEmotes() {
-      return this.playerEmotes;
-   }
 
    public OptimizationModule getOptimization() {
       return this.optimization;
@@ -666,9 +639,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.invoker;
    }
 
-   public PotionSwapModule getPotionSwap() {
-      return this.potionSwap;
-   }
 
    public AmbienceModule getAmbience() {
       return this.ambience;
@@ -742,9 +712,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.aspectRatio;
    }
 
-   public StaffSearcherModule getStaffSearcher() {
-      return this.staffSearcher;
-   }
 
    public BaritoneModule getBaritone() {
       return this.baritone;
@@ -1104,9 +1071,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.lineGlyphs;
    }
 
-   public PvpSafeModule getPvpSafe() {
-      return this.pvpSafe;
-   }
 
    public DeathManagerModule getDeathManager() {
       return this.deathManager;

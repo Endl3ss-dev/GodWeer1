@@ -37,7 +37,6 @@ import sg.ec.BlockDamageEvent;
 import sg.ec.BlockDestroyDelayEvent;
 import sg.ec.BotWorldContexts;
 import sg.ec.DimasikClient;
-import sg.ec.misc.GuiFixRWModule;
 import sg.ec.InteractionCheckEvent;
 import sg.ec.PlayerAttackEvent;
 import sg.ec.UseItemOnBlockEvent;
@@ -73,8 +72,6 @@ public abstract class GameModeInteractionHooksMixin {
    )
    private void guiFixDrop(int containerId, int slot, int button, ContainerInput input, Player player, CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext() && DimasikClient.getInstance().getManagers().getModules().getGuiMove().method_34(button, input)) {
-         callback.cancel();
-      } else if (!BotWorldContexts.isBackgroundContext() && GuiFixRWModule.ж(containerId, slot, button, input)) {
          callback.cancel();
       }
    }

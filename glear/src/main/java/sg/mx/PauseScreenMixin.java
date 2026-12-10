@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import sg.ec.misc.PvpSafeModule;
 
 @Mixin({PauseScreen.class})
 public class PauseScreenMixin {
@@ -28,7 +27,7 @@ public class PauseScreenMixin {
    )
    private void disableExit(GuiGraphicsExtractor var1, int var2, int var3, float var4, CallbackInfo var5) {
       if (this.disconnectButton != null) {
-         this.disconnectButton.active = !PvpSafeModule.method_42b__boolean();
+         this.disconnectButton.active = true;
       }
    }
 }

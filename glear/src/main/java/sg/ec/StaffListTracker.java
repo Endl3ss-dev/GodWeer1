@@ -143,22 +143,6 @@ public class StaffListTracker implements MinecraftAccess {
             }
          }
 
-         for (String var26 : StaffSearcherModule.method_43d__Set_i9etj6()) {
-            if (var14.add(var26.toLowerCase(Locale.ROOT))) {
-               PlayerTeam var33 = this.method_433__PlayerTeam_63e3h7(var26);
-               this.必
-                  .add(
-                     new StaffListTracker.StaffEntry(
-                        var26,
-                        (Component)(var33 == null ? Component.empty() : var33.getPlayerPrefix()),
-                        var1.contains(var26.toLowerCase(Locale.ROOT)) ? StaffListHud.StaffState.NONE : StaffListHud.StaffState.VANISH,
-                        System.currentTimeMillis(),
-                        true
-                     )
-                  );
-            }
-         }
-
          HashMap var22 = new HashMap();
 
          for (StaffListTracker.StaffEntry var35 : this.х) {

@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.render.AmbienceModule;
 import sg.ec.DimasikClient;
-import sg.ec.misc.HpHelperModule;
 import sg.ec.render.ShaderMistModule;
 
 @Mixin({CloudRenderer.class})
@@ -27,7 +26,7 @@ public abstract class CloudRendererMixin {
       ordinal = 0
    )
    private int ghoulCloudColor(int var1) {
-      return HpHelperModule.isWarningActive() ? HpHelperModule.getHealthTintRgb() : var1;
+      return var1;
    }
 
    @Inject(

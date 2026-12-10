@@ -153,9 +153,7 @@ public final class ModuleBrowserGroups {
    private static final String MISC_MODULE_CLASS_CLICK_PEARL = new String("ClickPearl");
    private static final String MISC_MODULE_CLASS_TAPE_MOUSE = new String("TapeMouse");
    private static final String MISC_MODULE_CLASS_ELYTRA_SWAP = new String("ElytraSwap");
-   private static final String MISC_MODULE_CLASS_POTION_SWAP = new String("PotionSwap");
    private static final String MISC_MODULE_CLASS_AUTO_POTION_SWAP = new String("AutoPotionSwap");
-   private static final String MISC_MODULE_CLASS_HEAD_SWAP = new String("HeadSwap");
    private static final String MISC_MODULE_CLASS_ITEM_HELPER = new String("ItemHelper");
    private static final String MISC_MODULE_CLASS_KIT_HELPER = new String("KitHelper");
    private static final String MISC_MODULE_CLASS_AIMMING_ITEMS = new String("AimmingItems");
@@ -173,21 +171,15 @@ public final class ModuleBrowserGroups {
    private static final String MISC_MODULE_CLASS_DISCORD_RPC = new String("DiscordRPC");
    private static final String MISC_MODULE_CLASS_CLICK_FRIEND = new String("ClickFriend");
    private static final String MISC_MODULE_CLASS_TELEGRAM_LINK = new String("TelegramLink");
-   private static final String MISC_MODULE_CLASS_PLAYER_EMOTES = new String("PlayerEmotes");
    private static final String MISC_MODULE_CLASS_IRC = new String("IRC");
    private static final String MISC_MODULE_CLASS_AUTO_MESSAGE = new String("AutoMessage");
-   private static final String MISC_MODULE_CLASS_KILL_MESSAGE = new String("KillMessage");
    private static final String MISC_MODULE_CLASS_AUTO_COMMANDS = new String("AutoCommands");
    private static final String MISC_MODULE_CLASS_NAME_PROTECT = new String("NameProtect");
    private static final String MISC_MODULE_CLASS_AUTO_LEAVE = new String("AutoLeave");
-   private static final String MISC_MODULE_CLASS_PVP_SAFE = new String("PvpSafe");
-   private static final String MISC_MODULE_CLASS_STAFF_SEARCHER = new String("StaffSearcher");
    private static final String MISC_MODULE_CLASS_ANTI_SERVER_SWAP = new String("AntiServerSwap");
    private static final String MISC_MODULE_CLASS_NO_PUSH = new String("NoPush");
    private static final String MISC_MODULE_CLASS_AUTO_RESPAWN = new String("AutoRespawn");
    private static final String MISC_MODULE_CLASS_FIX_HP = new String("FixHP");
-   private static final String MISC_MODULE_CLASS_HP_HELPER = new String("HpHelper");
-   private static final String MISC_MODULE_CLASS_LEAVE_TRACKER = new String("LeaveTracker");
    private static final String MISC_MODULE_CLASS_FREE_CAM = new String("FreeCam");
    private static final String MISC_MODULE_CLASS_FREE_LOOK = new String("FreeLook");
    private static final String MISC_MODULE_CLASS_CLIENT_SOUNDS = new String("ClientSounds");
@@ -349,9 +341,7 @@ public final class ModuleBrowserGroups {
                case "TapeMouse":
                   yield MISC_INTERACT_GROUP;
                case "ElytraSwap":
-               case "PotionSwap":
                case "AutoPotionSwap":
-               case "HeadSwap":
                case "ItemHelper":
                case "KitHelper":
                case "AimmingItems":
@@ -371,23 +361,17 @@ public final class ModuleBrowserGroups {
                case "DiscordRPC":
                case "ClickFriend":
                case "TelegramLink":
-               case "PlayerEmotes":
                   yield MISC_SOCIAL_GROUP;
                case "IRC":
                case "AutoMessage":
-               case "KillMessage":
                case "AutoCommands":
                case "NameProtect":
                   yield MISC_CHAT_GROUP;
                case "AutoLeave":
-               case "PvpSafe":
-               case "StaffSearcher":
                case "AntiServerSwap":
                case "NoPush":
                case "AutoRespawn":
                case "FixHP":
-               case "HpHelper":
-               case "LeaveTracker":
                   yield MISC_SAFETY_GROUP;
                case "FreeCam":
                case "FreeLook":

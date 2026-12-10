@@ -20,7 +20,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.render.AmbienceModule;
 import sg.ec.DimasikClient;
-import sg.ec.misc.HpHelperModule;
 
 @Mixin({SkyRenderer.class})
 public abstract class SkyRendererMixin {
@@ -40,21 +39,13 @@ public abstract class SkyRendererMixin {
       at = {@At("RETURN")}
    )
    private void dimasikSkyOverrides(ClientLevel var1, float var2, Camera var3, SkyRenderState var4, CallbackInfo var5) {
-      if (HpHelperModule.isWarningActive()) {
-         int var7 = HpHelperModule.getHealthTintRgb();
-         var4.skyColor = var7;
-         var4.sunriseAndSunsetColor = var7;
-         var4.starBrightness = 0.0F;
-         var4.shouldRenderDarkDisc = false;
-      } else {
-         AmbienceModule var6 = ambience();
-         if (var6 != null) {
-            var6.а(var4);
-         }
+      AmbienceModule var6 = ambience();
+      if (var6 != null) {
+         var6.а(var4);
+      }
 
-         if (shouldHideVanillaStars()) {
-            var4.starBrightness = 0.0F;
-         }
+      if (shouldHideVanillaStars()) {
+         var4.starBrightness = 0.0F;
       }
    }
 

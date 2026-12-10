@@ -219,16 +219,6 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
    private static final String З0к = new String("Показать, в каких сундуках и сколько лежит предмет");
    private static final String З03 = new String("clear");
    private static final String З0衣 = new String("Очистить кеш сундуков");
-   private static final String З0Х = new String("Настраивает предмет для HeadSwap");
-   private static final String З01 = new String("Показать текущий предмет");
-   private static final String З0н = new String("add");
-   private static final String З0_ = new String("Добавить предмет из руки");
-   private static final String З00 = new String("remove");
-   private static final String З0у = new String("Удалить текущий предмет");
-   private static final String З0I = new String("clear");
-   private static final String З0ы = new String("Удалить текущий предмет");
-   private static final String З0ш = new String("list");
-   private static final String З0ц = new String("Показать текущий предмет");
    private static final String ЗуЕ = new String("Настраивает подсветку блоков и сущностей");
    private static final String ЗуЗ = new String("add <block|entity> <color> [<флаг> <значение> ...]");
    private static final String ЗуН = new String(
@@ -469,7 +459,6 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
       this.addCommand(new UnhookCommand(), З07, helpEntry("", З0l));
       this.addCommand(new AutoContractCommand(), З0Ц, helpEntry("", З04), helpEntry(З0я, З05));
       this.addCommand(new AuctionAnarchyCommand(), З0э, helpEntry("", З02), helpEntry(З06, З08), helpEntry(З0ю, З0м));
-      this.addCommand(new HeadSwapCommand(), З0Х, helpEntry("", З01), helpEntry(З0н, З0_), helpEntry(З00, З0у), helpEntry(З0I, З0ы), helpEntry(З0ш, З0ц));
       this.addCommand(new BlockEspCommand(), ЗуЕ, helpEntry(ЗуЗ, ЗуН), helpEntry(ЗуЩ, Зуа), helpEntry(Зус, Зух), helpEntry(Зу必, ЗуП), helpEntry(Зуф, Зул));
       this.addCommand(
          new BotCommand(),

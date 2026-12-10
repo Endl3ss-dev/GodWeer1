@@ -1849,9 +1849,7 @@ public class AmbienceModule extends Module {
    }
 
    private boolean method_41b_37__boolean() {
-      return HpHelperModule.isWarningActive()
-         ? false
-         : this.isEnabled()
+      return this.isEnabled()
             && this.method_41b_42a__boolean()
             && (!this.method_41b_41d__boolean() || this.shaderIntensitySetting.getValue() > 0.0F)
             && MC.player != null

@@ -124,7 +124,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class BotSession extends BotPacketListenerAdapter {
-   private volatile StaffSearcherModule staffSearcherModule;
    private static final String х3Я = new String("Бот ещё не вошёл в мир");
    private static final String х3Ц = new String("Бот уже ищет стафф");
    private static final String х34 = new String("none");
@@ -933,12 +932,6 @@ public final class BotSession extends BotPacketListenerAdapter {
       if (!this.я) {
          this.debug("CLOSE reason=" + var1 + " retry=" + this.о + " status=" + this.field_436__String_10kvj7p + " lastIn=" + this.Ю + " lastOut=" + this.ъ);
          this.я = true;
-         StaffSearcherModule var2 = this.staffSearcherModule;
-         if (var2 != null) {
-            var2.ЪЫ();
-         }
-
-         this.staffSearcherModule = null;
          this.field_427__String_10kvj7p = var1;
          this.field_436__String_10kvj7p = х衣6;
          if (this.field_417__Yi1opjltHVSK2Hok_1g6gd32 != null) {
@@ -974,12 +967,6 @@ public final class BotSession extends BotPacketListenerAdapter {
    }
 
    void stopAutomation() {
-      StaffSearcherModule var1 = this.staffSearcherModule;
-      if (var1 != null) {
-         var1.ЪЫ();
-      }
-
-      this.staffSearcherModule = null;
       this.field_417__H0557502aBtVBcS3_wbl1qa.вч();
       this.field_417__C_6SMhqrznSWzVg0yL_NHArbHOQGuyD10ou_1enl9bq.хБ();
       this.й = true;
@@ -1010,16 +997,7 @@ public final class BotSession extends BotPacketListenerAdapter {
 
    private void staffResponse(String var1, Runnable var2) {
       BotContextOperations.recordMessage(this, var1);
-      StaffSearcherModule var3 = this.staffSearcherModule;
-      if (var3 == null) {
-         var2.run();
-      } else {
-         Minecraft.getInstance().execute(() -> {
-            if (!this.я && (this.staffSearcherModule != var3 || !var3.method_33_44e(var1))) {
-               var2.run();
-            }
-         });
-      }
+      var2.run();
    }
 
    @Override
@@ -1206,14 +1184,6 @@ public final class BotSession extends BotPacketListenerAdapter {
 
    public void tick() {
       if (!this.я) {
-         StaffSearcherModule var1 = this.staffSearcherModule;
-         if (var1 != null) {
-            var1.Ъl();
-            if (!var1.чЮ()) {
-               this.staffSearcherModule = null;
-            }
-         }
-
          this.tickMacros();
          if (this.botClientWorld != null) {
             try {
@@ -1278,15 +1248,7 @@ public final class BotSession extends BotPacketListenerAdapter {
    }
 
    public void startStaffSearch() {
-      if (!this.isInPlay() || this.botClientWorld == null || !this.botClientWorld.isReady()) {
-         throw new IllegalStateException(х3Я);
-      } else if (this.staffSearcherModule != null && this.staffSearcherModule.чЮ()) {
-         throw new IllegalStateException(х3Ц);
-      } else {
-         StaffSearcherModule var1 = new StaffSearcherModule();
-         var1.method_39(this);
-         this.staffSearcherModule = var1;
-      }
+      throw new UnsupportedOperationException("Модуль StaffSearcher удалён из клиента.");
    }
 
    public String versionName() {

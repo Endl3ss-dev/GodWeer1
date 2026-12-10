@@ -21,7 +21,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
    private final SwingAnimationsConfigFile swingAnimations;
    private final MacroConfigFile macros;
    private final FriendConfigFile friends;
-   private final HeadSwapConfigFile headSwap;
    private final BlockEspConfigFile blockEsp;
    private final NukerConfigFile nuker;
    private final HudLayoutConfigFile hudLayout;
@@ -85,9 +84,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       return this.themes;
    }
 
-   public HeadSwapConfigFile getHeadSwap() {
-      return this.headSwap;
-   }
 
    public SoundpadConfigFile getSoundpad() {
       return this.soundpad;
@@ -141,7 +137,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       this.swingAnimations = new SwingAnimationsConfigFile();
       this.macros = new MacroConfigFile();
       this.friends = new FriendConfigFile();
-      this.headSwap = new HeadSwapConfigFile();
       this.blockEsp = new BlockEspConfigFile();
       this.nuker = new NukerConfigFile();
       this.hudLayout = new HudLayoutConfigFile();
@@ -153,7 +148,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       this.add(this.swingAnimations);
       this.add(this.macros);
       this.add(this.friends);
-      this.add(this.headSwap);
       this.add(this.blockEsp);
       this.add(this.nuker);
       this.add(this.hudLayout);
