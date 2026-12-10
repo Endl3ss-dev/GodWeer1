@@ -2849,5 +2849,6 @@
   "Убирает клиентский телепорт назад, когда сервер возвращает блок, а игрок уже стоит в нём": "Removes the client-side teleport back when the server restores a block the player already stands in",
   "Модуль IRC удалён из клиента.": "The IRC module was removed from the client.",
   "Быстрый режим": "Fast mode",
-  "Модуль StaffSearcher удалён из клиента.": "The StaffSearcher module was removed from the client."
+  "Модуль StaffSearcher удалён из клиента.": "The StaffSearcher module was removed from the client.",
+  "Даёт ломать верхнюю половину любых полублоков в режиме приключения": "Breaks the top half of any slab in Adventure mode"
 }

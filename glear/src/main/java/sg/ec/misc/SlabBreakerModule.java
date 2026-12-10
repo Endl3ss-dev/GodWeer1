@@ -11,20 +11,19 @@ import sg.ec.autobuy.*;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * SlabBreaker даёт ломать верхнюю половину дубовых полублоков в режиме «приключение».
+ * SlabBreaker даёт ломать верхнюю половину любых полублоков в режиме «приключение».
  *
  * <p>Почему без модуля нельзя начать. {@code MultiPlayerGameMode.startDestroyBlock} первым делом
  * вызывает {@code LocalPlayer.blockActionRestricted}: тот читает {@code GameType.isBlockPlacingRestricted()}
  * (истина для «приключения» и наблюдателя) и {@code Player.mayBuild()}. При {@code mayBuild = false}
  * возвращается {@code true}, разрушение не начинается, {@code ServerboundPlayerActionPacket} не уходит —
  * далёкий сервер не узнаёт о попытке. Модуль снимает ровно эту проверку для одного вида блока
- * ({@code Blocks.DARK_OAK_SLAB} + {@code SlabType.TOP}), а не ставит {@code mayBuild} в {@code true}
+ * (любой {@code SlabBlock} в состоянии {@code SlabType.TOP}), а не ставит {@code mayBuild} в {@code true}
  * на весь клиент: иначе вместе с полублоком он открыл бы и установку блоков, и ломание чего угодно.
  *
  * <p>Что происходит дальше и откуда «застревание». Начало разрушения уходит на сервер обычным путём.
@@ -51,7 +50,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  */
 public final class SlabBreakerModule extends Module {
    private static final String MODULE_NAME = new String("SlabBreaker");
-   private static final String MODULE_DESCRIPTION = new String("Даёт ломать верхнюю половину дубовых полублоков в режиме приключения");
+   private static final String MODULE_DESCRIPTION = new String("Даёт ломать верхнюю половину любых полублоков в режиме приключения");
    private static final String ADVENTURE_ONLY_LABEL = new String("Только в приключении");
    private static final String ADVENTURE_ONLY_DESCRIPTION = new String(
       "Вне приключения ничего не меняется: там ломать можно и без модуля"
@@ -64,11 +63,12 @@ public final class SlabBreakerModule extends Module {
    private final BooleanSetting cancelRollbackSetting = new BooleanSetting(CANCEL_ROLLBACK_LABEL, true);
 
    /**
-    * Проверяет блок: строго {@code Blocks.DARK_OAK_SLAB} с {@code SlabType.TOP}.
+    * Проверяет блок: любой полублок ({@code SlabBlock}) в состоянии {@code SlabType.TOP}.
     *
-    * <p>Проверяется состояние, а не класс {@code SlabBlock}: нижняя половина того же полублока не
-    * проходит, потому что {@code SlabType.TOP} — единственное состояние, которое занимает верхнюю
-    * половину клетки, то есть именно тот блок, в который попадает игрок, стоя на нижнем полублоке.
+    * <p>Материал не важен — подходит дуб, камень, медь и прочие полублоки. Проверяется состояние, а не
+    * конкретный блок: нижняя половина того же полублока не проходит, потому что {@code SlabType.TOP} —
+    * единственное состояние, которое занимает верхнюю половину клетки, то есть именно тот блок, в
+    * который попадает игрок, стоя на нижнем полублоке.
     */
    public boolean isAllowedBlock(BlockPos position) {
       if (MC.level == null || position == null) {
@@ -76,7 +76,7 @@ public final class SlabBreakerModule extends Module {
       }
 
       BlockState state = MC.level.getBlockState(position);
-      return state.getBlock() == Blocks.DARK_OAK_SLAB && state.getValue(SlabBlock.TYPE) == SlabType.TOP;
+      return state.getBlock() instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.TOP;
    }
 
    /** Решение для хука на {@code ClientLevel.syncBlockState}: отменять ли телепорт назад. */
