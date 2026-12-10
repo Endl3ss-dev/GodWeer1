@@ -80,17 +80,6 @@ public abstract class LocalPlayerMovementSyncMixin extends AbstractClientPlayer 
       }
    }
 
-      if (!BotWorldContexts.isBackgroundContext()
-         && DimasikClient.getInstance() != null
-         && DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый()) {
-         LocalPlayer player = (LocalPlayer)(Object)this;
-         player.input.keyPresses = Input.EMPTY;
-         player.xxa = 0.0F;
-         player.zza = 0.0F;
-         player.yya = 0.0F;
-         player.setJumping(false);
-         callback.cancel();
-      }
    @Inject(
       method = {"moveTowardsClosestSpace"},
       at = {@At("HEAD")},

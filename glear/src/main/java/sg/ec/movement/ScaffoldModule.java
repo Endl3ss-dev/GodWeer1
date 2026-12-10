@@ -134,11 +134,11 @@ public final class ScaffoldModule extends Module {
       this.addSettings(new Setting[]{
          this.autoPlace, this.cps, this.autoSwitch, this.rotate, this.clientLock
       });
+   }
+
    /** True while the glear FreeCam steers the camera instead of the player body. */
    private boolean isFreeCameraActive() {
       return DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый();
-   }
-
    }
 
    @Override
@@ -256,15 +256,16 @@ public final class ScaffoldModule extends Module {
       this.moveFixActive = false;
    }
 
-      if (!this.clientLock.getValue() && this.isFreeCameraActive()) {
-         return sg.ec.misc.FreeCamModule.гЙ();
-      }
    /**
     * Yaw the player actually steers with: the free-camera yaw while a silent rotation is active,
     * the yaw captured when the rotation engaged while it is visible, and the plain player yaw
     * otherwise.
     */
    private float referenceYaw() {
+      if (!this.clientLock.getValue() && this.isFreeCameraActive()) {
+         return sg.ec.misc.FreeCamModule.гЙ();
+      }
+
       return this.moveFixActive ? this.moveFixViewYaw : MC.player.getYRot();
    }
 

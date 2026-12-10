@@ -189,18 +189,10 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public NoWebModule getNoWeb() {
       return this.noWeb;
-   public RwHelperModule getRwHelper() {
-      return this.rwHelper;
    }
 
    public FreeCamModule getFreeCam() {
       return this.freeCam;
-   }
-
-   public ChestStealerModule getChestStealer() {
-      return this.chestStealer;
-   }
-
    }
 
    public ElytraTargetModule getElytraTarget() {
@@ -922,13 +914,11 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.и(new PearlHelperModule());
       this.add(this.attackAura);
       this.add(this.spearFlight);
-      this.add(this.guiFixRW);
       this.add(this.crystalOptimizer);
       this.add(this.redBallExploit);
       this.add(this.noPush);
       this.add(this.openWalls);
       this.add(this.autoAccept);
-      this.add(this.staffSearcher);
       this.add(this.picture);
       this.add(this.autoSwap);
       this.add(this.arrowSwap);
@@ -937,9 +927,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.noEntityTrace);
       this.add(this.fakePlayer);
       this.add(this.noFriendDamage);
-      this.add(this.leaveTracker);
       this.add(this.useTracker);
-      this.add(this.pvpSafe);
       this.add(this.clickPearl);
       this.add(this.itemScroller);
       this.add(this.clickGui);
@@ -958,7 +946,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.spearMaskirovka);
       this.add(this.car);
       this.add(this.elytraSwap);
-      this.add(this.headSwap);
       this.add(this.atmosphere);
       this.add(this.fogAtmosphere);
       this.add(this.fogBloom);
@@ -966,7 +953,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.playerAlert);
       this.add(this.aspectRatio);
       this.add(this.anchorAura);
-      this.add(this.potionSwap);
       this.add(this.saturation);
       this.add(this.fullBright);
       this.add(this.nBTTooltips);
@@ -1044,9 +1030,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.crosshair);
       this.add(this.cursor);
       this.add(this.armorDurability);
-      this.add(this.killMessage);
-      this.add(this.hpHelper);
-      this.add(this.playerEmotes);
       this.add(this.betterMinecraft);
       this.add(this.chams);
       this.add(this.noFall);

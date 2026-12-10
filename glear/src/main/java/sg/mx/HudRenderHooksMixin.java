@@ -38,7 +38,6 @@ import sg.ec.DropdownGuiScreen;
 import sg.ec.HudRenderEvent;
 import sg.ec.ModuleBrowserScreen;
 import sg.ec.NameProtectText;
-import sg.ec.PotionWheelScreen;
 import sg.ec.ScoreboardHud;
 import sg.ec.ScoreboardPanelRenderer;
 import sg.ec.ScoreboardValueEditor;
@@ -108,7 +107,6 @@ public class HudRenderHooksMixin {
          }
 
          if (Minecraft.getInstance().gui.screen() instanceof ModuleBrowserScreen
-            || Minecraft.getInstance().gui.screen() instanceof PotionWheelScreen
             || Minecraft.getInstance().gui.screen() instanceof AutoSwapWheelScreen
             || Minecraft.getInstance().gui.screen() instanceof ArrowWheelScreen) {
             callback.cancel();

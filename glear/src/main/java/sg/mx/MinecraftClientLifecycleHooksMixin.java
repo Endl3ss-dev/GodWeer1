@@ -46,7 +46,6 @@ import sg.ec.BuildInfoFormatter;
 import sg.ec.ClientWorldTickEvent;
 import sg.ec.combat.CrystalAuraModule;
 import sg.ec.misc.FreeCamModule;
-import sg.ec.misc.NukerModule;
 import sg.ec.DimasikClient;
 import sg.ec.FilteredBlockRaycast;
 import sg.ec.FixedRateFrameDispatcher;
@@ -81,6 +80,12 @@ public class MinecraftClientLifecycleHooksMixin {
 
    @WrapOperation(
       method = {"pick(F)V"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/player/LocalPlayer;raycastHitResult(FLnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/HitResult;"
+      )}
+   )
+   private HitResult freeCamBlockPick(LocalPlayer player, float partialTick, Entity camera, Operation<HitResult> original) {
       if (!BotWorldContexts.isBackgroundContext()) {
          FreeCamModule freeCam = DimasikClient.getInstance().getManagers().getModules().getFreeCam();
          if (freeCam.ыЗ()) {
@@ -88,12 +93,6 @@ public class MinecraftClientLifecycleHooksMixin {
          }
       }
 
-      at = {@At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/client/player/LocalPlayer;raycastHitResult(FLnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/HitResult;"
-      )}
-   )
-   private HitResult freeCamBlockPick(LocalPlayer player, float partialTick, Entity camera, Operation<HitResult> original) {
       return (HitResult)original.call(new Object[]{player, partialTick, camera});
    }
 

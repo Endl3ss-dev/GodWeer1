@@ -57,14 +57,6 @@ public class EntityMovementStateHooksMixin implements ResolvedEntityTransform, W
    private static final String PLAYERS_OPTION = new String("Игроки");
    private static final String WATER_OPTION = new String("Вода");
 
-      Entity entity = (Entity)(Object)this;
-      Minecraft client = Minecraft.getInstance();
-      if (DimasikClient.getInstance() != null
-         && DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый()
-         && entity instanceof LocalPlayer
-         && entity == client.player) {
-         callback.setReturnValue(Vec3.ZERO);
-      }
    @Inject(
       method = {"makeStuckInBlock"},
       at = {@At("TAIL")}
