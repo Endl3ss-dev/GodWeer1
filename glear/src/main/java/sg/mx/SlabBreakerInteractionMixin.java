@@ -33,9 +33,10 @@ import sg.ec.misc.SlabBreakerModule;
  * ограничено», и дальше разрушение идёт штатным путём — со своим {@code sequence}, клиентским
  * предсказанием и обычным пакетом. Ничего не подделывается, поэтому решение остаётся за сервером.
  *
- * <p>Область действия — один блок: {@code Blocks.DARK_OAK_SLAB} в состоянии {@code SlabType.TOP} и
- * только при включённом модуле. Для любого другого блока вызывается ванильный метод, поэтому модуль не
- * превращается в «разрешить ломать всё».
+ * <p>Область действия — верхняя половина любого полублока ({@code SlabBlock} + {@code SlabType.TOP})
+ * и только при включённом модуле. Ответ ванильного метода вычисляется всегда: если он уже вернул
+ * {@code false} (ломать можно), хук отдаёт это значение как есть. Поэтому модуль не превращается в
+ * «разрешить ломать всё» и не влияет на креатив.
  */
 @Mixin({MultiPlayerGameMode.class})
 public class SlabBreakerInteractionMixin {
@@ -48,15 +49,21 @@ public class SlabBreakerInteractionMixin {
       require = 0
    )
    private boolean dimasik$allowSlabBreak(LocalPlayer player, Level level, BlockPos position, GameType mode, Operation<Boolean> original) {
-      SlabBreakerModule module = this.dimasik$module();
-      if (module != null
-         && module.isActiveInCurrentMode()
-         && module.isAllowedBlock(position)
-         && !original.call(player, level, position, mode)) {
+      boolean restricted = original.call(player, level, position, mode);
+      if (!restricted) {
          return false;
       }
 
-      return original.call(player, level, position, mode);
+      // Снимаем ограничение только тогда, когда блок действительно разрешён модулем.
+      // Раньше здесь стояло !original.call(...): в креативе ванильный метод уже возвращал
+      // false, условие не срабатывало, и модуль молча ничего не делал — зато любой другой
+      // случай «ограничено» превращался в «можно» без проверки режима и материала.
+      SlabBreakerModule module = this.dimasik$module();
+      if (module != null && module.isActiveInCurrentMode() && module.isAllowedBlock(position)) {
+         return false;
+      }
+
+      return true;
    }
 
    private SlabBreakerModule dimasik$module() {
