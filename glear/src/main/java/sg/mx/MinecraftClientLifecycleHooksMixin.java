@@ -51,10 +51,8 @@ import sg.ec.FixedRateFrameDispatcher;
 import sg.ec.Frame240HzEvent;
 import sg.ec.Frame40HzEvent;
 import sg.ec.Frame60HzEvent;
-import sg.ec.misc.FreeCamModule;
 import sg.ec.HoldMyItemsIntegration;
 import sg.ec.LivingHandAnimationState;
-import sg.ec.misc.NukerModule;
 import sg.ec.misc.OpenWallsModule;
 import sg.ec.misc.PvpSafeModule;
 import sg.ec.RenderFrameStartEvent;
@@ -88,13 +86,6 @@ public class MinecraftClientLifecycleHooksMixin {
       )}
    )
    private HitResult freeCamBlockPick(LocalPlayer player, float partialTick, Entity camera, Operation<HitResult> original) {
-      if (!BotWorldContexts.isBackgroundContext()) {
-         FreeCamModule freeCam = DimasikClient.getInstance().getManagers().getModules().getFreeCam();
-         if (freeCam.ыЗ()) {
-            return freeCam.Ю(partialTick);
-         }
-      }
-
       return (HitResult)original.call(new Object[]{player, partialTick, camera});
    }
 
@@ -203,24 +194,19 @@ public class MinecraftClientLifecycleHooksMixin {
    private InteractionResult openWallsInteract(
       MultiPlayerGameMode gameMode, LocalPlayer player, InteractionHand hand, BlockHitResult hit, Operation<InteractionResult> original
    ) {
-      FreeCamModule freeCam = DimasikClient.getInstance().getManagers().getModules().getFreeCam();
-      if (freeCam.ыЗ()) {
-         return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
-      } else {
-         OpenWallsModule openWalls = DimasikClient.getInstance().getManagers().getModules().getOpenWalls();
-         if (openWalls.isEnabled() && !player.getItemInHand(hand).is(Items.EXPERIENCE_BOTTLE)) {
-            BlockHitResult replacementHit = FilteredBlockRaycast.trace(
-               player, player.blockInteractionRange(), var1x -> openWalls.getInteractableBlockTypes().stream().anyMatch(var1xxx -> var1xxx.isInstance(var1x))
-            );
-            if (replacementHit.getType() == Type.BLOCK) {
-               InteractionResult result = (InteractionResult)original.call(new Object[]{gameMode, player, hand, replacementHit});
-               return InteractionResult.SUCCESS;
-            } else {
-               return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
-            }
+      OpenWallsModule openWalls = DimasikClient.getInstance().getManagers().getModules().getOpenWalls();
+      if (openWalls.isEnabled() && !player.getItemInHand(hand).is(Items.EXPERIENCE_BOTTLE)) {
+         BlockHitResult replacementHit = FilteredBlockRaycast.trace(
+            player, player.blockInteractionRange(), var1x -> openWalls.getInteractableBlockTypes().stream().anyMatch(var1xxx -> var1xxx.isInstance(var1x))
+         );
+         if (replacementHit.getType() == Type.BLOCK) {
+            InteractionResult result = (InteractionResult)original.call(new Object[]{gameMode, player, hand, replacementHit});
+            return InteractionResult.SUCCESS;
          } else {
             return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
          }
+      } else {
+         return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
       }
    }
 
@@ -235,11 +221,6 @@ public class MinecraftClientLifecycleHooksMixin {
       } else {
          CrystalAuraModule crystalAura = DimasikClient.getInstance().getManagers().getModules().getCrystalAura();
          if (crystalAura != null && crystalAura.у西()) {
-            callback.cancel();
-         }
-
-         NukerModule nuker = DimasikClient.getInstance().getManagers().getModules().getNuker();
-         if (nuker != null && nuker.ЗН()) {
             callback.cancel();
          }
       }
@@ -273,12 +254,7 @@ public class MinecraftClientLifecycleHooksMixin {
       )}
    )
    private boolean filterFreeCamPerspectiveClick(KeyMapping key, Operation<Boolean> original) {
-      boolean clicked = (Boolean)original.call(new Object[]{key});
-      return key == ((Minecraft)(Object)this).options.keyTogglePerspective
-            && DimasikClient.getInstance() != null
-            && DimasikClient.getInstance().getManagers().getModules().getFreeCam().isEnabled()
-         ? false
-         : clicked;
+      return (Boolean)original.call(new Object[]{key});
    }
 
    @Inject(

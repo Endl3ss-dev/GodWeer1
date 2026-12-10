@@ -38,12 +38,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import sg.ec.misc.AhHelperModule;
 import sg.ec.AuctionMenuParser;
-import sg.ec.misc.AutoJoinerModule;
 import sg.ec.BotWorldContexts;
 import sg.ec.DimasikClient;
-import sg.ec.misc.EcExploitModule;
 import sg.ec.ElapsedTimer;
 import sg.ec.autobuy.FunTimeModule;
 import sg.ec.FuntimeItemCatalog;
@@ -91,7 +88,6 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
    @Unique
    private Button autoBuyButton;
    @Unique
-   private Button autoJoinerStopButton;
    @Unique
    private long lastHoveredDropAt;
    @Unique
@@ -106,7 +102,6 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
    private static final long BULK_INTERVAL_MS = 50L;
    private static final String PUT_LABEL = new String("Сложить");
    private static final String THROW_LABEL = new String("Выбросить");
-   private static final String STOP_AUTO_JOINER_LABEL = new String("Остановить AutoJoiner");
    private static final String SEARCH_LABEL = new String("Поиск");
    private static final String SORT_LABEL = new String("⇅");
    private static final String AUTO_BUY_ON_LABEL = new String("Авто-бай: ВКЛ");
@@ -167,16 +162,6 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
          this.addRenderableWidget(this.takeAllButton);
          this.addRenderableWidget(this.putAllButton);
          this.addRenderableWidget(this.throwAllButton);
-         this.autoJoinerStopButton = Button.builder(Component.literal(STOP_AUTO_JOINER_LABEL), var1x -> {
-            AutoJoinerModule autoJoiner = DimasikClient.getInstance().getManagers().getModules().getAutoJoiner();
-            if (autoJoiner.ю((AbstractContainerScreen<?>)(Object)this)) {
-               autoJoiner.disable();
-               this.minecraft.player.closeContainer();
-            }
-         }).bounds(this.leftPos + (this.imageWidth - 154) / 2, Math.max(4, Math.min(this.height - 24, this.topPos + this.imageHeight + 4)), 154, 20).build();
-         boolean autoJoinerActive = DimasikClient.getInstance().getManagers().getModules().getAutoJoiner().ю((AbstractContainerScreen<?>)(Object)this);
-         this.autoJoinerStopButton.visible = this.autoJoinerStopButton.active = autoJoinerActive;
-         this.addRenderableWidget(this.autoJoinerStopButton);
          this.ensureAutoBuyButton();
       }
    }
@@ -484,10 +469,6 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
             this.hideCustomButtons();
          } else if (!this.isNonStorageMenu()) {
             this.ensureAutoBuyButton();
-            boolean autoJoinerActive = DimasikClient.getInstance().getManagers().getModules().getAutoJoiner().ю((AbstractContainerScreen<?>)(Object)this);
-            if (this.autoJoinerStopButton != null) {
-               this.autoJoinerStopButton.visible = this.autoJoinerStopButton.active = autoJoinerActive;
-            }
 
             if (this.takeAllButton != null) {
                this.takeAllButton.visible = !autoJoinerActive;
@@ -599,12 +580,6 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
       at = {@At("TAIL")}
    )
    private void renderAuctionHighlights(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
-      for (Slot slot : this.handler().slots) {
-         if (AhHelperModule.method_35(slot.index)) {
-            graphics.fill(this.leftPos + slot.x - 1, this.topPos + slot.y - 1, this.leftPos + slot.x + 17, this.topPos + slot.y + 17, 1883756543);
-         }
-      }
-
       if (!((Object)this instanceof InventoryScreen)) {
          ShulkerViewModule.O(graphics, ((AbstractContainerScreen)(Object)this).getHoveredSlot((double)mouseX, (double)mouseY), mouseX, mouseY);
       }
@@ -645,16 +620,8 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
    )
    private void hideEnderChestClientSide(CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext() && !BotWorldContexts.isIsolatedScreenContext()) {
-         if (DimasikClient.getInstance().getManagers().getModules().getAutoJoiner().ю((AbstractContainerScreen<?>)(Object)this)) {
+         if (DimasikClient.getInstance().getManagers().getModules().getGuiMove().method_34_414()) {
             callback.cancel();
-         } else {
-            EcExploitModule ecExploit = DimasikClient.getInstance().getManagers().getModules().getEcExploit();
-            if (ecExploit.Г((AbstractContainerScreen<?>)(Object)this)) {
-               this.minecraft.gui.setScreen(null);
-               callback.cancel();
-            } else if (DimasikClient.getInstance().getManagers().getModules().getGuiMove().method_34_414()) {
-               callback.cancel();
-            }
          }
       }
    }
@@ -690,7 +657,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
 
    @Unique
    private void hideCustomButtons() {
-      for (Button button : new Button[]{this.takeAllButton, this.putAllButton, this.throwAllButton, this.autoBuyButton, this.autoJoinerStopButton}) {
+      for (Button button : new Button[]{this.takeAllButton, this.putAllButton, this.throwAllButton, this.autoBuyButton}) {
          if (button != null) {
             button.visible = false;
             button.active = false;

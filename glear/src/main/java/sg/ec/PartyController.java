@@ -110,16 +110,6 @@ public final class PartyController {
       }
    }
 
-   private void Му() {
-      DimasikClient var1 = DimasikClient.getInstance();
-      if (var1 != null && var1.getManagers() != null && var1.getManagers().getModules() != null) {
-         PartyModule var2 = var1.getManagers().getModules().getParty();
-         if (var2 != null && !var2.isEnabled()) {
-            var2.enable();
-         }
-      }
-   }
-
    public boolean method_418__boolean(PartyMarker var1) {
       return this.field_417__fduwBxlM7uzzs6ZM_1n8ulz5 != null && this.field_417__fduwBxlM7uzzs6ZM_1n8ulz5.я(var1);
    }
@@ -234,7 +224,6 @@ public final class PartyController {
                                  boolean var4xxxx = var5.АС();
                                  this.operations.handleReply(var5, var4xxx, System.nanoTime());
                                  if (!var4xxxx && var5.АС()) {
-                                    this.Му();
                                  }
 
                                  if (!var5.АС()) {

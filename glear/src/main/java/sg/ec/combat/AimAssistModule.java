@@ -221,7 +221,6 @@ public final class AimAssistModule extends Module {
 
    private boolean method_428__boolean() {
       return this.isEnabled() && this.clientLookSetting.getValue() && this.field_417__Player_z1vgfo != null && this.field_41d__Vec3_1tpvibv != null
-         ? !DimasikClient.getInstance().getManagers().getModules().getFreeCam().isEnabled()
          : false;
    }
 

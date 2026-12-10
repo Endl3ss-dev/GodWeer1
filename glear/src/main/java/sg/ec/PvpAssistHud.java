@@ -472,9 +472,7 @@ public class PvpAssistHud extends HudElement implements HudInteractionHandler {
    }
 
    private float Щ(LivingEntity var1) {
-      return DimasikClient.getInstance().getManagers().getModules().getScoreboardHP().isEnabled()
-         ? Math.max(0.0F, EntityHealthUtils.getHealth(var1))
-         : var1.getHealth() + var1.getAbsorptionAmount();
+      return var1.getHealth() + var1.getAbsorptionAmount();
    }
 
    private void Ю8() {

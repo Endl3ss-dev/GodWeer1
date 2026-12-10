@@ -47,13 +47,8 @@ public class ScreenTooltipCommandHooksMixin {
       at = {@At("RETURN")}
    )
    private static List<Component> formatAuctionPrice(List<Component> tooltip) {
-      return !UnhookState.诶Б()
-            && DimasikClient.getInstance() != null
-            && DimasikClient.getInstance().getManagers() != null
-            && DimasikClient.getInstance().getManagers().getModules() != null
-            && DimasikClient.getInstance().getManagers().getModules().getRwHelper().method_35_431()
-         ? tooltip.stream().map(AuctionPriceFormatter::format).toList()
-         : tooltip;
+      // RwHelper удалён из клиента: цена аукциона в подсказке больше не переформатируется.
+      return tooltip;
    }
 
    @Inject(

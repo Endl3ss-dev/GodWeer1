@@ -159,23 +159,6 @@ public class StaffListTracker implements MinecraftAccess {
             }
          }
 
-         for (String var27 : DimasikClient.getInstance().getManagers().getModules().getPulseEmu().method_43c__Set_i9etj6()) {
-            String var34 = var27.toLowerCase(Locale.ROOT);
-            if (!var1.contains(var34) && var14.add(var34)) {
-               PlayerTeam var42 = this.method_433__PlayerTeam_63e3h7(var27);
-               this.必
-                  .add(
-                     new StaffListTracker.StaffEntry(
-                        var27,
-                        (Component)(var42 == null ? Component.empty() : var42.getPlayerPrefix()),
-                        StaffListHud.StaffState.VANISH,
-                        System.currentTimeMillis(),
-                        true
-                     )
-                  );
-            }
-         }
-
          HashMap var22 = new HashMap();
 
          for (StaffListTracker.StaffEntry var35 : this.х) {

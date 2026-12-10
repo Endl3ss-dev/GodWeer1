@@ -54,11 +54,6 @@ public final class RenderResourceLifecycle {
             cubeField.кУ();
          }
 
-         PartyModule party = DimasikClient.getInstance().getManagers().getModules().getParty();
-         if (party != null) {
-            party.clearMarkers();
-         }
-
          AmbienceModule ambience = DimasikClient.getInstance().getManagers().getModules().getAmbience();
          if (ambience != null) {
             ambience.Л必();

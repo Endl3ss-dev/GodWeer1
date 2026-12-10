@@ -31,7 +31,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.ArrowWheelScreen;
-import sg.ec.AutoInventoryScreen;
 import sg.ec.AutoSwapWheelScreen;
 import sg.ec.DimasikClient;
 import sg.ec.DisplayedItemQueryEvent;
@@ -106,10 +105,6 @@ public class HudRenderHooksMixin {
             || Minecraft.getInstance().gui.screen() instanceof PotionWheelScreen
             || Minecraft.getInstance().gui.screen() instanceof AutoSwapWheelScreen
             || Minecraft.getInstance().gui.screen() instanceof ArrowWheelScreen) {
-            callback.cancel();
-         }
-
-         if (Minecraft.getInstance().gui.screen() instanceof AutoInventoryScreen) {
             callback.cancel();
          }
       }

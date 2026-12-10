@@ -37,7 +37,6 @@ public class HudLayout extends ArrayList<HudElement> {
    private final KillCardsHud killCardsHud;
    private final ScoreboardHud scoreboardHud;
    private final NotificationsHud notificationsHud;
-   private final ItemIndicatorHud itemIndicatorHud;
    private final HudElement Щ;
    private final BooleanSetting Ни;
    private final TimedAnimation timedAnimation = new TimedAnimation(0.0F, 12.0F);
@@ -168,8 +167,6 @@ public class HudLayout extends ArrayList<HudElement> {
       this.add(new SpeedHud());
       this.add(new ProfilerHud());
       this.add(new TimerHud());
-      this.itemIndicatorHud = new ItemIndicatorHud();
-      this.add(this.itemIndicatorHud);
       this.add(new InventoryHud());
       this.add(new ArmorTotemHud(false));
       this.add(new ArmorTotemHud(true));
@@ -177,7 +174,6 @@ public class HudLayout extends ArrayList<HudElement> {
       this.add(this.pvpAssistHud);
       this.killCardsHud = new KillCardsHud();
       this.add(this.killCardsHud);
-      this.add(new MusicPlayerHud());
       this.scoreboardHud = new ScoreboardHud();
       this.add(this.scoreboardHud);
       this.notificationsHud = new NotificationsHud();
@@ -301,7 +297,6 @@ public class HudLayout extends ArrayList<HudElement> {
          this.targetHud.getSettingsPopup().close();
          this.statusEffectsHud.getSettingsPopup().close();
          this.pvpAssistHud.getSettingsPopup().close();
-         this.itemIndicatorHud.getSettingsPopup().close();
          this.notificationsHud.closeInteractions();
          this.notificationsHud.п(0.0F);
          this.notificationsHud.О(0.0F);

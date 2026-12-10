@@ -66,12 +66,7 @@ public class GuiScreenTransitionHooksMixin {
       argsOnly = true
    )
    private Screen replaceTitleScreen(Screen screen) {
-      Screen replacement = MainMenuScreenSelector.select(screen, Minecraft.getInstance().level != null);
-      return DimasikClient.getInstance() != null
-            && DimasikClient.getInstance().getManagers() != null
-            && DimasikClient.getInstance().getManagers().getModules() != null
-         ? DimasikClient.getInstance().getManagers().getModules().getEcExploit().г(replacement)
-         : replacement;
+      return MainMenuScreenSelector.select(screen, Minecraft.getInstance().level != null);
    }
 
    @Inject(

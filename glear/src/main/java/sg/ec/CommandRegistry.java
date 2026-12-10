@@ -403,9 +403,7 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
    }
 
    public CommandRegistry() {
-      this.addCommand(new FakeRekSkinCommand(), ЗнЯ, helpEntry(ЗнЦ, Зн4));
       this.addCommand(new NukerCommand(), Зня, helpEntry(Зн5, Знэ), helpEntry(Зн2, Зн6), helpEntry(Зн8, Зню), helpEntry(Знм, Знь));
-      this.addCommand(new AutoFarmCommand(), Зни, helpEntry(Зне, ЗнМ), helpEntry(Знч, Знп));
       WaypointManager.getInstance().initialize();
       this.addCommand(new ScriptCommand(), ЗнЫ, helpEntry(Зн诶, ЗнБ), helpEntry(Зн西, ЗнК), helpEntry(Зн弟, ЗнО), helpEntry(ЗнВ, ЗнЬ));
       this.addCommand(new HelpCommand(), ЗнУ, helpEntry("", Знб));
@@ -422,19 +420,9 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
          helpEntry(З_З, З_Н),
          helpEntry(З_Щ, З_а)
       );
-      this.addCommand(new NameProtectCommand(), З_с, helpEntry("", З_х), helpEntry(З_必, З_П), helpEntry(З_ф, З_л));
       this.addCommand(new FriendCommand(), З_Д, helpEntry(З_Ш, З_Р), helpEntry(З_з, З_р), helpEntry(З_Г, З_т), helpEntry(З_А, З_г));
       this.addCommand(new AttackAuraTargetCommand(), З_Ж, helpEntry("", З_Э), helpEntry(З_Й, З_Ф), helpEntry(З_Ю, З_ъ));
       this.addCommand(new MacroCommand(), З_Л, helpEntry(З_O, З_Т), helpEntry(З_Ч, З_в), helpEntry(З_ж, З_щ));
-      this.addCommand(
-         new SpeedTestCommand(),
-         "Замеряет BPS и траекторию полёта на элитре",
-         helpEntry("start [метка]", "Начать замер"),
-         helpEntry("stop", "Закончить и записать попытку"),
-         helpEntry("list", "Таблица попыток"),
-         helpEntry("show", "Траектория последнего замера"),
-         helpEntry("clear", "Очистить историю")
-      );
       this.addCommand(
          new TestBypassCommand(),
          "Записывает попытки полёта и флаги анти-чита в сессию",
@@ -460,7 +448,6 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
       );
       this.addCommand(new RealNameCommand(), З_ч, helpEntry(З_п, З_Ы));
       this.addCommand(new HorizontalClipCommand(), З_诶, helpEntry(З_Б, З_西));
-      this.addCommand(new HomeScannerCommand(), З_К, helpEntry(З_弟, З_О), helpEntry(З_В, З_Ь), helpEntry(З_У, З_б), helpEntry(З_С, З_д), helpEntry(З_И, З_9));
       this.registerLiteral(new TabListExportCommand(), З_к);
       this.addCommand(
          new NeuroCommand(), З_3, helpEntry(З_衣, З_Х), helpEntry(З_1, З_н), helpEntry(З__, З_0), helpEntry(З_у, З_I), helpEntry(З_ы, З_ш), helpEntry(З_ц, З0Е)
@@ -480,12 +467,8 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
       this.addCommand(new GpsCommand(), З0т, helpEntry(З0А, З0г), helpEntry(З0Ж, З0Э), helpEntry(З0Й, З0Ф));
       this.addCommand(new BindCommand(), З0Ю, helpEntry(З0ъ, З0Л), helpEntry(З0O, З0Т), helpEntry(З0Ч, З0в), helpEntry(З0ж, З0щ));
       this.addCommand(new UnhookCommand(), З07, helpEntry("", З0l));
-      this.addCommand(new ReconnectCommand(), З0о, helpEntry("", З0Ъ), helpEntry(З0й, З0Я));
       this.addCommand(new AutoContractCommand(), З0Ц, helpEntry("", З04), helpEntry(З0я, З05));
       this.addCommand(new AuctionAnarchyCommand(), З0э, helpEntry("", З02), helpEntry(З06, З08), helpEntry(З0ю, З0м));
-      this.addCommand(new WardenAnarchyCommand(), З0ь, helpEntry(З0и, З0е), helpEntry(З0М, З0ч), helpEntry(З0п, З0Ы), helpEntry(З0诶, З0Б));
-      this.addCommand(new ChestStealerCommand(), З0西, helpEntry("", З0К), helpEntry(З0弟, З0О), helpEntry(З0В, З0Ь), helpEntry(З0У, З0б), helpEntry(З0С, З0д));
-      this.addCommand(new ItemFinderCommand(), З0И, helpEntry(З09, З0к), helpEntry(З03, З0衣));
       this.addCommand(new HeadSwapCommand(), З0Х, helpEntry("", З01), helpEntry(З0н, З0_), helpEntry(З00, З0у), helpEntry(З0I, З0ы), helpEntry(З0ш, З0ц));
       this.addCommand(new BlockEspCommand(), ЗуЕ, helpEntry(ЗуЗ, ЗуН), helpEntry(ЗуЩ, Зуа), helpEntry(Зус, Зух), helpEntry(Зу必, ЗуП), helpEntry(Зуф, Зул));
       this.addCommand(

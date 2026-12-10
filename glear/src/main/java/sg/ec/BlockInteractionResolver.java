@@ -245,7 +245,6 @@ public final class BlockInteractionResolver implements MinecraftAccess {
       } else {
          BlockState var1 = MC.level.getBlockState(position);
          Block var2 = var1.getBlock();
-         NoInteractModule var3 = DimasikClient.getInstance().getManagers().getModules().getNoInteract();
          return var1.getMenuProvider(MC.level, position) != null
             || var2 instanceof DoorBlock
             || var2 instanceof TrapDoorBlock
@@ -257,8 +256,7 @@ public final class BlockInteractionResolver implements MinecraftAccess {
             || var2 instanceof NoteBlock
             || var2 instanceof RespawnAnchorBlock
             || var1.is(Blocks.ENDER_CHEST)
-            || var1.is(Blocks.JUKEBOX)
-            || var3 != null && var3.shouldBlockInteraction(var2);
+            || var1.is(Blocks.JUKEBOX);
       }
    }
 

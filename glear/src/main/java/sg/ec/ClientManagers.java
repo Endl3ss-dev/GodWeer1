@@ -45,7 +45,6 @@ public class ClientManagers {
       this.soundpad = new SoundpadController();
       this.field_417__L5T1QCCjVKEnCU1H_1uf0v18 = new RuntimeBrandHider();
       this.configs = new ConfigRegistry(this.themes, this.soundpad);
-      this.modules.getInventorySort().Н(this.configs.getInventorySort()::Цо);
       this.proxyConfiguration = new ProxyConfiguration();
    }
 

@@ -41,6 +41,6 @@ public class LevelExtractorVisibilityMixin {
       require = 1
    )
    private boolean playerrneder(Camera camera) {
-      return camera.isDetached() || DimasikClient.getInstance() != null && DimasikClient.getInstance().getManagers().getModules().getFreeCam().isEnabled();
+      return camera.isDetached();
    }
 }

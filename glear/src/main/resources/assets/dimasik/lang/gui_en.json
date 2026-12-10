@@ -2845,7 +2845,7 @@
   "ScreenReturn: экран возвращён, но сервер принимает клики только рядом с торговцем или сундуком": "ScreenReturn: screen restored, but the server accepts clicks only near the trader or chest",
   "ScreenReturn: меню сервера уже закрыто": "ScreenReturn: the server menu is already closed",
   "Не откатывать после установки": "Do not roll back after placing",
-  "Даёт ломать верхнюю половину дубовых полублоков в режиме приключения": "Allows breaking the top half of dark oak slabs in Adventure mode",
   "Вне приключения ничего не меняется: там ломать можно и без модуля": "Outside Adventure nothing changes: breaking already works without the module",
-  "Убирает клиентский телепорт назад, когда сервер возвращает блок, а игрок уже стоит в нём": "Removes the client-side teleport back when the server restores a block the player already stands in"
+  "Убирает клиентский телепорт назад, когда сервер возвращает блок, а игрок уже стоит в нём": "Removes the client-side teleport back when the server restores a block the player already stands in",
+  "Модуль IRC удалён из клиента.": "The IRC module was removed from the client."
 }

@@ -94,11 +94,8 @@ public final class ScreenReturnModule extends Module {
       NONE,
       MODULE_BROWSER,
       DROPDOWN_GUI,
-      AUTO_BUILD,
-      AUTO_INVENTORY,
-      INVENTORY_SORT,
-      MUSIC_PLAYER,
       BOTS,
+      // Экран контейнера сервера: запоминается отдельно, потому что кроме экрана хранится меню.
       CONTAINER
    }
 
@@ -145,14 +142,6 @@ public final class ScreenReturnModule extends Module {
          return RememberedUi.MODULE_BROWSER;
       } else if (screen instanceof DropdownGuiScreen) {
          return RememberedUi.DROPDOWN_GUI;
-      } else if (screen instanceof AutoBuildScreen) {
-         return RememberedUi.AUTO_BUILD;
-      } else if (screen instanceof AutoInventoryScreen) {
-         return RememberedUi.AUTO_INVENTORY;
-      } else if (screen instanceof InventorySortScreen) {
-         return RememberedUi.INVENTORY_SORT;
-      } else if (screen instanceof MusicPlayerScreen) {
-         return RememberedUi.MUSIC_PLAYER;
       } else if (screen instanceof BotManagerScreen) {
          return RememberedUi.BOTS;
       } else {
@@ -310,10 +299,6 @@ public final class ScreenReturnModule extends Module {
       return switch (ui) {
          case MODULE_BROWSER -> current instanceof ModuleBrowserScreen;
          case DROPDOWN_GUI -> current instanceof DropdownGuiScreen;
-         case AUTO_BUILD -> current instanceof AutoBuildScreen;
-         case AUTO_INVENTORY -> current instanceof AutoInventoryScreen;
-         case INVENTORY_SORT -> current instanceof InventorySortScreen;
-         case MUSIC_PLAYER -> current instanceof MusicPlayerScreen;
          case BOTS -> current instanceof BotManagerScreen;
          case CONTAINER -> current instanceof AbstractContainerScreen<?>;
          case NONE -> true;
@@ -323,10 +308,9 @@ public final class ScreenReturnModule extends Module {
    /**
     * Открывает панель тем же путём, что и её собственный модуль.
     *
-    * <p>У AutoBuild, AutoInventory и InventorySort открытие панели уже встроено в {@code enable()}:
-    * {@code onEnable} вызывает ту же ветку, что и кнопка в настройках. Поэтому для выключенного модуля
-    * достаточно его включить, а для включённого — создать экран напрямую. Включать модуль силой нужно
-    * и для музыки: панель музыки рисует состояние только работающего модуля.
+    * <p>ClickGui открывается синглтонами из {@code ClientGuiScreens}, боты — через
+    * {@code BotsModule.toggle()}. Экран контейнера восстанавливается отдельно, потому что для него
+    * нужен не только экран, но и живое серверное меню.
     */
    private void open(RememberedUi ui) {
       ModuleRegistry modules = DimasikClient.getInstance().getManagers().getModules();
@@ -338,42 +322,6 @@ public final class ScreenReturnModule extends Module {
          case DROPDOWN_GUI:
             MC.gui.setScreen(DimasikClient.getInstance().getGuiScreens().getDropdown());
             break;
-         case AUTO_BUILD: {
-            AutoBuildModule autoBuild = modules.getAutoBuild();
-            if (autoBuild.isEnabled()) {
-               MC.gui.setScreen(new AutoBuildScreen(autoBuild));
-            } else {
-               autoBuild.enable();
-            }
-            break;
-         }
-         case AUTO_INVENTORY: {
-            AutoInventoryModule autoInventory = modules.getAutoInventory();
-            if (autoInventory.isEnabled()) {
-               MC.gui.setScreen(new AutoInventoryScreen(autoInventory));
-            } else {
-               autoInventory.enable();
-            }
-            break;
-         }
-         case INVENTORY_SORT: {
-            InventorySortModule inventorySort = modules.getInventorySort();
-            if (inventorySort.isEnabled()) {
-               MC.gui.setScreen(new InventorySortScreen(inventorySort));
-            } else {
-               inventorySort.enable();
-            }
-            break;
-         }
-         case MUSIC_PLAYER: {
-            MusicPlayerHudModule musicPlayer = modules.getMusicPlayerHud();
-            if (!musicPlayer.isEnabled()) {
-               musicPlayer.enable();
-            }
-
-            MC.gui.setScreen(new MusicPlayerScreen(musicPlayer));
-            break;
-         }
          case BOTS:
             modules.getBots().toggle();
             break;

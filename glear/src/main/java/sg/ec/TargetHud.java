@@ -1240,14 +1240,8 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
    }
 
    private float ъ(LivingEntity var1) {
-      boolean var2 = DimasikClient.getInstance().getManagers().getModules().getScoreboardHP().isEnabled();
-      if (var2) {
-         float var3 = EntityHealthUtils.getHealth(var1);
-         float var4 = var1.getHealth() + var1.getAbsorptionAmount();
-         return (double)var3 == Math.floor((double)var4) ? var1.getHealth() : Math.max(0.0F, var3);
-      } else {
-         return var1.getHealth();
-      }
+      // ScoreboardHP удалён: здоровье берётся напрямую из сущности.
+      return var1.getHealth();
    }
 
    private float 弟2() {

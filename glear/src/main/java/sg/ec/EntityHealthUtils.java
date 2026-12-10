@@ -29,8 +29,6 @@ public final class EntityHealthUtils implements MinecraftAccess {
                return fallback;
             } else if (MC.level == null || MC.getConnection() == null) {
                return fallback;
-            } else if (!DimasikClient.getInstance().getManagers().getModules().getScoreboardHP().isEnabled()) {
-               return fallback;
             } else {
                ScoreHolder scoreHolder = ScoreHolder.forNameOnly(entity.getScoreboardName());
                ScoreAccess score = level.getScoreboard().getOrCreatePlayerScore(scoreHolder, objective);

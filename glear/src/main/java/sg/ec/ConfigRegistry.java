@@ -21,16 +21,13 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
    private final SwingAnimationsConfigFile swingAnimations;
    private final MacroConfigFile macros;
    private final FriendConfigFile friends;
-   private final ChestStealerConfigFile chestStealer;
    private final HeadSwapConfigFile headSwap;
-   private final InventorySortConfigFile inventorySort;
    private final BlockEspConfigFile blockEsp;
    private final NukerConfigFile nuker;
    private final HudLayoutConfigFile hudLayout;
    private final ThemeConfigFile theme;
    private final SoundpadConfigFile soundpad;
    private final MainMenuConfigFile mainMenu;
-   private final ServerBookmarkConfigFile serverBookmarks;
    private final ThemeRegistry themes;
    private static final String сжЦ = new String("auto");
    private static final String сж4 = new String("Auto Save Thread");
@@ -133,10 +130,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       return this.activeConfigName;
    }
 
-   public InventorySortConfigFile getInventorySort() {
-      return this.inventorySort;
-   }
-
    public SwingAnimationsConfigFile getSwingAnimations() {
       return this.swingAnimations;
    }
@@ -148,16 +141,13 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       this.swingAnimations = new SwingAnimationsConfigFile();
       this.macros = new MacroConfigFile();
       this.friends = new FriendConfigFile();
-      this.chestStealer = new ChestStealerConfigFile();
       this.headSwap = new HeadSwapConfigFile();
-      this.inventorySort = new InventorySortConfigFile();
       this.blockEsp = new BlockEspConfigFile();
       this.nuker = new NukerConfigFile();
       this.hudLayout = new HudLayoutConfigFile();
       this.theme = new ThemeConfigFile(themes);
       this.soundpad = new SoundpadConfigFile(soundpad);
       this.mainMenu = new MainMenuConfigFile();
-      this.serverBookmarks = new ServerBookmarkConfigFile();
       this.add(this.theme);
       this.add(this.modules);
       this.add(this.swingAnimations);
@@ -197,10 +187,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       return this.friends;
    }
 
-   public ChestStealerConfigFile getChestStealer() {
-      return this.chestStealer;
-   }
-
    public void saveAll() {
       if (DimasikClient.getInstance() == null
          || DimasikClient.getInstance().getManagers() == null
@@ -212,7 +198,4 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       }
    }
 
-   public ServerBookmarkConfigFile getServerBookmarks() {
-      return this.serverBookmarks;
-   }
 }

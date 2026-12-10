@@ -257,9 +257,6 @@ public final class ScaffoldModule extends Module {
     * otherwise.
     */
    private float referenceYaw() {
-      if (!this.clientLock.getValue() && this.isFreeCameraActive()) {
-         return sg.ec.misc.FreeCamModule.гЙ();
-      }
       return this.moveFixActive ? this.moveFixViewYaw : MC.player.getYRot();
    }
 
@@ -588,11 +585,6 @@ public final class ScaffoldModule extends Module {
 
    private boolean isRotationActive() {
       return this.rotationRequests().getActiveStrategy() == this.rotationStrategy;
-   }
-
-   /** True while the glear FreeCam steers the camera instead of the player body. */
-   private boolean isFreeCameraActive() {
-      return DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый();
    }
 
    /**

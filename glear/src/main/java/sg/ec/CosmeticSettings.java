@@ -284,13 +284,7 @@ public final class CosmeticSettings {
    }
 
    static boolean isPartyCosmeticsEnabled() {
-      DimasikClient client = DimasikClient.getInstance();
-      if (client != null && client.getManagers() != null && client.getManagers().getModules() != null) {
-         PartyModule party = client.getManagers().getModules().getParty();
-         return party == null || party.shouldShowCosmetics();
-      } else {
-         return true;
-      }
+      return true;
    }
 
    public static String getHatKey() {

@@ -266,13 +266,6 @@ public class EntityMovementStateHooksMixin implements ResolvedEntityTransform, W
       cancellable = true
    )
    private void freeCamVelocity(CallbackInfoReturnable<Vec3> callback) {
-      Entity entity = (Entity)(Object)this;
-      Minecraft client = Minecraft.getInstance();
-      if (DimasikClient.getInstance() != null
-         && DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый()
-         && entity instanceof LocalPlayer
-         && entity == client.player) {
-         callback.setReturnValue(Vec3.ZERO);
-      }
+      // FreeCam удалён из клиента, поэтому обнулять скорость больше не нужно.
    }
 }

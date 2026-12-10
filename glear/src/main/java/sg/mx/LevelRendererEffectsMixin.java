@@ -38,7 +38,6 @@ import sg.ec.render.CustomCrystalModule;
 import sg.ec.DimasikClient;
 import sg.ec.render.EntityESPModule;
 import sg.ec.EntityEspEffectsRenderer;
-import sg.ec.misc.FreeCamModule;
 import sg.ec.render.ImpactNovaModule;
 import sg.ec.misc.OptimizationModule;
 import sg.ec.PrismaticChamsRenderer;
@@ -80,12 +79,8 @@ public class LevelRendererEffectsMixin {
       CallbackInfo callback
    ) {
       CrystalWallRenderer.method_39_41d();
-      DimasikClient client = DimasikClient.getInstance();
-      if (client != null && client.getManagers() != null && client.getManagers().getModules() != null) {
-         FreeCamModule module = client.getManagers().getModules().getFreeCam();
-         if (module != null && module.isEnabled() || CrystalWallRenderer.西И()) {
-            cameraState.smartCull = false;
-         }
+      if (CrystalWallRenderer.西И()) {
+         cameraState.smartCull = false;
       }
    }
 

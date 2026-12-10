@@ -847,9 +847,8 @@ public final class CosmeticsPanel {
          float var18 = this.getPreviewToggleRowWidth(var6);
          float var20 = var4 + (var6 - var18) * 0.5F;
          float var22 = var18 * 0.62F;
-         PartyModule var24 = DimasikClient.getInstance().getManagers().getModules().getParty();
          this.drawPreviewToggle(
-            var20, this.getPreviewToggleY(), var22, Localization.choose(хМъ, хМЛ), var24.shouldShowCosmetics(), this.secondaryVisibilityAnimation
+            var20, this.getPreviewToggleY(), var22, Localization.choose(хМъ, хМЛ), CosmeticSettings.isPartyCosmeticsEnabled(), this.secondaryVisibilityAnimation
          );
          this.drawPreviewToggle(
             var20 + var22 + 4.0F,
@@ -1139,9 +1138,6 @@ public final class CosmeticsPanel {
                   float var20 = this.getPreviewX() + (var4 - var18) * 0.5F;
                   float var22 = var18 * 0.62F;
                   if (this.contains(mouseX, mouseY, var20, this.getPreviewToggleY(), var22, 28.0F)) {
-                     PartyModule var32 = DimasikClient.getInstance().getManagers().getModules().getParty();
-                     var32.setShowCosmetics(!var32.shouldShowCosmetics());
-                     DimasikClient.getInstance().getManagers().getConfigs().getModules().save();
                      return true;
                   }
 

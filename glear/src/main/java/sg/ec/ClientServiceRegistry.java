@@ -43,7 +43,6 @@ public class ClientServiceRegistry extends ArrayList<ClientService> {
       this.add(new WorldCosmeticPetService());
       this.add(new ClawdPetService());
       this.add(FrameTimingService.method_449__s8YpgJe8Tuu3xZqN_1olpydi());
-      this.add(new ServerBookmarkTracker());
       this.forEach(var0 -> DimasikClient.getInstance().getEventBus().register(var0));
    }
 

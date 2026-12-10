@@ -33,12 +33,6 @@ public class DimasikClient {
       this.guiScreens = new ClientGuiScreens();
       PartyController.method_418__lPc430LIkyo22MjR_waxm6x().Мт();
       MessengerClient.method_437__os5yWULlFNfJ5be1_7e4ht().method_428__void();
-      IrcResponseCallbacks.register(IrcMessagePacket.class, var1 -> {
-         if (this.managers.getModules().getIRC().isEnabled()) {
-            Component var2 = ChatRoleFormatter.formatDirectMessage(var1[0], var1[2]);
-            Minecraft.getInstance().execute(() -> ChatMessages.show(var2));
-         }
-      });
       IrcResponseCallbacks.register(IrcDebugMessagePacket.class, var1 -> {
          if (Integer.parseInt(var1[0]) == 1) {
             this.services.getPlayerStateHistory().getChatQueue().add(var1[1]);

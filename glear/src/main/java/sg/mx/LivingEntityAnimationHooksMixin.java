@@ -18,7 +18,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -34,7 +33,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import sg.ec.BotWorldContexts;
 import sg.ec.ClientProtocolVersion;
 import sg.ec.DimasikClient;
-import sg.ec.EntityHealthUtils;
 import sg.ec.GlidingVelocityEvent;
 import sg.ec.HandSwingDurationEvent;
 import sg.ec.HoldMyItemsIntegration;
@@ -42,7 +40,6 @@ import sg.ec.ItemScriptRegistry;
 import sg.ec.LivingEntityTravelEvent;
 import sg.ec.LivingHandAnimationState;
 import sg.ec.PlayerJumpEvent;
-import sg.ec.misc.ScoreboardHPModule;
 import sg.ec.SprintStartEvent;
 import sg.ec.VisualEffectEvent;
 import sg.ec.VisualEffectQueries;
@@ -343,13 +340,6 @@ public abstract class LivingEntityAnimationHooksMixin implements LivingHandAnima
       at = {@At("HEAD")}
    )
    private void getHealths(CallbackInfoReturnable<Float> result) {
-      LivingEntity entity = (LivingEntity)(Object)this;
-      ScoreboardHPModule module = DimasikClient.getInstance().getManagers().getModules().getScoreboardHP();
-      if (entity instanceof Player player && module.isEnabled() && module.getFixMaxHealth().getValue()) {
-         this.fixedMaxHp = Math.max(this.fixedMaxHp, EntityHealthUtils.getHealth(player, (Float)entity.getEntityData().get(LivingEntity.DATA_HEALTH_ID)));
-         return;
-      }
-
       this.fixedMaxHp = this.getMaxHealth();
    }
 

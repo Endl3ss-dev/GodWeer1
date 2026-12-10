@@ -251,10 +251,9 @@ public final class EntityEspLabelRenderer implements MinecraftAccess {
                boolean var10000;
                label108: {
                   layoutDirty = languageChanged || privacyChanged || state.nameTagLayout == null;
-                  if (livingEntity instanceof Player player
+                  if (false && livingEntity instanceof Player player
                      && state.settings.getClientBadge() != null
-                     && state.settings.getClientBadge().getValue()
-                     && DimasikClient.getInstance().getManagers().getModules().getPulseEmu().西(player)) {
+                     && state.settings.getClientBadge().getValue()) {
                      var10000 = true;
                      break label108;
                   }
