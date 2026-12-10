@@ -71,11 +71,11 @@ public final class ScreenReturnModule extends Module {
    private static final String HOLD_CONTAINERS_DESCRIPTION = new String(
       "Закрытый сундук или магазин не отправляет пакет закрытия, поэтому его экран можно вернуть по клавише модуля в любой точке карты"
    );
-   private static final String NOTHING_TO_OPEN = new String("ScreenReturn: ни один интерфейс ещё не открывался");
+   private static final String NOTHING_TO_OPEN = new String("ScreenReturn: последняя панель не запомнилась — открой её один раз вручную");
    private static final String NO_WORLD_MESSAGE = new String("ScreenReturn: панели недоступны без мира");
-   private static final String CONTAINER_GONE = new String("ScreenReturn: меню сервера уже закрыто");
+   private static final String CONTAINER_GONE = new String("ScreenReturn: сервер закрыл это меню — подойди и открой контейнер заново");
    private static final String CONTAINER_OUT_OF_RANGE = new String(
-      "ScreenReturn: экран возвращён, но сервер принимает клики только рядом с торговцем или сундуком"
+      "ScreenReturn: экран вернулся, но клики работают только рядом с торговцем или сундуком — подойди ближе"
    );
    private static volatile RememberedUi rememberedUi = RememberedUi.NONE;
    private final ActionSetting openLastUiSetting = new ActionSetting(OPEN_ACTION_LABEL).onAction(this::openRememberedUi);
@@ -191,6 +191,17 @@ public final class ScreenReturnModule extends Module {
       if (MC.player.containerMenu != menu) {
          this.releaseContainer();
          ChatMessages.show(CONTAINER_GONE);
+         return;
+      }
+
+      // Меню живо на клиенте, но сервер мог уже закрыть его на своей стороне: тогда экран
+      // откроется и будет выглядеть рабочим, а клики молча отклонятся. Поэтому проверяем
+      // stillValid до открытия и говорим об этом прямо, а не после первой неудачной покупки.
+      if (!menu.stillValid(MC.player)) {
+         this.heldMenu = menu;
+         MC.gui.setScreen(screen);
+         ChatMessages.show(CONTAINER_OUT_OF_RANGE);
+         this.warnedAboutRange = true;
          return;
       }
 

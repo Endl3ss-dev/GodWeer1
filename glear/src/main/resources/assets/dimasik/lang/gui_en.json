@@ -2839,16 +2839,16 @@
   "Открывает последнюю открытую панель клиента по горячей клавише": "Reopens the last client panel by hotkey",
   "Открыть последний интерфейс": "Reopen last interface",
   "ScreenReturn: панели недоступны без мира": "ScreenReturn: panels are unavailable without a world",
-  "ScreenReturn: ни один интерфейс ещё не открывался": "ScreenReturn: no interface has been opened yet",
   "Экран контейнера вместо ClickGUI": "Container screen instead of ClickGUI",
   "Закрытый сундук или магазин не отправляет пакет закрытия, поэтому его экран можно вернуть по клавише модуля в любой точке карты": "A closed chest or shop sends no close packet, so its screen can be restored by the module key anywhere on the map",
-  "ScreenReturn: экран возвращён, но сервер принимает клики только рядом с торговцем или сундуком": "ScreenReturn: screen restored, but the server accepts clicks only near the trader or chest",
-  "ScreenReturn: меню сервера уже закрыто": "ScreenReturn: the server menu is already closed",
   "Не откатывать после установки": "Do not roll back after placing",
   "Вне приключения ничего не меняется: там ломать можно и без модуля": "Outside Adventure nothing changes: breaking already works without the module",
   "Убирает клиентский телепорт назад, когда сервер возвращает блок, а игрок уже стоит в нём": "Removes the client-side teleport back when the server restores a block the player already stands in",
   "Модуль IRC удалён из клиента.": "The IRC module was removed from the client.",
   "Быстрый режим": "Fast mode",
   "Модуль StaffSearcher удалён из клиента.": "The StaffSearcher module was removed from the client.",
-  "Даёт ломать верхнюю половину любых полублоков в режиме приключения": "Breaks the top half of any slab in Adventure mode"
+  "Даёт ломать верхнюю половину любых полублоков в режиме приключения": "Breaks the top half of any slab in Adventure mode",
+  "ScreenReturn: последняя панель не запомнилась — открой её один раз вручную": "ScreenReturn: no panel has been remembered yet — open it once manually",
+  "ScreenReturn: сервер закрыл это меню — подойди и открой контейнер заново": "ScreenReturn: the server closed this menu — walk up and open the container again",
+  "ScreenReturn: экран вернулся, но клики работают только рядом с торговцем или сундуком — подойди ближе": "ScreenReturn: the screen is back, but clicks only work next to the trader or chest — move closer"
 }
