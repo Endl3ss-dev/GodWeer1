@@ -23,13 +23,22 @@ public final class VisualEffectQueries {
       throw new UnsupportedOperationException(UTILITY_CONSTRUCTOR_MESSAGE);
    }
 
+   /**
+    * Быстрый путь для вопроса «подавлен ли эффект».
+    *
+    * <p>Метод вызывается на каждую сущность и на каждый кадр для HUD, а прежняя реализация
+    * создавала новый {@code VisualEffectEvent} всегда — даже когда на этот тип события никто не
+    * подписан (все модули, которые это делали, сейчас выключены или удалены). Теперь объект не
+    * создаётся вовсе, если подписчиков нет.
+    */
    public static boolean isSuppressed(VisualEffectEvent.Type effect) {
-      if (DimasikClient.getInstance() != null && DimasikClient.getInstance().getEventBus() != null) {
-         VisualEffectEvent event = new VisualEffectEvent(effect);
-         DimasikClient.getInstance().getEventBus().post(event);
-         return event.isCancelled();
-      } else {
+      DimasikClient client = DimasikClient.getInstance();
+      if (client == null || client.getEventBus() == null || !client.getEventBus().hasActiveListeners(VisualEffectEvent.class)) {
          return false;
       }
+
+      VisualEffectEvent event = new VisualEffectEvent(effect);
+      client.getEventBus().post(event);
+      return event.isCancelled();
    }
 }

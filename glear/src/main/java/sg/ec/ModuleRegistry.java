@@ -870,6 +870,9 @@ public class ModuleRegistry extends ArrayList<Module> {
    }
 
    public ModuleRegistry() {
+      // Выключенный модуль не должен подписываться на события вообще. Раньше подписка шла только
+      // в enable(), а теперь ещё и здесь: если модуль включён при загрузке конфига, он получит
+      // слушателей один раз (повторная регистрация отсекается addIfAbsent в EventBus).
       this.add(this.baritone);
       this.add(this.bots);
       this.add(this.screenReturn);
