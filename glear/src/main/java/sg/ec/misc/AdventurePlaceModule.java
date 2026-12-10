@@ -31,12 +31,24 @@ import net.minecraft.world.level.GameType;
  * ({@code ClientboundPlayerAbilitiesPacket}) и перезаписывает их при респавне, смене измерения и входе
  * в мир. Выключение модуля возвращает клиенту присланное сервером значение, чтобы не оставлять его
  * в рассинхроне.
+ *
+ * <p>Отдельно решается вторая проблема привата: после установки блока игрока откатывает назад. Причина
+ * не в правах, а в клиентском предсказании — {@code ClientLevel.syncBlockState} при подтверждении
+ * предсказания телепортирует игрока на сохранённую позицию, если блок с серверным состоянием
+ * пересекается с ним. Пока стоит настройка {@code Не откатывать после установки}, этот телепорт
+ * отменяется (см. {@code ClientLevelRollbackMixin}); серверная часть установки при этом не меняется —
+ * блок, который сервер не принял, всё равно пропадает.
  */
 public final class AdventurePlaceModule extends Module {
    private static final String MODULE_NAME = new String("AdventurePlace");
    private static final String MODULE_DESCRIPTION = new String("Разрешает ставить блоки в режиме приключения");
    private static final String REQUIRE_ADVENTURE_LABEL = new String("Только в приключении");
+   private static final String CANCEL_ROLLBACK_LABEL = new String("Не откатывать после установки");
+   private static final String CANCEL_ROLLBACK_DESCRIPTION = new String(
+      "Убирает клиентский телепорт назад, когда сервер подтверждает установку блока, а игрок уже стоит на нём"
+   );
    private final BooleanSetting requireAdventureSetting = new BooleanSetting(REQUIRE_ADVENTURE_LABEL, true);
+   private final BooleanSetting cancelRollbackSetting = new BooleanSetting(CANCEL_ROLLBACK_LABEL, true);
    private final EventListener<PlayerTickEvent> tickListener = this::onPlayerTick;
    // Значение mayBuild, которое прислал сервер: восстанавливается при выключении модуля и при выходе
    // из приключения, чтобы клиент не оставался с подменёнными способностями.
@@ -74,8 +86,18 @@ public final class AdventurePlaceModule extends Module {
       }
    }
 
+   /**
+    * Решение для хука на {@code ClientLevel.syncBlockState}: отменять ли телепорт назад.
+    *
+    * <p>Откат трогается только при включённом модуле и включённой настройке. Остальное поведение
+    * клиента не меняется, поэтому обычное движение и падение работают как раньше.
+    */
+   public boolean shouldCancelRollback() {
+      return this.isEnabled() && this.cancelRollbackSetting.getValue();
+   }
+
    public AdventurePlaceModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.MISC);
-      this.addSettings(new Setting[]{this.requireAdventureSetting});
+      this.addSettings(new Setting[]{this.requireAdventureSetting, this.cancelRollbackSetting});
    }
 }
