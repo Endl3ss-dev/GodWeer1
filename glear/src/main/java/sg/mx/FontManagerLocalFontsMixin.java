@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import sg.ec.render.CustomFontModule;
 import sg.ec.LocalFontResources;
 
 @Mixin({FontManager.class})
@@ -31,13 +30,5 @@ public class FontManagerLocalFontsMixin {
    )
    private Map<Identifier, List<Resource>> dimasik$localFonts(Map<Identifier, List<Resource>> resources) {
       return LocalFontResources.addFontDefinitions(resources);
-   }
-
-   @Inject(
-      method = {"apply"},
-      at = {@At("TAIL")}
-   )
-   private void dimasik$refreshFontOptions(CallbackInfo callback) {
-      CustomFontModule.refreshOptions();
    }
 }

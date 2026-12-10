@@ -6,7 +6,6 @@ import sg.ec.render.*;
 import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import net.fabricmc.loader.api.FabricLoader;
@@ -19,11 +18,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final ScreenReturnModule screenReturn = new ScreenReturnModule();
    private final SlabBreakerModule slabBreaker = new SlabBreakerModule();
    private final AirStuckModule airStuck = new AirStuckModule();
-   private final PearlBoostModule pearlBoost = new PearlBoostModule();
-   private final PearlModule pearl = new PearlModule();
    private final BlockGhosterModule blockGhoster = new BlockGhosterModule();
-   private final SpearMaskirovkaModule spearMaskirovka = new SpearMaskirovkaModule();
-   private final CarModule car = new CarModule();
    private final AutoDodgeModule autoDodge = new AutoDodgeModule();
    private final BacktrackModule backtrack = new BacktrackModule();
    private final HitBoxModule hitBox = new HitBoxModule();
@@ -31,27 +26,18 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final AimAssistModule aimAssist = new AimAssistModule();
    private final TargetPearlModule targetPearl = new TargetPearlModule();
    private final PacketDebugModule packetDebug = new PacketDebugModule();
-   private final SaturationModule saturation = new SaturationModule();
    private final FullBrightModule fullBright = new FullBrightModule();
-   private final NBTTooltipsModule nBTTooltips = new NBTTooltipsModule();
-   private final CustomFontModule customFont = new CustomFontModule();
-   private final BeautifulModule beautiful = new BeautifulModule();
    private final SpearBoostModule spearBoost = new SpearBoostModule();
-   private final HeatVeilModule heatVeil = new HeatVeilModule();
-   private final BowChargeModule bowCharge = new BowChargeModule();
-   private final MotionBlurModule motionBlur = new MotionBlurModule();
    private final JumpCircleModule jumpCircle = new JumpCircleModule();
    private final PvPHelperModule pvPHelper = new PvPHelperModule();
    private final FreeCamModule freeCam = new FreeCamModule();
    private final CubeFieldModule cubeField = new CubeFieldModule();
    private final WorldParticlesModule worldParticles = new WorldParticlesModule();
-   private final VoidButterfliesModule voidButterflies = new VoidButterfliesModule();
    private final CubesModule cubes = new CubesModule();
    private final ParticlesModule particles = new ParticlesModule();
    private final ImpactNovaModule impactNova = new ImpactNovaModule();
    private final CriticalsModule criticals = new CriticalsModule();
    private final SpearExploitModule spearExploit = new SpearExploitModule();
-   private final MusicPlayerHudModule musicPlayerHud = new MusicPlayerHudModule();
    private final TotemSoundModule totemSound = new TotemSoundModule();
    private final TriggerBotModule triggerBot = new TriggerBotModule();
    private final AutoShiftModule autoShift = new AutoShiftModule();
@@ -65,15 +51,12 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final ElytraBoosterModule elytraBooster = new ElytraBoosterModule();
    private final ElytraFlyModule elytraFly = new ElytraFlyModule();
    private final ElytraPlusModule elytraPlus = new ElytraPlusModule();
-   private final ElytraFlyCreativeModule elytraFlyCreative = new ElytraFlyCreativeModule();
    private final ElytraSpeedTestModule elytraSpeedTest = new ElytraSpeedTestModule();
    private final TestBypassModule testBypass = new TestBypassModule();
    private final ElytraMotionModule elytraMotion = new ElytraMotionModule();
    private final AmbienceModule ambience = new AmbienceModule();
    private final ESPModule eSP = new ESPModule();
-   private final BlockESPModule blockESP = new BlockESPModule();
    private final BlockOverlayModule blockOverlay = new BlockOverlayModule();
-   private final CustomCrystalModule customCrystal = new CustomCrystalModule();
    private final ItemScrollerModule itemScroller = new ItemScrollerModule();
    private final HandsModule hands = new HandsModule();
    private final HudModule hud = new HudModule();
@@ -97,7 +80,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final GuiMoveModule guiMove = new GuiMoveModule();
    private final AutoSwapModule autoSwap = new AutoSwapModule();
    private final ArrowSwapModule arrowSwap = new ArrowSwapModule();
-   private final AtmosphereModule atmosphere = new AtmosphereModule();
    private final FogAtmosphereModule fogAtmosphere = new FogAtmosphereModule();
    private final FogBloomModule fogBloom = new FogBloomModule();
    private final ShaderMistModule shaderMist = new ShaderMistModule();
@@ -105,7 +87,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final PlayerAlertModule playerAlert = new PlayerAlertModule();
    private final SpeedModule speed = new SpeedModule();
    private final SpearFlightModule spearFlight = new SpearFlightModule();
-   private final RedBallExploitModule redBallExploit = new RedBallExploitModule();
    private final CrystalOptimizerModule crystalOptimizer = new CrystalOptimizerModule();
    private final FlightModule flight = new FlightModule();
    private final GrimGlideModule grimGlide = new GrimGlideModule();
@@ -129,11 +110,9 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final FireworkESPModule fireworkESP = new FireworkESPModule();
    private final LockSlotModule lockSlot = new LockSlotModule();
    private final AutoCommandsModule autoCommands = new AutoCommandsModule();
-   private final WardenESPModule wardenESP = new WardenESPModule();
    private final AiAimbotModule aiAimbot = new AiAimbotModule();
    private final AiTesterModule aiTester = new AiTesterModule();
    private final BlockerModule blocker = new BlockerModule();
-   private final PictureModule picture = new PictureModule();
    private final FunTimeModule funTime = new FunTimeModule();
    private final VelocityModule velocity = new VelocityModule();
    private final AutoRespawnModule autoRespawn = new AutoRespawnModule();
@@ -144,7 +123,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final AutoToolModule autoTool = new AutoToolModule();
    private final HitWaveModule hitWave = new HitWaveModule();
    private final AntiThorsModule antiThors = new AntiThorsModule();
-   private final TPLootModule tPLoot = new TPLootModule();
    private final OptimizationModule optimization = new OptimizationModule();
    private final TimerModule timer = new TimerModule();
    private final GhostHitModule ghostHit = new GhostHitModule();
@@ -153,33 +131,21 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final AntiAimModule antiAim = new AntiAimModule();
    private final PredictionModule prediction = new PredictionModule();
    private final ChinaHatModule chinaHat = new ChinaHatModule();
-   private final InvokerModule invoker = new InvokerModule();
    private final LineGlyphsModule lineGlyphs = new LineGlyphsModule();
-   private final HoleESPModule holeESP = new HoleESPModule();
    private final ItemPhysicsModule itemPhysics = new ItemPhysicsModule();
    private final ClientSoundsModule clientSounds = new ClientSoundsModule();
    private final CreamyKeysModule creamyKeys = new CreamyKeysModule();
-   private final FireFlyModule fireFly = new FireFlyModule();
    private final KillEffectsModule killEffects = new KillEffectsModule();
    private final KillSprayModule killSpray = new KillSprayModule();
    private final KillCardsModule killCards = new KillCardsModule();
    private final DeathManagerModule deathManager = new DeathManagerModule();
    private final TNTTimerModule tNTTimer = new TNTTimerModule();
-   private final TNTEffectModule tNTEffect = new TNTEffectModule();
-   private final TrapIndicatorModule trapIndicator = new TrapIndicatorModule();
-   private final RegionHelperModule regionHelper = new RegionHelperModule();
-   private final RGESPModule rGESP = new RGESPModule();
-   private final TracersModule tracers = new TracersModule();
-   private final SkeletonESPModule skeletonESP = new SkeletonESPModule();
    private final SeeInvisibleModule seeInvisible = new SeeInvisibleModule();
    private final ShulkerViewModule shulkerView = new ShulkerViewModule();
    private final CrosshairModule crosshair = new CrosshairModule();
-   private final CursorModule cursor = new CursorModule();
    private final AntiServerSwapModule antiServerSwap = new AntiServerSwapModule();
-   private final ArmorDurabilityModule armorDurability = new ArmorDurabilityModule();
    private final AnchorAuraModule anchorAura = new AnchorAuraModule();
    private final BetterMinecraftModule betterMinecraft = new BetterMinecraftModule();
-   private final TestAutoPotionModule testAutoPotion = new TestAutoPotionModule();
    private final ChamsModule chams = new ChamsModule();
    private final AutoPotionSwapModule autoPotionSwap = new AutoPotionSwapModule();
    private final NoFallModule noFall = new NoFallModule();
@@ -239,20 +205,12 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.sort(Comparator.comparing(Module::getName, String.CASE_INSENSITIVE_ORDER));
    }
 
-   public TNTEffectModule getTNTEffect() {
-      return this.tNTEffect;
-   }
-
    public NoClipModule getNoClip() {
       return this.noClip;
    }
 
    public KillSprayModule getKillSpray() {
       return this.killSpray;
-   }
-
-   public SkeletonESPModule getSkeletonESP() {
-      return this.skeletonESP;
    }
 
    public AiTesterModule getAiTester() {
@@ -271,20 +229,12 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.itemPhysics;
    }
 
-   public FireFlyModule getFireFly() {
-      return this.fireFly;
-   }
-
    public NoFallModule getNoFall() {
       return this.noFall;
    }
 
    public CrosshairModule getCrosshair() {
       return this.crosshair;
-   }
-
-   public HeatVeilModule getHeatVeil() {
-      return this.heatVeil;
    }
 
    public RemovalsModule getRemovals() {
@@ -299,10 +249,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.guiMove;
    }
 
-   public BlockESPModule getBlockESP() {
-      return this.blockESP;
-   }
-
    public FireworkESPModule getFireworkESP() {
       return this.fireworkESP;
    }
@@ -313,10 +259,6 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public TargetStrafeModule getTargetStrafe() {
       return this.targetStrafe;
-   }
-
-   public TrapIndicatorModule getTrapIndicator() {
-      return this.trapIndicator;
    }
 
    public NoFriendDamageModule getNoFriendDamage() {
@@ -342,7 +284,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    public PacketDebugModule getPacketDebug() {
       return this.packetDebug;
    }
-
 
    public AirJumpModule getAirJump() {
       return this.airJump;
@@ -372,7 +313,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.particles;
    }
 
-
    public AutoToolModule getAutoTool() {
       return this.autoTool;
    }
@@ -381,10 +321,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
          this.add(var1);
       }
-   }
-
-   public HoleESPModule getHoleESP() {
-      return this.holeESP;
    }
 
    public AiAimbotModule getAiAimbot() {
@@ -399,18 +335,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.fogBloom;
    }
 
-   public RGESPModule getRGESP() {
-      return this.rGESP;
-   }
-
-   public CursorModule getCursor() {
-      return this.cursor;
-   }
-
-   public CarModule getCar() {
-      return this.car;
-   }
-
    public GodModeModule getGodMode() {
       return this.godMode;
    }
@@ -418,7 +342,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    public ShaderMistModule getShaderMist() {
       return this.shaderMist;
    }
-
 
    public FreeLookModule getFreeLook() {
       return this.freeLook;
@@ -436,29 +359,12 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.chams;
    }
 
-
-   public ArmorDurabilityModule getArmorDurability() {
-      return this.armorDurability;
-   }
-
-   public NBTTooltipsModule getNBTTooltips() {
-      return this.nBTTooltips;
-   }
-
    public SpeedModule getSpeed() {
       return this.speed;
    }
 
    public CreamyKeysModule getCreamyKeys() {
       return this.creamyKeys;
-   }
-
-   public SaturationModule getSaturation() {
-      return this.saturation;
-   }
-
-   public WardenESPModule getWardenESP() {
-      return this.wardenESP;
    }
 
    public KillCardsModule getKillCards() {
@@ -489,10 +395,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.elytraPlus;
    }
 
-   public ElytraFlyCreativeModule getElytraFlyCreative() {
-      return this.elytraFlyCreative;
-   }
-
    public ElytraSpeedTestModule getElytraSpeedTest() {
       return this.elytraSpeedTest;
    }
@@ -505,24 +407,12 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.antiCrystal;
    }
 
-   public PearlBoostModule getPearlBoost() {
-      return this.pearlBoost;
-   }
-
    public AirStuckModule getAirStuck() {
       return this.airStuck;
    }
 
-   public BowChargeModule getBowCharge() {
-      return this.bowCharge;
-   }
-
    public WorldParticlesModule getWorldParticles() {
       return this.worldParticles;
-   }
-
-   public TestAutoPotionModule getTestAutoPotion() {
-      return this.testAutoPotion;
    }
 
    public AimAssistModule getAimAssist() {
@@ -552,11 +442,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    public FakeLagModule getFakeLag() {
       return this.fakeLag;
    }
-
-   public PearlModule getPearl() {
-      return this.pearl;
-   }
-
 
    public TriggerBotModule getTriggerBot() {
       return this.triggerBot;
@@ -594,7 +479,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.lockSlot;
    }
 
-
    public OptimizationModule getOptimization() {
       return this.optimization;
    }
@@ -610,27 +494,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    public BlockGhosterModule getBlockGhoster() {
       return this.blockGhoster;
    }
-
-   public SpearMaskirovkaModule getSpearMaskirovka() {
-      return this.spearMaskirovka;
-   }
-
-   public TracersModule getTracers() {
-      return this.tracers;
-   }
-
-   public PictureModule getPicture() {
-      return this.picture;
-   }
-
-   public CustomFontModule getCustomFont() {
-      return this.customFont;
-   }
-
-   public InvokerModule getInvoker() {
-      return this.invoker;
-   }
-
 
    public AmbienceModule getAmbience() {
       return this.ambience;
@@ -652,10 +515,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.noWebController;
    }
 
-   public RegionHelperModule getRegionHelper() {
-      return this.regionHelper;
-   }
-
    public ChinaHatModule getChinaHat() {
       return this.chinaHat;
    }
@@ -666,10 +525,6 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public DeathAnimationModule getDeathAnimation() {
       return this.deathAnimation;
-   }
-
-   public AtmosphereModule getAtmosphere() {
-      return this.atmosphere;
    }
 
    public BetterMinecraftModule getBetterMinecraft() {
@@ -704,7 +559,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.aspectRatio;
    }
 
-
    public BaritoneModule getBaritone() {
       return this.baritone;
    }
@@ -713,24 +567,12 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.flight;
    }
 
-   public TPLootModule getTPLoot() {
-      return this.tPLoot;
-   }
-
    public KillEffectsModule getKillEffects() {
       return this.killEffects;
    }
 
-   public RedBallExploitModule getRedBallExploit() {
-      return this.redBallExploit;
-   }
-
    public JesusModule getJesus() {
       return this.jesus;
-   }
-
-   public VoidButterfliesModule getVoidButterflies() {
-      return this.voidButterflies;
    }
 
    public BotsModule getBots() {
@@ -797,10 +639,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.noDelay;
    }
 
-   public MusicPlayerHudModule getMusicPlayerHud() {
-      return this.musicPlayerHud;
-   }
-
    public PlayerAlertModule getPlayerAlert() {
       return this.playerAlert;
    }
@@ -823,10 +661,6 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public AutoExplosionModule getAutoExplosion() {
       return this.autoExplosion;
-   }
-
-   public MotionBlurModule getMotionBlur() {
-      return this.motionBlur;
    }
 
    public FogAtmosphereModule getFogAtmosphere() {
@@ -853,10 +687,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.windHop;
    }
 
-   public CustomCrystalModule getCustomCrystal() {
-      return this.customCrystal;
-   }
-
    public ShulkerViewModule getShulkerView() {
       return this.shulkerView;
    }
@@ -871,7 +701,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.slabBreaker);
       this.add(this.autoDodge);
       this.add(this.spearExploit);
-      this.add(this.musicPlayerHud);
       this.add(this.totemSound);
       this.add(this.backtrack);
       this.add(this.hitBox);
@@ -880,7 +709,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.hitMarkers);
       this.add(this.antiAim);
       this.add(this.optimization);
-      this.add(this.tPLoot);
       this.add(this.hitWave);
       this.add(this.aimbot);
       this.add(this.aimAssist);
@@ -891,9 +719,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.windHop);
       this.add(this.autoSprint);
       this.add(this.eSP);
-      this.add(this.blockESP);
       this.add(this.blockOverlay);
-      this.add(this.customCrystal);
       this.add(this.fastBow);
       this.add(this.noDelay);
       this.add(this.autoPotionSwap);
@@ -906,20 +732,15 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.lockSlot);
       this.add(this.autoCommands);
       this.add(this.blocker);
-      this.add(this.wardenESP);
       this.и(this.aiAimbot);
       this.и(this.aiTester);
       this.и(this.packetDebug);
-      this.и(this.testAutoPotion);
-      this.и(new PearlHelperModule());
       this.add(this.attackAura);
       this.add(this.spearFlight);
       this.add(this.crystalOptimizer);
-      this.add(this.redBallExploit);
       this.add(this.noPush);
       this.add(this.openWalls);
       this.add(this.autoAccept);
-      this.add(this.picture);
       this.add(this.autoSwap);
       this.add(this.arrowSwap);
       this.add(this.prediction);
@@ -940,27 +761,15 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.spider);
       this.add(this.jesus);
       this.add(this.waterSpeed);
-      this.add(this.pearlBoost);
-      this.add(this.pearl);
       this.add(this.blockGhoster);
-      this.add(this.spearMaskirovka);
-      this.add(this.car);
       this.add(this.elytraSwap);
-      this.add(this.atmosphere);
       this.add(this.fogAtmosphere);
       this.add(this.fogBloom);
       this.add(this.arrows);
       this.add(this.playerAlert);
       this.add(this.aspectRatio);
       this.add(this.anchorAura);
-      this.add(this.saturation);
       this.add(this.fullBright);
-      this.add(this.nBTTooltips);
-      this.add(this.customFont);
-      this.add(this.beautiful);
-      this.add(this.heatVeil);
-      this.add(this.bowCharge);
-      this.add(this.motionBlur);
       this.add(this.jumpCircle);
       this.add(this.cubeField);
       this.add(this.speed);
@@ -974,7 +783,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.autoPotion);
       this.add(this.autoThrow);
       this.add(this.worldParticles);
-      this.add(this.voidButterflies);
       this.add(this.cubes);
       this.add(this.particles);
       this.add(this.impactNova);
@@ -990,7 +798,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.elytraBooster);
       this.add(this.elytraFly);
       this.add(this.elytraPlus);
-      this.add(this.elytraFlyCreative);
       this.add(this.elytraSpeedTest);
       this.add(this.testBypass);
       this.add(this.elytraMotion);
@@ -1008,28 +815,17 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.antiThors);
       this.add(this.timer);
       this.add(this.chinaHat);
-      this.add(this.invoker);
-      this.add(this.holeESP);
       this.add(this.itemPhysics);
       this.add(this.clientSounds);
       this.add(this.creamyKeys);
-      this.add(this.fireFly);
       this.add(this.killEffects);
       this.add(this.killSpray);
       this.add(this.killCards);
       this.add(this.deathManager);
       this.add(this.tNTTimer);
-      this.add(this.tNTEffect);
-      this.add(this.trapIndicator);
-      this.add(this.regionHelper);
-      this.add(this.rGESP);
-      this.add(this.tracers);
-      this.add(this.skeletonESP);
       this.add(this.seeInvisible);
       this.add(this.shulkerView);
       this.add(this.crosshair);
-      this.add(this.cursor);
-      this.add(this.armorDurability);
       this.add(this.betterMinecraft);
       this.add(this.chams);
       this.add(this.noFall);
@@ -1057,17 +853,12 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.lineGlyphs;
    }
 
-
    public DeathManagerModule getDeathManager() {
       return this.deathManager;
    }
 
    public FullBrightModule getFullBright() {
       return this.fullBright;
-   }
-
-   public BeautifulModule getBeautiful() {
-      return this.beautiful;
    }
 
    public ClickGuiModule getClickGui() {

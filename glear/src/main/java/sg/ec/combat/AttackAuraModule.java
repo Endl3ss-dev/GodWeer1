@@ -328,7 +328,6 @@ public class AttackAuraModule extends Module {
    private void аи() {
       this.ьП();
       this.Ч = EntityTargetQuery.method_33(this.Ч, this.field_417__cCSVaCuFLEOR5i6a_BRFmICxeoy9fc07f_w5l10u);
-      DimasikClient.getInstance().getManagers().getModules().getRedBallExploit().г(this.Ч);
    }
 
    /**

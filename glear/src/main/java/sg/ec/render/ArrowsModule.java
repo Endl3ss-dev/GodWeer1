@@ -32,11 +32,11 @@ public class ArrowsModule extends Module {
    private static final String MODULE_NAME = new String("Arrows");
    private static final String MODULE_DESCRIPTION = new String("Указатели на игроков");
    private final ModeSetting styleSetting;
-   private PlasmaArrowRenderer plasmaRenderer;
    private final long Зл;
    private final MultiToggleSetting displaySetting;
    private final MultiToggleSetting optionsSetting;
    private final SliderSetting sizeSetting;
+   private final SliderSetting distanceSetting;
    private final ColorSetting groupPlayerColorSetting;
    private final ColorSetting friendColorSetting;
    private final Map<Integer, Vec3> field_33;
@@ -55,7 +55,6 @@ public class ArrowsModule extends Module {
    private final EventListener<HudRenderEvent> hudRenderEventListener;
    private static final String ЩМш = new String("Стиль");
    private static final String ЩМц = new String("Обычные");
-   private static final String ЩчЕ = new String("Плазма");
    private static final String ЩчЗ = new String("Отображать");
    private static final String ЩчН = new String("Игроков");
    private static final String ЩчЩ = new String("Голых");
@@ -81,7 +80,6 @@ public class ArrowsModule extends Module {
    private static final String ЩчФ = new String("Энергия");
    private static final String ЩчЮ = new String("Пламя №26");
    private static final String Щчъ = new String("Стрела №31");
-   private static final String ЩчЛ = new String("Плазма");
    private static final String ЩчO = new String("arrows-frame");
    private static final String ЩчЧ = new String("no-world-or-player");
    private static final String Щчв = new String("ARROWS_SKIP");
@@ -109,7 +107,6 @@ public class ArrowsModule extends Module {
    private static final String Щче = new String("no-arrow-entries");
    private static final String ЩчМ = new String("party-visibility-off");
    private static final String Щчч = new String("ARROWS_EMPTY");
-   private static final String Щчп = new String("Плазма");
    private static final String ЩчУ = new String("ARROW_SUBMIT");
    private static final String Щч3 = new String("batch-completed");
    private static final float ЩчЫ = -1.0F;
@@ -218,7 +215,7 @@ public class ArrowsModule extends Module {
          if (var2.has(this.styleSetting.getName())) {
             String var3 = var2.get(this.styleSetting.getName()).getAsString();
             if (Set.of(ЩчЭ, ЩчЙ, ЩчФ, ЩчЮ, Щчъ).contains(var3)) {
-               var2.addProperty(this.styleSetting.getName(), ЩчЛ);
+               var2.addProperty(this.styleSetting.getName(), ЩМц);
             }
          }
       }
@@ -247,7 +244,7 @@ public class ArrowsModule extends Module {
 
    public ArrowsModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.RENDER);
-      this.styleSetting = new ModeSetting(ЩМш, new SettingOption(ЩМц), new SettingOption(ЩчЕ));
+      this.styleSetting = new ModeSetting(ЩМш, new SettingOption(ЩМц));
       this.Зл = System.nanoTime();
       this.displaySetting = new MultiToggleSetting(
          ЩчЗ,
@@ -259,6 +256,7 @@ public class ArrowsModule extends Module {
       );
       this.optionsSetting = new MultiToggleSetting(Щч必, new SettingOption(ЩчП, true), new SettingOption(Щчф, true));
       this.sizeSetting = new SliderSetting(Щчл, 2.0F, 1.0F, 5.0F).withStep(0.1F);
+      this.distanceSetting = new SliderSetting(Щчф, 60.0F, 30.0F, 200.0F).withStep(5.0F);
       this.groupPlayerColorSetting = new ColorSetting(ЩчР, true, -9840385).visibleWhen(() -> this.displaySetting.isSelected(Щпл));
       this.friendColorSetting = new ColorSetting(Щчр, true, -9840385).visibleWhen(() -> this.displaySetting.isSelected(Щпф));
       this.field_33 = new HashMap<>();
@@ -272,7 +270,9 @@ public class ArrowsModule extends Module {
       this.playerTickEventListener = this::method_34;
       this.hudRenderEventListener = this::е;
       this.addSettings(
-         new Setting[]{this.styleSetting, this.displaySetting, this.optionsSetting, this.friendColorSetting, this.groupPlayerColorSetting, this.sizeSetting}
+         new Setting[]{
+            this.styleSetting, this.displaySetting, this.optionsSetting, this.friendColorSetting, this.groupPlayerColorSetting, this.sizeSetting, this.distanceSetting
+         }
       );
    }
 
@@ -480,13 +480,7 @@ public class ArrowsModule extends Module {
             GuiRenderContext.setMatrix(this.л.identity());
             this.Д.set(GuiRenderContext.getMatrix());
             GuiDrawing.beginBatch(SdfFonts.medium());
-            GuiDrawing.setLightningBlend(true);
-            boolean var40 = this.styleSetting.is(Щчп);
-            if (var40 && this.plasmaRenderer == null) {
-               this.plasmaRenderer = new PlasmaArrowRenderer();
-            }
-
-            GpuTextureView var42 = var40 ? null : MC.getTextureManager().getTexture(field_433__Identifier_1cexznr).getTextureView();
+            GpuTextureView var42 = MC.getTextureManager().getTexture(field_433__Identifier_1cexznr).getTextureView();
             Matrix4f var44 = GuiRenderContext.getMatrix();
 
             for (int var46 = 0; var46 < var21; var46++) {
@@ -500,22 +494,16 @@ public class ArrowsModule extends Module {
                   .scale(1.0F, 1.0F / var15, 1.0F)
                   .translate(-var51, -var54, 0.0F);
                this.field_417__Vector4i_j3d7qw.set(var49.Рг);
-               if (var40) {
-                  float var56 = (float)(System.nanoTime() - this.Зл) / 1.0E9F % 4096.0F;
-                  float var57 = var49.ШВ * 1.6632F;
-                  this.plasmaRenderer.draw(var49.Ш弟 - var57 * 0.5F, var49.ШО - var57 * 0.5F, var57, var57, var49.Рг, var56 + (float)var46 * 1.37F);
-               } else {
-                  GuiDrawing.drawFlippedTexture(
-                     var49.Ш弟 - var49.ШВ * 0.5F,
-                     var49.ШО - var49.ШВ * 0.5F,
-                     var49.ШВ + 1.0F,
-                     var49.ШВ + 1.0F,
-                     new Vector4f(0.0F),
-                     new Vector4f(0.0F, 0.0F, 1.0F, 1.0F),
-                     this.field_417__Vector4i_j3d7qw,
-                     var42
-                  );
-               }
+               GuiDrawing.drawFlippedTexture(
+                  var49.Ш弟 - var49.ШВ * 0.5F,
+                  var49.ШО - var49.ШВ * 0.5F,
+                  var49.ШВ + 1.0F,
+                  var49.ШВ + 1.0F,
+                  new Vector4f(0.0F),
+                  new Vector4f(0.0F, 0.0F, 1.0F, 1.0F),
+                  this.field_417__Vector4i_j3d7qw,
+                  var42
+               );
 
                if (var49.必8) {
                   this.Щд++;
@@ -528,19 +516,18 @@ public class ArrowsModule extends Module {
             }
 
             var44.set(this.Д);
-            GuiDrawing.setLightningBlend(false);
 
             for (int var47 = 0; var47 < var21; var47++) {
                ArrowsModule.ArrowState var50 = this.В.get(var47);
                if (var50.必2) {
                   float var52 = GuiRenderContext.getTextWidth(SdfFonts.medium(), var50.лД, var50.РЖ);
-                  GuiDrawing.drawText(SdfFonts.medium(), var50.лД, var50.Ш弟 - var52 * 0.5F, var50.ШО - (var40 ? 20.0F : 14.0F) * var50.ШУ, var50.РЖ, -1);
+                  GuiDrawing.drawText(SdfFonts.medium(), var50.лД, var50.Ш弟 - var52 * 0.5F, var50.ШО - 14.0F * var50.ШУ, var50.РЖ, -1);
                }
 
                if (var50.必6) {
                   String var53 = var50.д2();
                   float var55 = GuiRenderContext.getTextWidth(SdfFonts.medium(), var53, var50.РЖ);
-                  GuiDrawing.drawText(SdfFonts.medium(), var53, var50.Ш弟 - var55 * 0.5F, var50.ШО + (var40 ? 13.0F : 6.0F) * var50.ШУ, var50.РЖ, -1);
+                  GuiDrawing.drawText(SdfFonts.medium(), var53, var50.Ш弟 - var55 * 0.5F, var50.ШО + 6.0F * var50.ШУ, var50.РЖ, -1);
                }
             }
 
@@ -582,7 +569,8 @@ public class ArrowsModule extends Module {
    ) {
       float var22 = (float)(Math.toDegrees(Math.atan2(var6, var4)) - (double)var8 - 90.0);
       double var23 = Math.toRadians((double)var22);
-      float var25 = 60.0F * var11 * (var19 ? 1.15F : 1.0F);
+      float var25 = this.distanceSetting.getValue() * var11 * (var19 ? 1.15F : 1.0F);
+      var25 = Math.clamp(var25, 30.0F, Math.max(30.0F, Math.min(var9, var10) * 0.9F));
       float var26 = var9 + var25 * (float)Math.sin(var23);
       float var27 = var10 - var25 * (float)Math.cos(var23);
       float var28 = (var12 + 1.0F) * 0.5F;

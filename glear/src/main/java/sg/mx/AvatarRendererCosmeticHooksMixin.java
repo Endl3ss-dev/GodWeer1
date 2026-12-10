@@ -23,7 +23,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.BackpackRenderLayer;
-import sg.ec.render.CarModule;
 import sg.ec.CosmeticRenderLayer;
 import sg.ec.DimasikClient;
 import sg.ec.EmotePoseAnimator;
@@ -81,7 +80,6 @@ public class AvatarRendererCosmeticHooksMixin {
       }
 
       EmotePoseAnimator.Э(renderState, avatar.getUUID());
-      CarModule.Е(renderState, avatar == Minecraft.getInstance().player, partialTick);
    }
 
    @Inject(
@@ -90,7 +88,6 @@ public class AvatarRendererCosmeticHooksMixin {
    )
    private void applyEmoteBodyTransform(AvatarRenderState renderState, PoseStack pose, float bodyYaw, float partialTick, CallbackInfo callback) {
       EmotePoseAnimator.Э(renderState, pose);
-      CarModule.п(renderState, pose);
    }
 
    @Inject(

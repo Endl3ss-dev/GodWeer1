@@ -28,7 +28,6 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -136,14 +135,9 @@ public final class EntityEspLabelRenderer implements MinecraftAccess {
    private static final float а1Э = 0.001F;
    private static final float а1Й = 5.0F;
    private static final float а1Ф = 0.125F;
-   private static final String а1Ю = new String("dimasik");
-   private static final String а1ъ = new String("textures/pulse/icon.png");
-   private static final double а1Л = 255.0;
    private static final Vector4f headRadii = new Vector4f(5.0F);
    private static final Vector4f headUvRect = new Vector4f(0.125F);
    private static final Vector4i whiteColors = new Vector4i(-1);
-   private static final Identifier clientBadgeTexture = Identifier.fromNamespaceAndPath(а1Ю, а1ъ);
-   private static final Vector4f squareRadii = new Vector4f(0.0F);
    private static final EquipmentSlot[] equipmentSlots = new EquipmentSlot[]{
       EquipmentSlot.OFFHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND
    };
@@ -214,11 +208,6 @@ public final class EntityEspLabelRenderer implements MinecraftAccess {
       }
 
       cursorX += layout.headSize + 6.0F;
-      if (state.clientBadge) {
-         GuiDrawing.drawTexture(cursorX, y + 7.0F, 14.0F, 11.8125F, squareRadii, whiteColors, clientBadgeTexture);
-         cursorX += 18.0F;
-      }
-
       this.drawComponent(state.displayName, cursorX, y + 6.0F, layout.fontSize, -1);
       cursorX += layout.nameWidth + 8.0F;
       this.drawIcon(аХБ, cursorX, y + 5.0F, layout.healthIconSize, healthColor);
@@ -247,23 +236,7 @@ public final class EntityEspLabelRenderer implements MinecraftAccess {
          Entity entity = state.entity;
          if (entity instanceof LivingEntity livingEntity) {
             if (state.settings.getNameTag().getValue()) {
-               boolean layoutDirty;
-               boolean var10000;
-               label108: {
-                  layoutDirty = languageChanged || privacyChanged || state.nameTagLayout == null;
-                  if (false && livingEntity instanceof Player player
-                     && state.settings.getClientBadge() != null
-                     && state.settings.getClientBadge().getValue()) {
-                     var10000 = true;
-                     break label108;
-                  }
-
-                  var10000 = false;
-               }
-
-               boolean hasClientBadge = var10000;
-               layoutDirty |= state.clientBadge != hasClientBadge;
-               state.clientBadge = hasClientBadge;
+               boolean layoutDirty = languageChanged || privacyChanged || state.nameTagLayout == null;
                if (layoutDirty || now >= state.nextNameRefresh) {
                   state.nextNameRefresh = now + 250L;
                   Component displayName = this.getDisplayName(livingEntity);
@@ -647,9 +620,6 @@ public final class EntityEspLabelRenderer implements MinecraftAccess {
       float healthWidth = SdfFonts.medium().getRenderer().getWidth(state.healthText, (float)fontSize, 0.0F);
       float healthIconWidth = SdfFonts.icons().getRenderer().getWidth(аХц, (float)iconSize, 0.0F);
       float width = 5.0F + headSize + 6.0F + nameWidth + 8.0F + healthIconWidth + 3.0F + healthWidth + 5.0F;
-      if (state.clientBadge) {
-         width += 18.0F;
-      }
 
       state.nameWidth = nameWidth;
       return new EntityEspLabelRenderer.NameTagLayout(width, 26.0F, fontSize, iconSize, healthIconSize, headSize, nameWidth, healthWidth, healthIconWidth);
@@ -695,7 +665,6 @@ public final class EntityEspLabelRenderer implements MinecraftAccess {
       private final EntityEspLabelRenderer.EquipmentCache[] equipmentCaches = new EntityEspLabelRenderer.EquipmentCache[EntityEspLabelRenderer.equipmentSlots.length];
       private Language language;
       private boolean privacyEnabled;
-      private boolean clientBadge;
       private EntityEspLabelRenderer.NameTagLayout nameTagLayout;
       private GpuTextureView headTexture;
       private ItemStack itemStack = ItemStack.EMPTY;
@@ -771,10 +740,6 @@ public final class EntityEspLabelRenderer implements MinecraftAccess {
 
       public boolean isProjected() {
          return this.projected;
-      }
-
-      public boolean hasClientBadge() {
-         return this.clientBadge;
       }
 
       public boolean isVisible() {

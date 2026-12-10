@@ -115,26 +115,26 @@ public final class ThemePanels {
             if (batched) {
                drawBatchedGlassWindow(x, y, width, height, radius);
             } else {
-               drawGlassWindow(x, y, width, height, radius);
+               drawHudGlassWindow(x, y, width, height, radius);
             }
          } else {
             HudModule var6 = DimasikClient.getInstance().getManagers().getModules().getHud();
             if (var6.getStyleSetting().is(ня)) {
                Vector4i var8 = getPanelGradient(ThemeColorRole.WINDOW_BACKGROUND);
                if (batched) {
-                  GuiDrawing.drawBlur(x, y, width, height, 22.0F, radius, -1);
+                  GuiDrawing.drawBlur(x, y, width, height, 8.0F, radius, -1);
                   GuiDrawing.drawRoundedRect(x, y, width, height, radius, var8);
                } else {
-                  GuiRenderContext.drawBlur(x, y, width, height, 22.0F, radius, -1);
+                  GuiRenderContext.drawBlur(x, y, width, height, 8.0F, radius, -1);
                   GuiRenderContext.drawRoundedRect(x, y, width, height, radius, var8);
                }
             } else {
                int var7 = ColorUtils.packArgb(23, 23, 26, 235.0);
                if (batched) {
-                  GuiDrawing.drawBlur(x, y, width, height, 22.0F, radius, -1);
+                  GuiDrawing.drawBlur(x, y, width, height, 8.0F, radius, -1);
                   GuiDrawing.drawRoundedRect(x, y, width, height, radius, var7);
                } else {
-                  GuiRenderContext.drawBlur(x, y, width, height, 22.0F, radius, -1);
+                  GuiRenderContext.drawBlur(x, y, width, height, 8.0F, radius, -1);
                   GuiRenderContext.drawRoundedRect(x, y, width, height, radius, var7);
                }
             }
@@ -212,11 +212,18 @@ public final class ThemePanels {
 
    public static void drawBatchedGlassWindow(float x, float y, float width, float height, float radius) {
       if (!(width < 8.0F) && !(height < 8.0F)) {
-         int var5 = ColorUtils.withOpacity(ThemeEditor.Я(ThemeColorRole.WINDOW_SHADOW), 0.5F);
-         GuiDrawing.drawLayeredShadow(x, y, width, height, 18.0F, var5);
-         GuiDrawing.drawBlur(x, y, width, height, 22.0F, radius, ColorUtils.packArgb(255, 255, 255, 255.0));
+         GuiDrawing.drawBlur(x, y, width, height, 8.0F, radius, ColorUtils.packArgb(255, 255, 255, 255.0));
          GuiDrawing.drawRoundedRect(x, y, width, height, radius, getPanelGradient(ThemeColorRole.WINDOW_BACKGROUND));
          deferShine(x, y, width, height, radius);
+      }
+   }
+
+   /** Вариант стекла для HUD-панелей: слабый blur и без тени. */
+   private static void drawHudGlassWindow(float x, float y, float width, float height, float radius) {
+      if (!(width < 8.0F) && !(height < 8.0F)) {
+         GuiRenderContext.drawBlur(x, y, width, height, 8.0F, radius, ColorUtils.packArgb(255, 255, 255, 255.0));
+         GuiRenderContext.drawRoundedRect(x, y, width, height, radius, getPanelGradient(ThemeColorRole.WINDOW_BACKGROUND));
+         drawShine(x, y, width, height, radius);
       }
    }
 

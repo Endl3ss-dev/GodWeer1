@@ -33,19 +33,6 @@ public class ScreenTooltipCommandHooksMixin {
       method = {"getTooltipFromItem"},
       at = {@At("RETURN")}
    )
-   private static List<Component> dimasik$showNbtTooltip(List<Component> tooltip, Minecraft client, ItemStack stack) {
-      return !UnhookState.诶Б()
-            && DimasikClient.getInstance() != null
-            && DimasikClient.getInstance().getManagers() != null
-            && DimasikClient.getInstance().getManagers().getModules() != null
-         ? DimasikClient.getInstance().getManagers().getModules().getNBTTooltips().appendComponentTooltip(client, stack, tooltip)
-         : tooltip;
-   }
-
-   @ModifyReturnValue(
-      method = {"getTooltipFromItem"},
-      at = {@At("RETURN")}
-   )
    private static List<Component> formatAuctionPrice(List<Component> tooltip) {
       // RwHelper удалён из клиента: цена аукциона в подсказке больше не переформатируется.
       return tooltip;

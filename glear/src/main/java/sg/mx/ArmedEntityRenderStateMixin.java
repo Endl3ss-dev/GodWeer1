@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import sg.ec.DimasikClient;
 import sg.ec.DisplayedItemQueryEvent;
-import sg.ec.render.SpearMaskirovkaModule;
 import sg.ec.WeaponModelReplacer;
 
 @Mixin({ArmedEntityRenderState.class})
@@ -40,7 +39,7 @@ public abstract class ArmedEntityRenderStateMixin {
 
       Minecraft var5 = Minecraft.getInstance();
       if (var5.player != null && var0 == var5.player) {
-         var3 = SpearMaskirovkaModule.ч(WeaponModelReplacer.applyModel(var3));
+         var3 = WeaponModelReplacer.applyModel(var3);
       }
 
       return var3;

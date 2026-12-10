@@ -24,31 +24,6 @@ public final class RenderResourceLifecycle {
       if (DimasikClient.getInstance() != null
          && DimasikClient.getInstance().getManagers() != null
          && DimasikClient.getInstance().getManagers().getModules() != null) {
-         BeautifulModule beautiful = DimasikClient.getInstance().getManagers().getModules().getBeautiful();
-         if (beautiful != null) {
-            beautiful.method_34_414();
-         }
-
-         AtmosphereModule atmosphere = DimasikClient.getInstance().getManagers().getModules().getAtmosphere();
-         if (atmosphere != null) {
-            atmosphere.releaseEffect();
-         }
-
-         HeatVeilModule heatVeil = DimasikClient.getInstance().getManagers().getModules().getHeatVeil();
-         if (heatVeil != null) {
-            heatVeil.releaseResources();
-         }
-
-         BowChargeModule bowCharge = DimasikClient.getInstance().getManagers().getModules().getBowCharge();
-         if (bowCharge != null) {
-            bowCharge.衣ы();
-         }
-
-         MotionBlurModule motionBlur = DimasikClient.getInstance().getManagers().getModules().getMotionBlur();
-         if (motionBlur != null) {
-            motionBlur.releaseResources();
-         }
-
          CubeFieldModule cubeField = DimasikClient.getInstance().getManagers().getModules().getCubeField();
          if (cubeField != null) {
             cubeField.кУ();

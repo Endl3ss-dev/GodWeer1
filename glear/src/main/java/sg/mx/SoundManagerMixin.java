@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import sg.ec.render.HitEffectModule;
-import sg.ec.render.SpearMaskirovkaModule;
 
 @Mixin({SoundManager.class})
 public class SoundManagerMixin {
@@ -26,7 +25,7 @@ public class SoundManagerMixin {
       cancellable = true
    )
    private void hitEffectMuteVanillaAttack(SoundInstance var1, CallbackInfoReturnable<PlayResult> var2) {
-      if (HitEffectModule.б(var1) || SpearMaskirovkaModule.ю(var1.getIdentifier())) {
+      if (HitEffectModule.б(var1)) {
          var2.setReturnValue(PlayResult.NOT_STARTED);
       }
    }
@@ -37,7 +36,7 @@ public class SoundManagerMixin {
       cancellable = true
    )
    private void hitEffectMuteVanillaAttackDelayed(SoundInstance var1, int var2, CallbackInfo var3) {
-      if (HitEffectModule.б(var1) || SpearMaskirovkaModule.ю(var1.getIdentifier())) {
+      if (HitEffectModule.б(var1)) {
          var3.cancel();
       }
    }

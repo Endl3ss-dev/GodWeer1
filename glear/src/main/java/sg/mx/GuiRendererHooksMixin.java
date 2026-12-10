@@ -29,7 +29,6 @@ import sg.ec.HatPreviewRenderer;
 import sg.ec.HatPreviewState;
 import sg.ec.HudRenderEvent;
 import sg.ec.LoadingOverlayRenderer;
-import sg.ec.MusicPlayerScreen;
 import sg.ec.UnhookState;
 import sg.ec.WingPreviewRenderer;
 import sg.ec.WingPreviewState;
@@ -65,9 +64,6 @@ public class GuiRendererHooksMixin {
          DimasikClient.getInstance().getEventBus().post(event);
          AuctionCatalogPanel.зO();
          LoadingOverlayRenderer.renderPending();
-         if (Minecraft.getInstance().gui.screen() instanceof MusicPlayerScreen musicScreen) {
-            musicScreen.renderAfterGui();
-         }
       }
 
       GuiRenderContext.advanceItemFrame();

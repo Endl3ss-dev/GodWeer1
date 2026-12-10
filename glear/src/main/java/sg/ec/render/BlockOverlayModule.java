@@ -52,7 +52,8 @@ public final class BlockOverlayModule extends Module {
    private final BooleanSetting smoothnessSetting;
    private final SliderSetting spawnRateSetting;
    private final RenderPipeline За;
-   private final RenderPipeline Зс;
+   private final ArrayList<BlockOverlayModule.FaceQuad> faceCache = new ArrayList<>();
+   private List<AABB> cachedShapeBoxes = List.of();
    private BlockPos Ю;
    private Object м;
    private long ЩВ;
@@ -60,11 +61,7 @@ public final class BlockOverlayModule extends Module {
    private final EventListener<WorldRenderEvent> worldRenderEventListener;
    private static final String MODULE_DESCRIPTION = new String("Шейдерная подсветка граней блока под прицелом");
    private static final String йп = new String("Шейдер");
-   private static final String йЫ = new String("Аврора");
    private static final String й诶 = new String("Плазма");
-   private static final String йБ = new String("Волны");
-   private static final String й西 = new String("Сетка");
-   private static final String йК = new String("Заливка");
    private static final String й弟 = new String("Авто цвет под тему");
    private static final String йО = new String("Свой цвет шейдера");
    private static final String йЬ = new String("Прозрачность");
@@ -89,9 +86,6 @@ public final class BlockOverlayModule extends Module {
    private static final String йш = new String("block_overlay_surface");
    private static final String йц = new String("block_overlay_surface");
    private static final String ЯЕ = new String("BlockOverlaySurface");
-   private static final String ЯЗ = new String("dimasik/block_overlay_glow");
-   private static final String ЯН = new String("block_overlay_surface");
-   private static final String ЯЩ = new String("block_overlay_glow");
    private static final String Яр = new String("BlockOverlaySurface");
    private static final double Яа = 36.0;
    private static final double Яс = 1.0E-7;
@@ -104,15 +98,10 @@ public final class BlockOverlayModule extends Module {
    private static final float ЯШ = 255.0F;
    private static final long ЯР = 3600000000000L;
    private static final float Яз = 1.0E9F;
-   private static final String ЯГ = new String("Плазма");
-   private static final String Ят = new String("Волны");
-   private static final String ЯА = new String("Сетка");
-   private static final String Яг = new String("Заливка");
    private static final String ЯФ = new String("blockOverlaySurface");
    private static final double ЯЖ = 0.016666666666666666;
    private static final double ЯЭ = 0.1;
    private static final double ЯЙ = 1.0E9;
-   private static final String Яl = new String("Заливка");
    private static final double ЯЮ = 9.999999999999998E-15;
    private static final double Яъ = 0.5;
    private static final double ЯЛ = -1.0;
@@ -123,7 +112,6 @@ public final class BlockOverlayModule extends Module {
    private static final double Яж = 0.002;
    private static final float Ящ = -1.0F;
    private static final float Я7 = -1.0F;
-   private static final String Яо = new String("Заливка");
    private static final Direction[] Щ = Direction.values();
 
    private static double ц(AABB var0, Direction var1) {
@@ -206,13 +194,6 @@ public final class BlockOverlayModule extends Module {
       };
    }
 
-   private void Я(BufferBuilder var1, Matrix4f var2, Vec3 var3, Direction var4, double var5, BlockOverlayModule.UvRegion var7, int var8) {
-      this.Я(var1, var2, var3, var4, var5, var7.u0, var7.v0, var8);
-      this.Я(var1, var2, var3, var4, var5, var7.u1, var7.v0, var8);
-      this.Я(var1, var2, var3, var4, var5, var7.u1, var7.v1, var8);
-      this.Я(var1, var2, var3, var4, var5, var7.u0, var7.v1, var8);
-   }
-
    private void Ы(WorldRenderEvent var1) {
       if (MC.level != null
          && MC.player != null
@@ -225,21 +206,34 @@ public final class BlockOverlayModule extends Module {
          VoxelShape var4 = MC.level.getBlockState(var23).getShape(MC.level, var23);
          List<AABB> var5 = var4.toAabbs();
          Vec3 var6 = var1.getCameraPosition().subtract((double)var23.getX(), (double)var23.getY(), (double)var23.getZ());
-         if (!var5.isEmpty() && !var5.stream().anyMatch(var1x -> var1x.contains(var6))) {
+         boolean var11 = false;
+
+         for (int var12 = 0; var12 < var5.size(); var12++) {
+            if (var5.get(var12).contains(var6)) {
+               var11 = true;
+               break;
+            }
+         }
+
+         if (!var5.isEmpty() && !var11) {
             this.Р(var23);
+            if (!sameShape(var5, this.cachedShapeBoxes)) {
+               this.rebuildFaceCache(var5);
+               this.cachedShapeBoxes = var5;
+            }
+
             Vec3 var7 = new Vec3((double)var23.getX(), (double)var23.getY(), (double)var23.getZ()).subtract(var1.getCameraPosition());
             BufferBuilder var8 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             Matrix4f var9 = var1.getPoseStack().last().pose();
             int var10 = this.useThemeColorSetting.getValue() ? ThemeEditor.Я(ThemeColorRole.MAIN) : this.customShaderColorSetting.getValue();
+            float var13 = this.opacitySetting.getValue() * this.лГ;
 
-            for (AABB var12 : var5) {
-               for (Direction var16 : Щ) {
-                  double var17 = ц(var12, var16);
-                  if (!((Я(var6, var16) - var17) * (double)Я(var16) <= 1.0E-7)) {
-                     for (BlockOverlayModule.UvRegion var20 : Я(var12, var16, var5)) {
-                        this.Я(var8, var9, var7, var16, var17, var20, var10);
-                     }
-                  }
+            for (int var14 = 0; var14 < this.faceCache.size(); var14++) {
+               BlockOverlayModule.FaceQuad var15 = this.faceCache.get(var14);
+               Direction var16 = Щ[var15.direction()];
+               double var17 = var15.offset();
+               if ((Я(var6, var16) - var17) * (double)Я(var16) > 1.0E-7) {
+                  this.emitFace(var8, var9, var7, var16, var17, var15, var10, var13);
                }
             }
 
@@ -264,13 +258,48 @@ public final class BlockOverlayModule extends Module {
             if (var24 != null) {
                var24.close();
             }
-
-            this.Я(var1, var4, var7, var10);
          } else {
             this.к5();
          }
       } else {
          this.к5();
+      }
+   }
+
+   /** Перестраивает кэш граней: UV-вычитание зависит только от формы, не от камеры. */
+   private void rebuildFaceCache(List<AABB> boxes) {
+      this.faceCache.clear();
+
+      for (int b = 0; b < boxes.size(); b++) {
+         AABB box = boxes.get(b);
+
+         for (int d = 0; d < Щ.length; d++) {
+            Direction dir = Щ[d];
+            double offset = ц(box, dir);
+            List<BlockOverlayModule.UvRegion> regions = Я(box, dir, boxes);
+
+            for (int r = 0; r < regions.size(); r++) {
+               BlockOverlayModule.UvRegion uv = regions.get(r);
+               this.faceCache.add(new BlockOverlayModule.FaceQuad(d, offset, uv.u0(), uv.v0(), uv.u1(), uv.v1()));
+            }
+         }
+      }
+   }
+
+   private static boolean sameShape(List<AABB> first, List<AABB> second) {
+      int size = first.size();
+      if (size != second.size()) {
+         return false;
+      } else {
+         for (int i = 0; i < size; i++) {
+            AABB a = first.get(i);
+            AABB b = second.get(i);
+            if (a.minX != b.minX || a.minY != b.minY || a.minZ != b.minZ || a.maxX != b.maxX || a.maxY != b.maxY || a.maxZ != b.maxZ) {
+               return false;
+            }
+         }
+
+         return true;
       }
    }
 
@@ -287,59 +316,6 @@ public final class BlockOverlayModule extends Module {
       this.лГ = this.smoothnessSetting.getValue()
          ? (float)((double)this.лГ + (1.0 - (double)this.лГ) * (1.0 - Math.exp((double)(-this.spawnRateSetting.getValue()) * var4)))
          : 1.0F;
-   }
-
-   private static void я(BufferBuilder var0, Matrix4f var1, Vec3 var2, float var3, float var4, int var5) {
-      var0.addVertex(var1, (float)var2.x, (float)var2.y, (float)var2.z).setUv(var3, var4).setColor(var5);
-   }
-
-   private void Я(WorldRenderEvent var1, VoxelShape var2, Vec3 var3, int var4) {
-      BufferBuilder var5 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-      Matrix4f var6 = var1.getPoseStack().last().pose();
-      int var7 = Math.round(255.0F * this.лГ) << 24 | var4 & 16777215;
-      var2.forAllEdges((var4x, var6xx, var8x, var10, var12x, var14) -> {
-         Vec3 var16 = var3.add(var4x, var6xx, var8x);
-         Vec3 var17 = var3.add(var10, var12x, var14);
-         Vec3 var18 = var17.subtract(var16);
-         if (!(var18.lengthSqr() <= 9.999999999999998E-15)) {
-            Vec3 var19 = var16.add(var17).scale(0.5);
-            Vec3 var20 = var19.scale(-1.0).normalize();
-            Vec3 var21 = var18.cross(var20);
-            if (var21.lengthSqr() < 9.999999999999998E-15) {
-               var21 = var18.cross(Math.abs(var18.y) < var18.length() * 0.9 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(1.0, 0.0, 0.0));
-            }
-
-            var21 = var21.normalize().scale(Math.max(0.012, var19.length() * 0.016));
-            Vec3 var22 = var20.scale(0.002);
-            var16 = var16.add(var22);
-            var17 = var17.add(var22);
-            я(var5, var6, var16.subtract(var21), -1.0F, 0.0F, var7);
-            я(var5, var6, var17.subtract(var21), -1.0F, 1.0F, var7);
-            я(var5, var6, var17.add(var21), 1.0F, 1.0F, var7);
-            я(var5, var6, var16.add(var21), 1.0F, 0.0F, var7);
-         }
-      });
-      MeshData var8 = var5.build();
-
-      try {
-         if (var8 != null) {
-            this.Я(var8, this.Зс);
-         }
-      } catch (Throwable var12) {
-         if (var8 != null) {
-            try {
-               var8.close();
-            } catch (Throwable var11) {
-               var12.addSuppressed(var11);
-            }
-         }
-
-         throw var12;
-      }
-
-      if (var8 != null) {
-         var8.close();
-      }
    }
 
    private void Я(MeshData var1) {
@@ -369,44 +345,61 @@ public final class BlockOverlayModule extends Module {
       return var3;
    }
 
-   private void Я(BufferBuilder var1, Matrix4f var2, Vec3 var3, Direction var4, double var5, double var7, double var9, int var11) {
-      double var12 = var5 + (double)Я(var4) * 0.001;
+   private void emitFace(
+      BufferBuilder buffer, Matrix4f pose, Vec3 cameraOffset, Direction direction, double offset, BlockOverlayModule.FaceQuad face, int rgb, float alpha
+   ) {
+      double plane = offset + (double)Я(direction) * 0.001;
+      float r = (float)(rgb >> 16 & 0xFF) / 255.0F;
+      float g = (float)(rgb >> 8 & 0xFF) / 255.0F;
+      float b = (float)(rgb & 0xFF) / 255.0F;
+      emitVertex(buffer, pose, cameraOffset, direction, plane, face.u0(), face.v0(), r, g, b, alpha);
+      emitVertex(buffer, pose, cameraOffset, direction, plane, face.u1(), face.v0(), r, g, b, alpha);
+      emitVertex(buffer, pose, cameraOffset, direction, plane, face.u1(), face.v1(), r, g, b, alpha);
+      emitVertex(buffer, pose, cameraOffset, direction, plane, face.u0(), face.v1(), r, g, b, alpha);
+   }
 
-      Vec3 var14 = switch (var4.getAxis()) {
-         case X -> new Vec3(var12, var9, var7);
-         case Y -> new Vec3(var7, var12, var9);
-         case Z -> new Vec3(var7, var9, var12);
+   private static void emitVertex(
+      BufferBuilder buffer, Matrix4f pose, Vec3 cameraOffset, Direction direction, double plane, double u, double v, float r, float g, float b, float alpha
+   ) {
+      double x;
+      double y;
+      double z;
+      switch (direction.getAxis()) {
+         case X -> {
+            x = plane;
+            y = v;
+            z = u;
+         }
+         case Y -> {
+            x = u;
+            y = plane;
+            z = v;
+         }
+         case Z -> {
+            x = u;
+            y = v;
+            z = plane;
+         }
          default -> throw new MatchException(null, null);
-      };
-      var1.addVertex(var2, (float)(var14.x + var3.x), (float)(var14.y + var3.y), (float)(var14.z + var3.z))
-         .setUv((float)var7, (float)var9)
-         .setColor(
-            (float)(var11 >> 16 & 0xFF) / 255.0F, (float)(var11 >> 8 & 0xFF) / 255.0F, (float)(var11 & 0xFF) / 255.0F, this.opacitySetting.getValue() * this.лГ
-         );
+      }
+
+      buffer.addVertex(pose, (float)(x + cameraOffset.x), (float)(y + cameraOffset.y), (float)(z + cameraOffset.z))
+         .setUv((float)u, (float)v)
+         .setColor(r, g, b, alpha);
    }
 
    private int Я必() {
-      if (this.shaderSetting.is(ЯГ)) {
-         return 1;
-      } else if (this.shaderSetting.is(Ят)) {
-         return 2;
-      } else if (this.shaderSetting.is(ЯА)) {
-         return 3;
-      } else {
-         return this.shaderSetting.is(Яг) ? 4 : 0;
-      }
+      return 1;
    }
 
    public BlockOverlayModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.RENDER);
-      this.shaderSetting = new ModeSetting(
-         йп, new SettingOption(йЫ), new SettingOption(й诶), new SettingOption(йБ), new SettingOption(й西), new SettingOption(йК)
-      );
+      this.shaderSetting = new ModeSetting(йп, new SettingOption(й诶));
       this.useThemeColorSetting = new BooleanSetting(й弟, true);
       this.customShaderColorSetting = new ColorSetting(йО, false, -12877066).visibleWhen(() -> !this.useThemeColorSetting.getValue());
       this.opacitySetting = new SliderSetting(йЬ, 0.55F, 0.1F, 1.0F).withStep(0.05F);
-      this.shaderSpeedSetting = new SliderSetting(йд, 1.0F, 0.1F, 5.0F).withStep(0.1F).visibleWhen(() -> !this.shaderSetting.is(Яо));
-      this.shaderScaleSetting = new SliderSetting(й3, 2.0F, 0.5F, 6.0F).withStep(0.1F).visibleWhen(() -> !this.shaderSetting.is(Яl));
+      this.shaderSpeedSetting = new SliderSetting(йд, 1.0F, 0.1F, 5.0F).withStep(0.1F);
+      this.shaderScaleSetting = new SliderSetting(й3, 2.0F, 0.5F, 6.0F).withStep(0.1F);
       this.smoothnessSetting = new BooleanSetting(йн, true);
       this.spawnRateSetting = new SliderSetting(й_, 12.0F, 2.0F, 25.0F).withStep(0.5F).visibleWhen(this.smoothnessSetting::getValue);
       this.За = RenderPipelineBuilder.create(RenderPipelineBuilder.PROJECTION_SNIPPET)
@@ -418,16 +411,6 @@ public final class BlockOverlayModule extends Module {
          .withDepthWrite(false)
          .withCull(false)
          .withBlend(BlendFunction.TRANSLUCENT)
-         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS)
-         .build();
-      this.Зс = RenderPipelineBuilder.create(RenderPipelineBuilder.PROJECTION_SNIPPET)
-         .withLocation(ЯЗ)
-         .withVertexShader(ResourceIdentifiers.core(ЯН))
-         .withFragmentShader(ResourceIdentifiers.core(ЯЩ))
-         .withDepthTest(CompareOp.GREATER_THAN_OR_EQUAL)
-         .withDepthWrite(false)
-         .withCull(false)
-         .withBlend(BlendFunction.ADDITIVE)
          .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS)
          .build();
       this.worldRenderEventListener = this::Ы;
@@ -497,6 +480,9 @@ public final class BlockOverlayModule extends Module {
          case Z -> new BlockOverlayModule.UvRegion(var0.minX, var0.minY, var0.maxX, var0.maxY);
          default -> throw new MatchException(null, null);
       };
+   }
+
+   private static record FaceQuad(int direction, double offset, double u0, double v0, double u1, double v1) {
    }
 
    private static record UvRegion(double u0, double v0, double u1, double v1) {

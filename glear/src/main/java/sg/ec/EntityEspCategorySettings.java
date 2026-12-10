@@ -26,7 +26,6 @@ public final class EntityEspCategorySettings {
    private final List<Setting<?>> settings = new ArrayList<>();
    private final BooleanSetting enabled;
    private final BooleanSetting nameTag;
-   private final BooleanSetting clientBadge;
    private final BooleanSetting armor;
    private final BooleanSetting enchantments;
    private final BooleanSetting themeColor;
@@ -52,7 +51,6 @@ public final class EntityEspCategorySettings {
    private final SliderSetting colorCycleSpeed;
    private static final String ЗйЦ = new String("Отображать");
    private static final String Зй4 = new String("Ник");
-   private static final String Зйя = new String("Значок Pulse");
    private static final String Зй5 = new String("Броня");
    private static final String Зйэ = new String("Зачарования");
    private static final String Зй2 = new String("Цвет под тему");
@@ -178,10 +176,6 @@ public final class EntityEspCategorySettings {
 
    public ColorSetting getSecondGlowColor() {
       return this.secondGlowColor;
-   }
-
-   public BooleanSetting getClientBadge() {
-      return this.clientBadge;
    }
 
    public BooleanSetting getNameTag() {
@@ -334,11 +328,9 @@ public final class EntityEspCategorySettings {
       this.enabled = this.register(new BooleanSetting(ЗйЦ, enabled));
       this.nameTag = this.register(new BooleanSetting(Зй4, true));
       if (entityKind == EntityEspCategorySettings.EntityKind.PLAYER) {
-         this.clientBadge = this.register(new BooleanSetting(Зйя, true).visibleWhen(this.nameTag::getValue));
          this.armor = this.register(new BooleanSetting(Зй5, true));
          this.enchantments = this.register(new BooleanSetting(Зйэ, false).visibleWhen(this.armor::getValue));
       } else {
-         this.clientBadge = null;
          this.armor = null;
          this.enchantments = null;
       }

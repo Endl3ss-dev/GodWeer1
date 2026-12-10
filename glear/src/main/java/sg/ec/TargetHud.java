@@ -482,7 +482,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
       float var10 = this.Еб.getValue() * var6;
       if (!(var10 <= 0.01F)) {
          GuiDrawing.flush(SdfFonts.medium(), SdfFonts.icons());
-         GuiDrawing.drawBlur(var7, var8, var9, var9, 22.0F, 8.0F, ColorUtils.packArgb(255, 255, 255, (double)(255.0F * var10)));
+         GuiDrawing.drawBlur(var7, var8, var9, var9, 8.0F, 8.0F, ColorUtils.packArgb(255, 255, 255, (double)(255.0F * var10)));
          ItemStack var11 = var2.isEmpty() ? this.ж : var2;
          if (!var11.isEmpty()) {
             GuiDrawing.flush(SdfFonts.medium(), SdfFonts.icons());

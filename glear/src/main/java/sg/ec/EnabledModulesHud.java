@@ -200,7 +200,6 @@ public final class EnabledModulesHud extends HudElement implements HudInteractio
 
             try {
                GuiRenderContext.resetOpacity();
-               this.т(var4, var5, var2, var3);
                this.method_31(var4, var5);
                this.Й(var4, var5, var2, var3);
             } finally {
@@ -244,19 +243,6 @@ public final class EnabledModulesHud extends HudElement implements HudInteractio
    @Override
    public void releaseMouse() {
       this.getSettingsPopup().releaseMouse();
-   }
-
-   private void т(float var1, float var2, int var3, int var4) {
-      float var5 = 0.0F;
-
-      for (Module var7 : this.ЗУ) {
-         float var8 = this.method_442__float(var7);
-         float var9 = this.method_424__float(var7);
-         float var10 = this.Й(var7);
-         Vector4i var11 = this.т(var3, var4, this.фь(var9), var5, var9, var10, var8 * 0.8F);
-         GuiDrawing.drawShadow(var1 + this.фь(var9), var2 + var5, var9, var10, 30.0F, var11);
-         var5 += var10;
-      }
    }
 
    private void 衣к() {

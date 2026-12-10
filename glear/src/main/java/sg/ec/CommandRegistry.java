@@ -459,7 +459,6 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
       this.addCommand(new UnhookCommand(), З07, helpEntry("", З0l));
       this.addCommand(new AutoContractCommand(), З0Ц, helpEntry("", З04), helpEntry(З0я, З05));
       this.addCommand(new AuctionAnarchyCommand(), З0э, helpEntry("", З02), helpEntry(З06, З08), helpEntry(З0ю, З0м));
-      this.addCommand(new BlockEspCommand(), ЗуЕ, helpEntry(ЗуЗ, ЗуН), helpEntry(ЗуЩ, Зуа), helpEntry(Зус, Зух), helpEntry(Зу必, ЗуП), helpEntry(Зуф, Зул));
       this.addCommand(
          new BotCommand(),
          ЗуД,

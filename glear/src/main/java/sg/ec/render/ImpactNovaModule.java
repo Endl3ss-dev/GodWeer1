@@ -57,7 +57,6 @@ public final class ImpactNovaModule extends Module {
    private final EventListener<EntityRenderStateEvent> entityRenderStateEventListener;
    private static final String MODULE_DESCRIPTION = new String("Шейдерная накладка на модель после удара");
    private static final String акщ = new String("Вид");
-   private static final String ак7 = new String("Импульс");
    private static final String акl = new String("Сжигание");
    private static final String ако = new String("Цвет темы");
    private static final String акЪ = new String("Цвет");
@@ -218,7 +217,7 @@ public final class ImpactNovaModule extends Module {
 
    public ImpactNovaModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.RENDER);
-      this.appearanceSetting = new ModeSetting(акщ, new SettingOption(ак7), new SettingOption(акl));
+      this.appearanceSetting = new ModeSetting(акщ, new SettingOption(акl));
       this.themeColorSetting = new BooleanSetting(ако, true);
       this.colorSetting = new ColorSetting(акЪ, false, -7643905).visibleWhen(() -> !this.themeColorSetting.getValue());
       this.scaleSetting = new SliderSetting(акЯ, 1.0F, 0.5F, 2.0F).withStep(0.1F);

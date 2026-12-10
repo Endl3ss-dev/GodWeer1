@@ -39,7 +39,6 @@ import sg.ec.CameraPositionSmoother;
 import sg.ec.misc.FreeCamModule;
 import sg.ec.CameraRotationEvent;
 import sg.ec.CameraTransformAccess;
-import sg.ec.render.CarModule;
 import sg.ec.render.DeathAnimationModule;
 import sg.ec.DeathAnimationState;
 import sg.ec.DimasikClient;
@@ -298,11 +297,6 @@ public abstract class CameraMixin implements CameraTransformAccess {
          this.frameAnchor = var19;
          var1.setPosition(var19);
       } else {
-         Vec3 var11 = CarModule.п(var8);
-         if (var10 == var9.player && var11 != null) {
-            this.frameAnchor = var11;
-            var1.setPosition(var11);
-         } else {
             Vec3 var12 = new Vec3(
                Mth.lerp((double)var8, var10.xo, var10.getX()),
                Mth.lerp((double)var8, var10.yo, var10.getY()) + Mth.lerp((double)var8, (double)this.eyeHeightOld, (double)this.eyeHeight),
@@ -333,7 +327,6 @@ public abstract class CameraMixin implements CameraTransformAccess {
                this.frameAnchor = var12;
                var1.setPosition(var12);
             }
-         }
       }
    }
 

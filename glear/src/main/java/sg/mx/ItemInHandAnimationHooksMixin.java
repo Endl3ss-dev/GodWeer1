@@ -61,8 +61,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import sg.ec.render.BowChargeModule;
-import sg.ec.render.CarModule;
 import sg.ec.DimasikClient;
 import sg.ec.DisplayedItemQueryEvent;
 import sg.ec.EatBobbingEvent;
@@ -83,7 +81,6 @@ import sg.ec.LivingHandAnimationState;
 import sg.ec.ScriptParticle;
 import sg.ec.ScriptParticleDispatcher;
 import sg.ec.SharedBlockModelRenderer;
-import sg.ec.render.SpearMaskirovkaModule;
 import sg.ec.render.SwingAnimationsModule;
 import sg.ec.render.ViewModelModule;
 import sg.ec.WeaponModelReplacer;
@@ -206,17 +203,6 @@ public abstract class ItemInHandAnimationHooksMixin {
    private static final String апц = new String("Обычный");
    private static final String аЫЕ = new String("HMI");
 
-   @Inject(
-      method = {"submitHandsWithItems"},
-      at = {@At("HEAD")},
-      cancellable = true
-   )
-   private void bikeHands(float partialTick, PoseStack pose, SubmitNodeCollector collector, LocalPlayer player, int light, CallbackInfo callback) {
-      if (CarModule.Е(partialTick, pose, collector, player, light)) {
-         callback.cancel();
-      }
-   }
-
    @Shadow
    protected abstract void renderPlayerArm(PoseStack var1, SubmitNodeCollector var2, int var3, float var4, float var5, HumanoidArm var6);
 
@@ -240,40 +226,13 @@ public abstract class ItemInHandAnimationHooksMixin {
    @Shadow
    public abstract void renderItem(LivingEntity var1, ItemStack var2, ItemDisplayContext var3, PoseStack var4, SubmitNodeCollector var5, int var6);
 
-   @Inject(
-      method = {"renderItem"},
-      at = {@At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"
-      )}
-   )
-   private void captureBowCharge(
-      LivingEntity var1,
-      ItemStack var2,
-      ItemDisplayContext var3,
-      PoseStack var4,
-      SubmitNodeCollector var5,
-      int var6,
-      CallbackInfo var7,
-      @Local ItemStackRenderState var8
-   ) {
-      if (DimasikClient.getInstance() != null
-         && DimasikClient.getInstance().getManagers() != null
-         && DimasikClient.getInstance().getManagers().getModules() != null) {
-         BowChargeModule var9 = DimasikClient.getInstance().getManagers().getModules().getBowCharge();
-         if (var9 != null && var9.isEnabled()) {
-            var9.М(var1, var2, var3, var4, var8);
-         }
-      }
-   }
-
    @ModifyVariable(
       method = {"submitArmWithItem"},
       at = {@At("HEAD")},
       argsOnly = true
    )
    private ItemStack replaceCosmeticItem(ItemStack stack) {
-      return SpearMaskirovkaModule.Ы(WeaponModelReplacer.applyModel(stack));
+      return WeaponModelReplacer.applyModel(stack);
    }
 
    @Inject(
@@ -421,7 +380,7 @@ public abstract class ItemInHandAnimationHooksMixin {
       if (!FirstPersonMeleeRenderer.render(var2, var5, var8, var9, var10, var11)) {
          if (HoldMyItemsIntegration.isEnabled() && (!this.dimasik$mirrorHitToLeft(var2) || var5 != InteractionHand.OFF_HAND)) {
             if (!var2.isScoping()) {
-               var7 = SpearMaskirovkaModule.Ы(WeaponModelReplacer.applyModel(var7));
+               var7 = WeaponModelReplacer.applyModel(var7);
                ((ItemHandAnimationState)(Object)var7).hMI5_0$setTransform(-1);
                boolean var12 = var5 == InteractionHand.MAIN_HAND;
                boolean var13 = false;

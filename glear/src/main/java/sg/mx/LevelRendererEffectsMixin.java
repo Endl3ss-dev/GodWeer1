@@ -35,7 +35,6 @@ import org.spongepowered.asm.mixin.injection.At.Shift;
 import sg.ec.misc.FreeCamModule;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.CrystalWallRenderer;
-import sg.ec.render.CustomCrystalModule;
 import sg.ec.DimasikClient;
 import sg.ec.render.EntityESPModule;
 import sg.ec.EntityEspEffectsRenderer;
@@ -157,11 +156,9 @@ public class LevelRendererEffectsMixin {
          EntityESPModule entityEsp = DimasikClient.getInstance().getManagers().getModules().getEntityESP();
          EntityEspEffectsRenderer effectsRenderer = entityEsp != null ? entityEsp.getEffectsRenderer() : null;
          ImpactNovaModule impactNova = DimasikClient.getInstance().getManagers().getModules().getImpactNova();
-         CustomCrystalModule customCrystal = DimasikClient.getInstance().getManagers().getModules().getCustomCrystal();
          boolean replaceOutline = entityEsp != null && entityEsp.isEnabled() && effectsRenderer != null && effectsRenderer.shouldReplaceVanillaOutline();
          boolean impactActive = impactNova != null && impactNova.Iр();
-         boolean crystalActive = customCrystal != null && customCrystal.isEnabled();
-         return !replaceOutline && !impactActive && !crystalActive ? postChain : null;
+         return !replaceOutline && !impactActive ? postChain : null;
       } else {
          return postChain;
       }
@@ -180,12 +177,10 @@ public class LevelRendererEffectsMixin {
          EntityESPModule entityEsp = DimasikClient.getInstance().getManagers().getModules().getEntityESP();
          EntityEspEffectsRenderer effectsRenderer = entityEsp != null ? entityEsp.getEffectsRenderer() : null;
          ImpactNovaModule impactNova = DimasikClient.getInstance().getManagers().getModules().getImpactNova();
-         CustomCrystalModule customCrystal = DimasikClient.getInstance().getManagers().getModules().getCustomCrystal();
          boolean replaceOutline = entityEsp != null && entityEsp.isEnabled() && effectsRenderer != null && effectsRenderer.shouldReplaceVanillaOutline();
          boolean hasFrameEntities = replaceOutline && effectsRenderer.hasFrameEntities();
          boolean impactActive = impactNova != null && impactNova.Iр();
-         boolean crystalActive = customCrystal != null && customCrystal.isEnabled() && customCrystal.consumeRenderedCrystal();
-         if (hasFrameEntities || impactActive || crystalActive) {
+         if (hasFrameEntities || impactActive) {
             RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             if (mainTarget != null && mainTarget.getColorTextureView() != null && this.entityOutlineTarget.getColorTextureView() != null) {
                callback.cancel();
@@ -195,10 +190,6 @@ public class LevelRendererEffectsMixin {
 
                if (impactActive) {
                   impactNova.ф(this.entityOutlineTarget, mainTarget);
-               }
-
-               if (crystalActive) {
-                  customCrystal.composite(this.entityOutlineTarget, mainTarget);
                }
             }
          }

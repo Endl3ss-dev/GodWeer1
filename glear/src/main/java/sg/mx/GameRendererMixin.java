@@ -40,7 +40,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import sg.ec.render.AmbienceModule;
 import sg.ec.render.BlockOverlayModule;
-import sg.ec.render.BowChargeModule;
 import sg.ec.ClientManagers;
 import sg.ec.CrystalWallRenderer;
 import sg.ec.render.DeathAnimationModule;
@@ -51,10 +50,8 @@ import sg.ec.render.FullBrightModule;
 import sg.ec.render.HandsModule;
 import sg.ec.HoldMyItemsClient;
 import sg.ec.HoldMyItemsIntegration;
-import sg.ec.render.InvokerModule;
 import sg.ec.MinecraftAccess;
 import sg.ec.Module;
-import sg.ec.render.MotionBlurModule;
 import sg.ec.PrismaticChamsRenderer;
 import sg.ec.render.RainModule;
 import sg.ec.RenderResourceLifecycle;
@@ -168,24 +165,6 @@ public class GameRendererMixin implements WorldEffectRenderer {
       method = {"renderLevel"},
       at = {@At(
          value = "INVOKE",
-         target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V"
-      )}
-   )
-   private void applyMotionBlurBeforeHands(DeltaTracker var1, CallbackInfo var2, @Local(ordinal = 0) Matrix4f var3) {
-      if (DimasikClient.getInstance() != null
-         && DimasikClient.getInstance().getManagers() != null
-         && DimasikClient.getInstance().getManagers().getModules() != null) {
-         MotionBlurModule var4 = DimasikClient.getInstance().getManagers().getModules().getMotionBlur();
-         if (var4 != null) {
-            var4.renderBlur(var3, this.minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix);
-         }
-      }
-   }
-
-   @Inject(
-      method = {"renderLevel"},
-      at = {@At(
-         value = "INVOKE",
          target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V",
          shift = Shift.BEFORE
       )}
@@ -226,26 +205,6 @@ public class GameRendererMixin implements WorldEffectRenderer {
             } else {
                var3.endCapture();
             }
-         }
-
-         BowChargeModule var7 = DimasikClient.getInstance().getManagers().getModules().getBowCharge();
-         if (var7 != null && var7.isEnabled()) {
-            var7.衣4();
-         }
-      }
-   }
-
-   @Inject(
-      method = {"renderItemInHand"},
-      at = {@At("HEAD")}
-   )
-   private void beginBowChargeFrame(CameraRenderState var1, float var2, Matrix4fc var3, CallbackInfo var4) {
-      if (DimasikClient.getInstance() != null
-         && DimasikClient.getInstance().getManagers() != null
-         && DimasikClient.getInstance().getManagers().getModules() != null) {
-         BowChargeModule var5 = DimasikClient.getInstance().getManagers().getModules().getBowCharge();
-         if (var5 != null && var5.isEnabled()) {
-            var5.ьН(var2);
          }
       }
    }
@@ -350,7 +309,6 @@ public class GameRendererMixin implements WorldEffectRenderer {
                var4.а(var1, var2);
             }
 
-            var3.getModules().getAtmosphere().renderAtmosphere(var1, var2, this.worldEffectsTickCounter);
             FogAtmosphereModule var6 = var3.getModules().getFogAtmosphere();
             if (var6 != null) {
                var6.renderAtmosphere(var1, var2, this.worldEffectsTickCounter);
@@ -424,8 +382,6 @@ public class GameRendererMixin implements WorldEffectRenderer {
                   var6.flush(RenderTypes.lines());
                   var6.flush(XrayRenderTypes.LINES);
                   var6.flush(XrayRenderTypes.QUADS);
-                  var6.flush(InvokerModule.Щ);
-                  var6.flush(InvokerModule.field_430__RenderType_h4mr4j);
                   if (var4 != null && !var4.isEnabled()) {
                      TargetHighlightRenderer.э(var9);
                   }

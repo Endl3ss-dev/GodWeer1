@@ -306,12 +306,6 @@ public class AmbienceModule extends Module {
    private static final float сI_ = 256.0F;
    private static final float сI0 = 8.0F;
    private static final String сII = new String("Ничего");
-   private static final String сIы = new String("Аврора");
-   private static final String сIш = new String("Аврора 2");
-   private static final String сIц = new String("Грозовое небо");
-   private static final String сыЕ = new String("Перламутр");
-   private static final String сыЗ = new String("Облачный горизонт");
-   private static final String сыН = new String("Световой разлом");
    private static final String сыЩ = new String("Интенсивность шейдера");
    private static final String сых = new String("Скорость шейдера");
    private static final float сыа = 1.5F;
@@ -1348,16 +1342,7 @@ public class AmbienceModule extends Module {
       this.fogBlurSetting = new BooleanSetting(сIИ, true);
       this.fogBlurStrengthSetting = new SliderSetting(сI9, 1.0F, 0.5F, 3.0F).withStep(0.1F).visibleWhen(this.fogBlurSetting::getValue);
       this.fogBlurDistanceSetting = new SliderSetting(сIХ, 64.0F, 55.0F, 256.0F).withStep(8.0F).visibleWhen(this.fogBlurSetting::getValue);
-      this.skyShaderSetting = new ModeSetting(
-         сIу,
-         new SettingOption(сII),
-         new SettingOption(сIы),
-         new SettingOption(сIш),
-         new SettingOption(сIц),
-         new SettingOption(сыЕ),
-         new SettingOption(сыЗ),
-         new SettingOption(сыН)
-      );
+      this.skyShaderSetting = new ModeSetting(сIу, new SettingOption(сII));
       this.shaderIntensitySetting = new SliderSetting(сыЩ, 1.0F, 0.0F, 1.5F).withStep(0.05F).visibleWhen(this::method_41b_41d__boolean);
       this.shaderSpeedSetting = new SliderSetting(сых, 0.1F, 0.0F, 5.0F).withStep(0.05F).visibleWhen(this::method_41b_41d__boolean);
       this.starsSetting = new BooleanSetting(сыл, false).visibleWhen(this::method_41b_436__boolean);

@@ -76,16 +76,13 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
          Vector4f sxx = new Vector4f(Math.clamp(radius, 0.0F, Math.min(width, height) * 0.5F));
          if (!sx) {
             if (var5.getStyleSetting().is(З8Т)) {
-               renderer.drawShaderQuad(x, y, width, height, 22.0F, 11, sxx, -1);
+               renderer.drawShaderQuad(x, y, width, height, 8.0F, 11, sxx, -1);
                renderer.drawShaderQuad(x, y, width, height, 0.0F, 7, sxx, ThemePanels.getPanelGradient(ThemeColorRole.WINDOW_BACKGROUND));
             } else {
                ThemePanels.drawPanel(x, y, width, height, sxx.x, true);
             }
          } else {
-            float sxxx = 18.0F;
-            int sxxxx = ColorUtils.withOpacity(ThemeEditor.Я(ThemeColorRole.WINDOW_SHADOW), 0.5F);
-            renderer.drawShaderQuad(x - sxxx, y - sxxx, width + sxxx * 2.0F, height + sxxx * 2.0F, sxxx, 12, sxx, sxxxx);
-            renderer.drawShaderQuad(x, y, width, height, 22.0F, 11, sxx, -1);
+            renderer.drawShaderQuad(x, y, width, height, 8.0F, 11, sxx, -1);
             renderer.drawShaderQuad(x, y, width, height, 0.0F, 7, sxx, ThemePanels.getPanelGradient(ThemeColorRole.WINDOW_BACKGROUND));
          }
       }

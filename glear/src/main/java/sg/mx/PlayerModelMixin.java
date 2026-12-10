@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import sg.ec.render.CarModule;
 import sg.ec.EmotePoseAnimator;
 import sg.ec.EntityModelSampler;
 import sg.ec.render.GhostHitModule;
@@ -76,7 +75,6 @@ public class PlayerModelMixin {
          var3.hat.xRot = 0.0F;
       }
 
-      CarModule.Е(var3, var1);
       EntityModelSampler.р(var1, var3);
    }
 }

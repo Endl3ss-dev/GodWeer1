@@ -9,23 +9,42 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-public class AspectRatioModule extends Module {
-   private final SliderSetting aspectRatio;
-   private final EventListener<AspectRatioEvent> aspectRatioListener;
-   private static final String MODULE_NAME = new String("AspectRatio");
-   private static final String MODULE_DESCRIPTION = new String("Изменяет соотношение сторон экрана");
-   private static final String VALUE_LABEL = new String("Значение");
-   private static final float DEFAULT_RATIO = 1.7F;
-   private static final float RATIO_STEP = 0.05F;
+import java.util.Set;
 
-   public void onAspectRatio(AspectRatioEvent event) {
-      event.setAspectRatio(this.aspectRatio.getValue());
+public final class AspectRatioModule extends Module {
+   private static final String MODULE_NAME = new String("AspectRatio");
+   private static final String MODULE_DESCRIPTION = new String("Своё соотношение сторон экрана");
+   private static final String НЦ = new String("Значение");
+   private static final String НЧ = new String("Пресет 4:3");
+   private static final String НШ = new String("Пресет 16:10");
+   private static final String НЩ = new String("Пресет 16:9");
+   private final SliderSetting aspectRatio;
+   private final ActionSetting preset43;
+   private final ActionSetting preset1610;
+   private final ActionSetting preset169;
+
+   public SliderSetting getAspectRatio() {
+      return this.aspectRatio;
    }
 
    public AspectRatioModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.RENDER);
-      this.aspectRatio = new SliderSetting(VALUE_LABEL, 1.7F, 1.0F, 2.0F).withStep(0.05F);
-      this.aspectRatioListener = this::onAspectRatio;
-      this.addSettings(new Setting[]{this.aspectRatio});
+      this.aspectRatio = new SliderSetting(НЦ, 1.7F, 1.0F, 2.0F).withStep(0.05F);
+      this.preset43 = new ActionSetting(НЧ).onAction(this::applyPreset43);
+      this.preset1610 = new ActionSetting(НШ).onAction(this::applyPreset1610);
+      this.preset169 = new ActionSetting(НЩ).onAction(this::applyPreset169);
+      this.addSettings(new Setting[]{this.aspectRatio, this.preset43, this.preset1610, this.preset169});
+   }
+
+   private void applyPreset43() {
+      this.aspectRatio.setRawValue(4.0F / 3.0F);
+   }
+
+   private void applyPreset1610() {
+      this.aspectRatio.setRawValue(1.6F);
+   }
+
+   private void applyPreset169() {
+      this.aspectRatio.setRawValue(16.0F / 9.0F);
    }
 }

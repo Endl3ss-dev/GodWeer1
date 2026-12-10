@@ -8,7 +8,6 @@ import sg.ec.autobuy.*;
 
 
 public class ClientManagers {
-   private final EspTargetRegistry espTargets = new EspTargetRegistry();
    private final NukerBlockRegistry nukerBlocks = new NukerBlockRegistry();
    private final ModuleRegistry modules = new ModuleRegistry();
    private final CommandRegistry commands = new CommandRegistry();
@@ -46,10 +45,6 @@ public class ClientManagers {
       this.field_417__L5T1QCCjVKEnCU1H_1uf0v18 = new RuntimeBrandHider();
       this.configs = new ConfigRegistry(this.themes, this.soundpad);
       this.proxyConfiguration = new ProxyConfiguration();
-   }
-
-   public EspTargetRegistry getEspTargets() {
-      return this.espTargets;
    }
 
    public MacroRegistry getMacros() {

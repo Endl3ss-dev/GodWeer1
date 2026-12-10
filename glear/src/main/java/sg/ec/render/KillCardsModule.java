@@ -231,10 +231,6 @@ public class KillCardsModule extends Module {
             KillCardsModule.CardAnimation var3 = new KillCardsModule.CardAnimation();
             var3.Н.reset(0.0F);
             this.Е5.add(var3);
-
-            while (this.Е5.size() > 5) {
-               this.Е5.remove(0);
-            }
          }
       }
    }
@@ -578,10 +574,6 @@ public class KillCardsModule extends Module {
             return var2.Щ.getValue() < 0.02F;
          }
       });
-
-      while (this.Е5.size() > 5) {
-         this.Е5.remove(0);
-      }
    }
 
    private static final class CardAnimation {
