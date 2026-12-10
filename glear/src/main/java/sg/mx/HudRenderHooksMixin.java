@@ -115,7 +115,11 @@ public class HudRenderHooksMixin {
       at = {@At("HEAD")}
    )
    private void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
-      if (!UnhookState.诶Б()) {
+      if (!UnhookState.诶Б()
+         && DimasikClient.getInstance() != null
+         && DimasikClient.getInstance().getEventBus().hasActiveListeners(HudRenderEvent.class)) {
+         // Объект события создаётся каждый кадр, поэтому при отсутствии подписчиков не создаём
+         // его вовсе: это самая частая аллокация в кадровом пути HUD.
          HudRenderEvent event = new HudRenderEvent(
             (float)Minecraft.getInstance().mouseHandler.xpos(), (float)Minecraft.getInstance().mouseHandler.ypos(), graphics
          );
