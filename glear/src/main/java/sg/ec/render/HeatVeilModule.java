@@ -230,6 +230,13 @@ public final class HeatVeilModule extends Module {
    }
 
    private void updateHeatSources() {
+      // Вызывается каждый игровой тик через ClientWorldTickEvent. Без проверки модуля
+      // выключенный HeatVeil всё равно сортировал смещения, обходил map источников и
+      // сканировал до 512 блоков за тик на сервере/клиенте.
+      if (!this.isEnabled()) {
+         return;
+      }
+
       if (this.level != MC.level) {
          this.releaseResources();
          this.level = MC.level;

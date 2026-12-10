@@ -524,7 +524,9 @@ public final class RegionHelperModule extends Module {
    }
 
    private void Ъ(ClientWorldTickEvent var1) {
-      if (MC.player != null && MC.level != null) {
+      // Тик идёт всегда; без включённого модуля вся работа ниже (чШ(), пересборка
+      // регионов, еФ()) не нужна и только съедает тик.
+      if (this.isEnabled() && MC.player != null && MC.level != null) {
          if (this.х1 != this.чШ()) {
             this.еХ();
             this.ЗO.clear();

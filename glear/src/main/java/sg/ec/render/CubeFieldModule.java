@@ -213,7 +213,8 @@ public final class CubeFieldModule extends Module {
       this.Нв = new ArrayList<>();
       this.Нж = new ArrayList<>();
       this.clientWorldTickEventListener = var1 -> {
-         if (this.У != MC.level) {
+         // Сброс ресурсов нужен только при смене мира; без включённого модуля он не нужен вовсе.
+         if (this.isEnabled() && this.У != MC.level) {
             this.кУ();
             this.У = MC.level;
          }
