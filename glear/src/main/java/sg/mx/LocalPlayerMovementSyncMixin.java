@@ -80,6 +80,17 @@ public abstract class LocalPlayerMovementSyncMixin extends AbstractClientPlayer 
       }
    }
 
+      if (!BotWorldContexts.isBackgroundContext()
+         && DimasikClient.getInstance() != null
+         && DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый()) {
+         LocalPlayer player = (LocalPlayer)(Object)this;
+         player.input.keyPresses = Input.EMPTY;
+         player.xxa = 0.0F;
+         player.zza = 0.0F;
+         player.yya = 0.0F;
+         player.setJumping(false);
+         callback.cancel();
+      }
    @Inject(
       method = {"moveTowardsClosestSpace"},
       at = {@At("HEAD")},
@@ -232,8 +243,9 @@ public abstract class LocalPlayerMovementSyncMixin extends AbstractClientPlayer 
       cancellable = true
    )
    private void cancelFreeCamMovementPackets(CallbackInfo callback) {
-      // FreeCam удалён из клиента: отменять пакеты движения больше не нужно.
-      if (false) {
+      if (!BotWorldContexts.isBackgroundContext()
+         && DimasikClient.getInstance() != null
+         && DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый()) {
          callback.cancel();
       }
    }
@@ -244,8 +256,9 @@ public abstract class LocalPlayerMovementSyncMixin extends AbstractClientPlayer 
       cancellable = true
    )
    private void cancelFreeCamSprintPackets(CallbackInfo callback) {
-      // FreeCam удалён из клиента: отменять пакеты движения больше не нужно.
-      if (false) {
+      if (!BotWorldContexts.isBackgroundContext()
+         && DimasikClient.getInstance() != null
+         && DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый()) {
          callback.cancel();
       }
    }
@@ -279,6 +292,16 @@ public abstract class LocalPlayerMovementSyncMixin extends AbstractClientPlayer 
       cancellable = true
    )
    private void cancelFreeCamInput(CallbackInfo callback) {
-      // FreeCam удалён из клиента: подменять ввод игрока больше не нужно.
+      if (!BotWorldContexts.isBackgroundContext()
+         && DimasikClient.getInstance() != null
+         && DimasikClient.getInstance().getManagers().getModules().getFreeCam().ый()) {
+         LocalPlayer player = (LocalPlayer)(Object)this;
+         player.input.keyPresses = Input.EMPTY;
+         player.xxa = 0.0F;
+         player.zza = 0.0F;
+         player.yya = 0.0F;
+         player.setJumping(false);
+         callback.cancel();
+      }
    }
 }

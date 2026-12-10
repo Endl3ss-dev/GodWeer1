@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.At.Shift;
+import sg.ec.misc.FreeCamModule;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.CrystalWallRenderer;
 import sg.ec.render.CustomCrystalModule;
@@ -79,8 +80,12 @@ public class LevelRendererEffectsMixin {
       CallbackInfo callback
    ) {
       CrystalWallRenderer.method_39_41d();
-      if (CrystalWallRenderer.西И()) {
-         cameraState.smartCull = false;
+      DimasikClient client = DimasikClient.getInstance();
+      if (client != null && client.getManagers() != null && client.getManagers().getModules() != null) {
+         FreeCamModule module = client.getManagers().getModules().getFreeCam();
+         if (module != null && module.isEnabled() || CrystalWallRenderer.西И()) {
+            cameraState.smartCull = false;
+         }
       }
    }
 

@@ -42,6 +42,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final MotionBlurModule motionBlur = new MotionBlurModule();
    private final JumpCircleModule jumpCircle = new JumpCircleModule();
    private final PvPHelperModule pvPHelper = new PvPHelperModule();
+   private final FreeCamModule freeCam = new FreeCamModule();
    private final CubeFieldModule cubeField = new CubeFieldModule();
    private final WorldParticlesModule worldParticles = new WorldParticlesModule();
    private final VoidButterfliesModule voidButterflies = new VoidButterfliesModule();
@@ -197,6 +198,18 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public NoWebModule getNoWeb() {
       return this.noWeb;
+   public RwHelperModule getRwHelper() {
+      return this.rwHelper;
+   }
+
+   public FreeCamModule getFreeCam() {
+      return this.freeCam;
+   }
+
+   public ChestStealerModule getChestStealer() {
+      return this.chestStealer;
+   }
+
    }
 
    public ElytraTargetModule getElytraTarget() {

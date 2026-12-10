@@ -110,7 +110,8 @@ public final class PearlTeleportCameraSmoother {
          BetterMinecraftModule betterMinecraft = modules.getBetterMinecraft();
          return betterMinecraft != null
             && betterMinecraft.isEnabled()
-            && betterMinecraft.smoothPearlTeleportSetting.getValue();
+            && betterMinecraft.smoothPearlTeleportSetting.getValue()
+            && !modules.getFreeCam().isEnabled();
       } else {
          return false;
       }

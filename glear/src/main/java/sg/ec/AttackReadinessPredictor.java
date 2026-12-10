@@ -33,7 +33,8 @@ public final class AttackReadinessPredictor implements MinecraftAccess {
    ) {
       if (target != null && MC.player != null && maxTicks >= 0) {
          ElytraTargetModule var6 = DimasikClient.getInstance().getManagers().getModules().getElytraTarget();
-         boolean var7 = DimasikClient.getInstance().getManagers().getModules().getAirStuck().isEnabled();
+         boolean var7 = DimasikClient.getInstance().getManagers().getModules().getAirStuck().isEnabled()
+            || DimasikClient.getInstance().getManagers().getModules().getFreeCam().isEnabled();
          if (var7) {
             reach = 6.0F;
          }

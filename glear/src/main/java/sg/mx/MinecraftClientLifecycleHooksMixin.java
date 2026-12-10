@@ -45,6 +45,8 @@ import sg.ec.BotWorldContexts;
 import sg.ec.BuildInfoFormatter;
 import sg.ec.ClientWorldTickEvent;
 import sg.ec.combat.CrystalAuraModule;
+import sg.ec.misc.FreeCamModule;
+import sg.ec.misc.NukerModule;
 import sg.ec.DimasikClient;
 import sg.ec.FilteredBlockRaycast;
 import sg.ec.FixedRateFrameDispatcher;
@@ -80,6 +82,13 @@ public class MinecraftClientLifecycleHooksMixin {
 
    @WrapOperation(
       method = {"pick(F)V"},
+      if (!BotWorldContexts.isBackgroundContext()) {
+         FreeCamModule freeCam = DimasikClient.getInstance().getManagers().getModules().getFreeCam();
+         if (freeCam.ыЗ()) {
+            return freeCam.Ю(partialTick);
+         }
+      }
+
       at = {@At(
          value = "INVOKE",
          target = "Lnet/minecraft/client/player/LocalPlayer;raycastHitResult(FLnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/HitResult;"
@@ -194,19 +203,24 @@ public class MinecraftClientLifecycleHooksMixin {
    private InteractionResult openWallsInteract(
       MultiPlayerGameMode gameMode, LocalPlayer player, InteractionHand hand, BlockHitResult hit, Operation<InteractionResult> original
    ) {
-      OpenWallsModule openWalls = DimasikClient.getInstance().getManagers().getModules().getOpenWalls();
-      if (openWalls.isEnabled() && !player.getItemInHand(hand).is(Items.EXPERIENCE_BOTTLE)) {
-         BlockHitResult replacementHit = FilteredBlockRaycast.trace(
-            player, player.blockInteractionRange(), var1x -> openWalls.getInteractableBlockTypes().stream().anyMatch(var1xxx -> var1xxx.isInstance(var1x))
-         );
-         if (replacementHit.getType() == Type.BLOCK) {
-            InteractionResult result = (InteractionResult)original.call(new Object[]{gameMode, player, hand, replacementHit});
-            return InteractionResult.SUCCESS;
+      FreeCamModule freeCam = DimasikClient.getInstance().getManagers().getModules().getFreeCam();
+      if (freeCam.ыЗ()) {
+         return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
+      } else {
+         OpenWallsModule openWalls = DimasikClient.getInstance().getManagers().getModules().getOpenWalls();
+         if (openWalls.isEnabled() && !player.getItemInHand(hand).is(Items.EXPERIENCE_BOTTLE)) {
+            BlockHitResult replacementHit = FilteredBlockRaycast.trace(
+               player, player.blockInteractionRange(), var1x -> openWalls.getInteractableBlockTypes().stream().anyMatch(var1xxx -> var1xxx.isInstance(var1x))
+            );
+            if (replacementHit.getType() == Type.BLOCK) {
+               InteractionResult result = (InteractionResult)original.call(new Object[]{gameMode, player, hand, replacementHit});
+               return InteractionResult.SUCCESS;
+            } else {
+               return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
+            }
          } else {
             return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
          }
-      } else {
-         return (InteractionResult)original.call(new Object[]{gameMode, player, hand, hit});
       }
    }
 
@@ -254,7 +268,12 @@ public class MinecraftClientLifecycleHooksMixin {
       )}
    )
    private boolean filterFreeCamPerspectiveClick(KeyMapping key, Operation<Boolean> original) {
-      return (Boolean)original.call(new Object[]{key});
+      boolean clicked = (Boolean)original.call(new Object[]{key});
+      return key == ((Minecraft)(Object)this).options.keyTogglePerspective
+            && DimasikClient.getInstance() != null
+            && DimasikClient.getInstance().getManagers().getModules().getFreeCam().isEnabled()
+         ? false
+         : clicked;
    }
 
    @Inject(

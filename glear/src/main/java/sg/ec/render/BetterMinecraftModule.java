@@ -370,7 +370,8 @@ public class BetterMinecraftModule extends Module {
          && this.customCameraSetting.getValue()
          && MC.level != null
          && var1 != null
-         && !MC.options.getCameraType().isFirstPerson();
+         && !MC.options.getCameraType().isFirstPerson()
+         && !DimasikClient.getInstance().getManagers().getModules().getFreeCam().isEnabled();
       if (!var2) {
          this.гЫ();
       } else {

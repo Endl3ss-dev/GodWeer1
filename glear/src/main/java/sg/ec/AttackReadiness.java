@@ -75,7 +75,7 @@ public final class AttackReadiness implements MinecraftAccess {
          boolean var10 = !var2.Зм || RaycastHelper.И(new Vector2f(MC.player.getYRot(), MC.player.getXRot()), (double)var2.Щв).getType() == Type.ENTITY;
          boolean var11 = !var2.ЗМ || !MC.player.isUsingItem();
          boolean var12 = !var2.Зи || RaycastHelper.Л(new Vector2f(MC.player.getYRot(), MC.player.getXRot()), (double)var2.Щв).getType() != Type.BLOCK;
-         boolean var13 = var3.getAirStuck().isEnabled();
+         boolean var13 = var3.getAirStuck().isEnabled() || var3.getFreeCam().isEnabled();
          return var2.Зч && var4 && var6 && var5 && var10 && var12 && var11 && (var7 || var9 || var8 || var13);
       }
    }

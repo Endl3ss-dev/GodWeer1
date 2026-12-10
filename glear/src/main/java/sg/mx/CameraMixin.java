@@ -36,6 +36,7 @@ import sg.ec.AspectRatioEvent;
 import sg.ec.render.BetterMinecraftModule;
 import sg.ec.CameraPositionEvent;
 import sg.ec.CameraPositionSmoother;
+import sg.ec.misc.FreeCamModule;
 import sg.ec.CameraRotationEvent;
 import sg.ec.CameraTransformAccess;
 import sg.ec.render.CarModule;
@@ -309,7 +310,8 @@ public abstract class CameraMixin implements CameraTransformAccess {
             );
             DimasikClient var13 = DimasikClient.getInstance();
             if (var13 != null && var13.getEventBus() != null && var13.getManagers() != null && var13.getManagers().getModules() != null) {
-               boolean var15 = var9.options.getCameraType().isFirstPerson() && var10 == var9.player && this.transitionProgress() >= 1.0F;
+               FreeCamModule var14 = var13.getManagers().getModules().getFreeCam();
+               boolean var15 = var9.options.getCameraType().isFirstPerson() && var10 == var9.player && !var14.isEnabled() && this.transitionProgress() >= 1.0F;
                if (var15 && var10 instanceof LocalPlayer var16) {
                   var12 = CameraPositionSmoother.smooth(var16, var12);
                } else {

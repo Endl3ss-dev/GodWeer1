@@ -86,8 +86,7 @@ public final class ReallyWorldSurfaceRoute {
    }
 
    private boolean ыя() {
-      // FreeCam удалён из клиента: маршрут больше не считается «осмотром со свободной камеры».
-      return false;
+      return DimasikClient.getInstance().getManagers().getModules().getFreeCam().isEnabled();
    }
 
    public void method_38_41b() {
