@@ -60,6 +60,7 @@ public class HandsModule extends Module {
    private final BooleanSetting outlineSetting;
    private final ColorSetting outlineColorSetting;
    private final SliderSetting outlineThicknessSetting;
+   private final BooleanSetting fastModeSetting;
    private final BooleanSetting trailSetting;
    private final ModeSetting trailModeSetting;
    private final SliderSetting energyLengthSetting;
@@ -177,6 +178,7 @@ public class HandsModule extends Module {
    private static final String OUTLINE_THICKNESS_LABEL = new String("Толщина обводки");
    private static final float OUTLINE_THICKNESS_MIN = 0.5F;
    private static final float OUTLINE_THICKNESS_STEP = 0.5F;
+   private static final String FAST_MODE_LABEL = new String("Быстрый режим");
    private static final String TRAIL_LABEL = new String("Шлейф");
    private static final String TRAIL_MODE_LABEL = new String("Режим шлейфа");
    private static final String NORMAL_TRAIL_OPTION = new String("Обычный");
@@ -574,6 +576,7 @@ public class HandsModule extends Module {
          .visibleWhen(() -> this.glowSetting.getValue() && !this.useThemeColorSetting.getValue() && !this.useItemColorSetting.getValue());
       this.innerGlowSetting = new SliderSetting(INNER_GLOW_LABEL, 0.65F, 0.0F, 1.5F).withStep(0.05F).visibleWhen(this.glowSetting::getValue);
       this.outlineSetting = new BooleanSetting(OUTLINE_LABEL, true);
+      this.fastModeSetting = new BooleanSetting(FAST_MODE_LABEL, false);
       this.outlineColorSetting = new ColorSetting(OUTLINE_COLOR_LABEL, true, -1)
          .visibleWhen(() -> this.outlineSetting.getValue() && !this.useThemeColorSetting.getValue() && !this.useItemColorSetting.getValue());
       this.outlineThicknessSetting = new SliderSetting(OUTLINE_THICKNESS_LABEL, 1.0F, 0.5F, 2.0F).withStep(0.5F).visibleWhen(this.outlineSetting::getValue);
@@ -638,6 +641,7 @@ public class HandsModule extends Module {
             this.outlineSetting,
             this.outlineColorSetting,
             this.outlineThicknessSetting,
+            this.fastModeSetting,
             this.trailSetting,
             this.trailModeSetting,
             this.trailOnAttackSetting,
@@ -744,6 +748,10 @@ public class HandsModule extends Module {
 
    public boolean isNormalTrail() {
       return this.isTrailEnabled() && this.trailModeSetting.is(NORMAL_TRAIL_SELECTION);
+   }
+
+   public boolean isFastModeEnabled() {
+      return this.fastModeSetting.getValue();
    }
 
    public float getEnergyMotion() {

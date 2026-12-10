@@ -446,11 +446,16 @@ public final class HandsEffectRenderer {
       this.ensureMaskTarget(capture.width, capture.height);
       this.renderMask(capture, encoder);
       boolean nothingMode = settings.isNothingMode();
+      boolean fastMode = settings.isFastModeEnabled();
       if (!nothingMode) {
          this.handSupport = this.ensureTarget(
             this.handSupport, HAND_SUPPORT_HANDS_SUPPORT_TARGET_LABEL, Math.max(2, (capture.width + 1) / 2), Math.max(2, (capture.height + 1) / 2), true
          );
-         this.renderBlurPass(this.handMask, this.handSupport, this.supportPipeline, null, encoder);
+         if (fastMode) {
+            encoder.clearColorTexture(this.handSupport.getColorTexture(), new Vector4f(0.0F));
+         } else {
+            this.renderBlurPass(this.handMask, this.handSupport, this.supportPipeline, null, encoder);
+         }
       }
 
       if (!trailEnabled && this.lastTrailMode != -1) {
@@ -467,6 +472,10 @@ public final class HandsEffectRenderer {
          }
 
          int downsampleLevels = blurLevel <= 1.0F ? 1 : 2;
+         if (fastMode && downsampleLevels < 3) {
+            downsampleLevels++;
+         }
+
          float sigma = (1.5F + (blurLevel - 1.0F) * 2.5F) / (float)(1 << downsampleLevels);
          bloom = this.prepareBloom(capture, settings, downsampleLevels, sigma, trailEnabled, encoder);
          if (trailEnabled) {

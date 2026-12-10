@@ -2847,5 +2847,6 @@
   "Не откатывать после установки": "Do not roll back after placing",
   "Вне приключения ничего не меняется: там ломать можно и без модуля": "Outside Adventure nothing changes: breaking already works without the module",
   "Убирает клиентский телепорт назад, когда сервер возвращает блок, а игрок уже стоит в нём": "Removes the client-side teleport back when the server restores a block the player already stands in",
-  "Модуль IRC удалён из клиента.": "The IRC module was removed from the client."
+  "Модуль IRC удалён из клиента.": "The IRC module was removed from the client.",
+  "Быстрый режим": "Fast mode"
 }
