@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import sg.ec.BotWorldContexts;
 import sg.ec.DimasikClient;
-import sg.ec.misc.AdventurePlaceModule;
+import sg.ec.misc.SlabBreakerModule;
 
 /**
  * Убирает клиентский откат игрока назад при подтверждении установки блока.
@@ -40,9 +40,12 @@ import sg.ec.misc.AdventurePlaceModule;
  *
  * <p>Хук намеренно не перехватывает {@code syncBlockState} целиком: откат состояния блока должен
  * продолжать работать, иначе клиент показывал бы блок, которого на сервере нет.
+ *
+ * <p>Управляется настройкой модуля {@code SlabBreaker}, потому что сценарий ровно один и тот же: игрок
+ * стоит в клетке с двумя полублоками, ломает верхний, сервер возвращает блок, и его переносит назад.
  */
 @Mixin({ClientLevel.class})
-public class ClientLevelRollbackMixin {
+public class SlabBreakerRollbackMixin {
    @WrapOperation(
       method = {"syncBlockState"},
       at = @At(
@@ -63,8 +66,8 @@ public class ClientLevelRollbackMixin {
          return;
       }
 
-      AdventurePlaceModule adventurePlace = client.getManagers().getModules().getAdventurePlace();
-      if (adventurePlace == null || !adventurePlace.shouldCancelRollback()) {
+      SlabBreakerModule slabBreaker = client.getManagers().getModules().getSlabBreaker();
+      if (slabBreaker == null || !slabBreaker.shouldCancelRollback()) {
          original.call(player, x, y, z);
       }
    }

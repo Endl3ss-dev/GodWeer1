@@ -17,7 +17,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final CosmeticModule cosmetic = new CosmeticModule();
    private final BotsModule bots = new BotsModule();
    private final ScreenReturnModule screenReturn = new ScreenReturnModule();
-   private final AdventurePlaceModule adventurePlace = new AdventurePlaceModule();
+   private final SlabBreakerModule slabBreaker = new SlabBreakerModule();
    private final AirStuckModule airStuck = new AirStuckModule();
    private final PearlBoostModule pearlBoost = new PearlBoostModule();
    private final PearlModule pearl = new PearlModule();
@@ -967,8 +967,8 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.screenReturn;
    }
 
-   public AdventurePlaceModule getAdventurePlace() {
-      return this.adventurePlace;
+   public SlabBreakerModule getSlabBreaker() {
+      return this.slabBreaker;
    }
 
    public GhostHitModule getGhostHit() {
@@ -1111,7 +1111,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.baritone);
       this.add(this.bots);
       this.add(this.screenReturn);
-      this.add(this.adventurePlace);
+      this.add(this.slabBreaker);
       this.add(this.autoDodge);
       this.add(this.spearExploit);
       this.add(this.musicPlayerHud);
