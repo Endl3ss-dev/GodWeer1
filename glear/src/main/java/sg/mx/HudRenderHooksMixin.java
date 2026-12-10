@@ -61,12 +61,15 @@ public class HudRenderHooksMixin {
    )
    private void hideVanillaHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (!UnhookState.诶Б()) {
-         HudRenderEvent.Hotbar event = new HudRenderEvent.Hotbar(
-            (float)Minecraft.getInstance().mouseHandler.xpos(), (float)Minecraft.getInstance().mouseHandler.ypos(), graphics
-         );
-         DimasikClient.getInstance().getEventBus().post(event);
-         if (event.isCancelled()) {
-            callback.cancel();
+         // Объект события создаётся на каждый кадр; без подписчиков его можно не создавать.
+         if (DimasikClient.getInstance().getEventBus().hasActiveListeners(HudRenderEvent.Hotbar.class)) {
+            HudRenderEvent.Hotbar event = new HudRenderEvent.Hotbar(
+               (float)Minecraft.getInstance().mouseHandler.xpos(), (float)Minecraft.getInstance().mouseHandler.ypos(), graphics
+            );
+            DimasikClient.getInstance().getEventBus().post(event);
+            if (event.isCancelled()) {
+               callback.cancel();
+            }
          }
       }
    }
@@ -89,12 +92,15 @@ public class HudRenderHooksMixin {
    )
    private void hideCrosshairInClickGui(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (!UnhookState.诶Б()) {
-         HudRenderEvent.Crosshair event = new HudRenderEvent.Crosshair(
-            (float)Minecraft.getInstance().mouseHandler.xpos(), (float)Minecraft.getInstance().mouseHandler.ypos(), graphics
-         );
-         DimasikClient.getInstance().getEventBus().post(event);
-         if (event.isCancelled()) {
-            callback.cancel();
+         // Объект события создаётся на каждый кадр; без подписчиков его можно не создавать.
+         if (DimasikClient.getInstance().getEventBus().hasActiveListeners(HudRenderEvent.Crosshair.class)) {
+            HudRenderEvent.Crosshair event = new HudRenderEvent.Crosshair(
+               (float)Minecraft.getInstance().mouseHandler.xpos(), (float)Minecraft.getInstance().mouseHandler.ypos(), graphics
+            );
+            DimasikClient.getInstance().getEventBus().post(event);
+            if (event.isCancelled()) {
+               callback.cancel();
+            }
          }
 
          if (Minecraft.getInstance().gui.screen() instanceof DropdownGuiScreen) {
