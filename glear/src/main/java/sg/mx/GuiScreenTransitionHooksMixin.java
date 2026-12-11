@@ -11,6 +11,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.render.DeathAnimationModule;
+import sg.ec.ChatScreenRemovedEvent;
 import sg.ec.DimasikClient;
 import sg.ec.GuiIntermediatePass;
 import sg.ec.MainMenuScreenSelector;
@@ -26,6 +28,22 @@ import sg.ec.MainMenuScreenSelector;
 @Mixin({Gui.class})
 public class GuiScreenTransitionHooksMixin {
    private static final String SCREEN_CHANGED_EVENT = new String("client:screen_changed");
+
+   /**
+    * [!/?] ChatScreenRemovedEvent никто не постил (мёртвое событие) — HudLayout.й
+    * не сбрасывал захват HUD-элемента и попапы при закрытии чата. Постим событие,
+    * когда текущий экран — ChatScreen и происходит переход на другой экран.
+    */
+   @Inject(
+      method = {"setScreen"},
+      at = {@At("HEAD")}
+   )
+   private void dimasik$postChatScreenRemoved(Screen screen, CallbackInfo callback) {
+      Screen currentScreen = Minecraft.getInstance().gui.screen();
+      if (currentScreen instanceof ChatScreen && screen != currentScreen) {
+         DimasikClient.getInstance().getEventBus().post(new ChatScreenRemovedEvent());
+      }
+   }
 
    @Inject(
       method = {"setScreen"},

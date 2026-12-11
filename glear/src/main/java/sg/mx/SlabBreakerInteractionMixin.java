@@ -12,6 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,6 +38,11 @@ import sg.ec.misc.SlabBreakerModule;
  * режиме «приключение». Ответ ванильного метода вычисляется всегда: если он уже вернул
  * {@code false} (ломать можно), хук отдаёт это значение как есть. Поэтому модуль не превращается в
  * «разрешить ломать всё», не влияет на креатив и никогда не переключает режим игры.
+ *
+ * <p>[!/?] Владелец вызова в байткоде может быть как {@code LocalPlayer}, так и {@code Player}
+ * (декомпиляторы показывают {@code Player.blockActionRestricted}). При несовпадении дескриптора
+ * хук с {@code require = 0} молча не применялся — блок «не ломался». Поэтому стоит двойной хук:
+ * оба дескриптора, совпадёт ровно один.
  */
 @Mixin({MultiPlayerGameMode.class})
 public class SlabBreakerInteractionMixin {
@@ -49,7 +55,22 @@ public class SlabBreakerInteractionMixin {
       require = 0
    )
    private boolean dimasik$allowSlabBreak(LocalPlayer player, Level level, BlockPos position, GameType mode, Operation<Boolean> original) {
-      boolean restricted = original.call(player, level, position, mode);
+      return this.dimasik$resolve(original.call(player, level, position, mode), position);
+   }
+
+   @WrapOperation(
+      method = {"startDestroyBlock"},
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/world/entity/player/Player;blockActionRestricted(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/GameType;)Z"
+      ),
+      require = 0
+   )
+   private boolean dimasik$allowSlabBreakPlayer(Player player, Level level, BlockPos position, GameType mode, Operation<Boolean> original) {
+      return this.dimasik$resolve(original.call(player, level, position, mode), position);
+   }
+
+   private boolean dimasik$resolve(boolean restricted, BlockPos position) {
       if (!restricted) {
          return false;
       }

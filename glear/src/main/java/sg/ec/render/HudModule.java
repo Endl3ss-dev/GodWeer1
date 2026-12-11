@@ -13,9 +13,8 @@ import java.util.List;
 
 public class HudModule extends Module {
    public MultiToggleSetting elementsSetting;
-   public BooleanSetting glowSetting;
-   public BooleanSetting blurSetting;
-   private final ModeSetting styleSetting;
+   /** Совместимая «выключенная» настройка для геттеров blur/свечения (см. ниже). */
+   private static final BooleanSetting DISABLED_FLAG = new BooleanSetting("Размытие", false);
    private final BooleanSetting lockHotbarSetting;
    private final BooleanSetting showMovementSetting;
    private final BooleanSetting customScoreboardSetting;
@@ -36,13 +35,6 @@ public class HudModule extends Module {
    private static final String ITEM_INDICATOR_OPTION = new String("Индикатор предметов");
    private static final String INVENTORY_OPTION = new String("Инвентарь");
    private static final String NOTIFICATIONS_OPTION = new String("Уведомления");
-   private static final String ARRAY_LIST_OPTION = new String("АррейЛист");
-   private static final String GLOW_LABEL = new String("Свечение");
-   private static final String BLUR_LABEL = new String("Размытие");
-   private static final String STYLE_LABEL = new String("Стиль");
-   private static final String GLASS_STYLE = new String("Стекло");
-   private static final String GRAPHITE_STYLE = new String("Графит");
-   private static final String BLUR_STYLE = new String("Блюр");
    private static final String LOCK_HOTBAR_LABEL = new String("Закрепить хотбар");
    private static final String SHOW_MOVEMENT_LABEL = new String("Показ Перемещения");
    private static final String SCOREBOARD_LABEL = new String("Кастомный scoreboard");
@@ -65,22 +57,14 @@ public class HudModule extends Module {
          new SettingOption(TIMER_OPTION, false),
          new SettingOption(ITEM_INDICATOR_OPTION, true),
          new SettingOption(INVENTORY_OPTION, false),
-         new SettingOption(NOTIFICATIONS_OPTION, true),
-         new SettingOption(ARRAY_LIST_OPTION, false)
+         new SettingOption(NOTIFICATIONS_OPTION, true)
       );
-      this.glowSetting = new BooleanSetting(GLOW_LABEL, true).visibleWhen(() -> false);
-      this.blurSetting = new BooleanSetting(BLUR_LABEL, false).visibleWhen(() -> false);
-      this.styleSetting = new ModeSetting(STYLE_LABEL, new SettingOption(GLASS_STYLE), new SettingOption(GRAPHITE_STYLE), new SettingOption(BLUR_STYLE))
-         .visibleWhen(() -> false);
       this.lockHotbarSetting = new BooleanSetting(LOCK_HOTBAR_LABEL, false).visibleWhen(() -> this.elementsSetting.isSelected(HOTBAR_SELECTION));
       this.showMovementSetting = new BooleanSetting(SHOW_MOVEMENT_LABEL, false);
       this.customScoreboardSetting = new BooleanSetting(SCOREBOARD_LABEL, true);
       this.addSettings(
          new Setting[]{
             this.elementsSetting,
-            this.styleSetting,
-            this.glowSetting,
-            this.blurSetting,
             this.showMovementSetting,
             this.lockHotbarSetting,
             this.customScoreboardSetting
@@ -96,21 +80,26 @@ public class HudModule extends Module {
       return this.customScoreboardSetting;
    }
 
+   /**
+    * [!] Минимальный HUD: blur удалён. Совместимый геттер для внешних панелей —
+    * всегда false, чтобы ветки размытия в них не выполнялись.
+    */
    public BooleanSetting getBlurSetting() {
-      this.blurSetting.setValue(Boolean.valueOf(false));
-      return this.blurSetting;
+      return DISABLED_FLAG;
    }
+
+   /** [!] Стили сведены к одному плоскому виду — геттер удалён. */
 
    public BooleanSetting getShowMovementSetting() {
       return this.showMovementSetting;
    }
 
-   public ModeSetting getStyleSetting() {
-      return this.styleSetting;
-   }
-
+   /**
+    * [!] Минимальный HUD: тени/свечение удалены. Совместимый геттер для внешних
+    * панелей — всегда false, чтобы ветки теней в них не выполнялись.
+    */
    public BooleanSetting getGlowSetting() {
-      return this.glowSetting;
+      return DISABLED_FLAG;
    }
 
    public float getHudScale() {

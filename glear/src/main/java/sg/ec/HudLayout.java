@@ -152,7 +152,6 @@ public class HudLayout extends ArrayList<HudElement> {
       this.Ни = var1.getShowMovementSetting();
       this.add(new HudRenderBegin());
       this.add(new KeybindsHud());
-      this.add(new EnabledModulesHud());
       this.watermarkHud = new WatermarkHud();
       this.add(this.watermarkHud);
       this.targetHud = new TargetHud();
@@ -252,21 +251,10 @@ public class HudLayout extends ArrayList<HudElement> {
       if (this.фх && var3 == 0) {
          for (HudElement var5 : this.reversed()) {
             if (var5.мБ()) {
-               if (var5 instanceof EnabledModulesHud) {
-                  EnabledModulesHud var6 = (EnabledModulesHud)var5;
-                  if (!var6.method_38(var1, var2)) {
-                     continue;
-                  }
-               }
-
                if (ScreenProjection.containsPoint(
                   (double)var1, (double)var2, (double)var5.method_435__float(), (double)var5.method_41c__float(), (double)var5.уе(), (double)var5.у诶()
                )) {
                   this.й(var5);
-                  if (var5 instanceof EnabledModulesHud var7) {
-                     var7.д(var1, var2);
-                  }
-
                   this.рМ = var5.уЖ() - var1;
                   this.рч = var5.method_49__float() - var2;
                   this.рп = var5.уЖ();
@@ -339,11 +327,6 @@ public class HudLayout extends ArrayList<HudElement> {
          float var4 = (float)var2.getWindow().getScreenHeight();
          float var5 = Math.max(0.0F, var3 - this.field_417__HudElement_fq76zy.уе());
          float var6 = Math.clamp(var1.getMouseX() + this.рМ, 0.0F, var5);
-         if (this.field_417__HudElement_fq76zy instanceof EnabledModulesHud var7) {
-            var6 = Math.clamp(var7.фщ(var1.getMouseX()), 0.0F, var5);
-            this.рМ = var6 - var1.getMouseX();
-         }
-
          boolean var10 = this.д(var2);
          if (var10) {
             var6 = this.I(var6, this.field_417__HudElement_fq76zy.уе(), var3, var5, true);
@@ -369,7 +352,7 @@ public class HudLayout extends ArrayList<HudElement> {
          this.рБ = var9;
       }
 
-      if (!(this.field_417__HudElement_fq76zy instanceof KeybindsHud) && (!(this.field_417__HudElement_fq76zy instanceof EnabledModulesHud) || this.Бщ())) {
+      if (!(this.field_417__HudElement_fq76zy instanceof KeybindsHud)) {
          if (this.Бщ()) {
             this.field_417__HudElement_fq76zy.method_39_35(this.рп);
             this.field_417__HudElement_fq76zy.о(this.рЫ);

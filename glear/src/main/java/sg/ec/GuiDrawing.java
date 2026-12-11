@@ -18,7 +18,6 @@ import org.joml.Vector4i;
 public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
    private static final float З8Л = 0.12F;
    private static final float З8O = 0.5F;
-   private static final String З8Т = new String("Блюр");
    private static final float З8Ч = 22.0F;
    private static final float З8в = 18.0F;
    private static final float З8ж = 0.5F;
@@ -69,22 +68,10 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
    private static final String З8_ = new String("This is a utility class and cannot be instantiated");
    private static final GuiBatchRenderer renderer = new GuiBatchRenderer();
 
+   /** [!] Минимальный HUD: одна плоская панель без blur/теней/градиентов. */
    public static void drawWindowBackground(float x, float y, float width, float height, float radius) {
       if (!(width <= 0.0F) && !(height <= 0.0F) && !(GuiRenderContext.getOpacity() <= 0.0F)) {
-         HudModule var5 = DimasikClient.getInstance().getManagers().getModules().getHud();
-         boolean sx = ThemePanels.isGlassStyle();
-         Vector4f sxx = new Vector4f(Math.clamp(radius, 0.0F, Math.min(width, height) * 0.5F));
-         if (!sx) {
-            if (var5.getStyleSetting().is(З8Т)) {
-               renderer.drawShaderQuad(x, y, width, height, 8.0F, 11, sxx, -1);
-               renderer.drawShaderQuad(x, y, width, height, 0.0F, 7, sxx, ThemePanels.getPanelGradient(ThemeColorRole.WINDOW_BACKGROUND));
-            } else {
-               ThemePanels.drawPanel(x, y, width, height, sxx.x, true);
-            }
-         } else {
-            renderer.drawShaderQuad(x, y, width, height, 8.0F, 11, sxx, -1);
-            renderer.drawShaderQuad(x, y, width, height, 0.0F, 7, sxx, ThemePanels.getPanelGradient(ThemeColorRole.WINDOW_BACKGROUND));
-         }
+         ThemePanels.drawPanel(x, y, width, height, Math.clamp(radius, 0.0F, Math.min(width, height) * 0.5F), true);
       }
    }
 
@@ -178,34 +165,8 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
       drawBlur(x, y, width, height, amount, radii, new Vector4i(argb));
    }
 
+   /** [−] Тени удалены (минимальный HUD): тело пустое. */
    public static void drawLayeredShadow(float x, float y, float width, float height, Vector4f radii, int argb) {
-      float var6 = Math.max(Math.max(radii.x, radii.y), Math.max(radii.z, radii.w));
-      if (!(width <= 0.0F) && !(height <= 0.0F) && !(var6 <= 0.0F)) {
-         Vector4f var7 = ColorUtils.normalizedArgb(argb);
-         int var8 = (int)(var7.x * 255.0F);
-         int var9 = (int)(var7.y * 255.0F);
-         int var10 = (int)(var7.z * 255.0F);
-         float var11 = var7.w * 255.0F;
-
-         for (int var12 = (int)var6; var12 > 0; var12--) {
-            float var13 = 1.0F - (float)var12 / var6;
-            int var14 = (int)(var11 * 0.12F * var13 * var13);
-            if (var14 > 0) {
-               int var15 = ColorUtils.packArgb(var8, var9, var10, (double)var14);
-               float var16 = (float)var12;
-               renderer.drawShaderQuad(
-                  x - var16,
-                  y - var16,
-                  width + var16 * 2.0F,
-                  height + var16 * 2.0F,
-                  0.0F,
-                  7,
-                  new Vector4f(radii).add(var16, var16, var16, var16),
-                  new Vector4i(var15)
-               );
-            }
-         }
-      }
    }
 
    public static void drawOutline(float x, float y, float width, float height, float thickness, Vector4f radii, int argb) {
@@ -220,36 +181,14 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
       renderer.drawShaderQuad(x, y, diameter, diameter, Math.clamp(progress, 0.0F, 1.0F), 10, new Vector4f(strokeWidth), argb);
    }
 
+   /** [−] Размытие удалено (минимальный HUD): тело пустое. */
    public static void drawBlur(float x, float y, float width, float height, float amount, Vector4f radii, Vector4i colors) {
-      renderer.drawShaderQuad(x, y, width, height, amount, 9, radii, colors);
    }
 
+   /** [−] Тени удалены (минимальный HUD): тело пустое. */
    public static void drawStackedShadows(
       float x, float y, float[] widths, float[] heights, float alignWidth, boolean alignRight, float spread, Vector4i[] colors
    ) {
-      float var8 = 0.0F;
-      int var9 = Math.min(widths.length, Math.min(heights.length, colors.length));
-
-      for (int var10 = 0; var10 < var9; var10++) {
-         float var11 = alignRight ? alignWidth - widths[var10] : 0.0F;
-         Vector4i var12 = colors[var10];
-
-         for (int var13 = (int)spread; var13 > 0; var13--) {
-            float var14 = 1.0F - (float)var13 / spread;
-            float var15 = 0.12F * var14 * var14;
-            Vector4i var16 = new Vector4i(
-               ColorUtils.withOpacity(var12.x, var15),
-               ColorUtils.withOpacity(var12.y, var15),
-               ColorUtils.withOpacity(var12.z, var15),
-               ColorUtils.withOpacity(var12.w, var15)
-            );
-            drawRoundedRect(
-               x + var11 - (float)var13, y + var8 - (float)var13, widths[var10] + (float)(2 * var13), heights[var10] + (float)(2 * var13), (float)var13, var16
-            );
-         }
-
-         var8 += heights[var10];
-      }
    }
 
    public static void drawFlippedTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, GpuTextureView texture) {
@@ -276,10 +215,8 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
       ThemePanels.drawPanel(x, y, width, height, radius, true);
    }
 
+   /** [−] Тени удалены (минимальный HUD): тело пустое. */
    public static void drawShadow(float x, float y, float width, float height, float spread, Vector4i colors) {
-      if (!(width <= 0.0F) && !(height <= 0.0F) && !(spread <= 0.0F)) {
-         renderer.drawShaderQuad(x - spread, y - spread, width + spread * 2.0F, height + spread * 2.0F, spread, 12, new Vector4f(0.0F), colors);
-      }
    }
 
    public static void drawRoundedRect(float x, float y, float width, float height, Vector4f radii, Vector4i colors) {

@@ -54,13 +54,8 @@ public class ClickGuiModule extends Module {
       return this.animationSpeedSetting;
    }
 
+   /** [−] Блики-«glare» удалены (минимальный HUD): тело пустое. */
    public void drawHighlight(float x, float y, float width, float height, float radius) {
-      if (this.isHighlightEnabled()) {
-         float opacity = this.getHighlightOpacity();
-         if (!(opacity <= 0.001F)) {
-            GuiRenderContext.drawGlare(x, y, width, height, this.getHighlightPhase(), opacity, 0.45F, radius);
-         }
-      }
    }
 
    @Override
