@@ -1,4 +1,4 @@
-package sg.mx;
+package sg.ec.movement;
 
 import java.util.Map;
 import java.util.UUID;
