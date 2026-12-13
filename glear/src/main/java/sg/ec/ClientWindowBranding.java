@@ -110,7 +110,12 @@ public final class ClientWindowBranding {
       }
    }
 
+   public static String activeWindowTitle() {
+      String playerName = Minecraft.getInstance().getUser().getName();
+      return "glear • 26.2 • " + playerName;
+   }
+
    static String method_43a__String_10kvj7p() {
-      return "cracked by t.me/readysrs";
+      return activeWindowTitle();
    }
 }

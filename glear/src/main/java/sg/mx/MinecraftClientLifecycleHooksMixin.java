@@ -58,6 +58,7 @@ import sg.ec.misc.OpenWallsModule;
 import sg.ec.RenderFrameStartEvent;
 import sg.ec.RenderResourceLifecycle;
 import sg.ec.RuntimeBrandHider;
+import sg.ec.WindowInertiaController;
 import sg.ec.ScriptManager;
 import sg.ec.StartItemUseEvent;
 import sg.ec.UnhookState;
@@ -105,7 +106,7 @@ public class MinecraftClientLifecycleHooksMixin {
       if (UnhookState.诶Б()) {
          Minecraft.getInstance().getWindow().setTitle("Minecraft " + SharedConstants.getCurrentVersion().name());
       } else {
-         Minecraft.getInstance().getWindow().setTitle("cracked by t.me/readysrs");
+         Minecraft.getInstance().getWindow().setTitle(sg.ec.ClientWindowBranding.activeWindowTitle());
       }
 
       callback.cancel();
@@ -171,7 +172,9 @@ public class MinecraftClientLifecycleHooksMixin {
       at = {@At("HEAD")}
    )
    private void render(boolean renderLevel, CallbackInfo callback) {
-      BuildInfoFormatter.ъ((Minecraft)(Object)this);
+      Minecraft client = (Minecraft)(Object)this;
+      BuildInfoFormatter.ъ(client);
+      WindowInertiaController.tick(client);
       if (Minecraft.getInstance().player != null) {
          this.frame$40.dispatch(40, () -> DimasikClient.getInstance().getEventBus().post(new Frame40HzEvent()));
          this.frame$60.dispatch(60, () -> DimasikClient.getInstance().getEventBus().post(new Frame60HzEvent()));

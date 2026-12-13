@@ -1,11 +1,15 @@
 package sg.ec.movement;
 
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import sg.ec.Module;
 import sg.ec.ModuleCategory;
 import sg.ec.EventListener;
 import sg.ec.MovementInputEvent;
+import sg.ec.PacketReceiveEvent;
 import sg.ec.PlayerTickEvent;
 
 /**
@@ -20,12 +24,13 @@ public class PhaseModule extends Module {
    private static final double JUMP_LIFT = 0.42;
 
    private boolean wasSneaking;
-   private boolean phased;
+   private volatile boolean phased;
    private boolean exiting;
    private boolean ownsNoPhysics;
 
    private final EventListener<MovementInputEvent> inputListener = this::onMovementInput;
    private final EventListener<PlayerTickEvent> tickListener = this::onPlayerTick;
+   private final EventListener<PacketReceiveEvent> packetReceiveListener = this::onPacketReceive;
 
    public PhaseModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.MOVEMENT);
@@ -64,12 +69,40 @@ public class PhaseModule extends Module {
          return;
       }
 
+      // Keep the collision bypass active for the full phase lifetime, not just the first input tick.
+      if (this.ownsNoPhysics) {
+         MC.player.noPhysics = true;
+      }
+
       // Keep the ordinary sneak slowdown from fighting horizontal movement inside blocks.
       event.setSneaking(false);
       if (event.isJumping()) {
          this.exiting = true;
          Vec3 velocity = MC.player.getDeltaMovement();
          MC.player.setDeltaMovement(new Vec3(velocity.x, Math.max(velocity.y, JUMP_LIFT), velocity.z));
+      }
+   }
+
+   private void onPacketReceive(PacketReceiveEvent event) {
+      if (!this.phased || MC.player == null || !(event.getPacket() instanceof ClientboundPlayerPositionPacket correction)) {
+         return;
+      }
+
+      PositionMoveRotation current = new PositionMoveRotation(
+         MC.player.position(), MC.player.getDeltaMovement(), MC.player.getYRot(), MC.player.getXRot()
+      );
+      PositionMoveRotation destination = PositionMoveRotation.calculateAbsolute(current, correction.change(), correction.relatives());
+      if (destination.position().distanceToSqr(MC.player.position()) > 9.0) {
+         // Let a real server teleport through; only suppress nearby corrections caused by the phase.
+         MC.execute(this::stopPhasing);
+         return;
+      }
+
+      // Keep the local phase state instead of accepting the server's immediate collision
+      // correction. Acknowledge its teleport id so it can continue processing normal movement.
+      event.setCancelled(true);
+      if (MC.player.connection != null) {
+         MC.player.connection.send(new ServerboundAcceptTeleportationPacket(correction.id()));
       }
    }
 
@@ -100,15 +133,23 @@ public class PhaseModule extends Module {
          return;
       }
 
+      if (this.ownsNoPhysics) {
+         MC.player.noPhysics = true;
+      }
+
       if (this.exiting) {
          Vec3 velocity = MC.player.getDeltaMovement();
          MC.player.setDeltaMovement(new Vec3(velocity.x, Math.max(velocity.y, JUMP_LIFT), velocity.z));
          if (!this.intersectsSolidBlock()) {
-            this.restoreCollision();
-            this.phased = false;
-            this.exiting = false;
+            this.stopPhasing();
          }
       }
+   }
+
+   private void stopPhasing() {
+      this.restoreCollision();
+      this.phased = false;
+      this.exiting = false;
    }
 
    private boolean intersectsSolidBlock() {
