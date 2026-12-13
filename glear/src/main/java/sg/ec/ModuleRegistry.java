@@ -16,6 +16,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final CosmeticModule cosmetic = new CosmeticModule();
    private final BotsModule bots = new BotsModule();
    private final ScreenReturnModule screenReturn = new ScreenReturnModule();
+   private final ContainerOpenerModule containerOpener = new ContainerOpenerModule();
    private final SlabBreakerModule slabBreaker = new SlabBreakerModule();
    private final AirStuckModule airStuck = new AirStuckModule();
    private final BlockGhosterModule blockGhoster = new BlockGhosterModule();
@@ -72,6 +73,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final NoPushModule noPush = new NoPushModule();
    private final NoDelayModule noDelay = new NoDelayModule();
    private final NoClipModule noClip = new NoClipModule();
+   private final PhaseModule phase = new PhaseModule();
    private final WindHopModule windHop = new WindHopModule();
    private final FastBreakModule fastBreak = new FastBreakModule();
    private final ScaffoldModule scaffold = new ScaffoldModule();
@@ -207,6 +209,10 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public NoClipModule getNoClip() {
       return this.noClip;
+   }
+
+   public PhaseModule getPhase() {
+      return this.phase;
    }
 
    public KillSprayModule getKillSpray() {
@@ -587,6 +593,10 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.slabBreaker;
    }
 
+   public ContainerOpenerModule getContainerOpener() {
+      return this.containerOpener;
+   }
+
    public GhostHitModule getGhostHit() {
       return this.ghostHit;
    }
@@ -698,6 +708,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.baritone);
       this.add(this.bots);
       this.add(this.screenReturn);
+      this.add(this.containerOpener);
       this.add(this.slabBreaker);
       this.add(this.autoDodge);
       this.add(this.spearExploit);
@@ -725,6 +736,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.autoPotionSwap);
       this.add(this.spearBoost);
       this.add(this.noClip);
+      this.add(this.phase);
       this.add(this.antiServerSwap);
       this.add(this.fireworkESP);
       this.add(this.guiMove);
