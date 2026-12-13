@@ -211,6 +211,7 @@
     "ConnectionChannelPipelineMixin",
     "EntityMovementStateHooksMixin",
     "PhaseIntegratedServerPlayerMixin",
+    "PhaseIntegratedServerMoveMixin",
     "InventoryMixin",
     "DeltaTrackerTimerMixin"
   ],
