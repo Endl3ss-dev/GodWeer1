@@ -1,5 +1,6 @@
 package sg.ec.movement;
 
+import java.util.UUID;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.world.entity.PositionMoveRotation;
@@ -22,6 +23,7 @@ public class PhaseModule extends Module {
    private static final String MODULE_DESCRIPTION = "Приседанием опускает в блоки, прыжком поднимает обратно; сервер может корректировать позицию";
    private static final double BLOCK_STEP = 1.0;
    private static final double JUMP_LIFT = 0.42;
+   private static volatile UUID integratedServerPhasePlayer;
 
    private boolean wasSneaking;
    private volatile boolean phased;
@@ -36,12 +38,19 @@ public class PhaseModule extends Module {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.MOVEMENT);
    }
 
+   public static boolean isIntegratedServerPhaseActive(UUID playerId) {
+      return playerId != null
+         && MC.getSingleplayerServer() != null
+         && playerId.equals(integratedServerPhasePlayer);
+   }
+
    @Override
    public void onEnable() {
       this.wasSneaking = MC.options != null && MC.options.keyShift.isDown();
       this.phased = false;
       this.exiting = false;
       this.ownsNoPhysics = false;
+      integratedServerPhasePlayer = null;
    }
 
    @Override
@@ -50,6 +59,7 @@ public class PhaseModule extends Module {
       this.wasSneaking = false;
       this.phased = false;
       this.exiting = false;
+      integratedServerPhasePlayer = null;
    }
 
    private void onMovementInput(MovementInputEvent event) {
@@ -92,14 +102,14 @@ public class PhaseModule extends Module {
          MC.player.position(), MC.player.getDeltaMovement(), MC.player.getYRot(), MC.player.getXRot()
       );
       PositionMoveRotation destination = PositionMoveRotation.calculateAbsolute(current, correction.change(), correction.relatives());
-      if (destination.position().distanceToSqr(MC.player.position()) > 9.0) {
-         // Let a real server teleport through; only suppress nearby corrections caused by the phase.
+      if (destination.position().distanceToSqr(MC.player.position()) > 64.0) {
+         // Preserve explicit long-distance server teleports; ordinary collision corrections stay suppressed.
          MC.execute(this::stopPhasing);
          return;
       }
 
-      // Keep the local phase state instead of accepting the server's immediate collision
-      // correction. Acknowledge its teleport id so it can continue processing normal movement.
+      // Keep the local phase state instead of accepting a correction that would eject the player.
+      // On remote servers this can desynchronize the client; server-side movement remains authoritative.
       event.setCancelled(true);
       if (MC.player.connection != null) {
          MC.player.connection.send(new ServerboundAcceptTeleportationPacket(correction.id()));
@@ -125,6 +135,7 @@ public class PhaseModule extends Module {
       MC.player.setDeltaMovement(Vec3.ZERO);
       MC.player.noPhysics = true;
       this.phased = true;
+      integratedServerPhasePlayer = MC.player.getUUID();
       this.exiting = false;
    }
 
@@ -150,6 +161,7 @@ public class PhaseModule extends Module {
       this.restoreCollision();
       this.phased = false;
       this.exiting = false;
+      integratedServerPhasePlayer = null;
    }
 
    private boolean intersectsSolidBlock() {

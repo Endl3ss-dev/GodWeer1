@@ -88,8 +88,13 @@ public final class WindowInertiaController {
             positionY = targetY;
             velocityX = 0.0;
             velocityY = 0.0;
-            lastSetX = (int)Math.round(targetX);
-            lastSetY = (int)Math.round(targetY);
+            int settledX = (int)Math.round(targetX);
+            int settledY = (int)Math.round(targetY);
+            if (settledX != actualX || settledY != actualY) {
+               GLFW.glfwSetWindowPos(handle, settledX, settledY);
+            }
+            lastSetX = settledX;
+            lastSetY = settledY;
             initialized = false;
             return;
          }
