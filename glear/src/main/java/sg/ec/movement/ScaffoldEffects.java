@@ -57,8 +57,12 @@ final class ScaffoldEffects implements MinecraftAccess {
    private Object connection;
    private long deadline;
 
+   void registerBlink(ScaffoldModule module) {
+      module.addSettings(blink, new MinMaxSetting("Time", time, timeMax), flushOn);
+   }
+
    void register(ScaffoldModule module) {
-      module.addSettings(render, clump, color, outline, start, startCurve, end, endCurve, fadeIn, fadeOut, in, out, blink, time, timeMax, flushOn);
+      module.addSettings(render, clump, start, startCurve, end, endCurve, fadeIn, fadeOut, in, out, color, outline);
    }
 
    void placed(BlockPos pos) {

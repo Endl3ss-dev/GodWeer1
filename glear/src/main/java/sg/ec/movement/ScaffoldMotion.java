@@ -33,9 +33,15 @@ final class ScaffoldMotion {
          .visibleWhen(sprint::getValue);
    }
 
+   void registerSprint(ScaffoldModule module) {
+      module.addSettings(sprint, client, server);
+   }
+
    void register(ScaffoldModule module) {
-      module.addSettings(jump, straight, straightMax, diagonal, diagonalMax);
-      module.addSettings(acceleration, multiplier, ground, limiter, limit, strafe, speed, hypixel, strafeGround, sprint, client, server);
+      speed.visibleWhen(() -> strafe.getValue() && !hypixel.getValue());
+      module.addSettings(acceleration, multiplier, ground, strafe, speed, hypixel, strafeGround,
+         jump, new MinMaxSetting("StraightSpeed", straight, straightMax),
+         new MinMaxSetting("DiagonalSpeed", diagonal, diagonalMax), limiter, limit);
    }
 
    void disable(LocalPlayer player) {

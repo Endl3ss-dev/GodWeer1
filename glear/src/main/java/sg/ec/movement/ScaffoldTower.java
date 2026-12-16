@@ -20,7 +20,7 @@ final class ScaffoldTower {
    private boolean grounded;
 
    void register(ScaffoldModule module) {
-      module.addSettings(mode, motion, height, slow, trigger, karhuTimer, pull, threshold);
+      module.addSettings(mode, motion, height, slow, trigger, karhuTimer, threshold, pull);
    }
 
    void reset() {

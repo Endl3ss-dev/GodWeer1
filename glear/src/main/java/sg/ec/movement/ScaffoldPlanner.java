@@ -14,7 +14,7 @@ final class ScaffoldPlanner implements MinecraftAccess {
    private final SliderSetting backoff = new SliderSetting("BootstrapBackoff", .2f, 0, .4f).withStep(.01f).visibleWhen(prediction::getValue);
    private final SliderSetting cutoff = new SliderSetting("PredictionCutoffDistance", .05f, 0, .3f).withStep(.01f).visibleWhen(prediction::getValue);
    private final SliderSetting warmup = new SliderSetting("WarmupPlacements", 2, 0, 4).withStep(1).visibleWhen(prediction::getValue);
-   private final BooleanSetting stabilize = new BooleanSetting("StabilizeMovement", true);
+   final BooleanSetting stabilize = new BooleanSetting("StabilizeMovement", true);
    private final double[] longitudinal = new double[4], lateral = new double[4];
    private int size, cursor;
    private double dx, dz, edgeX, edgeZ;
@@ -47,7 +47,7 @@ final class ScaffoldPlanner implements MinecraftAccess {
 
    void register(ScaffoldModule module) {
       stabilize.visibleWhen(module::normal);
-      module.addSettings(stabilize, prediction, backoff, cutoff, warmup);
+      module.addSettings(prediction, backoff, cutoff, warmup);
    }
 
    void reset() {

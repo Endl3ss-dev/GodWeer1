@@ -26,13 +26,13 @@ final class ScaffoldBridge implements MinecraftAccess {
    private final SliderSetting headMax = new SliderSetting("JumpDelay Max", 0, 0, 20).withStep(1).minimumFrom(headDelay);
    private final SliderSetting breeze = new SliderSetting("Breezily EdgeDistance Min", .45f, .25f, .5f).withStep(.01f);
    private final SliderSetting breezeMax = new SliderSetting("Breezily EdgeDistance Max", .5f, .25f, .5f).withStep(.01f).minimumFrom(breeze);
-   private final BooleanSetting ledge = new BooleanSetting("Ledge", true);
+   final BooleanSetting ledge = new BooleanSetting("Ledge", true);
    private final SliderSetting force = new SliderSetting("ForceSneakBelowCount", 3, 0, 10).withStep(1);
    private final SliderSetting sneak = new SliderSetting("SneakTime Min", 1, 1, 10).withStep(1);
    private final SliderSetting sneakMax = new SliderSetting("SneakTime Max", 1, 1, 10).withStep(1).minimumFrom(sneak);
    private final MultiToggleSetting modes = new MultiToggleSetting("Modes", new SettingOption("Jump", true),
       new SettingOption("Sneak"), new SettingOption("StopInput"), new SettingOption("Backwards"));
-   private final ModeSetting safe = ScaffoldModule.choice("SafeWalk", "Safe", "None", "OnEdge");
+   private final ModeSetting safe = new ModeSetting("SafeWalk", 1, new SettingOption("None"), new SettingOption("Safe"), new SettingOption("OnEdge"));
    private final ModeSetting edgeMode = ScaffoldModule.choice("OnEdge Mode", "Stop", "Invert", "Center").visibleWhen(this::onEdge);
    private final SliderSetting distanceMin = new SliderSetting("Distance Min", .1f, .05f, .5f).withStep(.01f).visibleWhen(this::onEdge);
    private final SliderSetting distanceMax = new SliderSetting("Distance Max", .15f, .05f, .5f).withStep(.01f).minimumFrom(distanceMin).visibleWhen(this::onEdge);
@@ -52,7 +52,7 @@ final class ScaffoldBridge implements MinecraftAccess {
    private double edgeDistance, sideDistance;
    private long lastAir;
 
-   void register(ScaffoldModule module) {
+   void register(ScaffoldModule module, BooleanSetting down, BooleanSetting stabilize, BooleanSetting ceiling) {
       eagle.visibleWhen(module::normal);
       ground.visibleWhen(() -> module.normal() && eagle.getValue());
       for (SliderSetting setting : new SliderSetting[]{blocks, blocksMax, edge, edgeMax}) {
@@ -73,9 +73,17 @@ final class ScaffoldBridge implements MinecraftAccess {
          setting.visibleWhen(() -> module.godBridge() && ledge.getValue());
       }
       modes.visibleWhen(() -> module.godBridge() && ledge.getValue());
-      module.addSettings(safe, edgeMode, distanceMin, distanceMax, keep, keepMax, edgeSneak, edgeSneakMax, edgeJump, modes);
-      module.addSettings(eagle, ground, blocks, blocksMax, edge, edgeMax, telly, resetMode, aimOnTower, straight, jump, jumpMax,
-         head, headDelay, headMax, breeze, breezeMax, ledge, force, sneak, sneakMax);
+      module.addSettings(eagle, new MinMaxSetting("BlocksToEagle", blocks, blocksMax),
+         new MinMaxSetting("EdgeDistance", edge, edgeMax), ground,
+         telly, resetMode, straight, new MinMaxSetting("Jump", jump, jumpMax), aimOnTower,
+         down, stabilize, ceiling, head, new MinMaxSetting("JumpDelay", headDelay, headMax),
+         modes, force, new MinMaxSetting("SneakTime", sneak, sneakMax),
+         new MinMaxSetting("EdgeDistance", breeze, breezeMax));
+   }
+
+   void registerSafeWalk(ScaffoldModule module) {
+      module.addSettings(safe, new MinMaxSetting("Distance", distanceMin, distanceMax),
+         new MinMaxSetting("Keep", keep, keepMax), edgeMode, new MinMaxSetting("Sneak", edgeSneak, edgeSneakMax), edgeJump);
    }
 
    static int sample(SliderSetting low, SliderSetting high) {

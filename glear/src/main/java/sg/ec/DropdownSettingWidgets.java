@@ -12,6 +12,7 @@ public final class DropdownSettingWidgets {
    }
 
    public static DropdownComponent create(Setting<?> setting) {
+      if (setting instanceof MinMaxSetting range) return new DropdownMinMaxWidget(range);
       if (setting instanceof BooleanSetting booleanSetting) {
          return new DropdownBooleanWidget(booleanSetting);
       } else if (setting instanceof SliderSetting sliderSetting) {

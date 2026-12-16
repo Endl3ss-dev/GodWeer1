@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.concurrent.ThreadLocalRandom;
 import sg.ec.BooleanSetting;
 import sg.ec.ModeSetting;
+import sg.ec.MinMaxSetting;
 import sg.ec.SliderSetting;
 
 final class ScaffoldClicker {
@@ -20,7 +21,7 @@ final class ScaffoldClicker {
    private long last;
 
    void register(ScaffoldModule parent, BooleanSetting enabled) {
-      parent.addSettings(low.visibleWhen(enabled::getValue), high.visibleWhen(enabled::getValue), technique.visibleWhen(enabled::getValue));
+      parent.addSettings(new MinMaxSetting("CPS", low, high).visibleWhen(enabled::getValue), technique.visibleWhen(enabled::getValue));
    }
 
    void reset() {

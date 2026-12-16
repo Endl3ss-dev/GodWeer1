@@ -338,7 +338,7 @@ public class ModuleCard extends ModuleGuiComponent {
          return var5;
       }
 
-      return this.module.getSettings();
+      return this.module.getDisplaySettings();
    }
 
    public void Жы(boolean var1) {
@@ -547,7 +547,9 @@ public class ModuleCard extends ModuleGuiComponent {
             Runnable var15 = var4.getAction();
             this.settingWidgets.add(new ActionSettingWidget(var4, var15));
          } else if (!var1) {
-            if (var3 instanceof BooleanSetting var5) {
+            if (var3 instanceof MinMaxSetting range) {
+               this.settingWidgets.add(new MinMaxWidget(range));
+            } else if (var3 instanceof BooleanSetting var5) {
                this.settingWidgets.add(new BooleanSettingWidget(var5));
             } else if (var3 instanceof KeybindSetting var6) {
                this.settingWidgets.add(new KeybindSettingWidget(var6, this.module));

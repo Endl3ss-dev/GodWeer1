@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import sg.ec.TextSetting;
+import sg.ec.MinMaxSetting;
 import sg.ec.WorldRenderEvent;
 import sg.ec.PacketSendEvent;
 import sg.ec.PacketSendObservedEvent;
@@ -48,7 +49,6 @@ import sg.ec.SliderSetting;
 // Uses the existing glear placement, hotbar and rotation adapters.
 public final class ScaffoldModule extends Module {
    private static final int ROTATION_PRIORITY = 40;
-   private static final int ROTATION_TIMEOUT_TICKS = 2;
    private static final double MAX_REACH = 4.5;
 
    /** Maximum angular step per rotation update (skycore "Smooth" 75 deg, "Linear" 35 deg). */
@@ -100,6 +100,7 @@ public final class ScaffoldModule extends Module {
    private final EventListener<PlayerJumpEvent> jumpListener = this::onJump;
    private final ScaffoldPlanner planner = new ScaffoldPlanner();
    private final ScaffoldTower tower = new ScaffoldTower();
+   private final ScaffoldRotations rotations = new ScaffoldRotations();
    private final ScaffoldMotion motion = new ScaffoldMotion();
    private final ScaffoldBridge bridge = new ScaffoldBridge();
    private final double[] intent = new double[2];
@@ -130,15 +131,25 @@ public final class ScaffoldModule extends Module {
       this.clientWorldTickEventListener = this::onWorldTick;
       this.movementInputEventListener = this::onMovementInput;
       this.rotationStrategy.setCaptureCameraOnActivation(true);
-      this.addSettings(technique, length, down, ceiling, requiresSight);
-      bridge.register(this);
-      this.addSettings(delay, delayMax, minDist, timer, sameY, autoBlock, always, resetDelay, reserve, considerInventory, rotate, clientLock);
-      this.addSettings(aim, timing, swing, disallowed, unfavorable, simulate, failedOnly, autoSpeed);
-      clicker.register(this, simulate);
-      effects.register(this);
+      addSettings(new MinMaxSetting("Delay", delay, delayMax), minDist, timer);
+      addGroup("BlockItemSelection", disallowed, unfavorable);
+      addSettings(autoBlock, always, resetDelay, reserve);
       planner.register(this);
+      addSettings(technique, aim, requiresSight);
+      bridge.register(this, down, planner.stabilize, ceiling);
+      addSettings(sameY);
       tower.register(this);
+      bridge.registerSafeWalk(this);
+      addSettings(swing);
+      rotations.register(this, rotate, clientLock, considerInventory, timing);
+      motion.registerSprint(this);
+      addSettings(simulate);
+      clicker.register(this, simulate);
+      addSettings(failedOnly);
       motion.register(this);
+      effects.registerBlink(this);
+      addSettings(autoSpeed, bridge.ledge);
+      effects.register(this);
    }
 
    /** True while the glear FreeCam steers the camera instead of the player body. */
@@ -196,6 +207,7 @@ public final class ScaffoldModule extends Module {
       world = owner = null;
       cooldown = jumps = 0;
       towering = wasTowering = moveFixActive = false;
+      rotations.reset();
       motion.reset();
       tower.reset();
       bridge.reset();
@@ -401,13 +413,22 @@ public final class ScaffoldModule extends Module {
       if (!towering && !descending()) bridge.input(this, event, blockCount(), movementIntent());
       if (!towering && normal() && !descending()) planner.stabilize(event, movementIntent(), referenceYaw());
       if (descending() && validSupport(MC.player.blockPosition().below().below())) event.setSneaking(false);
-      if (moveFixActive && isRotationActive()) FlightMovementHelper.method_37(event, referenceYaw());
+      if (moveFixActive && isRotationActive()) {
+         if (rotations.correction.is("Silent")) FlightMovementHelper.method_37(event, referenceYaw());
+         else if (rotations.correction.is("Off")) {
+            double angle = Math.toRadians(referenceYaw()-MC.player.getYRot());
+            float forward = event.getForwardImpulse(), left = event.getLeftImpulse();
+            event.setForwardImpulse((float)(forward*Math.cos(angle)+left*Math.sin(angle)));
+            event.setLeftImpulse((float)(left*Math.cos(angle)-forward*Math.sin(angle)));
+         }
+      }
       motion.input(MC.player, event);
    }
 
    /** Stops the managed rotation and the movement correction tied to it. */
    private void releaseManagedRotation() {
       this.stopManagedRotation();
+      rotations.reset();
       this.moveFixActive = false;
    }
 
@@ -614,10 +635,10 @@ public final class ScaffoldModule extends Module {
          this.rotate.is(ROTATE_SMOOTH) ? SMOOTH_STEP : this.rotate.is(ROTATE_LINEAR) ? LINEAR_STEP : 0.0F);
       strategy.setTargetRotation(rotation);
       // ClientLock on = the rotation is drawn on the player's screen, off = silent rotation.
-      strategy.setCameraUnlocked(this.clientLock.getValue());
+      strategy.setCameraUnlocked(this.clientLock.getValue() || rotations.correction.is("ChangeLook"));
 
       RotationRequestManager requests = this.rotationRequests();
-      if (!requests.request(strategy, ROTATION_TIMEOUT_TICKS, ROTATION_PRIORITY)) {
+      if (!requests.request(strategy, rotations.ticks.getValue().intValue(), ROTATION_PRIORITY)) {
          return false;
       }
 
@@ -821,6 +842,10 @@ public final class ScaffoldModule extends Module {
          // per update (Math.min(Math.abs(delta), speed)); 0 means no limit, i.e. snap.
          float yawDelta = Mth.wrapDegrees(target.x - current.x);
          float pitchDelta = target.y - current.y;
+         if (isReturningToCamera() && Math.hypot(yawDelta, pitchDelta) <= rotations.threshold.getValue()) return target;
+         rotations.process(yawDelta, pitchDelta, currentTarget == null ? null : currentTarget.hit());
+         yawDelta = rotations.yaw;
+         pitchDelta = rotations.pitch;
          float limit = this.stepLimit;
          if (limit > 0.0F) {
             yawDelta = Math.copySign(Math.min(Math.abs(yawDelta), limit), yawDelta);

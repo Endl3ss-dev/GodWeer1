@@ -106,7 +106,7 @@ public class DropdownModuleEntry extends DropdownComponent {
    public DropdownModuleEntry(Module module) {
       this.module = module;
 
-      for (Setting originalSetting : module.getSettings()) {
+      for (Setting originalSetting : module.getDisplaySettings()) {
          Setting widgetSetting = originalSetting;
          if (module instanceof EntityESPModule && originalSetting instanceof ActionSetting previewAction) {
             widgetSetting = new ActionSetting(ЕЖ衣).onAction(previewAction.getAction());

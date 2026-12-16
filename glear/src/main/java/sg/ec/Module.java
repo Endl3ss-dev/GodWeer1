@@ -17,6 +17,7 @@ import net.minecraft.network.chat.MutableComponent;
 import org.joml.Vector2f;
 
 public class Module implements MinecraftAccess {
+   private ArrayList<Setting<?>> displaySettings;
    private final ArrayList<Setting<?>> settings = new ArrayList<>();
    private final Consumer<Throwable> errorHandler = Throwable::printStackTrace;
    private final KeyBinding keyBinding = new KeyBinding(KeyBindMode.TOGGLE, -1);
@@ -168,6 +169,9 @@ public class Module implements MinecraftAccess {
             }
          }
       }
+      if (displaySettings != null) {
+         for (Setting<?> row : displaySettings) if (row instanceof MinMaxSetting range) range.normalize();
+      }
    }
 
    public String getDescription() {
@@ -275,7 +279,29 @@ public class Module implements MinecraftAccess {
    }
 
    public void addSettings(Setting<?>... var1) {
-      this.settings.addAll(List.of(var1));
+      for (Setting<?> setting : var1) {
+         if (displaySettings == null && (setting instanceof MinMaxSetting || setting instanceof SettingGroup)) {
+            displaySettings = new ArrayList<>(settings);
+         }
+         if (displaySettings != null) displaySettings.add(setting);
+         if (setting instanceof MinMaxSetting range) {
+            settings.add(range.low);
+            settings.add(range.high);
+         } else if (!(setting instanceof SettingGroup)) {
+            settings.add(setting);
+         }
+      }
+   }
+
+   public List<Setting<?>> getDisplaySettings() {
+      return displaySettings == null ? getSettings() : displaySettings;
+   }
+
+   public void addGroup(String name, Setting<?>... children) {
+      SettingGroup group = new SettingGroup(name);
+      for (Setting<?> child : children) group.include(child);
+      addSettings(group);
+      addSettings(children);
    }
 
    public void toggleFavorite() {
