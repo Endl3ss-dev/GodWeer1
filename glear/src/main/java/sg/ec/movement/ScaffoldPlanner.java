@@ -18,7 +18,32 @@ final class ScaffoldPlanner implements MinecraftAccess {
    private final double[] longitudinal = new double[4], lateral = new double[4];
    private int size, cursor;
    private double dx, dz, edgeX, edgeZ;
-   private boolean tracked;
+   private boolean tracked, planned;
+   double predictedX, predictedZ;
+
+   ScaffoldMovementPlanner currentLine() { return planned ? line : null; }
+
+   double priority(BlockPos target, boolean useLine) {
+      double y = target.getY() + .5 - MC.player.getY();
+      if (planned && useLine) {
+         double lateralDistance = (target.getX()+.5-line.nearestX)*line.dz - (target.getZ()+.5-line.nearestZ)*line.dx;
+         return lateralDistance*lateralDistance + y*y;
+      }
+      double x = target.getX()+.5-predictedX, z = target.getZ()+.5-predictedZ;
+      return x*x+y*y+z*z;
+   }
+
+   void begin() {
+      planned = tracked = false;
+      predictedX = MC.player.getX();
+      predictedZ = MC.player.getZ();
+   }
+
+   private BlockPos predicted(double x, int y, double z) {
+      predictedX = x;
+      predictedZ = z;
+      return BlockPos.containing(x, y, z);
+   }
 
    void register(ScaffoldModule module) {
       stabilize.visibleWhen(module::normal);
@@ -26,6 +51,7 @@ final class ScaffoldPlanner implements MinecraftAccess {
    }
 
    void reset() {
+      planned = false;
       line.reset();
       resetPrediction();
    }
@@ -47,12 +73,13 @@ final class ScaffoldPlanner implements MinecraftAccess {
    }
 
    BlockPos predict(BlockPos pos, double[] direction) {
+      planned = line.plan(direction);
       if (!prediction.getValue()) {
          resetPrediction();
          return pos;
       }
       tracked = false;
-      if (!line.plan(direction)) return pos;
+      if (!planned) return pos;
       dx = line.dx;
       dz = line.dz;
       double x = line.nearestX, z = line.nearestZ;
@@ -77,10 +104,10 @@ final class ScaffoldPlanner implements MinecraftAccess {
             double vx = edgeX - MC.player.getX(), vz = edgeZ - MC.player.getZ();
             double scale = backoff.getValue() / Math.max(1e-9, Math.hypot(vx, vz));
             double bx = edgeX - vx * scale, bz = edgeZ - vz * scale;
-            if (size == 0) return BlockPos.containing(bx + line.offsetX, pos.getY(), bz + line.offsetZ);
+            if (size == 0) return predicted(bx + line.offsetX, pos.getY(), bz + line.offsetZ);
             double pxGoal = edgeX + (dx * forward - dz * side) / size;
             double pzGoal = edgeZ + (dz * forward + dx * side) / size;
-            return BlockPos.containing(bx + (pxGoal - bx) * blend, pos.getY(), bz + (pzGoal - bz) * blend);
+            return predicted(bx + (pxGoal - bx) * blend, pos.getY(), bz + (pzGoal - bz) * blend);
          }
          double tx = Math.abs(dx) < 1e-6 ? Double.POSITIVE_INFINITY : (support.getX() + (dx > 0 ? 1 : 0) - x) / dx;
          double tz = Math.abs(dz) < 1e-6 ? Double.POSITIVE_INFINITY : (support.getZ() + (dz > 0 ? 1 : 0) - z) / dz;

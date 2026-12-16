@@ -38,6 +38,13 @@ final class ScaffoldMotion {
       module.addSettings(acceleration, multiplier, ground, limiter, limit, strafe, speed, hypixel, strafeGround, sprint, client, server);
    }
 
+   void disable(LocalPlayer player) {
+      if (strafe.getValue() && hypixel.getValue()) {
+         Vec3 v = player.getDeltaMovement();
+         player.setDeltaMovement(v.x*.5, v.y, v.z*.5);
+      }
+   }
+
    void reset() {
       movingTicks = 0;
       grounded = false;
@@ -62,7 +69,8 @@ final class ScaffoldMotion {
       }
       if (sprint.getValue()) {
          boolean moving = event.getForwardImpulse() != 0 || event.getLeftImpulse() != 0;
-         event.setSprinting(sprinting(server, event.isSprinting(), moving, player.onGround()));
+         boolean local = sprinting(client, event.isSprinting(), moving, player.onGround());
+         event.setSprinting(sprinting(server, local, moving, player.onGround()));
       }
    }
 

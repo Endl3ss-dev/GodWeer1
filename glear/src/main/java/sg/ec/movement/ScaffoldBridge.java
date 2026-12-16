@@ -4,6 +4,7 @@ package sg.ec.movement;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.joml.Vector2f;
 import sg.ec.*;
 
@@ -15,6 +16,7 @@ final class ScaffoldBridge implements MinecraftAccess {
    private final SliderSetting edge = new SliderSetting("Eagle EdgeDistance Min", .01f, .01f, 1.3f).withStep(.01f);
    private final SliderSetting edgeMax = new SliderSetting("Eagle EdgeDistance Max", .05f, .01f, 1.3f).withStep(.01f).minimumFrom(edge);
    private final BooleanSetting telly = new BooleanSetting("Telly", false);
+   private final BooleanSetting aimOnTower = new BooleanSetting("AimOnTower", true);
    private final ModeSetting resetMode = ScaffoldModule.choice("ResetMode", "Reset", "Reverse");
    private final SliderSetting straight = new SliderSetting("Straight", 0, 0, 5).withStep(1);
    private final SliderSetting jump = new SliderSetting("Jump Min", 0, 0, 10).withStep(1);
@@ -40,6 +42,8 @@ final class ScaffoldBridge implements MinecraftAccess {
    private final SliderSetting edgeSneakMax = new SliderSetting("Sneak Max", 0, 0, 20).withStep(1).minimumFrom(edgeSneak).visibleWhen(this::onEdge);
    private final BooleanSetting edgeJump = new BooleanSetting("OnEdge Jump", false).visibleWhen(this::onEdge);
    private int overwrite;
+   private BlockPos lastSafe;
+   boolean safeWalk() { return safe.is("Safe"); }
    private double safeDistance;
    private boolean onEdge() { return safe.is("OnEdge"); }
 
@@ -55,6 +59,7 @@ final class ScaffoldBridge implements MinecraftAccess {
          setting.visibleWhen(() -> module.normal() && eagle.getValue());
       }
       telly.visibleWhen(module::normal);
+      aimOnTower.visibleWhen(() -> module.normal() && telly.getValue());
       resetMode.visibleWhen(() -> module.normal() && telly.getValue());
       for (SliderSetting setting : new SliderSetting[]{straight, jump, jumpMax}) {
          setting.visibleWhen(() -> module.normal() && telly.getValue());
@@ -69,7 +74,7 @@ final class ScaffoldBridge implements MinecraftAccess {
       }
       modes.visibleWhen(() -> module.godBridge() && ledge.getValue());
       module.addSettings(safe, edgeMode, distanceMin, distanceMax, keep, keepMax, edgeSneak, edgeSneakMax, edgeJump, modes);
-      module.addSettings(eagle, ground, blocks, blocksMax, edge, edgeMax, telly, resetMode, straight, jump, jumpMax,
+      module.addSettings(eagle, ground, blocks, blocksMax, edge, edgeMax, telly, resetMode, aimOnTower, straight, jump, jumpMax,
          head, headDelay, headMax, breeze, breezeMax, ledge, force, sneak, sneakMax);
    }
 
@@ -86,6 +91,7 @@ final class ScaffoldBridge implements MinecraftAccess {
 
    void reset() {
       skip = air = grounded = side = headCooldown = sneakTicks = 0;
+      lastSafe = null;
       overwrite = 0;
       safeDistance = distance(distanceMin, distanceMax);
       lastAir = 0;
@@ -101,19 +107,36 @@ final class ScaffoldBridge implements MinecraftAccess {
          air = 0;
       } else {
          lastAir = System.currentTimeMillis();
-         if (air++ == 0) {
-            grounded = 0;
-            wait = sample(jump, jumpMax);
-         }
+         air++;
       }
       if (headCooldown > 0) headCooldown--;
       if (sneakTicks > 0) sneakTicks--;
    }
 
-   boolean waitForJump() {
-      return telly.getValue() && resetMode.is("Reset") && air <= straight.getValue() && grounded >= wait
-         && MC.player.input != null && (MC.player.input.keyPresses.forward() || MC.player.input.keyPresses.backward()
-         || MC.player.input.keyPresses.left() || MC.player.input.keyPresses.right());
+   void jumped() {
+      grounded = 0;
+      wait = sample(jump, jumpMax);
+   }
+
+   boolean pauseAim(boolean towering) {
+      return telly.getValue() && air <= straight.getValue() && grounded >= wait && !(towering && aimOnTower.getValue());
+   }
+
+   boolean reverse() { return resetMode.is("Reverse"); }
+
+   private boolean canJumpTwoBlocks(LocalPlayer p) {
+      double factor = MC.level.getBlockState(p.blockPosition()).getBlock().getJumpFactor();
+      if (factor == 1) {
+         BlockPos support = BlockPos.containing(p.getX(), p.getY()-.500001, p.getZ());
+         factor = MC.level.getBlockState(support).getBlock().getJumpFactor();
+      }
+      double velocity = p.getAttributeValue(Attributes.JUMP_STRENGTH)*factor + p.getJumpBoostPower();
+      double height = 0;
+      while (velocity > 0 && height < 2) {
+         height += velocity;
+         velocity = (velocity-.08)*.98;
+      }
+      return height >= 2;
    }
 
    void placed() {
@@ -138,7 +161,7 @@ final class ScaffoldBridge implements MinecraftAccess {
             if (open(x, z) || moving && open(x + direction[0] * scale, z + direction[1] * scale)) input.setSneaking(true);
          }
          if (moving && p.onGround()) {
-            if (telly.getValue() && count > 0 && (resetMode.is("Reverse") || grounded >= wait)) input.setJumping(true);
+            if (telly.getValue() && count > 0 && (reverse() || grounded >= wait && (!module.hasRotation() || straight.getValue() == 0))) input.setJumping(true);
             if (head.getValue() && headCooldown == 0) {
                BlockPos above = p.blockPosition().above(2);
                if (!MC.level.getBlockState(above).getCollisionShape(MC.level, above).isEmpty()) {
@@ -160,16 +183,24 @@ final class ScaffoldBridge implements MinecraftAccess {
          input.setRightPressed(side == 1);
          input.setLeftImpulse(-side);
       }
-      if (moving && p.onGround() && !input.isJumping() && !safe.is("None")) {
-         double scale = (onEdge() ? safeDistance : .05) / Math.hypot(direction[0], direction[1]);
-         boolean danger = open(x + direction[0] * scale, z + direction[1] * scale);
-         if (danger && safe.is("Safe")) input.setSneaking(true);
-         if (onEdge() && danger && overwrite == 0) {
-            overwrite = sample(keep, keepMax);
-            sneakTicks = sample(edgeSneak, edgeSneakMax);
-            safeDistance = distance(distanceMin, distanceMax);
+      if (onEdge()) {
+         double speed = Math.hypot(p.getDeltaMovement().x, p.getDeltaMovement().z);
+         if (moving && p.onGround() && !input.isSneaking()) {
+            double scale = Math.min(speed, safeDistance) / Math.hypot(direction[0], direction[1]);
+            boolean danger = open(x + direction[0]*scale, z + direction[1]*scale);
+            if (danger && lastSafe != null) {
+               var next = InputPredictor.simulateLocalPlayer(1).pos;
+               double cx = lastSafe.getX()+.5, cz = lastSafe.getZ()+.5;
+               if (Math.hypot(next.x-cx, next.z-cz) <= Math.hypot(x-cx, z-cz)) return;
+            }
+            if (danger && overwrite == 0) {
+               overwrite = sample(keep, keepMax);
+               safeDistance = distance(distanceMin, distanceMax);
+            }
+            if (danger && sneakTicks == 0) sneakTicks = sample(edgeSneak, edgeSneakMax);
          }
-         if (onEdge() && overwrite > 0) {
+         if (p.onGround() && !open(x,z)) lastSafe = p.blockPosition();
+         if (overwrite > 0) {
             overwrite--;
             float forward = 0, left = 0;
             if (edgeMode.is("Invert")) {
@@ -177,7 +208,8 @@ final class ScaffoldBridge implements MinecraftAccess {
                left = -input.getLeftImpulse();
             } else if (edgeMode.is("Center") || Math.hypot(p.getDeltaMovement().x, p.getDeltaMovement().z) > .05) {
                double yaw = Math.toRadians(p.getYRot());
-               double cx = Math.floor(x) + .5 - x, cz = Math.floor(z) + .5 - z;
+               double cx = (lastSafe == null ? Math.floor(x) : lastSafe.getX()) + .5 - x;
+               double cz = (lastSafe == null ? Math.floor(z) : lastSafe.getZ()) + .5 - z;
                forward = (float)Math.signum(cz * Math.cos(yaw) - cx * Math.sin(yaw));
                left = (float)Math.signum(cx * Math.cos(yaw) + cz * Math.sin(yaw));
             }
@@ -186,12 +218,14 @@ final class ScaffoldBridge implements MinecraftAccess {
          }
       }
       if (ledge.getValue() && p.onGround() && moving && open(x + p.getDeltaMovement().x, z + p.getDeltaMovement().z)) {
-         if (module.godBridge()) {
+         if (module.godBridge() && module.needsLedgeAction()) {
             String mode = "Sneak";
             if (count >= force.getValue()) {
+               boolean avoidJump = canJumpTwoBlocks(p);
                int choices = 0;
                for (int i = 0; i < modes.getValue().size(); i++) {
                   SettingOption option = modes.getValue().get(i);
+                  if (avoidJump && option.getName().equals("Jump")) continue;
                   if (option.isSelected() && ThreadLocalRandom.current().nextInt(++choices) == 0) mode = option.getName();
                }
             }

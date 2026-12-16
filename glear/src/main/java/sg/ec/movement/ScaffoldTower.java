@@ -28,14 +28,15 @@ final class ScaffoldTower {
       armed = grounded = false;
    }
 
+   void jumped(LocalPlayer player) {
+      takeoff = player.getY();
+      grounded = armed = true;
+   }
+
    void tick(LocalPlayer player, boolean supported, boolean moving) {
       Vec3 velocity = player.getDeltaMovement();
       double y = velocity.y;
-      if (player.onGround()) {
-         takeoff = player.getY();
-         grounded = true;
-         armed = true;
-      } else if (grounded) {
+      if (!player.onGround() && grounded) {
          grounded = false;
          if (mode.is("Karhu")) TickRateScale.override(karhuTimer.getValue(), 50);
       }

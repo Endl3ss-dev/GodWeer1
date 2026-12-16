@@ -9,7 +9,12 @@ import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import sg.ec.TextSetting;
 import sg.ec.WorldRenderEvent;
 import sg.ec.PacketSendEvent;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot;
+import sg.ec.PacketSendObservedEvent;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import sg.ec.InputPredictor;
+import sg.ec.PlayerJumpEvent;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -18,7 +23,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -83,12 +87,17 @@ public final class ScaffoldModule extends Module {
    private final ModeSetting aim = choice("RotationMode", "Stabilized", "Center", "Random", "NearestRotation", "ReverseYaw", "DiagonalYaw", "AngleYaw", "EdgePoint").visibleWhen(this::normal);
    private final BooleanSetting simulate = new BooleanSetting("SimulatePlacementAttempts", false);
    private final BooleanSetting failedOnly = new BooleanSetting("FailedAttemptsOnly", true).visibleWhen(simulate::getValue);
-   private final SliderSetting cps = new SliderSetting("CPS", 10, 1, 100).withStep(1).visibleWhen(simulate::getValue);
-   private long nextAttempt;
+   private final ScaffoldClicker clicker = new ScaffoldClicker();
    private boolean ownsSpeed;
    private final ScaffoldEffects effects = new ScaffoldEffects();
    private final EventListener<WorldRenderEvent> renderListener = effects::draw;
+   private float serverYaw, serverPitch;
+   private boolean serverLookKnown;
+   private final EventListener<PacketSendObservedEvent> observedListener = this::observed;
    private final EventListener<PacketSendEvent> packetListener = this::packet;
+   private final ScaffoldFaceTarget faceTarget = new ScaffoldFaceTarget();
+   private PlacementTarget currentTarget;
+   private final EventListener<PlayerJumpEvent> jumpListener = this::onJump;
    private final ScaffoldPlanner planner = new ScaffoldPlanner();
    private final ScaffoldTower tower = new ScaffoldTower();
    private final ScaffoldMotion motion = new ScaffoldMotion();
@@ -124,7 +133,8 @@ public final class ScaffoldModule extends Module {
       this.addSettings(technique, length, down, ceiling, requiresSight);
       bridge.register(this);
       this.addSettings(delay, delayMax, minDist, timer, sameY, autoBlock, always, resetDelay, reserve, considerInventory, rotate, clientLock);
-      this.addSettings(aim, timing, swing, disallowed, unfavorable, simulate, failedOnly, cps, autoSpeed);
+      this.addSettings(aim, timing, swing, disallowed, unfavorable, simulate, failedOnly, autoSpeed);
+      clicker.register(this, simulate);
       effects.register(this);
       planner.register(this);
       tower.register(this);
@@ -141,8 +151,29 @@ public final class ScaffoldModule extends Module {
       reset();
    }
 
+   private void observed(PacketSendObservedEvent event) {
+      if (event.packet() instanceof ServerboundMovePlayerPacket movement && movement.hasRotation()
+         && MC.isSameThread() && !BotWorldContexts.isBackgroundContext()) {
+         serverYaw = movement.getYRot(0);
+         serverPitch = movement.getXRot(0);
+         serverLookKnown = true;
+      }
+   }
+
    private void packet(PacketSendEvent event) {
-      effects.packet(event, towering);
+      if (event.isCancelled() || MC.player == null || !MC.isSameThread() || BotWorldContexts.isBackgroundContext()) return;
+      var outgoing = event.getPacket();
+      if (towering && tower.mode.is("Vulcan") && MC.player.tickCount % 2 == 0 && movementIntent() == null
+         && outgoing instanceof ServerboundMovePlayerPacket move && move.hasPosition()) {
+         double x = move.getX(0)+.1, y = move.getY(0), z = move.getZ(0)+.1;
+         outgoing = move.hasRotation() ? new PosRot(x,y,z,move.getYRot(0),move.getXRot(0),move.isOnGround(),move.horizontalCollision())
+            : new ServerboundMovePlayerPacket.Pos(x,y,z,move.isOnGround(),move.horizontalCollision());
+      }
+      effects.packet(event, outgoing, towering);
+      if (outgoing != event.getPacket() && !event.isCancelled()) {
+         event.setCancelled(true);
+         sg.ec.SilentPacketSender.sendSilently(outgoing);
+      }
    }
 
    private void syncSpeed(boolean enabled) {
@@ -158,7 +189,8 @@ public final class ScaffoldModule extends Module {
 
    private void reset() {
       effects.reset(world == MC.level && owner == MC.player);
-      nextAttempt = 0;
+      clicker.reset();
+      serverLookKnown = false;
       if (ownsSpeed) syncSpeed(false);
       restoreSlot();
       world = owner = null;
@@ -168,11 +200,12 @@ public final class ScaffoldModule extends Module {
       tower.reset();
       bridge.reset();
       planner.reset();
-      refreshAim();
+      currentTarget = null;
    }
 
    @Override
    public void onDisable() {
+      if (owner == MC.player && MC.player != null) motion.disable(MC.player);
       releaseManagedRotation();
       reset();
    }
@@ -198,6 +231,7 @@ public final class ScaffoldModule extends Module {
          placementY = startY - 1;
       }
       effects.tick();
+      if (simulate.getValue()) clicker.tick();
       syncSpeed(autoSpeed.getValue());
       if (previousSlot >= 0 && (!autoBlock.getValue() || MC.player.getInventory().getSelectedSlot() != selectedSlot
          || !always.getValue() && MC.player.tickCount >= restoreAt)) restoreSlot();
@@ -222,59 +256,140 @@ public final class ScaffoldModule extends Module {
          tower.tick(MC.player, validSupport(below) || validSupport(below.below()), direction != null);
       } else tower.reset();
       if (autoBlock.getValue() && always.getValue()) selectBlock();
-      if (cooldown > 0 || count == 0 || MC.player.isUsingItem() || !towering && normal() && bridge.waitForJump()) {
+      if (cooldown > 0 || count == 0 || MC.player.isUsingItem()) {
          if (cooldown > 0) cooldown--;
+         currentTarget = null;
          releaseManagedRotation();
          return;
       }
-      PlacementTarget target = this.findPlacementTarget();
+      PlacementTarget target = findPlacementTarget();
+      currentTarget = target;
+      if (simulate.getValue() && direction != null) simulateAttempt();
+      if ((normal() || towering) && bridge.pauseAim(towering)) {
+         if (bridge.reverse() && !rotate.is(ROTATE_NONE)) {
+            requestRotation(new Vector2f((float)Math.rint(referenceYaw()/45)*45, Math.max(45f, MC.player.getXRot())));
+         } else releaseManagedRotation();
+         return;
+      }
       if (target == null) {
-         if (simulate.getValue() && System.nanoTime() >= nextAttempt && MC.hitResult instanceof BlockHitResult hit
-            && hit.getType() == HitResult.Type.BLOCK && isBuildingStack(MC.player.getMainHandItem())) {
-            nextAttempt = System.nanoTime() + 1000000000L / Math.max(1, cps.getValue().intValue());
-            if (!failedOnly.getValue() && hit.getDirection() != Direction.UP
-               && hit.getBlockPos().getY() == placementY && interact(InteractionHand.MAIN_HAND, hit)) {
-               effects.placed(hit.getBlockPos().relative(hit.getDirection()));
-            } else if (!MC.level.getBlockState(hit.getBlockPos().relative(hit.getDirection())).canBeReplaced()) {
-               swingHand(InteractionHand.MAIN_HAND);
-            }
-         }
-         this.releaseManagedRotation();
+         releaseManagedRotation();
          return;
       }
 
       boolean instant = !timing.is("Normal") && !rotate.is(ROTATE_NONE);
-      if (this.rotate.is(ROTATE_NONE) || instant) {
+      if (this.rotate.is(ROTATE_NONE) || instant && timing.is("OnTick")) {
          this.releaseManagedRotation();
-      } else {
+      } else if (!instant) {
          if (!this.moveFixActive) {
             this.moveFixViewYaw = this.referenceYaw();
          }
          this.moveFixActive = true;
-         if (!this.applyRotation(target)) {
+         if (!requestRotation(target.rotation())) {
             return;
          }
       }
 
-      if (instant) sendLook(target.rotation().x, target.rotation().y);
+      BlockHitResult crosshair = trace(MC.player.getEyePosition(), target.rotation());
+      if (matches(target, crosshair)) {
+         target = new PlacementTarget(crosshair, target.rotation(), target.placed(), target.minimumY());
+      } else if (!descending() && (towering || !technique.is("Expand"))) return;
+      if (!validDistance(target.hit(), MC.player.getEyePosition())) return;
+      if (instant) {
+         sendLook(target.rotation().x, target.rotation().y);
+         if (timing.is("OnTickSnap")) requestRotation(target.rotation());
+      }
       boolean placed;
       try {
          placed = placeBlock(target);
       } finally {
-         if (instant && timing.is("OnTick")) sendLook(MC.player.getYRot(), MC.player.getXRot());
+         if (instant && timing.is("OnTick")) {
+            float fixedYaw = target.rotation().x + Mth.wrapDegrees(MC.player.getYRot()-target.rotation().x);
+            sendLook(fixedYaw, MC.player.getXRot());
+         }
       }
       if (placed) {
-         effects.placed(target.hit().getBlockPos().relative(target.hit().getDirection()));
-         motion.placed = true;
-         if (normal()) bridge.placed();
-         planner.placed(target.hit().getBlockPos().relative(target.hit().getDirection()));
-         refreshAim();
+         placementSucceeded(target.placed());
+         currentTarget = null;
          cooldown = ScaffoldBridge.sample(delay, delayMax);
       }
    }
 
+   private void onJump(PlayerJumpEvent event) {
+      if (!ready() || BotWorldContexts.isBackgroundContext()) return;
+      bridge.jumped();
+      tower.jumped(MC.player);
+   }
+
+   boolean hasRotation() { return rotationRequests().getActiveStrategy() != null; }
+
+   private void placementSucceeded(BlockPos pos) {
+      effects.placed(pos);
+      motion.placed = true;
+      bridge.placed();
+      planner.placed(pos);
+   }
+
+   private void simulateAttempt() {
+      int attempts = clicker.attempts();
+      if (attempts == 0 || currentTarget == null) return;
+      BlockHitResult hit = timing.is("Normal") && MC.hitResult instanceof BlockHitResult actual
+         ? actual : trace(MC.player.getEyePosition(), currentTarget.rotation());
+      if (hit.getType() != HitResult.Type.BLOCK) return;
+      InteractionHand hand = isBuildingStack(MC.player.getMainHandItem()) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+      ItemStack stack = MC.player.getItemInHand(hand);
+      if (!isBuildingStack(stack)) return;
+      BlockPlaceContext context = new BlockPlaceContext(MC.player, hand, stack, hit);
+      boolean possible = context.canPlace() && ((BlockItem)stack.getItem()).getBlock().getStateForPlacement(context) != null;
+      int y = hit.getBlockPos().getY(), below = MC.player.blockPosition().getY()-1;
+      boolean top = hit.getDirection() == Direction.UP;
+      if (failedOnly.getValue()) {
+         if (possible) return;
+      } else if (!sameY.is("Off") && (!sameY.is("JumpKey") || MC.options.keyJump.isDown())) {
+         if (y != placementY || top && possible) return;
+      } else if (y > below || y == below && possible && top) return;
+      for (int i=0; i<attempts && !stack.isEmpty(); i++) {
+         clicker.clicked();
+         if (MC.gameMode.useItemOn(MC.player, hand, hit).consumesAction()) {
+            swingHand(hand);
+            if (possible) placementSucceeded(context.getClickedPos());
+         }
+      }
+   }
+
+   private BlockHitResult trace(Vec3 eye, Vector2f rotation) {
+      Vec3 end = eye.add(Vec3.directionFromRotation(rotation.y, rotation.x).scale(MC.player.blockInteractionRange()));
+      return MC.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, MC.player));
+   }
+
+   private static boolean matches(PlacementTarget target, BlockHitResult hit) {
+      return hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(target.hit().getBlockPos())
+         && hit.getDirection() == target.hit().getDirection() && hit.getLocation().y >= target.minimumY();
+   }
+
+   private boolean validDistance(BlockHitResult hit, Vec3 eye) {
+      return switch (hit.getDirection()) {
+         case NORTH, SOUTH -> Math.abs(eye.z-hit.getLocation().z) >= minDist.getValue();
+         case EAST, WEST -> Math.abs(eye.x-hit.getLocation().x) >= minDist.getValue();
+         default -> true;
+      };
+   }
+
+   boolean needsLedgeAction() {
+      if (currentTarget == null) return false;
+      Vec3 eye = InputPredictor.simulateLocalPlayer(1).pos.add(0, MC.player.getEyePosition().y-MC.player.getY(), 0);
+      BlockHitResult hit = trace(eye, currentTarget.rotation());
+      return !matches(currentTarget, hit) || !validDistance(hit, eye);
+   }
+
    private void sendLook(float yaw, float pitch) {
-      MC.player.connection.send(new Rot(yaw, pitch, MC.player.onGround(), MC.player.horizontalCollision));
+      if (serverLookKnown && Mth.wrapDegrees(serverYaw-yaw) == 0 && serverPitch == pitch) return;
+      MC.player.connection.send(new PosRot(MC.player.getX(), MC.player.getY(), MC.player.getZ(), yaw, pitch,
+         MC.player.onGround(), MC.player.horizontalCollision));
+   }
+
+   public boolean safeWalk() {
+      return isEnabled() && bridge.safeWalk() && !BotWorldContexts.isBackgroundContext() && ready()
+         && !(descending() && validSupport(MC.player.blockPosition().below().below()));
    }
 
    private boolean descending() {
@@ -349,73 +464,91 @@ public final class ScaffoldModule extends Module {
 
    private PlacementTarget findPlacementTarget() {
       BlockPos pos = MC.player.blockPosition();
+      planner.begin();
       if (!towering && !descending()) pos = planner.predict(pos, movementIntent());
-      else planner.reset();
       int y = targetY(pos);
       int steps = !towering && technique.is("Expand") ? length.getValue().intValue() : 0;
       double yaw = Math.toRadians(referenceYaw());
       for (int i = 0; i <= steps; i++) {
          BlockPos target = new BlockPos(pos.getX() - (int)(Math.sin(yaw) * i), y, pos.getZ() + (int)(Math.cos(yaw) * i));
-         PlacementTarget candidate = findSupport(target);
+         PlacementTarget candidate = steps == 0 ? searchOffsets(target) : findSupport(target);
          if (candidate != null) return candidate;
       }
       return null;
    }
 
-   private PlacementTarget findSupport(BlockPos targetPos) {
-      if (!MC.level.getBlockState(targetPos).canBeReplaced()) {
-         return null;
-      }
-      if (this.rotate.is(ROTATE_NONE)) {
-         return this.findManualPlacementTarget(targetPos);
-      }
+   private static final BlockPos[] NORMAL_OFFSETS = offsets(1), DOWN_OFFSETS = offsets(2);
 
-      Vec3 eye = MC.player.getEyePosition();
-      double reach = Math.min(MAX_REACH, MC.player.blockInteractionRange());
+   private static BlockPos[] offsets(int range) {
+      int width = 2*range+1;
+      BlockPos[] result = new BlockPos[2*width*width];
+      int n = 0;
+      for (int length=0; length<=2*range*range+1; length++) {
+         for (int y=-1; y<=0; y++) for (int x=-range; x<=range; x++) for (int z=-range; z<=range; z++) {
+            if (x*x+y*y+z*z == length) result[n++] = new BlockPos(x,y,z);
+         }
+      }
+      return result;
+   }
+
+   private PlacementTarget searchOffsets(BlockPos origin) {
+      if (!MC.level.getBlockState(origin).canBeReplaced()) return null;
       PlacementTarget best = null;
-      double bestScore = Double.POSITIVE_INFINITY;
-
-      for (Direction face : FACES) {
-         BlockPos supportPos = targetPos.relative(face.getOpposite());
-         if (!this.validSupport(supportPos) || new AABB(supportPos).intersects(MC.player.getBoundingBox())) {
-            continue;
-         }
-
-         Vec3 hitPoint = faceCentre(supportPos, face);
-         if (normal() && !towering) hitPoint = aimPoint(hitPoint, face, eye);
-         if (eye.distanceToSqr(hitPoint) > reach * reach) {
-            continue;
-         }
-
-         double distance = switch (face) {
-            case NORTH, SOUTH -> Math.abs(eye.z - hitPoint.z);
-            case EAST, WEST -> Math.abs(eye.x - hitPoint.x);
-            default -> Double.POSITIVE_INFINITY;
-         };
-         if (distance < minDist.getValue()) continue;
-         if (normal() && requiresSight.getValue()) {
-            BlockHitResult visible = MC.level.clip(new ClipContext(eye,
-               hitPoint.add(hitPoint.subtract(eye).normalize().scale(.001)), ClipContext.Block.OUTLINE,
-               ClipContext.Fluid.NONE, MC.player));
-            if (visible.getType() != HitResult.Type.BLOCK || !visible.getBlockPos().equals(supportPos)
-               || visible.getDirection() != face || visible.isInside()) continue;
-         }
-         Vector2f look = lookAt(hitPoint, eye);
-         if (!towering && (godBridge() || breezily())) bridge.rotate(look, movementIntent(), godBridge());
-         if (!towering && technique.is("Expand")) {
-            look = lookAt(new Vec3(targetPos.getX() + .5, targetPos.getY() + .5, targetPos.getZ() + .5), eye);
-         }
-         PlacementTarget candidate = new PlacementTarget(new BlockHitResult(hitPoint, face, supportPos, false), look);
-         double angle = Math.abs(Mth.wrapDegrees(look.x - MC.player.getYRot()))
-            + Math.abs(look.y - MC.player.getXRot());
-         double score = eye.distanceToSqr(hitPoint) + angle * 0.01;
-         if (score < bestScore) {
-            bestScore = score;
+      double score = Double.POSITIVE_INFINITY;
+      for (BlockPos offset : descending() ? DOWN_OFFSETS : NORMAL_OFFSETS) {
+         BlockPos pos = origin.offset(offset.getX(), offset.getY(), offset.getZ());
+         double distance = planner.priority(pos, normal() || towering);
+         if (distance >= score) continue;
+         PlacementTarget candidate = findSupport(pos);
+         if (candidate != null) {
             best = candidate;
+            score = distance;
          }
       }
-
       return best;
+   }
+
+   private PlacementTarget findSupport(BlockPos targetPos) {
+      BlockState state = MC.level.getBlockState(targetPos);
+      if (!state.canBeReplaced()) return null;
+      if (rotate.is(ROTATE_NONE)) return findManualPlacementTarget(targetPos);
+      boolean replace = !state.isAir() && state.getFluidState().isEmpty();
+      Vec3 eye = new Vec3(planner.predictedX, MC.player.getEyePosition().y, planner.predictedZ);
+      double reach = Math.min(MAX_REACH, MC.player.blockInteractionRange());
+      boolean expand = !towering && technique.is("Expand");
+      Direction bestFace = null;
+      BlockPos support = null;
+      double bestAngle = Double.POSITIVE_INFINITY;
+      for (Direction face : FACES) {
+         BlockPos pos = replace ? targetPos : targetPos.relative(face.getOpposite());
+         if (!replace && MC.level.getBlockState(pos).canBeReplaced()) continue;
+         Vec3 center = faceCentre(pos, face);
+         if (!expand && !descending()) {
+            double cosine = (eye.x-center.x)*face.getStepX() + (eye.y-center.y)*face.getStepY() + (eye.z-center.z)*face.getStepZ();
+            if (cosine < 0) continue;
+         }
+         Vector2f look = lookAt(center, eye);
+         double angle = Math.hypot(Mth.wrapDegrees(look.x-(serverLookKnown ? serverYaw : MC.player.getYRot())),
+            look.y-(serverLookKnown ? serverPitch : MC.player.getXRot()));
+         if (angle < bestAngle) {
+            bestAngle = angle;
+            bestFace = face;
+            support = pos;
+         }
+      }
+      if (support == null) return null;
+      Vec3 point = faceTarget.select(support, bestFace, eye, normal() || towering ? aim : null,
+         movementIntent() != null, planner.currentLine(), serverLookKnown ? serverYaw : MC.player.getYRot(),
+         serverLookKnown ? serverPitch : MC.player.getXRot());
+      if (point == null || eye.distanceToSqr(point) > reach*reach) return null;
+      Vector2f rotation = lookAt(point, eye);
+      if (normal() && requiresSight.getValue()) {
+         BlockHitResult visible = trace(MC.player.getEyePosition(), rotation);
+         if (visible.getType() != HitResult.Type.BLOCK || !visible.getBlockPos().equals(support)) return null;
+      }
+      if (!towering && (godBridge() || breezily())) bridge.rotate(rotation, movementIntent(), godBridge());
+      if (expand) rotation = lookAt(new Vec3(targetPos.getX()+.5, targetPos.getY()+.5, targetPos.getZ()+.5), MC.player.getEyePosition());
+      return new PlacementTarget(new BlockHitResult(point, bestFace, support, false), rotation, targetPos, faceTarget.minPlacementY);
    }
 
    /** Rotation "None": place against whatever block the player is already looking at. */
@@ -434,7 +567,7 @@ public final class ScaffoldModule extends Module {
 
       return new PlacementTarget(
          new BlockHitResult(hit.getLocation(), face, supportPos, false),
-         lookAt(hit.getLocation(), MC.player.getEyePosition()));
+         lookAt(hit.getLocation(), MC.player.getEyePosition()), targetPos, supportPos.getY());
    }
 
    private boolean validSupport(BlockPos supportPos) {
@@ -443,50 +576,6 @@ public final class ScaffoldModule extends Module {
          && !state.canBeReplaced()
          && state.getFluidState().isEmpty()
          && !state.getCollisionShape(MC.level, supportPos).isEmpty();
-   }
-
-   private Vec3 aimPoint(Vec3 center, Direction face, Vec3 eye) {
-      if (aim.is("Center")) return center;
-      double x = eye.x - center.x, y = eye.y - center.y, z = eye.z - center.z;
-      if (aim.is("Random")) {
-         // Stable across rotation updates until the next successful placement.
-         x = randomX;
-         y = randomY;
-         z = randomZ;
-      } else if (aim.is("NearestRotation")) {
-         Vec3 ray = MC.player.getLookAngle().scale(eye.distanceTo(center));
-         x += ray.x;
-         y += ray.y;
-         z += ray.z;
-      } else if (aim.is("EdgePoint")) {
-         x = Math.copySign(.48, x);
-         z = Math.copySign(.48, z);
-         y = .48;
-      } else if (aim.is("Stabilized")) {
-         x *= .5;
-         z *= .5;
-         y = .2;
-      } else {
-         double yaw = referenceYaw() + 180;
-         if (aim.is("DiagonalYaw")) yaw = Math.floor(yaw / 90) * 90 + 45;
-         if (aim.is("AngleYaw")) yaw = Math.rint(yaw / 45) * 45;
-         double distance = Math.hypot(x, z);
-         x -= Math.sin(Math.toRadians(yaw)) * distance;
-         z += Math.cos(Math.toRadians(yaw)) * distance;
-         y = 0;
-      }
-      return center.add(face == Direction.EAST || face == Direction.WEST ? 0 : Mth.clamp(x, -.48, .48),
-         face == Direction.UP || face == Direction.DOWN ? 0 : Mth.clamp(y, -.48, .48),
-         face == Direction.NORTH || face == Direction.SOUTH ? 0 : Mth.clamp(z, -.48, .48));
-   }
-
-   private double randomX, randomY, randomZ;
-
-   private void refreshAim() {
-      var random = java.util.concurrent.ThreadLocalRandom.current();
-      randomX = random.nextDouble(-.45, .45);
-      randomY = random.nextDouble(-.45, .45);
-      randomZ = random.nextDouble(-.45, .45);
    }
 
    private static Vec3 faceCentre(BlockPos supportPos, Direction face) {
@@ -519,11 +608,11 @@ public final class ScaffoldModule extends Module {
     * step, applied by the strategy through {@link MouseSensitivityMath} so the swing is a real
     * mouse path; "Normal" snaps on the next update.
     */
-   private boolean applyRotation(PlacementTarget target) {
+   private boolean requestRotation(Vector2f rotation) {
       ScaffoldRotationStrategy strategy = (ScaffoldRotationStrategy)this.rotationStrategy;
       strategy.setStepLimits(
          this.rotate.is(ROTATE_SMOOTH) ? SMOOTH_STEP : this.rotate.is(ROTATE_LINEAR) ? LINEAR_STEP : 0.0F);
-      strategy.setTargetRotation(target.rotation());
+      strategy.setTargetRotation(rotation);
       // ClientLock on = the rotation is drawn on the player's screen, off = silent rotation.
       strategy.setCameraUnlocked(this.clientLock.getValue());
 
@@ -532,8 +621,8 @@ public final class ScaffoldModule extends Module {
          return false;
       }
 
-      float yawError = Math.abs(Mth.wrapDegrees(target.rotation().x - MC.player.getYRot()));
-      float pitchError = Math.abs(target.rotation().y - MC.player.getXRot());
+      float yawError = Math.abs(Mth.wrapDegrees(rotation.x - MC.player.getYRot()));
+      float pitchError = Math.abs(rotation.y - MC.player.getXRot());
       return yawError <= ARRIVAL_TOLERANCE && pitchError <= ARRIVAL_TOLERANCE;
    }
 
@@ -559,19 +648,54 @@ public final class ScaffoldModule extends Module {
       previousSlot = selectedSlot = -1;
    }
 
+   private boolean unfavorable(BlockItem item) {
+      var block = item.getBlock();
+      return block.getFriction() > .6f || block.getSpeedFactor() < 1 || block.getJumpFactor() < 1
+         || block instanceof BaseEntityBlock || !block.defaultBlockState().isCollisionShapeFullBlock(MC.level, BlockPos.ZERO)
+         || listed(unfavorable, BuiltInRegistries.BLOCK.getKey(block).getPath());
+   }
+
+   private static double hardnessDistance(BlockState state, boolean neutral) {
+      double hardness = state.getDestroySpeed(MC.level, BlockPos.ZERO);
+      return neutral && hardness >= .8 && hardness <= 2 ? 0 : Math.abs(1.7-hardness);
+   }
+
+   // Match BLOCK_COMPARATOR_FOR_HOTBAR, including the reversed stack comparator used with maxWithOrNull.
+   private int compareStacks(ItemStack a, ItemStack b) {
+      int cmp = Boolean.compare(a.getCount() > reserve.getValue(), b.getCount() > reserve.getValue());
+      if (cmp != 0) return cmp;
+      BlockItem first = (BlockItem)a.getItem(), second = (BlockItem)b.getItem();
+      cmp = Boolean.compare(unfavorable(second), unfavorable(first));
+      if (cmp != 0) return cmp;
+      var left = first.getBlock();
+      var right = second.getBlock();
+      BlockState x = left.defaultBlockState(), y = right.defaultBlockState();
+      cmp = Boolean.compare(x.isRedstoneConductor(MC.level, BlockPos.ZERO), y.isRedstoneConductor(MC.level, BlockPos.ZERO));
+      if (cmp != 0) return cmp;
+      cmp = Boolean.compare(x.isCollisionShapeFullBlock(MC.level, BlockPos.ZERO), y.isCollisionShapeFullBlock(MC.level, BlockPos.ZERO));
+      if (cmp != 0) return cmp;
+      cmp = Float.compare(left.getFriction(), right.getFriction());
+      if (cmp != 0) return cmp;
+      cmp = Double.compare(Math.abs(left.getJumpFactor()-1.0), Math.abs(right.getJumpFactor()-1.0));
+      if (cmp != 0) return cmp;
+      cmp = Double.compare(Math.abs(left.getSpeedFactor()-1.0), Math.abs(right.getSpeedFactor()-1.0));
+      if (cmp != 0) return cmp;
+      cmp = Double.compare(hardnessDistance(y,true), hardnessDistance(x,true));
+      if (cmp != 0) return cmp;
+      cmp = Integer.compare(b.getCount(), a.getCount());
+      return cmp != 0 ? cmp : Double.compare(hardnessDistance(y,false), hardnessDistance(x,false));
+   }
+
    private boolean selectBlock() {
       if (isBuildingStack(MC.player.getMainHandItem()) || isBuildingStack(MC.player.getOffhandItem())) return true;
-      int best = -1, score = -1;
+      int best = -1;
+      ItemStack preferred = ItemStack.EMPTY;
       for (int slot = 0; slot < 9; slot++) {
          ItemStack stack = MC.player.getInventory().getItem(slot);
          if (!isBuildingStack(stack)) continue;
-         var block = ((BlockItem)stack.getItem()).getBlock();
-         boolean full = block.defaultBlockState().isCollisionShapeFullBlock(MC.level, BlockPos.ZERO);
-         boolean poor = !full || block instanceof BaseEntityBlock || listed(unfavorable, BuiltInRegistries.BLOCK.getKey(block).getPath());
-         int rank = (stack.getCount() > reserve.getValue() ? 1024 : 0) + (poor ? 0 : 512) + (full ? 256 : 0) + stack.getCount();
-         if (rank > score) {
+         if (best < 0 || compareStacks(stack, preferred) > 0) {
             best = slot;
-            score = rank;
+            preferred = stack;
          }
       }
       if (best < 0) return false;
@@ -584,7 +708,8 @@ public final class ScaffoldModule extends Module {
    }
 
    private boolean interact(InteractionHand hand, BlockHitResult hit) {
-      if (!MC.level.getBlockState(hit.getBlockPos().relative(hit.getDirection())).canBeReplaced()) {
+      BlockPlaceContext context = new BlockPlaceContext(MC.player, hand, MC.player.getItemInHand(hand), hit);
+      if (!context.canPlace()) {
          return false;
       }
       var result = MC.gameMode.useItemOn(MC.player, hand, hit);
@@ -610,6 +735,10 @@ public final class ScaffoldModule extends Module {
    private int blockCount() {
       ItemStack off = MC.player.getOffhandItem();
       int total = isBuildingStack(off) ? off.getCount() : 0;
+      if (!autoBlock.getValue()) {
+         ItemStack main = MC.player.getMainHandItem();
+         return total + (isBuildingStack(main) ? main.getCount() : 0);
+      }
       for (int slot = 0; slot < 9; slot++) {
          ItemStack stack = MC.player.getInventory().getItem(slot);
          if (isBuildingStack(stack)) total += stack.getCount();
@@ -622,7 +751,7 @@ public final class ScaffoldModule extends Module {
          && stack.getItem() instanceof BlockItem blockItem
          && !(blockItem.getBlock() instanceof FallingBlock)
          && !blockItem.getBlock().defaultBlockState().canBeReplaced()
-         && !blockItem.getBlock().defaultBlockState().getCollisionShape(MC.level, BlockPos.ZERO).isEmpty()
+         && blockItem.getBlock().defaultBlockState().isFaceSturdy(MC.level, BlockPos.ZERO, Direction.UP)
          && !listed(disallowed, BuiltInRegistries.BLOCK.getKey(blockItem.getBlock()).getPath());
    }
 
@@ -705,6 +834,6 @@ public final class ScaffoldModule extends Module {
       }
    }
 
-   private record PlacementTarget(BlockHitResult hit, Vector2f rotation) {
+   private record PlacementTarget(BlockHitResult hit, Vector2f rotation, BlockPos placed, double minimumY) {
    }
 }
