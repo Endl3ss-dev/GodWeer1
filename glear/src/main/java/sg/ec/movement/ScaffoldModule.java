@@ -267,7 +267,7 @@ public final class ScaffoldModule extends Module {
          effects.placed(target.hit().getBlockPos().relative(target.hit().getDirection()));
          motion.placed = true;
          if (normal()) bridge.placed();
-         planner.placed();
+         planner.placed(target.hit().getBlockPos().relative(target.hit().getDirection()));
          refreshAim();
          cooldown = ScaffoldBridge.sample(delay, delayMax);
       }

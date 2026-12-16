@@ -9,6 +9,7 @@ import sg.ec.SliderSetting;
 
 /** Tracks placement offsets in the moving bridge frame, not absolute world coordinates. */
 final class ScaffoldPlanner implements MinecraftAccess {
+   private final ScaffoldMovementPlanner line = new ScaffoldMovementPlanner();
    private final BooleanSetting prediction = new BooleanSetting("Prediction", true);
    private final SliderSetting backoff = new SliderSetting("BootstrapBackoff", .2f, 0, .4f).withStep(.01f).visibleWhen(prediction::getValue);
    private final SliderSetting cutoff = new SliderSetting("PredictionCutoffDistance", .05f, 0, .3f).withStep(.01f).visibleWhen(prediction::getValue);
@@ -25,11 +26,17 @@ final class ScaffoldPlanner implements MinecraftAccess {
    }
 
    void reset() {
+      line.reset();
+      resetPrediction();
+   }
+
+   private void resetPrediction() {
       size = cursor = 0;
       tracked = false;
    }
 
-   void placed() {
+   void placed(BlockPos pos) {
+      line.placed(pos);
       if (!tracked) return;
       double x = MC.player.getX() - edgeX, z = MC.player.getZ() - edgeZ;
       longitudinal[cursor] = x * dx + z * dz;
@@ -41,15 +48,14 @@ final class ScaffoldPlanner implements MinecraftAccess {
 
    BlockPos predict(BlockPos pos, double[] direction) {
       if (!prediction.getValue()) {
-         reset();
+         resetPrediction();
          return pos;
       }
       tracked = false;
-      if (direction == null || !MC.player.onGround()) return pos;
-      double angle = Math.rint(Math.atan2(direction[1], direction[0]) * 4 / Math.PI) * Math.PI / 4;
-      dx = Math.cos(angle);
-      dz = Math.sin(angle);
-      double x = MC.player.getX(), z = MC.player.getZ();
+      if (!line.plan(direction)) return pos;
+      dx = line.dx;
+      dz = line.dz;
+      double x = line.nearestX, z = line.nearestZ;
       int y = pos.getY() - 1;
       // Trace the support line to the first gap, up to three blocks ahead.
       double distance = 0;
@@ -68,9 +74,13 @@ final class ScaffoldPlanner implements MinecraftAccess {
                side += lateral[j];
             }
             double blend = Math.min(1, size / Math.max(1.0, warmup.getValue()));
-            forward = forward * blend / Math.max(1, size) - (1 - blend) * backoff.getValue();
-            side *= blend / Math.max(1, size);
-            return BlockPos.containing(edgeX + dx * forward - dz * side, pos.getY(), edgeZ + dz * forward + dx * side);
+            double vx = edgeX - MC.player.getX(), vz = edgeZ - MC.player.getZ();
+            double scale = backoff.getValue() / Math.max(1e-9, Math.hypot(vx, vz));
+            double bx = edgeX - vx * scale, bz = edgeZ - vz * scale;
+            if (size == 0) return BlockPos.containing(bx + line.offsetX, pos.getY(), bz + line.offsetZ);
+            double pxGoal = edgeX + (dx * forward - dz * side) / size;
+            double pzGoal = edgeZ + (dz * forward + dx * side) / size;
+            return BlockPos.containing(bx + (pxGoal - bx) * blend, pos.getY(), bz + (pzGoal - bz) * blend);
          }
          double tx = Math.abs(dx) < 1e-6 ? Double.POSITIVE_INFINITY : (support.getX() + (dx > 0 ? 1 : 0) - x) / dx;
          double tz = Math.abs(dz) < 1e-6 ? Double.POSITIVE_INFINITY : (support.getZ() + (dz > 0 ? 1 : 0) - z) / dz;
@@ -81,10 +91,9 @@ final class ScaffoldPlanner implements MinecraftAccess {
 
    void stabilize(MovementInputEvent event, double[] intent, float yaw) {
       if (!stabilize.getValue() || intent == null || event.isJumping() && MC.player.onGround()) return;
-      double angle = Math.rint(Math.atan2(intent[1], intent[0]) * 4 / Math.PI) * Math.PI / 4;
-      double nx = -Math.sin(angle), nz = Math.cos(angle);
-      double deviation = (MC.player.blockPosition().getX() + .5 - MC.player.getX()) * nx
-         + (MC.player.blockPosition().getZ() + .5 - MC.player.getZ()) * nz;
+      if (!line.plan(intent)) return;
+      double nx = -line.dz, nz = line.dx;
+      double deviation = (line.nearestX - MC.player.getX()) * nx + (line.nearestZ - MC.player.getZ()) * nz;
       var velocity = MC.player.getDeltaMovement();
       boolean approaching = (velocity.x * nx + velocity.z * nz) * deviation > 0;
       if (Math.abs(deviation) < (approaching ? .075 : .2)) return;
