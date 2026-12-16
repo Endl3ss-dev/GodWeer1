@@ -41,6 +41,8 @@
     "MinecraftMeleeInputMixin",
     "ChatHoveredLineCaptureMixin",
     "ClientCommandSuggestionsMixin",
+    "ChatInputSmallCapsMixin",
+    "ChatMessageDecorationMixin",
     "PlayerSocialManagerMixin",
     "MojangBlockListTimeoutMixin",
     "BaritoneProviderBackgroundInstancesMixin",

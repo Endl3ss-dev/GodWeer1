@@ -67,6 +67,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final RemovalsModule removals = new RemovalsModule();
    private final NoFriendDamageModule noFriendDamage = new NoFriendDamageModule();
    private final NoEntityTraceModule noEntityTrace = new NoEntityTraceModule();
+   private final CustomChatModule customChat = new CustomChatModule();
    private final AutoAcceptModule autoAccept = new AutoAcceptModule();
    private final FakeLagModule fakeLag = new FakeLagModule();
    private final OpenWallsModule openWalls = new OpenWallsModule();
@@ -245,6 +246,10 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public RemovalsModule getRemovals() {
       return this.removals;
+   }
+
+   public CustomChatModule getCustomChat() {
+      return this.customChat;
    }
 
    public AutoAcceptModule getAutoAccept() {
@@ -752,6 +757,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.crystalOptimizer);
       this.add(this.noPush);
       this.add(this.openWalls);
+      this.add(this.customChat);
       this.add(this.autoAccept);
       this.add(this.autoSwap);
       this.add(this.arrowSwap);
