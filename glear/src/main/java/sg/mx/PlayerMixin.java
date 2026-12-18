@@ -7,6 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -16,21 +17,24 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import net.minecraft.client.Minecraft;
 import sg.ec.AttackSprintReductionEvent;
 import sg.ec.DimasikClient;
 import sg.ec.HurtAnimationEvent;
+import sg.ec.PlayerSafeWalkEvent;
 
 @Mixin({Player.class})
 public abstract class PlayerMixin {
-   // LiquidBounce MixinPlayer.hookSafeWalk: preserve vanilla sneak and other mods' decisions.
+   // LiquidBounce MixinPlayer.hookSafeWalk: preserve vanilla sneak and other mods'
+   // decisions, then consult the posted PlayerSafeWalkEvent instead of a hardwired
+   // module reference (the old glear$scaffoldSafeWalk mixin with the same target).
    @Inject(method = "isStayingOnGroundSurface()Z", at = @At("RETURN"), cancellable = true, require = 0)
-   private void glear$scaffoldSafeWalk(CallbackInfoReturnable<Boolean> result) {
+   private void glear$playerSafeWalk(CallbackInfoReturnable<Boolean> result) {
       if ((Object)this != Minecraft.getInstance().player || result.getReturnValue()) return;
       DimasikClient client = DimasikClient.getInstance();
-      if (client == null || client.getManagers() == null || client.getManagers().getModules() == null) return;
-      ScaffoldModule scaffold = client.getManagers().getModules().getScaffold();
-      if (scaffold != null && scaffold.safeWalk()) result.setReturnValue(true);
+      if (client == null || client.getEventBus() == null) return;
+      PlayerSafeWalkEvent event = new PlayerSafeWalkEvent();
+      client.getEventBus().post(event);
+      if (event.isSafeWalk()) result.setReturnValue(true);
    }
 
    @Inject(

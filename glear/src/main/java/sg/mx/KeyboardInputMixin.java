@@ -19,10 +19,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.ClientProtocolVersion;
+import sg.ec.DirectionalInput;
 import sg.ec.DimasikClient;
 import sg.ec.FlightMovementHelper;
 import sg.ec.MovementInputEvent;
 import sg.ec.RotationStrategy;
+import sg.ec.SprintStateEvent;
 
 @Mixin({KeyboardInput.class})
 public class KeyboardInputMixin {
@@ -59,6 +61,21 @@ public class KeyboardInputMixin {
          }
 
          DimasikClient.getInstance().getEventBus().post(new MovementInputEvent.AfterCorrection(var2));
+
+         // LiquidBounce MixinKeyboardInput.modifyInput: let listeners adjust the sprint
+         // decision for this input tick before the Input record is built.
+         SprintStateEvent sprintEvent = new SprintStateEvent(
+            new DirectionalInput(
+               var2.isForwardPressed(),
+               var2.isBackwardPressed(),
+               var2.isLeftPressed(),
+               var2.isRightPressed()
+            ),
+            var2.isSprinting(),
+            SprintStateEvent.Source.INPUT
+         );
+         DimasikClient.getInstance().getEventBus().post(sprintEvent);
+
          ((KeyboardInput)(Object)this).keyPresses = new Input(
             var2.isForwardPressed(),
             var2.isBackwardPressed(),
@@ -66,7 +83,7 @@ public class KeyboardInputMixin {
             var2.isRightPressed(),
             var2.isJumping(),
             var2.isSneaking(),
-            var2.isSprinting()
+            sprintEvent.getSprint()
          );
          if (ClientProtocolVersion.getTargetVersion() != null && ClientProtocolVersion.getTargetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_4)) {
             ((KeyboardInput)(Object)this).moveVector = new Vec2(var2.getLeftImpulse(), var2.getForwardImpulse());

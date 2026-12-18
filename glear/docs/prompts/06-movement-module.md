@@ -13,7 +13,7 @@
 - Средние: `NoFallModule`, `NoSlowModule`, `NoPushModule`, `NoDelayModule`,
   `JesusModule`, `SpiderModule`, `StrafeModule`, `SpeedModule`.
 - Сложные: `FlightModule`, `ElytraFlyModule`, `PhaseModule`,
-  `ScaffoldModule`, `TimerModule`, `FakeLagModule`.
+  `TimerModule`, `FakeLagModule`.
 - События: `PlayerTickEvent` (+Post), `PlayerMoveEvent`,
   `MovementInputEvent`, `CanStartSprintingEvent`,
   `AttackSprintReductionEvent`, `StuckInBlockEvent`,

@@ -134,6 +134,9 @@ public class SelectedRotationService extends ClientService {
    }
 
    public void onWorldTick(ClientWorldTickEvent event) {
+      // LB RotationManager.gameTickEvent (FIRST_PRIORITY): fire RotationUpdateEvent, then
+      // advance the rotation — listeners read the state the update is about to change.
+      DimasikClient.getInstance().getEventBus().post(new RotationUpdateEvent());
       this.update(RotationStrategy.UpdateRate.SLOWNESS);
    }
 

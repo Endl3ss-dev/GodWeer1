@@ -7,6 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.Minecraft;
@@ -39,6 +40,7 @@ import sg.ec.HoldMyItemsIntegration;
 import sg.ec.ItemScriptRegistry;
 import sg.ec.LivingEntityTravelEvent;
 import sg.ec.LivingHandAnimationState;
+import sg.ec.PlayerAfterJumpEvent;
 import sg.ec.PlayerJumpEvent;
 import sg.ec.SprintStartEvent;
 import sg.ec.VisualEffectEvent;
@@ -80,13 +82,55 @@ public abstract class LivingEntityAnimationHooksMixin implements LivingHandAnima
    private float fixedMaxHp = 1.0F;
    private static final double ЩьЮ = 3.0;
 
+   // LiquidBounce MixinLivingEntity.hookJumpEvent/hookJumpYaw/hookAfterJumpEvent:
+   // post PlayerJumpEvent(motion, yaw) before the jump, let listeners adjust the values
+   // vanilla reads (or cancel the jump), then fire PlayerAfterJumpEvent on RETURN.
+   @Unique
+   private PlayerJumpEvent jumpEvent;
+
+   @Shadow
+   public abstract float getJumpPower();
+
    @Inject(
       method = {"jumpFromGround"},
-      at = {@At("HEAD")}
+      at = {@At("HEAD")},
+      cancellable = true
    )
    private void onLocalJump(CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext() && (Object)this == Minecraft.getInstance().player && DimasikClient.getInstance() != null) {
-         DimasikClient.getInstance().getEventBus().post(new PlayerJumpEvent());
+         this.jumpEvent = new PlayerJumpEvent(this.getJumpPower(), ((LivingEntity)(Object)this).getYRot());
+         DimasikClient.getInstance().getEventBus().post(this.jumpEvent);
+         if (this.jumpEvent.isCancelled()) {
+            callback.cancel();
+         }
+      }
+   }
+
+   @ModifyExpressionValue(
+      method = {"jumpFromGround"},
+      at = {@At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getJumpPower()F")}
+   )
+   private float dimasik$hookJumpPower(float original) {
+      return this.jumpEvent == null ? original : this.jumpEvent.getMotion();
+   }
+
+   @ModifyExpressionValue(
+      method = {"jumpFromGround"},
+      at = {@At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getYRot()F")}
+   )
+   private float dimasik$hookJumpYaw(float original) {
+      return this.jumpEvent == null ? original : this.jumpEvent.getYaw();
+   }
+
+   @Inject(
+      method = {"jumpFromGround"},
+      at = {@At("RETURN")}
+   )
+   private void onLocalJumpReturn(CallbackInfo callback) {
+      this.jumpEvent = null;
+
+      if (!BotWorldContexts.isBackgroundContext() && (Object)this == Minecraft.getInstance().player && DimasikClient.getInstance() != null) {
+         DimasikClient.getInstance().getEventBus().post(new PlayerAfterJumpEvent());
       }
    }
 

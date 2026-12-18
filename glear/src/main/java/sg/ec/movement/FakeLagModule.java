@@ -45,6 +45,20 @@ public class FakeLagModule extends Module {
    private static final String field_33_44e = new String("Ударе");
 
    public void Ц(PacketSendEvent var1) {
+      // LiquidBounce BlinkManager.fireEvent: let listeners (Scaffold's Blink feature,
+      // future NoFallBlink/Backtrack-style handlers) vote on FLUSH/PASS/QUEUE first.
+      BlinkPacketEvent blinkEvent = new BlinkPacketEvent(var1.getPacket(), BlinkPacketEvent.Origin.OUTGOING);
+      DimasikClient.getInstance().getEventBus().post(blinkEvent);
+      if (this.Ы(var1.getPacket())) {
+         // FakeLag's own vote — the module wants this packet queued (LB ModuleFakeLag's
+         // listener sets Action.QUEUE; the priority setter keeps the highest vote).
+         blinkEvent.setAction(BlinkPacketEvent.Action.QUEUE);
+      }
+
+      if (blinkEvent.getAction() == BlinkPacketEvent.Action.PASS) {
+         return;
+      }
+
       this.诶(var1.getPacket());
       if (this.modeSetting.is(field_33_36)) {
          this.ГЭ();

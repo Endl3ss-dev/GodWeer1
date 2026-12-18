@@ -29,12 +29,14 @@ import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.BotWorldContexts;
 import sg.ec.CanStartSprintingEvent;
+import sg.ec.DirectionalInput;
 import sg.ec.DimasikClient;
 import sg.ec.ItemUseSlowdownEvent;
 import sg.ec.ObservedMovementPackets;
 import sg.ec.PlayerMoveEvent;
 import sg.ec.PlayerSyncEvent;
 import sg.ec.PlayerTickEvent;
+import sg.ec.SprintStateEvent;
 import sg.ec.SprintSyncEvent;
 
 @Mixin({LocalPlayer.class})
@@ -260,7 +262,40 @@ public abstract class LocalPlayerMovementSyncMixin extends AbstractClientPlayer 
       )}
    )
    private boolean resolveSprintState(boolean canStart) {
-      return CanStartSprintingEvent.INSTANCE.resolve(canStart, (LocalPlayer)(Object)this);
+      boolean resolved = CanStartSprintingEvent.INSTANCE.resolve(canStart, (LocalPlayer)(Object)this);
+
+      // LiquidBounce MixinLocalPlayer.hookSprint0 (Source.MOVEMENT_TICK).
+      SprintStateEvent event = new SprintStateEvent(new DirectionalInput(this.input), resolved, SprintStateEvent.Source.MOVEMENT_TICK);
+      DimasikClient.getInstance().getEventBus().post(event);
+      return event.getSprint();
+   }
+
+   // LiquidBounce MixinLocalPlayer.hookSprint1 (Source.MOVEMENT_TICK).
+   @ModifyExpressionValue(
+      method = {"aiStep"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/world/entity/player/Input;sprint()Z"
+      )}
+   )
+   private boolean dimasik$hookInputSprint(boolean original) {
+      SprintStateEvent event = new SprintStateEvent(new DirectionalInput(this.input), original, SprintStateEvent.Source.MOVEMENT_TICK);
+      DimasikClient.getInstance().getEventBus().post(event);
+      return event.getSprint();
+   }
+
+   // LiquidBounce MixinLocalPlayer.hookNetworkSprint (Source.NETWORK).
+   @ModifyExpressionValue(
+      method = {"sendIsSprintingIfNeeded"},
+      at = {@At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/player/LocalPlayer;isSprinting()Z"
+      )}
+   )
+   private boolean dimasik$hookNetworkSprint(boolean original) {
+      SprintStateEvent event = new SprintStateEvent(new DirectionalInput(this.input), original, SprintStateEvent.Source.NETWORK);
+      DimasikClient.getInstance().getEventBus().post(event);
+      return event.getSprint();
    }
 
    @Inject(

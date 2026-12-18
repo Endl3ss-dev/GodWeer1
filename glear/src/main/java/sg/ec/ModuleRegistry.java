@@ -2,6 +2,7 @@ package sg.ec;
 
 import sg.ec.combat.*;
 import sg.ec.movement.*;
+import sg.ec.movement.scaffold.ScaffoldModule;
 import sg.ec.render.*;
 import sg.ec.misc.*;
 import sg.ec.autobuy.*;
@@ -77,7 +78,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final PhaseModule phase = new PhaseModule();
    private final WindHopModule windHop = new WindHopModule();
    private final FastBreakModule fastBreak = new FastBreakModule();
-   private final ScaffoldModule scaffold = new ScaffoldModule();
    private final SwingAnimationsModule swingAnimations = new SwingAnimationsModule();
    private final ViewModelModule viewModel = new ViewModelModule();
    private final GuiMoveModule guiMove = new GuiMoveModule();
@@ -89,6 +89,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final ArrowsModule arrows = new ArrowsModule();
    private final PlayerAlertModule playerAlert = new PlayerAlertModule();
    private final SpeedModule speed = new SpeedModule();
+   private final ScaffoldModule scaffold = new ScaffoldModule();
    private final SpearFlightModule spearFlight = new SpearFlightModule();
    private final CrystalOptimizerModule crystalOptimizer = new CrystalOptimizerModule();
    private final FlightModule flight = new FlightModule();
@@ -374,6 +375,10 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.speed;
    }
 
+   public ScaffoldModule getScaffold() {
+      return this.scaffold;
+   }
+
    public CreamyKeysModule getCreamyKeys() {
       return this.creamyKeys;
    }
@@ -464,10 +469,6 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public HitMarkersModule getHitMarkers() {
       return this.hitMarkers;
-   }
-
-   public ScaffoldModule getScaffold() {
-      return this.scaffold;
    }
 
    public TpBackModule getTpBack() {
@@ -730,7 +731,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.aimAssist);
       this.add(this.targetPearl);
       this.add(this.fastBreak);
-      this.add(this.scaffold);
       this.add(this.autoRespawn);
       this.add(this.windHop);
       this.add(this.autoSprint);
@@ -791,6 +791,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.jumpCircle);
       this.add(this.cubeField);
       this.add(this.speed);
+      this.add(this.scaffold);
       this.add(this.flight);
       this.add(this.grimGlide);
       this.add(this.godMode);
