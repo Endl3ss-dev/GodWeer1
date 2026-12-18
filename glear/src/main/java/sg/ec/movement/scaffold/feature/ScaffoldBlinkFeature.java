@@ -79,7 +79,9 @@ public final class ScaffoldBlinkFeature {
    private static final MultiToggleSetting FLUSH_ON =
       new MultiToggleSetting("FlushOn", flushOnOptions());
 
-   private long pulseTime = 0L;
+   // Static: written from the static onBlockPlacement() (LB feature object is a
+   // singleton, so its fields are effectively static here).
+   private static long pulseTime = 0L;
 
    private final ElapsedTimer pulseTimer = new ElapsedTimer();
 

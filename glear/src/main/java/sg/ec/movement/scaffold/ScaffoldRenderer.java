@@ -120,7 +120,9 @@ public class ScaffoldRenderer {
    private final Int2ObjectOpenHashMap<PlacementRenderHandler> placementRenderHandlers =
       new Int2ObjectOpenHashMap<>();
 
-   private boolean outAnimationsFinished = true;
+   // Static: read by the static isRunning() guard (INSTANCE-only renderer, matching
+   // LB's single PlacementRenderer instance).
+   private static boolean outAnimationsFinished = true;
 
    private Level lastLevel = null;
 

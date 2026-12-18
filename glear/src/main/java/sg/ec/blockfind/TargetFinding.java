@@ -79,7 +79,7 @@ public final class TargetFinding {
             VoxelShape shape = outlineShape(blockPos).move(blockPos);
 
             if (shape.isEmpty()) {
-               return -line.distanceToSqr(blockPos.getCenter());
+               return -line.distanceToSqr(Vec3.atCenterOf(blockPos));
             }
 
             LinearGeometry3.NearestPointResult nearest = line.getNearestPointTo(shape);
@@ -411,7 +411,7 @@ public final class TargetFinding {
             searchFace = truncated != null ? truncated : face;
          }
 
-         Vec3 targetPos = options.faceHandlingOptions().facePositionFactory()
+         Vec3 targetPos = options.faceHandlingOptions().getFacePositionFactory()
             .producePositionOnFace(searchFace, currPos);
 
          if (targetPos == null) {

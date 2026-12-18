@@ -66,6 +66,7 @@ import sg.ec.SwingMode;
 import sg.ec.TimerRequests;
 import sg.ec.blockfind.BlockPlacementTarget;
 import sg.ec.math.Line;
+import sg.ec.movement.ScaffoldSilentSlot;
 import sg.ec.movement.SpeedModule;
 import sg.ec.movement.scaffold.feature.LedgeAction;
 import sg.ec.movement.scaffold.feature.ScaffoldAccelerationFeature;
@@ -797,7 +798,7 @@ public final class ScaffoldModule extends Module {
 
          if (bestMainHandSlot >= 0) {
             ScaffoldSilentSlot.getInstance().selectSlotSilently(this, bestMainHandSlot,
-               (int) ScaffoldAutoBlockFeature.SLOT_RESET_DELAY.getValue());
+               ScaffoldAutoBlockFeature.SLOT_RESET_DELAY.getValue().intValue());
 
             return true;
          }

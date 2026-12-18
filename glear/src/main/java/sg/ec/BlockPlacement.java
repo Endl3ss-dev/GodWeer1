@@ -75,7 +75,10 @@ public final class BlockPlacement implements MinecraftAccess {
          // Ok, we cannot place on the block, so let's just use the item in the direction
          // without targeting a block (for buckets, etc.)
          if (!stack.isEmpty()) {
-            InteractionResult useItemResult = MC.gameMode.useItem(MC.player, hand, rotation.yaw(), rotation.pitch());
+            // LB passed rotation.yaw/xRot here; 26.2 MultiPlayerGameMode.useItem only
+            // takes (player, hand) — the placement rotation is already applied to the
+            // player by the rotation pipeline before doPlacement [!].
+            InteractionResult useItemResult = MC.gameMode.useItem(MC.player, hand);
             if (useItemResult instanceof InteractionResult.Success success) {
                if (success.swingSource() == SwingSource.CLIENT && onItemUseSuccess.getAsBoolean()) {
                   swingMode.swing(hand);

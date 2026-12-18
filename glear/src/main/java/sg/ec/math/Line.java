@@ -100,7 +100,11 @@ public final class Line implements LinearGeometry3 {
    }
 
    public double parameterFor(double x, double y, double z) {
-      return this.direction.dot(x - this.position.x, y - this.position.y, z - this.position.z)
+      // 26.2 Vec3.dot only takes a Vec3 — inline the 3-component product.
+      final double dx = x - this.position.x;
+      final double dy = y - this.position.y;
+      final double dz = z - this.position.z;
+      return (this.direction.x * dx + this.direction.y * dy + this.direction.z * dz)
          / this.direction.lengthSqr();
    }
 
