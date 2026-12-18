@@ -193,6 +193,11 @@ public final class ScaffoldRotationStrategy extends RotationStrategy {
       this.managedRotation = rotation;
       this.targetPosition = MC.player != null ? MC.player.getEyePosition().add(0.0, 0.0, 1.0E-4) : null;
       setCameraUnlocked(movementCorrection.is("ChangeLook"));
+      // LB MovementCorrection != Off: snapshot+hold the camera on activation and let
+      // KeyboardInputMixin reorient the movement impulses into that frame via
+      // FlightMovementHelper (old glear Scaffold always captured; without it the
+      // input stays in the body-yaw frame and "walk backwards" drifts sideways [!]).
+      setCaptureCameraOnActivation(!movementCorrection.is("Off"));
    }
 
    @Override
