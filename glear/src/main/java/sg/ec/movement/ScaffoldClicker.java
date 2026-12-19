@@ -9,27 +9,30 @@ import sg.ec.ModeSetting;
 import sg.ec.MinMaxSetting;
 import sg.ec.SliderSetting;
 
-final class ScaffoldClicker {
+public final class ScaffoldClicker {
    private static final int PERIOD = 20;
    private final int[] slots = new int[PERIOD * 2];
    private final SliderSetting low = new SliderSetting("CPS Min", 5, 1, 100).withStep(1);
    private final SliderSetting high = new SliderSetting("CPS Max", 8, 1, 100).withStep(1).minimumFrom(low);
-   private final ModeSetting technique = ScaffoldModule.choice("Clicker Technique", "Stabilized", "Efficient", "Spamming",
+   private final ModeSetting technique = ScaffoldSettings.choice("Clicker Technique", "Stabilized", "Efficient", "Spamming",
       "DoubleClick", "Drag", "Butterfly", "NormalDistribution");
    private String pattern;
    private int cursor, min, max;
    private long last;
 
-   void register(ScaffoldModule parent, BooleanSetting enabled) {
+   // glear seam: parameter widened from ScaffoldModule to Module so the LB Scaffold port
+   // (sg.ec.movement.scaffold.ScaffoldModule) can register it too; parent is only used
+   // for addSettings. Plan §5.8.
+   public void register(sg.ec.Module parent, BooleanSetting enabled) {
       parent.addSettings(new MinMaxSetting("CPS", low, high).visibleWhen(enabled::getValue), technique.visibleWhen(enabled::getValue));
    }
 
-   void reset() {
+   public void reset() {
       pattern = null;
       last = 0;
    }
 
-   void tick() {
+   public void tick() {
       String selected = technique.getSelectedOption().getName();
       if (!selected.equals(pattern) || min != low.getValue() || max != high.getValue()) {
          pattern = selected;
@@ -43,19 +46,19 @@ final class ScaffoldClicker {
       if (cursor % PERIOD == 0) fill((cursor + PERIOD) % slots.length);
    }
 
-   int attempts() {
+   public int attempts() {
       return last == 0 || System.nanoTime()-last >= 1000000000L ? 1 : slots[cursor];
    }
 
-   void clicked() { last = System.nanoTime(); }
+   public void clicked() { last = System.nanoTime(); }
 
    private void fill(int start) {
       Arrays.fill(slots, start, start+PERIOD, 0);
       var rng = ThreadLocalRandom.current();
-      int clicks = ScaffoldBridge.sample(low, high);
+      int clicks = ScaffoldSettings.sample(low, high);
       switch (pattern) {
          case "Efficient" -> {
-            if (clicks < 10) stabilized(start, ScaffoldBridge.sample(low, high));
+            if (clicks < 10) stabilized(start, ScaffoldSettings.sample(low, high));
             else for (int i=0; i<clicks; i++) slots[start+(i*2)%PERIOD]++;
          }
          case "DoubleClick", "Spamming" -> {

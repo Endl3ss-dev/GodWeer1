@@ -3,16 +3,9 @@ package sg.ec.movement;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundChatPacket;
-import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundChatCommandSignedPacket;
-import net.minecraft.network.protocol.game.ServerboundChatAckPacket;
-import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
-import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
-import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import sg.ec.*;
 
-final class ScaffoldEffects implements MinecraftAccess {
+public final class ScaffoldEffects implements MinecraftAccess {
    private final BooleanSetting render = new BooleanSetting("Render", true);
    private final ColorSetting color = new ColorSetting("Color", 0x5a00ff00).visibleWhen(render::getValue);
    private final ColorSetting outline = new ColorSetting("OutlineColor", 0xff00ff00).visibleWhen(render::getValue);
@@ -25,7 +18,7 @@ final class ScaffoldEffects implements MinecraftAccess {
    private final BooleanSetting clump = new BooleanSetting("Clump", true).visibleWhen(render::getValue);
 
    private ModeSetting curve(String name) {
-      return ScaffoldModule.choice(name, "Linear", "QuadIn", "QuadOut", "QuadInOut", "ExponentialIn", "ExponentialOut", "None")
+      return ScaffoldSettings.choice(name, "Linear", "QuadIn", "QuadOut", "QuadInOut", "ExponentialIn", "ExponentialOut", "None")
          .visibleWhen(render::getValue);
    }
 
@@ -57,18 +50,16 @@ final class ScaffoldEffects implements MinecraftAccess {
    private Object connection;
    private long deadline;
 
-   void registerBlink(ScaffoldModule module) {
-      module.addSettings(blink, new MinMaxSetting("Time", time, timeMax), flushOn);
-   }
-
-   void register(ScaffoldModule module) {
+   // glear seam: parameter widened from ScaffoldModule to Module for the LB Scaffold port
+   // (plan §5.8); module is only used for addSettings.
+   public void register(sg.ec.Module module) {
       module.addSettings(render, clump, start, startCurve, end, endCurve, fadeIn, fadeOut, in, out, color, outline);
    }
 
-   void placed(BlockPos pos) {
+   public void placed(BlockPos pos) {
       if (blink.getValue() && deadline == 0) {
          connection = MC.getConnection();
-         deadline = System.nanoTime() + ScaffoldBridge.sample(time, timeMax) * 1000000L;
+         deadline = System.nanoTime() + ScaffoldSettings.sample(time, timeMax) * 1000000L;
       }
       if (render.getValue()) {
          for (int i=0; i<positions.length; i++) {
@@ -85,30 +76,8 @@ final class ScaffoldEffects implements MinecraftAccess {
 
    }
 
-   void tick() {
+   public void tick() {
       if (deadline != 0 && (!blink.getValue() || System.nanoTime() >= deadline || connection != MC.getConnection())) flush();
-   }
-
-   void packet(PacketSendEvent event, Packet<?> packet, boolean towering) {
-      if (deadline == 0 || event.isCancelled() || MC.player == null || BotWorldContexts.isBackgroundContext()) return;
-      tick();
-      if (deadline == 0) return;
-
-      if (packet instanceof ServerboundAcceptTeleportationPacket || packet instanceof ServerboundConfigurationAcknowledgedPacket) {
-         flush();
-         return;
-      }
-      if (queued == pending.length || towering && flushOn.isSelected("Towering")
-         || packet instanceof ServerboundUseItemOnPacket && flushOn.isSelected("Place")
-         || flushOn.isSelected(MC.player.onGround() ? "OnGround" : "InAir")
-         || flushOn.isSelected(MC.player.isShiftKeyDown() ? "Sneaking" : "NotSneaking")) {
-         flush();
-      } else if (packet.getClass().getPackageName().equals("net.minecraft.network.protocol.game")
-         && !(packet instanceof ServerboundChatPacket || packet instanceof ServerboundChatCommandPacket
-            || packet instanceof ServerboundChatCommandSignedPacket || packet instanceof ServerboundChatAckPacket)) {
-         pending[queued++] = packet;
-         event.setCancelled(true);
-      }
    }
 
    private void flush() {
@@ -122,14 +91,14 @@ final class ScaffoldEffects implements MinecraftAccess {
       connection = null;
    }
 
-   void reset(boolean sameWorld) {
+   public void reset(boolean sameWorld) {
       if (!sameWorld) connection = null;
       flush();
       dirty = true;
       java.util.Arrays.fill(positions, null);
    }
 
-   void draw(WorldRenderEvent event) {
+   public void draw(WorldRenderEvent event) {
       if (!render.getValue() || BotWorldContexts.isBackgroundContext()) return;
       long now = System.currentTimeMillis();
       float enter = in.getValue(), exit = out.getValue();

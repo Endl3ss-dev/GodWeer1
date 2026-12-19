@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.client.Minecraft;
 import sg.ec.AttackSprintReductionEvent;
 import sg.ec.DimasikClient;
+import sg.ec.movement.scaffold.ScaffoldModule;
 import sg.ec.HurtAnimationEvent;
 
 @Mixin({Player.class})

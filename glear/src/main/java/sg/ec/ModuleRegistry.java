@@ -77,7 +77,9 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final PhaseModule phase = new PhaseModule();
    private final WindHopModule windHop = new WindHopModule();
    private final FastBreakModule fastBreak = new FastBreakModule();
-   private final ScaffoldModule scaffold = new ScaffoldModule();
+   // LB Scaffold port (transfer plan phase 6): owns the "Scaffold" name after the old
+   // sg.ec.movement.ScaffoldModule was deleted; FQN keeps sg.ec.movement.* unambiguous.
+   private final sg.ec.movement.scaffold.ScaffoldModule scaffold = new sg.ec.movement.scaffold.ScaffoldModule();
    private final SwingAnimationsModule swingAnimations = new SwingAnimationsModule();
    private final ViewModelModule viewModel = new ViewModelModule();
    private final GuiMoveModule guiMove = new GuiMoveModule();
@@ -466,7 +468,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.hitMarkers;
    }
 
-   public ScaffoldModule getScaffold() {
+   public sg.ec.movement.scaffold.ScaffoldModule getScaffold() {
       return this.scaffold;
    }
 

@@ -39,6 +39,7 @@ import sg.ec.HoldMyItemsIntegration;
 import sg.ec.ItemScriptRegistry;
 import sg.ec.LivingEntityTravelEvent;
 import sg.ec.LivingHandAnimationState;
+import sg.ec.PlayerAfterJumpEvent;
 import sg.ec.PlayerJumpEvent;
 import sg.ec.SprintStartEvent;
 import sg.ec.VisualEffectEvent;
@@ -87,6 +88,18 @@ public abstract class LivingEntityAnimationHooksMixin implements LivingHandAnima
    private void onLocalJump(CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext() && (Object)this == Minecraft.getInstance().player && DimasikClient.getInstance() != null) {
          DimasikClient.getInstance().getEventBus().post(new PlayerJumpEvent());
+      }
+   }
+
+   // LiquidBounce MixinLivingEntity.hookAfterJumpEvent (plan §7 phase 4): the after-jump
+   // moment (LB posts at RETURN of jumpFromGround; PlayerJumpEvent above is the HEAD hook).
+   @Inject(
+      method = {"jumpFromGround"},
+      at = {@At("RETURN")}
+   )
+   private void onLocalJumpAfter(CallbackInfo callback) {
+      if (!BotWorldContexts.isBackgroundContext() && (Object)this == Minecraft.getInstance().player && DimasikClient.getInstance() != null) {
+         DimasikClient.getInstance().getEventBus().post(new PlayerAfterJumpEvent());
       }
    }
 
