@@ -24,6 +24,12 @@ import sg.ec.movement.scaffold.infra.traceFromPlayer
 
 abstract class ScaffoldTechnique(val name: String) {
 
+    /**
+     * Name check mirroring LB `Mode.is(name)` (the module's `technique` setting is a
+     * ModeSetting with its own isMode extension; this one is for technique instances).
+     */
+    fun isMode(name: String): Boolean = this.name == name
+
     abstract fun findPlacementTarget(
         predictedPos: Vec3,
         predictedPose: Pose,

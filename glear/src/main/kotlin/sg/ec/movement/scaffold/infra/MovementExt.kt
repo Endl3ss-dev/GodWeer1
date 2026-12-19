@@ -28,6 +28,7 @@ import net.minecraft.client.Options
 import net.minecraft.client.player.ClientInput
 import net.minecraft.core.BlockPos
 import net.minecraft.util.Mth
+import net.minecraft.world.level.levelgen.structure.BoundingBox
 import net.minecraft.world.entity.Pose
 import net.minecraft.world.entity.player.Input
 import net.minecraft.world.phys.AABB
@@ -251,7 +252,7 @@ private fun collectCollisionBoundingBoxes(
                     maxZ + 0.3,
                 ).move(pos)
 
-            if (adjustedBox.clip(extendedFrom, extendedTo).isEmpty) {
+            if (adjustedBox.clip(extendedFrom, extendedTo).isEmpty()) {
                 return@forAllBoxes
             }
 
@@ -264,12 +265,22 @@ private fun collectCollisionBoundingBoxes(
 
 // --- helpers previously living in net.ccbluex.fastutil ---
 
-/** Map collection to array, LiquidBounce `net.ccbluex.fastutil.mapToArray` equivalent. */
-inline fun <T, R> Iterable<T>.mapToArray(crossinline transform: (T) -> R): Array<R> {
+/**
+ * Map collection to a list, LiquidBounce `net.ccbluex.fastutil.mapToArray` equivalent.
+ * Returns List instead of Array: building a generic Array would need a reified type
+ * parameter this helper does not have.
+ */
+inline fun <T, R> Iterable<T>.mapToArray(crossinline transform: (T) -> R): List<R> {
     val iterator = iterator()
     val list = ArrayList<R>()
     while (iterator.hasNext()) {
         list.add(transform(iterator.next()))
     }
-    return Array(list.size) { list[it] }
+    return list
 }
+
+/** @see BoundingBox iterator (LiquidBounce BlockBoxExtensions) */
+fun BoundingBox.iterate(): Iterable<BlockPos> =
+    BlockPos.betweenClosed(minX(), minY(), minZ(), maxX(), maxY(), maxZ())
+
+operator fun BoundingBox.iterator(): Iterator<BlockPos> = iterate().iterator()

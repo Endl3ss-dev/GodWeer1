@@ -42,10 +42,7 @@ private fun generateScaffoldOffsets(vararg xzValues: Int): List<BlockPos> {
         }
     }
 
-    val result = longs.mapToArray(BlockPos::of)
-    result.sortWith(COMPARATOR)
-
-    return result.asList()
+    return longs.mapToArray(BlockPos::of).sortedWith(COMPARATOR)
 }
 
 enum class BlockPosOffsets(val offsets: List<BlockPos>) {

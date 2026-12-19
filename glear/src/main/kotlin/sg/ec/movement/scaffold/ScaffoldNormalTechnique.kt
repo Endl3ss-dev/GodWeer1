@@ -29,6 +29,7 @@ import sg.ec.SettingOption
 import sg.ec.movement.scaffold.infra.Rotation
 import sg.ec.movement.scaffold.infra.geometry.Line
 import sg.ec.movement.scaffold.infra.player
+import sg.ec.movement.scaffold.infra.rotation
 import sg.ec.movement.scaffold.infra.targetfinding.AimMode
 import sg.ec.movement.scaffold.infra.targetfinding.AngleYawTargetPositionFactory
 import sg.ec.movement.scaffold.infra.targetfinding.BlockOffsetOptions
