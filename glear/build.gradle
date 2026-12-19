@@ -42,7 +42,10 @@ dependencies {
     implementation "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
 
     // Kotlin runtime для Scaffold (LB-порт). На проде даётся модом fabric-language-kotlin.
-    modImplementation "net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0"
+    // glear использует id 'net.fabricmc.fabric-loom' = LoomNoRemapGradlePlugin (no-remap,
+    // disableObfuscation=true), поэтому mod* конфигурации не существуют — подключаем
+    // обычным implementation, как fabric-api выше (loom в no-remap не ремапит).
+    implementation "net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0"
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 }
