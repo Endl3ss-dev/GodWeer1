@@ -489,6 +489,11 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
      */
     private fun requestRotation(rotation: Rotation): Boolean {
         rotationStrategy.setTargetRotation(Vector2f(rotation.yaw, rotation.pitch))
+        // LB parity: LB's RotationManager writes the player's actual view (visible rotation),
+        // and MovementCorrection only fixes the walking direction. The old glear scaffold
+        // defaulted to silent via ClientLock=false; the LB transfer must turn the camera
+        // the way LB does, so the strategy is camera-unlocked for every request.
+        rotationStrategy.setCameraUnlocked(true)
 
         val requests = rotationRequests()
         if (!requests.request(rotationStrategy, ROTATION_DURATION_TICKS, ROTATION_PRIORITY)) {
