@@ -14,6 +14,7 @@
  */
 package sg.ec.movement.scaffold.techniques.normal
 
+import sg.ec.movement.scaffold.ScaffoldModule
 import sg.ec.BooleanSetting
 import sg.ec.MinMaxSetting
 import sg.ec.Module
@@ -22,6 +23,7 @@ import sg.ec.movement.scaffold.infra.DirectionalInput
 import sg.ec.movement.scaffold.infra.isCloseToEdge
 import sg.ec.movement.scaffold.infra.player
 import kotlin.math.round
+import sg.ec.movement.scaffold.infra.isMode
 
 object ScaffoldEagleFeature {
 
@@ -57,10 +59,10 @@ object ScaffoldEagleFeature {
 
     // Makes you sneak until first block placed, so with eagle enabled you won't fall off, when enabled
     /** LB group parent gate: children show only under Normal + Eagle (plan §5.2). */
-    fun register(module: Module) {
-        enabled.visibleWhen { module.technique.is("Normal") }
+    fun register(module: ScaffoldModule) {
+        enabled.visibleWhen { module.technique.isMode("Normal") }
         val normalEagle = java.util.function.BooleanSupplier {
-            module.technique.is("Normal") && enabled.getValue()
+            module.technique.isMode("Normal") && enabled.getValue()
         }
         onlyOnGround.visibleWhen(normalEagle)
         blocksToEagleLow.visibleWhen(normalEagle)

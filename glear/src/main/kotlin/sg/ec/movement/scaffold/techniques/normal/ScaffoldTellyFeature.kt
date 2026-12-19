@@ -17,6 +17,7 @@
  */
 package sg.ec.movement.scaffold.techniques.normal
 
+import sg.ec.movement.scaffold.ScaffoldModule
 import sg.ec.BooleanSetting
 import sg.ec.ModeSetting
 import sg.ec.MinMaxSetting
@@ -27,6 +28,7 @@ import sg.ec.SliderSetting
 import sg.ec.movement.scaffold.infra.moving
 import sg.ec.movement.scaffold.infra.player
 import kotlin.math.round
+import sg.ec.movement.scaffold.infra.isMode
 
 object ScaffoldTellyFeature {
 
@@ -59,10 +61,10 @@ object ScaffoldTellyFeature {
     val jump: MinMaxSetting = MinMaxSetting("Jump", jumpLow, jumpHigh)
 
     /** LB group parent gate: children show only under Normal + Telly (plan §5.2). */
-    fun register(module: Module) {
-        enabled.visibleWhen { module.technique.is("Normal") }
+    fun register(module: ScaffoldModule) {
+        enabled.visibleWhen { module.technique.isMode("Normal") }
         val normalTelly = java.util.function.BooleanSupplier {
-            module.technique.is("Normal") && enabled.getValue()
+            module.technique.isMode("Normal") && enabled.getValue()
         }
         aimOnTower.visibleWhen(normalTelly)
         resetMode.visibleWhen(normalTelly)
@@ -109,8 +111,8 @@ object ScaffoldTellyFeature {
         val isStraight = !hasRotation || straight.getValue().toInt() == 0
 
         when (resetMode.getSelectedOption().name) {
-            "Reverse" -> event.jumping = true
-            "Reset" -> if (isStraight && ticksUntilJump >= jumpTicks) event.jumping = true
+            "Reverse" -> event.setJumping(true)
+            "Reset" -> if (isStraight && ticksUntilJump >= jumpTicks) event.setJumping(true)
         }
     }
 

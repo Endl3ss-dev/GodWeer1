@@ -16,6 +16,7 @@
  */
 package sg.ec.movement.scaffold.techniques.normal
 
+import sg.ec.movement.scaffold.ScaffoldModule
 import sg.ec.BooleanSetting
 import sg.ec.Module
 import sg.ec.MovementInputEvent
@@ -24,6 +25,7 @@ import sg.ec.movement.scaffold.infra.getDegreesRelativeToView
 import sg.ec.movement.scaffold.infra.getDirectionalInputForDegrees
 import sg.ec.movement.scaffold.infra.geometry.Line
 import sg.ec.movement.scaffold.infra.player
+import sg.ec.movement.scaffold.infra.isMode
 
 object ScaffoldStabilizeMovementFeature {
 
@@ -34,8 +36,8 @@ object ScaffoldStabilizeMovementFeature {
     val enabled: BooleanSetting = BooleanSetting("StabilizeMovement", true)
 
     /** LB group parent gate (plan §5.2). */
-    fun register(module: Module) {
-        enabled.visibleWhen { module.technique.is("Normal") }
+    fun register(module: ScaffoldModule) {
+        enabled.visibleWhen { module.technique.isMode("Normal") }
         module.addSettings(enabled)
     }
 

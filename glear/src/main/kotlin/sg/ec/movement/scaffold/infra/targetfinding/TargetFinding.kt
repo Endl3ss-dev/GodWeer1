@@ -29,11 +29,11 @@ import sg.ec.movement.scaffold.infra.state
 import sg.ec.movement.scaffold.infra.stateOrEmpty
 import sg.ec.movement.scaffold.infra.world
 import sg.ec.movement.scaffold.infra.center
-import sg.ec.movement.scaffold.infra.centerOnSide
+import sg.ec.movement.scaffold.infra.geometry.centerOnSide
 import sg.ec.movement.scaffold.infra.distanceToSqr
 import sg.ec.movement.scaffold.infra.geometry.AlignedFace
 import sg.ec.movement.scaffold.infra.geometry.Line
-import sg.ec.movement.scaffold.infra.getFace
+import sg.ec.movement.scaffold.infra.geometry.getFace
 import sg.ec.movement.scaffold.infra.plus
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction

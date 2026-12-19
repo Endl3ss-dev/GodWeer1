@@ -31,6 +31,7 @@ package sg.ec.movement.scaffold.infra
 
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.Pose
 import net.minecraft.world.entity.player.Input
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.Vec2
@@ -80,7 +81,7 @@ fun LocalPlayer.getMovementDirectionOfInput(
 
 fun Player.wouldBeCloseToFallOff(position: Vec3): Boolean {
     val hitbox =
-        this.dimensions
+        this.getDimensions(Pose.STANDING)
             .makeBoundingBox(position)
             .inflate(-0.05, 0.0, -0.05)
             .move(0.0, this.fallDistance - this.maxUpStep(), 0.0)

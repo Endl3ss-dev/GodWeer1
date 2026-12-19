@@ -55,8 +55,8 @@ data class Rotation @JvmOverloads constructor(
         @JvmStatic
         fun fromRotationVec(diffX: Double, diffY: Double, diffZ: Double): Rotation {
             return Rotation(
-                yaw = Mth.wrapDegrees(atan2(diffZ, diffX).toDegrees() - 90f),
-                pitch = Mth.wrapDegrees(-atan2(diffY, hypot(diffX, diffZ)).toDegrees()),
+                yaw = Mth.wrapDegrees((atan2(diffZ, diffX).toDegrees() - 90f).toFloat()),
+                pitch = Mth.wrapDegrees((-atan2(diffY, hypot(diffX, diffZ)).toDegrees()).toFloat()),
             )
         }
 
@@ -69,7 +69,7 @@ data class Rotation @JvmOverloads constructor(
                 val sensitivity = mc.options.sensitivity().get()
                 val f = sensitivity * 0.6 + 0.2
                 val sensitivityFactor = f * f * f * 8.0
-                return sensitivityFactor.toFloat() * 0.15f
+                return (sensitivityFactor.toFloat() * 0.15f).toDouble()
             }
 
         /** LiquidBounce RotationUtil.angleDifference */
@@ -125,7 +125,7 @@ data class Rotation @JvmOverloads constructor(
         return atan2(
             direction.cross(otherDirection).length(),
             direction.dot(otherDirection)
-        ).toDegrees()
+        ).toDegrees().toFloat()
     }
 
     /**

@@ -253,28 +253,3 @@ fun Vec3.preferOver(other: Vec3): Vec3 {
     return Vec3(x, y, z)
 }
 
-// Mutable Vec3d
-
-fun Vec3.set(x: Double = this.x, y: Double = this.y, z: Double = this.z): Vec3 = apply {
-    this.x = x
-    this.y = y
-    this.z = z
-}
-
-fun Vec3.set(other: Vec3): Vec3 = set(other.x, other.y, other.z)
-
-fun Vec3.move(x: Double = 0.0, y: Double = 0.0, z: Double = 0.0): Vec3 = apply {
-    this.x += x
-    this.y += y
-    this.z += z
-}
-
-fun Vec3.move(other: Vec3): Vec3 = move(other.x, other.y, other.z)
-
-fun Vec3.scaleMut(x: Double = 0.0, y: Double = 0.0, z: Double = 0.0): Vec3 = apply {
-    this.x *= x
-    this.y *= y
-    this.z *= z
-}
-
-fun Vec3.scaleMut(scale: Double = 1.0): Vec3 = scaleMut(x = scale, y = scale, z = scale)

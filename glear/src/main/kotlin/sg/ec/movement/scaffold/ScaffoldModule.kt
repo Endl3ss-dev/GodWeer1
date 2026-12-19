@@ -90,6 +90,7 @@ import sg.ec.movement.scaffold.infra.SilentHotbar
 import sg.ec.movement.scaffold.infra.ComparatorChain
 import sg.ec.movement.scaffold.infra.DirectionalInput
 import sg.ec.movement.scaffold.infra.mc
+import sg.ec.movement.scaffold.infra.copy
 import sg.ec.movement.scaffold.infra.minus
 import sg.ec.movement.scaffold.infra.player
 import sg.ec.movement.scaffold.infra.targetfinding.BlockPlacementTarget
@@ -97,6 +98,7 @@ import sg.ec.movement.scaffold.infra.moving
 import sg.ec.movement.scaffold.infra.rotation
 import sg.ec.movement.scaffold.infra.withFixedYaw
 import kotlin.math.abs
+import sg.ec.movement.scaffold.infra.isMode
 
 class ScaffoldModule : Module("Scaffold", "Строительство мостов и башен", ModuleCategory.MOVEMENT) {
 
@@ -264,7 +266,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
             if (!isEnabled || !ready()) return
 
             if (forceSneak > 0) {
-                event.sneaking = true
+                event.setSneaking(true)
                 forceSneak--
             }
 
@@ -280,7 +282,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
                 )
 
                 if (ledgeAction.jump) {
-                    event.jumping = true
+                    event.setJumping(true)
                 }
 
                 if (ledgeAction.stopInput) {
@@ -296,7 +298,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
                 }
 
                 if (ledgeAction.sneakTime > forceSneak) {
-                    event.sneaking = true
+                    event.setSneaking(true)
                     forceSneak = ledgeAction.sneakTime
                 }
             }
@@ -320,10 +322,10 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
     /** LB ScaffoldDownFeature.handleMoveInput (OBJECTION_AGAINST_EVERYTHING, −100). */
     private val downInputHandler: EventListener<MovementInputEvent> = object : EventListener<MovementInputEvent> {
         override fun onEvent(event: MovementInputEvent) {
-            if (!ready() || !technique.is("Normal")) return
+            if (!ready() || !technique.isMode("Normal")) return
 
             if (ScaffoldDownFeature.shouldFallOffBlock()) {
-                event.sneaking = false
+                event.setSneaking(false)
             }
         }
 
@@ -333,12 +335,12 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
     /** LB ScaffoldEagleFeature.stateUpdateHandler (SAFETY_FEATURE, −50). */
     private val eagleInputHandler: EventListener<MovementInputEvent> = object : EventListener<MovementInputEvent> {
         override fun onEvent(event: MovementInputEvent) {
-            if (!ready() || !technique.is("Normal")) return
+            if (!ready() || !technique.isMode("Normal")) return
 
             if (!event.isSneaking && ScaffoldEagleFeature.enabled.getValue() &&
                 ScaffoldEagleFeature.shouldEagle(directionalInputFrom(event))
             ) {
-                event.sneaking = true
+                event.setSneaking(true)
             }
         }
 
@@ -351,7 +353,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
      */
     private val stabilizeInputHandler: EventListener<MovementInputEvent> = object : EventListener<MovementInputEvent> {
         override fun onEvent(event: MovementInputEvent) {
-            if (!ready() || !technique.is("Normal")) return
+            if (!ready() || !technique.isMode("Normal")) return
 
             ScaffoldStabilizeMovementFeature.handleMoveInput(event, currentOptimalLine)
         }
@@ -362,22 +364,22 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
     /** LB ScaffoldTellyFeature.movementInputHandler (default priority). */
     private val tellyMovementInputHandler: EventListener<MovementInputEvent> = object : EventListener<MovementInputEvent> {
         override fun onEvent(event: MovementInputEvent) {
-            if (!ready() || !technique.is("Normal")) return
+            if (!ready() || !technique.isMode("Normal")) return
 
             ScaffoldTellyFeature.handleMoveInput(event, blockCount, currentTargetRotation != null)
         }
     }
 
     /** LB ScaffoldTellyFeature.afterJumpHandler — PlayerAfterJumpEvent (phase 4 seam). */
-    private val tellyAfterJumpListener: EventListener<PlayerAfterJumpEvent> = this::onAfterJump
+    private val tellyAfterJumpListener: EventListener<PlayerAfterJumpEvent> = EventListener { onAfterJump(it) }
 
     private fun onAfterJump(event: PlayerAfterJumpEvent) {
-        if (!ready() || !technique.is("Normal")) return
+        if (!ready() || !technique.isMode("Normal")) return
 
         ScaffoldTellyFeature.handleAfterJump()
     }
 
-    private val timerHandler: EventListener<ClientWorldTickEvent> = this::onTimerTick
+    private val timerHandler: EventListener<ClientWorldTickEvent> = EventListener { onTimerTick(it) }
 
     private fun onTimerTick(event: ClientWorldTickEvent) {
         if (!ready()) return
@@ -386,18 +388,18 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
         }
     }
 
-    private val tickHandler: EventListener<ClientWorldTickEvent> = this::onTick
+    private val tickHandler: EventListener<ClientWorldTickEvent> = EventListener { onTick(it) }
 
-    private val observedListener: EventListener<PacketSendObservedEvent> = this::observed
+    private val observedListener: EventListener<PacketSendObservedEvent> = EventListener { observed(it) }
 
-    private val renderListener: EventListener<WorldRenderEvent> = effects::draw
+    private val renderListener: EventListener<WorldRenderEvent> = EventListener { effects.draw(it) }
 
     private fun observed(event: PacketSendObservedEvent) {
         val packet = event.packet
         if (packet is ServerboundMovePlayerPacket && packet.hasRotation() &&
             mc.isSameThread && !BotWorldContexts.isBackgroundContext()
         ) {
-            ServerRotation.update(packet.getYRot(0), packet.getXRot(0))
+            ServerRotation.update(packet.getYRot(0f), packet.getXRot(0f))
         }
     }
 
@@ -437,8 +439,8 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
      * next block (LB ScaffoldDownFeature.handleSafeWalk).
      */
     fun safeWalk(): Boolean = isEnabled && !BotWorldContexts.isBackgroundContext() && ready() &&
-        safeWalkMode.is("Safe") &&
-        !(technique.is("Normal") && ScaffoldDownFeature.shouldFallOffBlock())
+        safeWalkMode.isMode("Safe") &&
+        !(technique.isMode("Normal") && ScaffoldDownFeature.shouldFallOffBlock())
 
     // --- Active mode selection (LB activeTechnique/isTowering) ---
 
@@ -460,7 +462,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
     private val activeTechnique: ScaffoldTechnique
         get() = if (isTowering) {
             ScaffoldNormalTechnique
-        } else if (technique.is("Expand")) {
+        } else if (technique.isMode("Expand")) {
             ScaffoldExpandTechnique
         } else {
             ScaffoldNormalTechnique
@@ -538,7 +540,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
 
         // LB ScaffoldTellyFeature gameHandler + ScaffoldHeadHitterFeature gameHandler run on
         // their own GameTickEvent handlers — before the module's cooldown early-return (phase 4).
-        if (activeTechnique.is("Normal")) {
+        if (activeTechnique.isMode("Normal")) {
             ScaffoldTellyFeature.handleWorldTick()
             ScaffoldHeadHitterFeature.handleWorldTick()
         }
@@ -574,7 +576,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
         val target = currentTarget
         val technique = activeTechnique
 
-        val currentRotation = (if ((rotationTiming.is("OnTick") || rotationTiming.is("OnTickSnap")) && target != null) {
+        val currentRotation = (if ((rotationTiming.isMode("OnTick") || rotationTiming.isMode("OnTickSnap")) && target != null) {
             technique.getRotations(target) ?: (currentTargetRotation ?: player.rotation)
         } else {
             currentTargetRotation ?: player.rotation
@@ -633,7 +635,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
         val handToInteractWith = if (hasBlockInMainHand) InteractionHand.MAIN_HAND else InteractionHand.OFF_HAND
         var wasSuccessful = false
 
-        if (rotationTiming.is("OnTick") || rotationTiming.is("OnTickSnap")) {
+        if (rotationTiming.isMode("OnTick") || rotationTiming.isMode("OnTickSnap")) {
             // Check if server rotation matches the current rotation
             if (currentRotation != ServerRotation.rotation) {
                 player.connection.send(
@@ -646,7 +648,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
                 )
             }
 
-            if (rotationTiming.is("OnTickSnap")) {
+            if (rotationTiming.isMode("OnTickSnap")) {
                 if (!moveFixActive) {
                     moveFixViewYaw = referenceYaw()
                 }
@@ -657,7 +659,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
 
         // LB setRotationTarget in the NORMAL timing happens every tick via rotationUpdate();
         // engage the movement-correction capture here for the instant modes too (glear pattern).
-        if (!rotationTiming.is("Normal") && !moveFixActive) {
+        if (!rotationTiming.isMode("Normal") && !moveFixActive) {
             moveFixViewYaw = referenceYaw()
             moveFixActive = true
         }
@@ -672,7 +674,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
             wasSuccessful = true
         }
 
-        if (rotationTiming.is("OnTick") && ServerRotation.rotation != player.rotation) {
+        if (rotationTiming.isMode("OnTick") && ServerRotation.rotation != player.rotation) {
             player.connection.send(
                 ServerboundMovePlayerPacket.PosRot(
                     player.x, player.y, player.z, player.withFixedYaw(currentRotation), player.xRot, player.onGround(),
@@ -720,7 +722,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
             .also { this.currentTarget = it }
 
         // Do not aim yet in SKIP mode, since we want to aim at the block only when we are about to place it
-        if (rotationTiming.is("Normal")) {
+        if (rotationTiming.isMode("Normal")) {
             val rotation = technique.getRotations(target) ?: return
 
             requestRotation(rotation)
@@ -778,7 +780,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
             if (ScaffoldAutoBlockFeature.enabled.getValue()) {
                 val slots = findPlaceableSlots()
                 for (i in slots.indices) {
-                    total += slots[i].second.count
+                    total += slots[i].value.count
                 }
             } else {
                 val stack = player.inventory.getItem(player.inventory.selectedSlot)
@@ -806,17 +808,17 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
         var best: IndexedValue<ItemStack>? = null
         var bestAbove: IndexedValue<ItemStack>? = null
         for (entry in placeableSlots) {
-            if (entry.second.count > doNotUseBelowCount) {
-                if (bestAbove == null || blockComparatorForHotbar.compare(entry.second, bestAbove.second) > 0) {
+            if (entry.value.count > doNotUseBelowCount) {
+                if (bestAbove == null || blockComparatorForHotbar.compare(entry.value, bestAbove.value) > 0) {
                     bestAbove = entry
                 }
             }
-            if (best == null || blockComparatorForHotbar.compare(entry.second, best.second) > 0) {
+            if (best == null || blockComparatorForHotbar.compare(entry.value, best.value) > 0) {
                 best = entry
             }
         }
 
-        return (bestAbove ?: best)?.first
+        return (bestAbove ?: best)?.index
     }
 
     internal fun isValidCrosshairTarget(rayTraceResult: BlockHitResult): Boolean {
@@ -843,7 +845,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
     fun getTargetedPosition(blockPos: BlockPos): BlockPos = when {
         isTowering || wasTowering -> activeTower.getTargetedPosition(blockPos)
         // LB `ScaffoldDownFeature.running && shouldGoDown` — running = group under Normal.
-        technique.is("Normal") && ScaffoldDownFeature.shouldGoDown -> blockPos.offset(0, -2, 0)
+        technique.isMode("Normal") && ScaffoldDownFeature.shouldGoDown -> blockPos.offset(0, -2, 0)
         player.input.keyPresses.jump && (!player.moving || player.horizontalCollision) ->
             blockPos.offset(0, -1, 0)
 
@@ -890,7 +892,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
                 !canPlaceOnFace
             }
 
-            !sameY.is("Off") && (!sameY.is("JumpKey") || mc.options.keyJump.isDown) -> {
+            !sameY.isMode("Off") && (!sameY.isMode("JumpKey") || mc.options.keyJump.isDown) -> {
                 context.clickedPos.y == placementY && (hitResult.direction != Direction.UP || !canPlaceOnFace)
             }
 

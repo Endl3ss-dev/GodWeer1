@@ -15,6 +15,7 @@
  */
 package sg.ec.movement.scaffold.features
 
+import sg.ec.movement.scaffold.ScaffoldModule
 import sg.ec.BooleanSetting
 import sg.ec.MinMaxSetting
 import sg.ec.Module
@@ -23,6 +24,7 @@ import sg.ec.movement.scaffold.infra.collisionShape
 import sg.ec.movement.scaffold.infra.moving
 import sg.ec.movement.scaffold.infra.player
 import kotlin.math.round
+import sg.ec.movement.scaffold.infra.isMode
 
 object ScaffoldHeadHitterFeature {
 
@@ -44,10 +46,10 @@ object ScaffoldHeadHitterFeature {
     private var jumpCooldown = 0
 
     /** LB group parent gate (plan §5.2). */
-    fun register(module: Module) {
-        enabled.visibleWhen { module.technique.is("Normal") }
+    fun register(module: ScaffoldModule) {
+        enabled.visibleWhen { module.technique.isMode("Normal") }
         val normalHead = java.util.function.BooleanSupplier {
-            module.technique.is("Normal") && enabled.getValue()
+            module.technique.isMode("Normal") && enabled.getValue()
         }
         jumpDelayLow.visibleWhen(normalHead)
         jumpDelayHigh.visibleWhen(normalHead)

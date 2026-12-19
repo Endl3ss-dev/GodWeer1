@@ -18,7 +18,6 @@
  */
 package sg.ec.movement.scaffold.infra.geometry
 
-import sg.ec.movement.scaffold.infra.getNearestPoint
 import sg.ec.movement.scaffold.infra.isLikelyZero
 import sg.ec.movement.scaffold.infra.minus
 import sg.ec.movement.scaffold.infra.plus

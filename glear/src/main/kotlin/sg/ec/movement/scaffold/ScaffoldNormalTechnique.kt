@@ -3,7 +3,7 @@
  *
  * glear seams (plan §5.3/§5.9):
  *  - ScaffoldEagleFeature/Telly/Down/Stabilize/HeadHitter come back in phase 4 as the
- *    techniques/normal/* objects; Ceiling is excluded by scope (§0), so its branches are
+ *    techniques/normal objects; Ceiling is excluded by scope (§0), so its branches are
  *    removed rather than stubbed.
  *  - ModuleFreeze.running → glear FreeCamModule.isEnabled() (plan §5.9).
  *  - ModuleDebug hooks are removed (no glear equivalent, plan §6); PlayerAfterJumpEvent is

@@ -22,9 +22,10 @@ package sg.ec.movement.scaffold.features
 import sg.ec.BooleanSetting
 import sg.ec.ModeSetting
 import sg.ec.MovementInputEvent
+import sg.ec.Module
 import sg.ec.SettingOption
-import sg.ec.movement.scaffold.infra.isMoving
 import sg.ec.movement.scaffold.infra.player
+import sg.ec.movement.scaffold.infra.isMode
 
 object ScaffoldSprintControlFeature {
 
@@ -48,18 +49,22 @@ object ScaffoldSprintControlFeature {
 
     private var wasPlaced = false
 
+    fun register(module: Module) {
+        module.addSettings(enabled, client, server)
+    }
+
     /**
      * We want to sprint omnidirectional because we are walking backwards or sideways to
      * place blocks (LB ModuleSprint consumer — glear ModuleSprint does not read it yet).
      */
     val allowOmnidirectionalSprint: Boolean
-        get() = enabled.getValue() && client.is("ForceSprint")
+        get() = enabled.getValue() && client.isMode("ForceSprint")
 
     /** LB `SprintMode` selection shared by the client/server passes (glear ScaffoldMotion.sprinting). */
     private fun sprinting(mode: ModeSetting, original: Boolean, moving: Boolean, onGround: Boolean): Boolean {
-        if (mode.is("ForceSprint") && moving) return true
-        if (mode.is("ForceNoSprint") || mode.is("NoSprintOnPlace") && wasPlaced) return false
-        return if (mode.is("NoSprintOnGround")) !onGround else original
+        if (mode.isMode("ForceSprint") && moving) return true
+        if (mode.isMode("ForceNoSprint") || mode.isMode("NoSprintOnPlace") && wasPlaced) return false
+        return if (mode.isMode("NoSprintOnGround")) !onGround else original
     }
 
     /**
@@ -80,7 +85,7 @@ object ScaffoldSprintControlFeature {
      * placed flag at the start of every tick (before placement happens later in onTick).
      */
     fun handleWorldTick() {
-        if (enabled.getValue() && !client.is("DoNotChange")) {
+        if (enabled.getValue() && !client.isMode("DoNotChange")) {
             val keyPresses = player.input?.keyPresses
             val moving = keyPresses != null && (keyPresses.forward() || keyPresses.backward() ||
                 keyPresses.left() || keyPresses.right())

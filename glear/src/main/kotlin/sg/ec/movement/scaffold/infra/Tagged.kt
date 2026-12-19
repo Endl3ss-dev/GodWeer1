@@ -19,6 +19,8 @@
  */
 package sg.ec.movement.scaffold.infra
 
+import sg.ec.ModeSetting
+
 /**
  * String tag for enum-backed settings. In Dimasik the tag is mapped to
  * [sg.ec.SettingOption] name so existing configs pick up the same option names.
@@ -26,3 +28,10 @@ package sg.ec.movement.scaffold.infra
 interface Tagged {
     val tag: String
 }
+
+/**
+ * glear seam: `ModeSetting.is(String)` (ModeSetting.java) does not resolve as a call
+ * from Kotlin 2.5 in this project, so the check goes through getSelectedOption().
+ * Semantics match `is()`: null-safe name comparison against the selected option.
+ */
+fun ModeSetting.isMode(name: String): Boolean = getSelectedOption()?.name == name

@@ -20,6 +20,8 @@
 
 package sg.ec.movement.scaffold.infra.geometry
 
+import sg.ec.movement.scaffold.infra.ceilToInt
+import sg.ec.movement.scaffold.infra.floorToInt
 import sg.ec.movement.scaffold.infra.geometry.AlignedFace
 import sg.ec.movement.scaffold.infra.geometry.Line
 import net.minecraft.core.BlockPos

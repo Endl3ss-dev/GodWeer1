@@ -23,7 +23,7 @@ import sg.ec.movement.scaffold.infra.player
 import sg.ec.movement.scaffold.infra.yaw
 import sg.ec.movement.scaffold.infra.toRadians
 import sg.ec.movement.scaffold.infra.anyHorizontal
-import sg.ec.movement.scaffold.infra.vertices
+import sg.ec.movement.scaffold.infra.geometry.vertices
 import sg.ec.movement.scaffold.infra.geometry.AlignedFace
 import sg.ec.movement.scaffold.infra.geometry.Line
 import sg.ec.movement.scaffold.infra.geometry.LineSegment

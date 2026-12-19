@@ -15,11 +15,13 @@
  */
 package sg.ec.movement.scaffold.techniques.normal
 
+import sg.ec.movement.scaffold.ScaffoldModule
 import sg.ec.BooleanSetting
 import sg.ec.Module
 import sg.ec.movement.scaffold.infra.canStandOn
 import sg.ec.movement.scaffold.infra.mc
 import sg.ec.movement.scaffold.infra.player
+import sg.ec.movement.scaffold.infra.isMode
 
 object ScaffoldDownFeature {
 
@@ -27,8 +29,8 @@ object ScaffoldDownFeature {
     val enabled: BooleanSetting = BooleanSetting("Down", false)
 
     /** LB group parent gate: the Down group only shows/acts under the Normal technique. */
-    fun register(module: Module) {
-        enabled.visibleWhen { module.technique.is("Normal") }
+    fun register(module: ScaffoldModule) {
+        enabled.visibleWhen { module.technique.isMode("Normal") }
         module.addSettings(enabled)
     }
 

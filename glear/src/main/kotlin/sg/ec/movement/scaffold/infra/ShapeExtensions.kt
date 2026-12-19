@@ -26,6 +26,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
+import net.minecraft.world.phys.shapes.BooleanOp
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 import java.util.function.ToDoubleFunction
@@ -170,7 +171,7 @@ fun VoxelShape.shrink(x: Double = 0.0, y: Double = 0.0, z: Double = 0.0): VoxelS
         )
 
         else -> {
-            val shape = ShapeJoiner()
+            var shape = Shapes.empty()
 
             this.forAllBoxes { minX, minY, minZ, maxX, maxY, maxZ ->
                 val width = maxX - minX
@@ -191,11 +192,11 @@ fun VoxelShape.shrink(x: Double = 0.0, y: Double = 0.0, z: Double = 0.0): VoxelS
                         maxZ - (if (z > 0) z else 0.0)
                     )
 
-                    shape.add(shrunkBox)
+                    shape = Shapes.joinUnoptimized(shape, shrunkBox, BooleanOp.OR)
                 }
             }
 
-            shape.value
+            shape
         }
     }
 }

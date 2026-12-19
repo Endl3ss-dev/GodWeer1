@@ -30,7 +30,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Pose
 import net.minecraft.world.entity.player.Input
-import net.minecraft.world.level.block.BoundingBox
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 
@@ -272,11 +271,5 @@ inline fun <T, R> Iterable<T>.mapToArray(crossinline transform: (T) -> R): Array
     while (iterator.hasNext()) {
         list.add(transform(iterator.next()))
     }
-    return list.toTypedArray()
+    return Array(list.size) { list[it] }
 }
-
-/** @see BoundingBox iterator (LiquidBounce BlockBoxExtensions) */
-fun BoundingBox.iterate(): Iterable<BlockPos> =
-    BlockPos.betweenClosed(minX(), minY(), minZ(), maxX(), maxY(), maxZ())
-
-operator fun BoundingBox.iterator(): Iterator<BlockPos> = iterate().iterator()

@@ -23,6 +23,7 @@ import sg.ec.Module
 import sg.ec.SliderSetting
 import sg.ec.movement.scaffold.infra.Rotation
 import sg.ec.movement.scaffold.infra.geometry.Line
+import sg.ec.movement.scaffold.infra.center
 import sg.ec.movement.scaffold.infra.player
 import sg.ec.movement.scaffold.infra.targetfinding.BlockOffsetOptions
 import sg.ec.movement.scaffold.infra.targetfinding.BlockPlacementTarget
@@ -35,6 +36,7 @@ import sg.ec.movement.scaffold.infra.toBlockPos
 import sg.ec.movement.scaffold.infra.toRadians
 import kotlin.math.cos
 import kotlin.math.sin
+import sg.ec.movement.scaffold.infra.isMode
 
 /**
  * Normal technique, which is basically just normal scaffold.
@@ -44,8 +46,8 @@ object ScaffoldExpandTechnique : ScaffoldTechnique("Expand") {
     @JvmField
     val length: SliderSetting = SliderSetting("Length", 4f, 1f, 10f).withStep(1f)
 
-    fun register(module: Module) {
-        length.visibleWhen { module.technique.is("Expand") }
+    fun register(module: ScaffoldModule) {
+        length.visibleWhen { module.technique.isMode("Expand") }
         module.addSettings(length)
     }
 
