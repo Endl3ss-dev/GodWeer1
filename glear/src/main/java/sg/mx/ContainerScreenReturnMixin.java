@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.ec.BotWorldContexts;
 import sg.ec.DimasikClient;
+import sg.ec.misc.ItemSaverModule;
 import sg.ec.misc.ScreenReturnModule;
 
 /**
@@ -40,6 +41,13 @@ public class ContainerScreenReturnMixin {
       }
 
       if (DimasikClient.getInstance() == null || DimasikClient.getInstance().getManagers() == null) {
+         return;
+      }
+
+      ItemSaverModule itemSaver = DimasikClient.getInstance().getManagers().getModules().getItemSaver();
+      if (itemSaver != null && itemSaver.keepMenuOnClose((AbstractContainerScreen<?>)(Object)this)) {
+         Minecraft.getInstance().gui.setScreen(null);
+         callback.cancel();
          return;
       }
 

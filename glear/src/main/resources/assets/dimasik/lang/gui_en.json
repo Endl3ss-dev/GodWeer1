@@ -2859,5 +2859,20 @@
   "Игнорировать декор": "Ignore decorative beds",
   "Только с цветной бронёй": "Only with dyed armor",
   "BedTeleport: кровать сломана": "BedTeleport: bed broken",
-  "BedTeleport: нет окрашенной брони, цвет своей кровати неизвестен": "BedTeleport: no dyed armor, your bed color is unknown"
+  "BedTeleport: нет окрашенной брони, цвет своей кровати неизвестен": "BedTeleport: no dyed armor, your bed color is unknown",
+  "Телепортирует к блоку под прицелом, чтобы его можно было сразу сломать": "Teleports to the block under the crosshair so it can be broken at once",
+  "ClickTp: под прицелом нет блока в пределах дальности": "ClickTp: no block under the crosshair within range",
+  "ClickTp: к этому блоку нет прохода": "ClickTp: there is no way to this block",
+  "ClickTp: сервер возвращает назад, уменьши шаг или число пакетов": "ClickTp: the server moves you back, lower the step or the packet count",
+  "ClickTp: сейчас нельзя: шифт, элитры, транспорт, наблюдатель или опасное падение": "ClickTp: not available while sneaking, gliding, riding, spectating or falling dangerously",
+  "ClickTp: сначала выключи BedTeleport": "ClickTp: disable BedTeleport first",
+  "Кнопка телепорта": "Teleport key",
+  "Дальность телепорта": "Teleport range",
+  "Подсвечивать цель": "Highlight target",
+  "Прячет меню магазина или сундука, не закрывая его, и открывает снова по кнопке сколько угодно раз": "Hides a shop or chest menu without closing it and shows it again by a key any number of times",
+  "ItemSaver: меню не сохранено или закрыто сервером, открой его заново": "ItemSaver: no saved menu or the server closed it, open it again",
+  "ItemSaver: меню сохранено": "ItemSaver: menu saved",
+  "Кнопка меню": "Menu key",
+  "Прятать сразу при открытии": "Hide as soon as opened",
+  "Сообщать о сохранении": "Notify on save"
 }

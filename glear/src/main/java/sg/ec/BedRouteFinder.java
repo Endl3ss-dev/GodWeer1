@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Weighted A* over player-sized cells, spread across ticks by {@link #advance(int)}.
- * The goal is any standing cell from which the bed is within reach.
+ * The goal is any standing cell from which the target block is within reach, or the cell on top of it.
  */
 public final class BedRouteFinder implements MinecraftAccess {
    public static final double HALF_WIDTH = 0.3;
@@ -47,17 +47,38 @@ public final class BedRouteFinder implements MinecraftAccess {
       FAILED
    }
 
-   /** @return false when the search cannot start: no standing cell near the bed or the player is walled in. */
-   public boolean begin(BlockPos bed, double reach) {
+   /** @return false when the search cannot start: no standing cell near the block or the player is walled in. */
+   public boolean begin(BlockPos block, double reach) {
+      this.reset(block);
+      this.collectGoals(reach);
+      return this.start();
+   }
+
+   /** The cell of the block itself is used when it has no collision, like grass or a flower. */
+   public boolean beginOnTop(BlockPos block) {
+      this.reset(block);
+
+      for (int y = this.targetY + 1; y >= this.targetY && this.goals.isEmpty(); y--) {
+         if (this.isStandable(this.targetX, y, this.targetZ)) {
+            this.goals.add(BlockPos.asLong(this.targetX, y, this.targetZ));
+         }
+      }
+
+      return this.start();
+   }
+
+   private void reset(BlockPos block) {
       this.visited.clear();
       this.goals.clear();
       this.nodeCount = 0;
       this.heapSize = 0;
       this.routeLength = 0;
-      this.targetX = bed.getX();
-      this.targetY = bed.getY();
-      this.targetZ = bed.getZ();
-      this.collectGoals(reach);
+      this.targetX = block.getX();
+      this.targetY = block.getY();
+      this.targetZ = block.getZ();
+   }
+
+   private boolean start() {
       if (this.goals.isEmpty()) {
          return false;
       }

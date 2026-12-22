@@ -8,7 +8,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.DyeColor;
@@ -20,8 +19,6 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import sg.ec.BedRouteFinder;
 import sg.ec.BlockDamageEvent;
 import sg.ec.BooleanSetting;
@@ -35,16 +32,12 @@ import sg.ec.ModuleCategory;
 import sg.ec.PlayerPositionCorrectionEvent;
 import sg.ec.PlayerSyncEvent;
 import sg.ec.PlayerTickEvent;
+import sg.ec.RouteFollower;
 import sg.ec.Setting;
-import sg.ec.SilentPacketSender;
 import sg.ec.SliderSetting;
 
 /**
- * Teleports to enemy beds one after another and breaks them.
- *
- * <p>The vanilla server accepts a move when the squared distance from the position at the start of
- * the server tick is at most {@code 100 * packets} (up to 5 packets). With equal steps this holds for
- * every packet count when a step is at most {@code 10 / sqrt(5) = 4.47} blocks, hence the 4.4 default.
+ * Teleports to enemy beds one after another and breaks them. The 4.4 step default is explained in {@link RouteFollower}.
  */
 public class BedTeleportModule extends Module {
    private static final String MODULE_NAME = "BedTeleport";
@@ -55,8 +48,6 @@ public class BedTeleportModule extends Module {
    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.HEAD};
    private static final int NO_COLOR = -1;
    private static final double REACH_MARGIN = 0.2;
-   /** Every packet reports onGround, so falls of up to 3 blocks between packets deal no damage. */
-   private static final double MAX_DESCENT = 2.9;
    private static final double MAX_START_FALL = 2.0;
    private static final int CHUNKS_PER_TICK = 48;
    private static final int EXPANSIONS_PER_TICK = 2500;
@@ -96,6 +87,7 @@ public class BedTeleportModule extends Module {
    private final EventListener<PlayerSyncEvent> syncListener = this::onPlayerSync;
    private final EventListener<PlayerPositionCorrectionEvent> correctionListener = this::onPositionCorrection;
    private final BedRouteFinder routeFinder = new BedRouteFinder();
+   private final RouteFollower routeFollower = new RouteFollower(this.routeFinder);
    private final Long2IntOpenHashMap skippedUntil = new Long2IntOpenHashMap();
    private final Long2IntOpenHashMap failureCounts = new Long2IntOpenHashMap();
    private final long[] brokenBeds = new long[COLOR_COUNT];
@@ -117,7 +109,6 @@ public class BedTeleportModule extends Module {
    private int stateTicks;
    private int absentTicks;
    private int pauseUntil;
-   private int routeIndex;
    private int scanCenterX;
    private int scanCenterZ;
    private int scanRadius;
@@ -212,28 +203,16 @@ public class BedTeleportModule extends Module {
       }
 
       event.setCancelled(true);
-      MC.player.setDeltaMovement(Vec3.ZERO);
-      int packets = this.packetsPerTick.getValue().intValue();
-
-      for (int packet = 0; packet < packets; packet++) {
-         int next = this.findFarthestStep();
-         if (next == this.routeIndex) {
+      switch (this.routeFollower.advance(this.stepDistance.getValue(), this.packetsPerTick.getValue().intValue())) {
+         case ARRIVED:
+            this.enter(State.MINING);
+            break;
+         case BLOCKED:
             this.registerFailure();
             this.enter(State.IDLE);
-            return;
-         }
-
-         this.routeIndex = next;
-         double x = this.routeFinder.getRouteX(next);
-         double y = this.routeFinder.getRouteY(next);
-         double z = this.routeFinder.getRouteZ(next);
-         SilentPacketSender.sendSilently(new Pos(x, y, z, true, false));
-         MC.player.setPos(x, y, z);
-         if (next == this.routeFinder.getRouteLength() - 1) {
-            MC.player.setOnGround(true);
-            this.enter(State.MINING);
-            return;
-         }
+            break;
+         default:
+            break;
       }
    }
 
@@ -288,7 +267,7 @@ public class BedTeleportModule extends Module {
    private void tickRouting() {
       switch (this.routeFinder.advance(EXPANSIONS_PER_TICK)) {
          case FOUND:
-            this.routeIndex = -1;
+            this.routeFollower.restart();
             this.enter(State.TRAVELLING);
             break;
          case FAILED:
@@ -460,34 +439,6 @@ public class BedTeleportModule extends Module {
          this.target.getZ(),
          MC.player.blockInteractionRange()
       );
-   }
-
-   /** Any axis order of the server-side collision stays inside the swept box, so a free box is never "moved wrongly". */
-   private int findFarthestStep() {
-      double x = MC.player.getX();
-      double y = MC.player.getY();
-      double z = MC.player.getZ();
-      double maxDistance = this.stepDistance.getValue();
-      AABB current = BedRouteFinder.boxAt(x, y, z);
-      int farthest = this.routeIndex;
-
-      for (int index = this.routeIndex + 1; index < this.routeFinder.getRouteLength(); index++) {
-         double nextX = this.routeFinder.getRouteX(index);
-         double nextY = this.routeFinder.getRouteY(index);
-         double nextZ = this.routeFinder.getRouteZ(index);
-         double dx = nextX - x;
-         double dy = nextY - y;
-         double dz = nextZ - z;
-         if (dx * dx + dy * dy + dz * dz > maxDistance * maxDistance
-            || dy < -MAX_DESCENT
-            || !MC.level.noCollision(MC.player, current.minmax(BedRouteFinder.boxAt(nextX, nextY, nextZ)))) {
-            break;
-         }
-
-         farthest = index;
-      }
-
-      return farthest;
    }
 
    private BlockPos findNearestBed(int skipDeadline) {
