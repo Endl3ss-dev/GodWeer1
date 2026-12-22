@@ -77,6 +77,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final PhaseModule phase = new PhaseModule();
    private final WindHopModule windHop = new WindHopModule();
    private final FastBreakModule fastBreak = new FastBreakModule();
+   private final BedTeleportModule bedTeleport = new BedTeleportModule();
    // LB Scaffold port (transfer plan phase 6): owns the "Scaffold" name after the old
    // sg.ec.movement.ScaffoldModule was deleted; FQN keeps sg.ec.movement.* unambiguous.
    private final sg.ec.movement.scaffold.ScaffoldModule scaffold = new sg.ec.movement.scaffold.ScaffoldModule();
@@ -556,6 +557,10 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.fastBreak;
    }
 
+   public BedTeleportModule getBedTeleport() {
+      return this.bedTeleport;
+   }
+
    public ViewModelModule getViewModel() {
       return this.viewModel;
    }
@@ -732,6 +737,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.aimAssist);
       this.add(this.targetPearl);
       this.add(this.fastBreak);
+      this.add(this.bedTeleport);
       this.add(this.scaffold);
       this.add(this.autoRespawn);
       this.add(this.windHop);

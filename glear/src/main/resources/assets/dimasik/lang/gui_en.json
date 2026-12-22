@@ -2850,5 +2850,14 @@
   "Даёт ломать верхнюю половину любых полублоков в режиме приключения": "Breaks the top half of any slab in Adventure mode",
   "ScreenReturn: последняя панель не запомнилась — открой её один раз вручную": "ScreenReturn: no panel has been remembered yet — open it once manually",
   "ScreenReturn: сервер закрыл это меню — подойди и открой контейнер заново": "ScreenReturn: the server closed this menu — walk up and open the container again",
-  "ScreenReturn: экран вернулся, но клики работают только рядом с торговцем или сундуком — подойди ближе": "ScreenReturn: the screen is back, but clicks only work next to the trader or chest — move closer"
+  "ScreenReturn: экран вернулся, но клики работают только рядом с торговцем или сундуком — подойди ближе": "ScreenReturn: the screen is back, but clicks only work next to the trader or chest — move closer",
+  "Телепортирует к чужим кроватям в BedWars и ломает их": "Teleports to enemy beds in BedWars and breaks them",
+  "Блоков за пакет": "Blocks per packet",
+  "Пакетов за тик": "Packets per tick",
+  "Задержка после слома": "Delay after break",
+  "Быстрое ломание": "Fast break",
+  "Игнорировать декор": "Ignore decorative beds",
+  "Только с цветной бронёй": "Only with dyed armor",
+  "BedTeleport: кровать сломана": "BedTeleport: bed broken",
+  "BedTeleport: нет окрашенной брони, цвет своей кровати неизвестен": "BedTeleport: no dyed armor, your bed color is unknown"
 }

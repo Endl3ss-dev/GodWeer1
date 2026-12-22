@@ -22,6 +22,10 @@ public class FastBreakModule extends Module {
    private static final float THRESHOLD_STEP = 0.1F;
 
    public void onBlockDamage(BlockDamageEvent event) {
+      this.accelerateBreaking();
+   }
+
+   public void accelerateBreaking() {
       if (MC.gameMode != null) {
          MultiPlayerGameModeAccessor gameMode = (MultiPlayerGameModeAccessor)MC.gameMode;
          gameMode.setBlockBreakingCooldown(0);

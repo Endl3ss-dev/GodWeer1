@@ -237,6 +237,12 @@ public class MinecraftClientLifecycleHooksMixin {
          CrystalAuraModule crystalAura = DimasikClient.getInstance().getManagers().getModules().getCrystalAura();
          if (crystalAura != null && crystalAura.у西()) {
             callback.cancel();
+            return;
+         }
+
+         BedTeleportModule bedTeleport = DimasikClient.getInstance().getManagers().getModules().getBedTeleport();
+         if (bedTeleport != null && bedTeleport.isMining()) {
+            callback.cancel();
          }
       }
    }
