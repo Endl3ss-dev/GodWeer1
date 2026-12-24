@@ -61,9 +61,11 @@ class AuraWiringTests(unittest.TestCase):
 
     def test_glow_setting_controls_alpha_and_width(self):
         aura = source("sg/ec/render/AuraModule.java")
+        mesh = source("sg/ec/render/AuraMesh.java")
         self.assertIn('"Сила свечения"', aura)
-        self.assertIn("this.geometry.glowAlpha(band)", aura)
-        self.assertIn("this.geometry.glowWidth(ring)", aura)
+        self.assertIn("this.mesh.draw(event.getBuffers().getBuffer(RenderLayer.TYPE), this.pose, this.geometry, color)", aura)
+        self.assertIn("geometry.glowAlpha(band)", mesh)
+        self.assertIn("geometry.glowWidth(ring)", mesh)
 
     def test_slider_is_registered_and_used(self):
         aura = source("sg/ec/render/AuraModule.java")

@@ -12,9 +12,11 @@ classpath="$minecraft:$(find "$cache/caches/modules-2/files-2.1" -type f -name '
 out=$(mktemp -d .aura-shape-test.XXXXXX)
 trap 'rm -rf "$out"' EXIT HUP INT TERM
 "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -Xlint:all -Werror -cp "$classpath" -d "$out" \
-  src/main/java/sg/ec/render/AuraSurface.java tests/AuraCollisionShapeHarness.java
+  src/main/java/sg/ec/render/AuraSurface.java tests/AuraCollisionShapeHarness.java \
+  src/main/java/sg/ec/render/AuraGeometry.java src/main/java/sg/ec/render/AuraMesh.java tests/AuraMeshHarness.java
 # Minecraft's default logging config would otherwise create logs/latest.log.
 cat > "$out/log4j2.xml" <<'XML'
 <Configuration status="OFF"><Appenders/><Loggers><Root level="off"/></Loggers></Configuration>
 XML
 "${JAVA_HOME:+$JAVA_HOME/bin/}java" -Dlog4j2.configurationFile="$out/log4j2.xml" -cp "$out:$classpath" sg.ec.render.AuraCollisionShapeHarness
+"${JAVA_HOME:+$JAVA_HOME/bin/}java" -Dlog4j2.configurationFile="$out/log4j2.xml" -cp "$out:$classpath" sg.ec.render.AuraMeshHarness

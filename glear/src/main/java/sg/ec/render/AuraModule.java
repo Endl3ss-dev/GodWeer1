@@ -5,7 +5,6 @@ import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
@@ -31,7 +30,6 @@ import sg.mx.RenderTypeAccessor;
 public final class AuraModule extends Module {
    private static final String MODULE_NAME = "Aura";
    private static final String MODULE_DESCRIPTION = "Три плавных волнистых кольца у своих ног";
-   private static final float[] GLOW_STOPS = {0.0F, 0.30F, 0.65F, 1.0F};
    private final BooleanSetting themeColorSetting = new BooleanSetting("Цвет темы", true);
    private final ColorSetting colorSetting = new ColorSetting("Цвет", false, 0xFF9A7BFF)
       .visibleWhen(() -> !this.themeColorSetting.getValue());
@@ -45,6 +43,7 @@ public final class AuraModule extends Module {
    ).withStep(0.05F);
    private final EventListener<WorldSceneEffectsEvent> worldRenderListener;
    private final AuraGeometry geometry = new AuraGeometry();
+   private final AuraMesh mesh = new AuraMesh();
    private final Matrix4f pose = new Matrix4f();
    private final BlockPos.MutableBlockPos surfaceBlock = new BlockPos.MutableBlockPos();
    private double lastSurfaceY = Double.NaN;
@@ -87,19 +86,7 @@ public final class AuraModule extends Module {
       // Scene effects run after restoreFinalDepth(), so character models occlude the aura.
       // WorldRenderEvent temporarily uses the opaque-only depth and is not suitable here.
       // One buffer request for the entire aura: never retain a builder across a type switch.
-      VertexConsumer vertices = event.getBuffers().getBuffer(RenderLayer.TYPE);
-      for (int ring = 0; ring < AuraGeometry.RINGS; ring++) {
-         this.drawStrip(vertices, ring, -AuraGeometry.CORE_HALF_WIDTH, AuraGeometry.CORE_HALF_WIDTH, color | 0xFF000000, color | 0xFF000000);
-         float glow = this.geometry.glowWidth(ring);
-         for (int band = 0; band < GLOW_STOPS.length - 1; band++) {
-            float near = AuraGeometry.CORE_HALF_WIDTH + glow * GLOW_STOPS[band];
-            float far = AuraGeometry.CORE_HALF_WIDTH + glow * GLOW_STOPS[band + 1];
-            int nearColor = color | this.geometry.glowAlpha(band) << 24;
-            int farColor = color | this.geometry.glowAlpha(band + 1) << 24;
-            this.drawStrip(vertices, ring, near, far, nearColor, farColor);
-            this.drawStrip(vertices, ring, -far, -near, farColor, nearColor);
-         }
-      }
+      this.mesh.draw(event.getBuffers().getBuffer(RenderLayer.TYPE), this.pose, this.geometry, color);
    }
 
    private double findSurfaceY(Vec3 feet) {
@@ -124,20 +111,6 @@ public final class AuraModule extends Module {
             ? blockY + state.getShape(MC.level, this.surfaceBlock, context).max(Direction.Axis.Y, localZ, localX)
             : Double.NaN;
       }, this.lastSurfaceY);
-   }
-
-   private void drawStrip(VertexConsumer vertices, int ring, float inner, float outer, int innerColor, int outerColor) {
-      for (int point = 0; point < AuraGeometry.SEGMENTS; point++) {
-         // Up-facing winding; culling is disabled so the horizontal effect is two-sided.
-         this.vertex(vertices, ring, point, inner, innerColor);
-         this.vertex(vertices, ring, point + 1, inner, innerColor);
-         this.vertex(vertices, ring, point + 1, outer, outerColor);
-         this.vertex(vertices, ring, point, outer, outerColor);
-      }
-   }
-
-   private void vertex(VertexConsumer vertices, int ring, int point, float offset, int color) {
-      vertices.addVertex(this.pose, this.geometry.x(ring, point, offset), 0.0F, this.geometry.z(ring, point, offset)).setColor(color);
    }
 
    @Override
