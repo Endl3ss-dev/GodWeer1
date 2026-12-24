@@ -27,6 +27,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final AimAssistModule aimAssist = new AimAssistModule();
    private final TargetPearlModule targetPearl = new TargetPearlModule();
    private final PacketDebugModule packetDebug = new PacketDebugModule();
+   private final AuraModule aura = new AuraModule();
    private final FullBrightModule fullBright = new FullBrightModule();
    private final SpearBoostModule spearBoost = new SpearBoostModule();
    private final JumpCircleModule jumpCircle = new JumpCircleModule();
@@ -807,6 +808,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.playerAlert);
       this.add(this.aspectRatio);
       this.add(this.anchorAura);
+      this.add(this.aura);
       this.add(this.fullBright);
       this.add(this.jumpCircle);
       this.add(this.cubeField);
@@ -893,6 +895,10 @@ public class ModuleRegistry extends ArrayList<Module> {
 
    public DeathManagerModule getDeathManager() {
       return this.deathManager;
+   }
+
+   public AuraModule getAura() {
+      return this.aura;
    }
 
    public FullBrightModule getFullBright() {
