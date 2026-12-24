@@ -1395,15 +1395,21 @@ public class ParticlesModule extends Module {
          Vec3 var5 = MC.player.position();
          Vec3 var6 = MC.gameRenderer.mainCamera().position();
          double var7 = OptimizationModule.capParticleDistanceSquared(Double.POSITIVE_INFINITY);
-         Iterator<ParticlesModule.Particle> var9 = this.ш.iterator();
-
-         while (var9.hasNext()) {
-            ParticlesModule.Particle var10 = var9.next();
-            if (!var10.ч(var11) && !(var10.о(var5) > 6400.0) && !(var10.о(var6) > var7)) {
-               var10.чШ();
-            } else {
-               var9.remove();
+         // Compact survivors in order instead of shifting the tail on each expiry.
+         int retained = 0;
+         int index = 0;
+         int particleCount = this.ш.size();
+         try {
+            for (; index < particleCount; index++) {
+               ParticlesModule.Particle particle = this.ш.get(index);
+               if (particle.ч(var11) || particle.о(var5) > 6400.0 || particle.о(var6) > var7) continue;
+               particle.чШ();
+               if (retained != index) this.ш.set(retained, particle);
+               retained++;
             }
+         } finally {
+            // Keep the unprocessed suffix intact if a particle update fails.
+            if (retained < index) this.ш.subList(retained, index).clear();
          }
       } else {
          this.пУ();

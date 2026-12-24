@@ -999,16 +999,22 @@ public class FogAtmosphereModule extends Module {
    private static void writeMixedPaletteColor(
       float[] palette, int offset, float fromRed, float fromGreen, float fromBlue, float toRed, float toGreen, float toBlue, float blend
    ) {
+      float fromRedLinear = srgbToLinear(fromRed);
+      float fromGreenLinear = srgbToLinear(fromGreen);
+      float fromBlueLinear = srgbToLinear(fromBlue);
+      float toRedLinear = srgbToLinear(toRed);
+      float toGreenLinear = srgbToLinear(toGreen);
+      float toBlueLinear = srgbToLinear(toBlue);
       float fromL = (float)Math.cbrt(
-         (double)(0.41222146F * srgbToLinear(fromRed) + 0.53633255F * srgbToLinear(fromGreen) + 0.051445995F * srgbToLinear(fromBlue))
+         (double)(0.41222146F * fromRedLinear + 0.53633255F * fromGreenLinear + 0.051445995F * fromBlueLinear)
       );
-      float fromM = (float)Math.cbrt((double)(0.2119035F * srgbToLinear(fromRed) + 0.6806995F * srgbToLinear(fromGreen) + 0.10739696F * srgbToLinear(fromBlue)));
+      float fromM = (float)Math.cbrt((double)(0.2119035F * fromRedLinear + 0.6806995F * fromGreenLinear + 0.10739696F * fromBlueLinear));
       float fromS = (float)Math.cbrt(
-         (double)(0.08830246F * srgbToLinear(fromRed) + 0.28171885F * srgbToLinear(fromGreen) + 0.6299787F * srgbToLinear(fromBlue))
+         (double)(0.08830246F * fromRedLinear + 0.28171885F * fromGreenLinear + 0.6299787F * fromBlueLinear)
       );
-      float toL = (float)Math.cbrt((double)(0.41222146F * srgbToLinear(toRed) + 0.53633255F * srgbToLinear(toGreen) + 0.051445995F * srgbToLinear(toBlue)));
-      float toM = (float)Math.cbrt((double)(0.2119035F * srgbToLinear(toRed) + 0.6806995F * srgbToLinear(toGreen) + 0.10739696F * srgbToLinear(toBlue)));
-      float toS = (float)Math.cbrt((double)(0.08830246F * srgbToLinear(toRed) + 0.28171885F * srgbToLinear(toGreen) + 0.6299787F * srgbToLinear(toBlue)));
+      float toL = (float)Math.cbrt((double)(0.41222146F * toRedLinear + 0.53633255F * toGreenLinear + 0.051445995F * toBlueLinear));
+      float toM = (float)Math.cbrt((double)(0.2119035F * toRedLinear + 0.6806995F * toGreenLinear + 0.10739696F * toBlueLinear));
+      float toS = (float)Math.cbrt((double)(0.08830246F * toRedLinear + 0.28171885F * toGreenLinear + 0.6299787F * toBlueLinear));
       float mixedL = Mth.lerp(clampUnit(blend), fromL, toL);
       float mixedM = Mth.lerp(clampUnit(blend), fromM, toM);
       float mixedS = Mth.lerp(clampUnit(blend), fromS, toS);

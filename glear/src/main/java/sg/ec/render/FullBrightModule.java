@@ -133,7 +133,11 @@ public class FullBrightModule extends Module {
    }
 
    public int applyDynamicLight(int packedLight, BlockPos position) {
-      return this.applyDynamicLight(packedLight, new Vec3((double)position.getX() + 0.5, (double)position.getY() + 0.5, (double)position.getZ() + 0.5));
+      return this.applyDynamicLight(packedLight, position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5);
+   }
+
+   public boolean needsLightProbe(int packedLight) {
+      return this.lightPosition != null && this.lightLevel > LightCoordsUtil.block(packedLight);
    }
 
    @Override
@@ -160,21 +164,20 @@ public class FullBrightModule extends Module {
    }
 
    public int applyDynamicLight(int packedLight, Vec3 position) {
+      if (position == null) return packedLight;
+      return this.applyDynamicLight(packedLight, position.x, position.y, position.z);
+   }
+
+   private int applyDynamicLight(int packedLight, double x, double y, double z) {
       Vec3 sourcePosition = this.lightPosition;
       int sourceLevel = this.lightLevel;
-      if (sourcePosition != null && sourceLevel > 0) {
-         double distance = position.distanceTo(sourcePosition);
-         int dynamicLevel = Math.clamp((long)((int)Math.floor((double)sourceLevel - distance + 0.5)), 0, 15);
-         int blockLevel = LightCoordsUtil.block(packedLight);
-         if (dynamicLevel <= blockLevel) {
-            return packedLight;
-         } else {
-            int skyLevel = LightCoordsUtil.sky(packedLight);
-            return LightCoordsUtil.pack(dynamicLevel, skyLevel);
-         }
-      } else {
-         return packedLight;
-      }
+      int blockLevel = LightCoordsUtil.block(packedLight);
+      // Attenuation cannot raise a sample above the source level, even at distance zero.
+      if (sourcePosition == null || sourceLevel <= blockLevel) return packedLight;
+      double distance = Math.sqrt(sourcePosition.distanceToSqr(x, y, z));
+      int dynamicLevel = Math.clamp((long)((int)Math.floor((double)sourceLevel - distance + 0.5)), 0, 15);
+      if (dynamicLevel <= blockLevel) return packedLight;
+      return LightCoordsUtil.pack(dynamicLevel, LightCoordsUtil.sky(packedLight));
    }
 
    private float getAdaptiveBrightness() {

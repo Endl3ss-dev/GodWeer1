@@ -102,8 +102,10 @@ public final class ClawdPetService extends ClientService {
    private void onWorldRender(WorldRenderEvent event) {
       if (MC.level != null && this.lastWorld == MC.level) {
          for (Player player : MC.level.players()) {
-            CosmeticDefinition definition = this.getClawdDefinition(player);
             ClawdPetController pet = this.petsByPlayer.get(player.getUUID());
+            // Controllers are created on tick. The local animation still advances without a pet.
+            if (pet == null && MC.player != null && !player.getUUID().equals(MC.player.getUUID())) continue;
+            CosmeticDefinition definition = this.getClawdDefinition(player);
             float progress = player == MC.player ? CosmeticSettings.getPetProgress() : 1.0F;
             if (definition != null && pet != null && progress >= 0.01F) {
                pet.х(event, definition, progress);

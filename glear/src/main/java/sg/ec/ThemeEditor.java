@@ -370,17 +370,19 @@ public class ThemeEditor {
       }
    }
 
-   public static int Я(ThemeColorRole var0) {
-      int var1 = Н(var0);
-      int var2 = ColorUtils.alpha(var1);
-      if (м(var0) && Ум()) {
-         return ThemePresets.rainbowColor(var0, var2);
-      } else if (м(var0) && Ух()) {
-         float var3 = var0 == ThemeColorRole.MAIN_TWO ? 0.5F : 0.0F;
-         return ColorUtils.animateGradientWithAlpha(Н(ThemeColorRole.MAIN), Н(ThemeColorRole.MAIN_TWO), var3, var2);
-      } else {
-         return var1;
-      }
+   public static int Я(ThemeColorRole role) {
+      int color = Н(role);
+      if (!м(role)) return color;
+
+      int alpha = ColorUtils.alpha(color);
+      if (Ум()) return ThemePresets.rainbowColor(role, alpha);
+
+      // Resolve each setting once per call, never across frames or theme edits.
+      int primary = role == ThemeColorRole.MAIN ? color : Н(ThemeColorRole.MAIN);
+      int secondary = role == ThemeColorRole.MAIN_TWO ? color : Н(ThemeColorRole.MAIN_TWO);
+      if ((primary & 0xFFFFFF) == (secondary & 0xFFFFFF)) return color;
+      float phase = role == ThemeColorRole.MAIN_TWO ? 0.5F : 0.0F;
+      return ColorUtils.animateGradientWithAlpha(primary, secondary, phase, alpha);
    }
 
    public TimedAnimation method_423__TimedAnimation_1vb7k8n() {

@@ -64,10 +64,11 @@ public final class WorldCosmeticPetService extends ClientService {
    private void onRender(WorldRenderEvent event) {
       if (MC.level != null) {
          for (Player player : MC.level.players()) {
-            if (player != null && !player.isRemoved() && this.shouldRender(player)) {
+            if (player != null && !player.isRemoved()) {
                CosmeticPetState state = this.states.get(player.getUUID());
+               if (state == null || !this.shouldRender(player)) continue;
                CosmeticDefinition cosmetic = this.cosmetics.get(player.getUUID());
-               if (state != null && cosmetic != null) {
+               if (cosmetic != null) {
                   float progress = MC.player != null && player.getUUID().equals(MC.player.getUUID()) ? CosmeticSettings.getPetProgress() : 1.0F;
                   if (!(progress < 0.01F)) {
                      state.render(event.getPoseStack(), event.getBuffers(), event.getCameraPosition(), event.getPartialTick(), cosmetic, progress);

@@ -53,7 +53,13 @@ public class EntityRendererMixin {
          && DimasikClient.getInstance().getManagers().getModules() != null) {
          FullBrightModule var4 = DimasikClient.getInstance().getManagers().getModules().getFullBright();
          if (var4 != null) {
-            var3.setReturnValue(var4.applyDynamicLight((Integer)var3.getReturnValue(), var1.getLightProbePosition(var2)));
+            Integer packed = var3.getReturnValue();
+            if (var4.needsLightProbe(packed)) {
+               var3.setReturnValue(var4.applyDynamicLight(packed, var1.getLightProbePosition(var2)));
+            } else {
+               // Preserve cancellation and the original boxed value without probing the entity.
+               var3.setReturnValue(packed);
+            }
          }
       }
    }

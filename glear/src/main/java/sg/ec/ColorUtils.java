@@ -97,25 +97,18 @@ public final class ColorUtils {
    }
 
    public static int lerpRgba(int startColor, int endColor, float progress) {
-      float[] startChannels = normalizedRgba(startColor);
-      float[] endChannels = normalizedRgba(endColor);
+      // For every 8-bit channel, (channel / 255.0F) * 255.0F is the original value.
+      // Interpolate the bytes directly, keeping the same float lerp and truncation.
       return packArgb(
-         (int)MathUtils.lerp(startChannels[0] * 255.0F, endChannels[0] * 255.0F, progress),
-         (int)MathUtils.lerp(startChannels[1] * 255.0F, endChannels[1] * 255.0F, progress),
-         (int)MathUtils.lerp(startChannels[2] * 255.0F, endChannels[2] * 255.0F, progress),
-         (double)((int)MathUtils.lerp(startChannels[3] * 255.0F, endChannels[3] * 255.0F, progress))
+         (int)MathUtils.lerp(red(startColor), red(endColor), progress),
+         (int)MathUtils.lerp(green(startColor), green(endColor), progress),
+         (int)MathUtils.lerp(blue(startColor), blue(endColor), progress),
+         (int)MathUtils.lerp(alpha(startColor), alpha(endColor), progress)
       );
    }
 
    public static int lerpRgbaVector(int startColor, int endColor, float progress) {
-      Vector4f startChannels = normalizedArgb(startColor).mul(255.0F);
-      Vector4f endChannels = normalizedArgb(endColor).mul(255.0F);
-      return packArgb(
-         (int)MathUtils.lerp(startChannels.x, endChannels.x, progress),
-         (int)MathUtils.lerp(startChannels.y, endChannels.y, progress),
-         (int)MathUtils.lerp(startChannels.z, endChannels.z, progress),
-         (double)MathUtils.lerp(startChannels.w, endChannels.w, progress)
-      );
+      return lerpRgba(startColor, endColor, progress);
    }
 
    private ColorUtils() {
@@ -159,8 +152,7 @@ public final class ColorUtils {
       int phaseDegrees = (int)((System.currentTimeMillis() / (long)timeDivisor + (long)offset) % 360L);
       phaseDegrees = (phaseDegrees > 180 ? 360 - phaseDegrees : phaseDegrees) + 180;
       int mixedColor = lerpRgba(startColor, endColor, Mth.clamp((float)phaseDegrees / 180.0F - 1.0F, 0.0F, 1.0F));
-      float[] rgba = normalizedRgba(mixedColor);
-      float[] hsb = Color.RGBtoHSB((int)(rgba[0] * 255.0F), (int)(rgba[1] * 255.0F), (int)(rgba[2] * 255.0F), null);
+      float[] hsb = Color.RGBtoHSB(red(mixedColor), green(mixedColor), blue(mixedColor), null);
       hsb[1] *= 1.5F;
       hsb[1] = Math.min(hsb[1], 1.0F);
       return Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]);

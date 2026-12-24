@@ -25,7 +25,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -539,14 +538,21 @@ public class WorldParticlesModule extends Module {
          double var10 = (double)(this.rangeSetting.getValue() + 12.0F);
          double var12 = var10 * var10;
          float var14 = this.glowTypeSetting.is(эо) ? 0.25F * И[this.Ею() - 1] : Math.max(0.25F, this.glowSetting.getValue() * 0.36F);
-         Iterator var15 = this.Зщ.iterator();
-
-         while (var15.hasNext()) {
-            WorldParticlesModule.Particle var16 = (WorldParticlesModule.Particle)var15.next();
-            var16.т(this.physicsSetting.getValue(), var16.сэ * var14 * 1.4142135F * var23, this.animationSpeedSetting.getValue(), this.к[1] * var22);
-            if (var16.ф(var2) || var16.т(var7) > var12) {
-               var15.remove();
+         // Keep the update before expiry checks, including for particles removed this tick.
+         int retained = 0;
+         int index = 0;
+         int particleCount = this.Зщ.size();
+         try {
+            for (; index < particleCount; index++) {
+               WorldParticlesModule.Particle particle = this.Зщ.get(index);
+               particle.т(this.physicsSetting.getValue(), particle.сэ * var14 * 1.4142135F * var23, this.animationSpeedSetting.getValue(), this.к[1] * var22);
+               if (particle.ф(var2) || particle.т(var7) > var12) continue;
+               if (retained != index) this.Зщ.set(retained, particle);
+               retained++;
             }
+         } finally {
+            // Keep the unprocessed suffix intact if a particle update fails.
+            if (retained < index) this.Зщ.subList(retained, index).clear();
          }
 
          int var24 = Math.round(this.countSetting.getValue());

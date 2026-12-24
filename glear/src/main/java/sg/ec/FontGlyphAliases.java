@@ -7,9 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Map.Entry;
 
 public class FontGlyphAliases {
@@ -191,8 +189,8 @@ public class FontGlyphAliases {
    private static final String Зъъ = new String("PEGAS");
    private static final int ЗъЛ = 42309;
    private static final String ЗъO = new String("DIABLO");
-   private static final Map<Integer, String> replacements = new HashMap<>();
-   private static final Map<Integer, Integer> colors = new HashMap<>();
+   private static final GlyphTable<String> replacements = new GlyphTable<>();
+   private static final GlyphTable<Integer> colors = new GlyphTable<>();
    private static final LinkedHashMap<Character, String> rankNames = new LinkedHashMap<>();
 
    public static int getColor(int codePoint, int argb) {

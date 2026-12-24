@@ -151,19 +151,25 @@ public final class CosmeticSettings {
    public static CosmeticDefinition getPlayerCosmetic(Player player, CosmeticCategory category) {
       Minecraft client = Minecraft.getInstance();
       if (client.player == null || player.getUUID().equals(client.player.getUUID())) {
-         return isCatalogSelection(category) && isCategoryEnabled(category) ? getSelectedCosmetic(category) : null;
-      } else if (!isPartyCosmeticsEnabled()) {
-         return null;
-      } else {
-         CosmeticSelection selection = PartyController.method_418__lPc430LIkyo22MjR_waxm6x()
-            .getPlayerSelection(player.getUUID(), player.getGameProfile().name());
-         if (selection != null && !selection.models().isEmpty()) {
-            String name = selection.models().get(category.getId());
-            return name != null && !name.startsWith(З7к) ? CosmeticCatalog.get(category, name) : null;
-         } else {
-            return null;
-         }
+         return getLocalCosmetic(category);
       }
+      return getRemoteCosmetic(getRemoteSelection(player), category);
+   }
+
+   static CosmeticDefinition getLocalCosmetic(CosmeticCategory category) {
+      return isCatalogSelection(category) && isCategoryEnabled(category) ? getSelectedCosmetic(category) : null;
+   }
+
+   static CosmeticSelection getRemoteSelection(Player player) {
+      if (!isPartyCosmeticsEnabled()) return null;
+      return PartyController.method_418__lPc430LIkyo22MjR_waxm6x()
+         .getPlayerSelection(player.getUUID(), player.getGameProfile().name());
+   }
+
+   static CosmeticDefinition getRemoteCosmetic(CosmeticSelection selection, CosmeticCategory category) {
+      if (selection == null || selection.models().isEmpty()) return null;
+      String name = selection.models().get(category.getId());
+      return name != null && !name.startsWith(З7к) ? CosmeticCatalog.get(category, name) : null;
    }
 
    public static float getCategoryProgress(CosmeticCategory category) {

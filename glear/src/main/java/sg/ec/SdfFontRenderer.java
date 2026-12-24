@@ -8,6 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.ints.Int2FloatMap;
+import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -20,8 +22,8 @@ public final class SdfFontRenderer implements MinecraftAccess {
    private final AbstractTexture texture;
    private final FontMetadata.Atlas atlas;
    private final FontMetadata.Metrics metrics;
-   private final Map<Integer, SdfGlyph> glyphs;
-   private final Map<Integer, Map<Integer, Float>> kernings;
+   private final GlyphTable<SdfGlyph> glyphs = new GlyphTable<>();
+   private final GlyphTable<Int2FloatMap> kernings = new GlyphTable<>();
    private static final float НыГ = Float.MAX_VALUE;
    private static final float Ныт = -Float.MAX_VALUE;
 
@@ -40,7 +42,7 @@ public final class SdfFontRenderer implements MinecraftAccess {
                   int sxxxxxx = sxxxx.charAt(sxxxxx);
                   SdfGlyph sxxxxxxx = this.glyphs.get(sxxxxxx);
                   if (sxxxxxxx != null) {
-                     Map<Integer, Float> sxxxxxxxx = this.kernings.get(var5);
+                     Int2FloatMap sxxxxxxxx = this.kernings.get(var5);
                      if (sxxxxxxxx != null) {
                         sx += sxxxxxxxx.getOrDefault(sxxxxxx, 0.0F) * size;
                      }
@@ -52,7 +54,7 @@ public final class SdfFontRenderer implements MinecraftAccess {
             } else {
                SdfGlyph sxxxxxx = this.glyphs.get(sxxx);
                if (sxxxxxx != null) {
-                  Map<Integer, Float> sxxxxxxx = this.kernings.get(var5);
+                  Int2FloatMap sxxxxxxx = this.kernings.get(var5);
                   if (sxxxxxxx != null) {
                      sx += sxxxxxxx.getOrDefault(sxxx, 0.0F) * size;
                   }
@@ -78,11 +80,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
 
             for (int var19 = 0; var19 < var12.length(); var19++) {
                char var15 = var12.charAt(var19);
-               SdfGlyph var16 = this.glyphs.get(Integer.valueOf(var15));
+               SdfGlyph var16 = this.glyphs.get(var15);
                if (var16 != null) {
-                  Map<Integer, Float> var17 = this.kernings.get(var9);
+                  Int2FloatMap var17 = this.kernings.get(var9);
                   if (var17 != null) {
-                     x += var17.getOrDefault(Integer.valueOf(var15), 0.0F) * size;
+                     x += var17.getOrDefault(var15, 0.0F) * size;
                   }
 
                   x += var16.render(vertices, size, x, y, var18) + spacing + extraAdvance;
@@ -90,11 +92,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
                }
             }
          } else {
-            SdfGlyph var13 = this.glyphs.get(Integer.valueOf(var11));
+            SdfGlyph var13 = this.glyphs.get(var11);
             if (var13 != null) {
-               Map<Integer, Float> var14 = this.kernings.get(var9);
+               Int2FloatMap var14 = this.kernings.get(var9);
                if (var14 != null) {
-                  x += var14.getOrDefault(Integer.valueOf(var11), 0.0F) * size;
+                  x += var14.getOrDefault(var11, 0.0F) * size;
                }
 
                x += var13.render(vertices, size, x, y, color) + spacing + extraAdvance;
@@ -136,11 +138,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
 
             for (int var22 = 0; var22 < var15.length(); var22++) {
                char var18 = var15.charAt(var22);
-               SdfGlyph var19 = this.glyphs.get(Integer.valueOf(var18));
+               SdfGlyph var19 = this.glyphs.get(var18);
                if (var19 != null) {
-                  Map<Integer, Float> var20 = this.kernings.get(var12);
+                  Int2FloatMap var20 = this.kernings.get(var12);
                   if (var20 != null) {
-                     x += var20.getOrDefault(Integer.valueOf(var18), 0.0F) * size;
+                     x += var20.getOrDefault(var18, 0.0F) * size;
                   }
 
                   x += var19.renderFaded(vertices, size, distanceRange, samplerIndex, x, y, var21, fadeStart, fadeEnd) + spacing;
@@ -148,11 +150,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
                }
             }
          } else {
-            SdfGlyph var16 = this.glyphs.get(Integer.valueOf(var14));
+            SdfGlyph var16 = this.glyphs.get(var14);
             if (var16 != null) {
-               Map<Integer, Float> var17 = this.kernings.get(var12);
+               Int2FloatMap var17 = this.kernings.get(var12);
                if (var17 != null) {
-                  x += var17.getOrDefault(Integer.valueOf(var14), 0.0F) * size;
+                  x += var17.getOrDefault(var14, 0.0F) * size;
                }
 
                x += var16.renderFaded(vertices, size, distanceRange, samplerIndex, x, y, color, fadeStart, fadeEnd) + spacing;
@@ -186,11 +188,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
 
             for (int var20 = 0; var20 < var13.length(); var20++) {
                char var16 = var13.charAt(var20);
-               SdfGlyph var17 = this.glyphs.get(Integer.valueOf(var16));
+               SdfGlyph var17 = this.glyphs.get(var16);
                if (var17 != null) {
-                  Map<Integer, Float> var18 = this.kernings.get(var10);
+                  Int2FloatMap var18 = this.kernings.get(var10);
                   if (var18 != null) {
-                     x += var18.getOrDefault(Integer.valueOf(var16), 0.0F) * size;
+                     x += var18.getOrDefault(var16, 0.0F) * size;
                   }
 
                   x += var17.render(vertices, x, y, size, distanceRange, var19, samplerIndex) + spacing;
@@ -198,11 +200,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
                }
             }
          } else {
-            SdfGlyph var14 = this.glyphs.get(Integer.valueOf(var12));
+            SdfGlyph var14 = this.glyphs.get(var12);
             if (var14 != null) {
-               Map<Integer, Float> var15 = this.kernings.get(var10);
+               Int2FloatMap var15 = this.kernings.get(var10);
                if (var15 != null) {
-                  x += var15.getOrDefault(Integer.valueOf(var12), 0.0F) * size;
+                  x += var15.getOrDefault(var12, 0.0F) * size;
                }
 
                x += var14.render(vertices, x, y, size, distanceRange, color, samplerIndex) + spacing;
@@ -224,8 +226,10 @@ public final class SdfFontRenderer implements MinecraftAccess {
       this.texture = texture;
       this.atlas = atlas;
       this.metrics = metrics;
-      this.glyphs = glyphs;
-      this.kernings = kernings;
+      // Build once per font. Width, alignment and drawing can now look up a Cyrillic
+      // glyph or kerning pair without boxing its code point on each visit.
+      glyphs.forEach(this.glyphs::put);
+      kernings.forEach((left, row) -> this.kernings.put(left, new Int2FloatOpenHashMap(row)));
    }
 
    public FontMetadata.Metrics getMetrics() {
@@ -242,7 +246,7 @@ public final class SdfFontRenderer implements MinecraftAccess {
       float var5 = -Float.MAX_VALUE;
 
       for (int var6 = 0; var6 < text.length(); var6++) {
-         SdfGlyph var7 = this.glyphs.get(Integer.valueOf(text.charAt(var6)));
+         SdfGlyph var7 = this.glyphs.get(text.charAt(var6));
          if (var7 != null && !(var7.getPlaneHeight() <= 0.0F)) {
             float var8 = var3 - var7.getPlaneTop() * size;
             var4 = Math.min(var4, var8);
@@ -277,11 +281,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
 
             for (int var20 = 0; var20 < var13.length(); var20++) {
                char var16 = var13.charAt(var20);
-               SdfGlyph var17 = this.glyphs.get(Integer.valueOf(var16));
+               SdfGlyph var17 = this.glyphs.get(var16);
                if (var17 != null) {
-                  Map<Integer, Float> var18 = this.kernings.get(var10);
+                  Int2FloatMap var18 = this.kernings.get(var10);
                   if (var18 != null) {
-                     x += var18.getOrDefault(Integer.valueOf(var16), 0.0F) * size;
+                     x += var18.getOrDefault(var16, 0.0F) * size;
                   }
 
                   x += var17.render(vertices, size, distanceRange, samplerIndex, x, y, var19) + spacing;
@@ -289,11 +293,11 @@ public final class SdfFontRenderer implements MinecraftAccess {
                }
             }
          } else {
-            SdfGlyph var14 = this.glyphs.get(Integer.valueOf(var12));
+            SdfGlyph var14 = this.glyphs.get(var12);
             if (var14 != null) {
-               Map<Integer, Float> var15 = this.kernings.get(var10);
+               Int2FloatMap var15 = this.kernings.get(var10);
                if (var15 != null) {
-                  x += var15.getOrDefault(Integer.valueOf(var12), 0.0F) * size;
+                  x += var15.getOrDefault(var12, 0.0F) * size;
                }
 
                x += var14.render(vertices, size, distanceRange, samplerIndex, x, y, color) + spacing;

@@ -26,6 +26,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
 public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+   private static final CosmeticCategory[] CATEGORIES = CosmeticCategory.values();
    private final Map<Player, Map<CosmeticCategory, CosmeticClipTransition>> ЗР = new WeakHashMap<>();
    private static final float ф7 = 0.625F;
    private static final float фl = 0.0F;
@@ -132,14 +133,22 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
    public void submit(PoseStack var1, SubmitNodeCollector var2, int var3, AvatarRenderState var4, float var5, float var6) {
       Minecraft var7 = Minecraft.getInstance();
       if (var7.level != null && !var4.isInvisible && var7.level.getEntity(var4.id) instanceof Player var8 && this.visibleFor(var8, var7)) {
+         boolean self = var7.player != null && var8.getUUID().equals(var7.player.getUUID());
+         // Resolve remote models once per submission, never across players or frames.
+         // With no local player the preview uses local models but not the self animation.
+         boolean useLocal = var7.player == null || self;
+         CosmeticSelection selection = useLocal ? null : CosmeticSettings.getRemoteSelection(var8);
+         if (!useLocal && (selection == null || selection.models().isEmpty())) return;
+
          Object var19 = ModelBendingRenderer.pushOwnerForPart(((PlayerModel)this.getParentModel()).root());
 
          try {
-            for (CosmeticCategory var13 : CosmeticCategory.values()) {
-               CosmeticDefinition var14 = CosmeticSettings.getPlayerCosmetic(var8, var13);
-               float var15 = var7.player != null && var8.getUUID().equals(var7.player.getUUID()) ? CosmeticSettings.getCategoryProgress(var13) : 1.0F;
-               if (var14 != null && !(var15 < 0.01F) && !var14.attach().isWorld() && var14.attach() != CosmeticAttachment.PLAYER) {
-                  this.render(var14, var4, var1, var2, var3, var15);
+            for (CosmeticCategory category : CATEGORIES) {
+               CosmeticDefinition cosmetic = useLocal ? CosmeticSettings.getLocalCosmetic(category)
+                  : CosmeticSettings.getRemoteCosmetic(selection, category);
+               float progress = self ? CosmeticSettings.getCategoryProgress(category) : 1.0F;
+               if (cosmetic != null && !(progress < 0.01F) && !cosmetic.attach().isWorld() && cosmetic.attach() != CosmeticAttachment.PLAYER) {
+                  this.render(cosmetic, var4, var1, var2, var3, progress);
                }
             }
          } finally {

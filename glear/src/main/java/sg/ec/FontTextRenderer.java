@@ -205,7 +205,9 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
    }
 
    public void 衣(SdfFont var1, Component var2, float var3, float var4, float var5, int var6, float var7, float var8, float var9) {
-      if (!this.isClipped(var3, var4, var1.getRenderer().getWidth(var2.getString(), var5, 0.0F), var5 * 1.25F) || ColorUtils.normalizedArgb(var6).w != 0.0F) {
+      // Nonzero alpha already passes this guard. Do not flatten and measure the whole
+      // component before visiting its styled runs; their actual width is clipped below.
+      if (ColorUtils.alpha(var6) != 0 || !this.isClipped(var3, var4, var1.getRenderer().getWidth(var2.getString(), var5, 0.0F), var5 * 1.25F)) {
          BufferBuilder var10 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          float var11 = var4 + var1.getRenderer().getMetrics().getBaselineOffset() * var5;
          float[] var12 = new float[]{var3};
@@ -461,10 +463,12 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
    }
 
    public void 衣(SdfFont var1, String var2, float var3, float var4, float var5, int var6, float var7, float var8, float var9) {
-      if (var2 != null
-         && !var2.isEmpty()
-         && !this.isClipped(var3, var4, var1.getRenderer().getWidth(var2, var5, 0.0F, var9), var5 * 1.25F)
-         && ColorUtils.normalizedArgb(var6).w != 0.0F) {
+      if (var2 == null || var2.isEmpty()) {
+         return;
+      }
+
+      float textWidth = var1.getRenderer().getWidth(var2, var5, 0.0F, var9);
+      if (!this.isClipped(var3, var4, textWidth, var5 * 1.25F) && ColorUtils.alpha(var6) != 0) {
          BufferBuilder var10 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          var1.getRenderer().render(var10, var2, var5, var7 * 0.5F * var5, 0.0F, var3, var4 + var1.getRenderer().getMetrics().getBaselineOffset() * var5, var6);
          RenderPass var11 = this.П.createRenderPass(() -> сщА, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
@@ -475,9 +479,8 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
          try {
             ByteBuffer var15 = Std140Builder.onStack(var14, 16).putFloat(var1.getRenderer().getAtlas().getDistanceRange()).putFloat(var7).putFloat(var8).get();
             GpuBufferSlice var12 = GpuStaging.uploadUniforms(var15);
-            float var16 = var1.getRenderer().getWidth(var2, var5, 0.0F, var9);
             float var17 = var5 * 0.15F;
-            GpuBufferSlice var13 = this.uploadScissor(new Vector4f(var3, var4, var16 + var17, var5 * 1.25F), var14);
+            GpuBufferSlice var13 = this.uploadScissor(new Vector4f(var3, var4, textWidth + var17, var5 * 1.25F), var14);
             var11.setUniform(сщр, var12);
             var11.setUniform(сщГ, var13);
          } catch (Throwable var19) {
@@ -503,7 +506,7 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
 
    public void 衣(SdfFont var1, int var2, float var3, float var4, float var5, int var6, int var7, float var8, float var9, float var10) {
       Vector4f var11 = var1.getRenderer().getGlyphUv(var2);
-      if (var11 != null && ColorUtils.normalizedArgb(var6).w != 0.0F) {
+      if (var11 != null && ColorUtils.alpha(var6) != 0) {
          BufferBuilder var12 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          var1.getRenderer()
             .render(var12, Character.toString(var2), var5, 0.0F, 0.0F, var3, var4 + var1.getRenderer().getMetrics().getBaselineOffset() * var5, var6);
