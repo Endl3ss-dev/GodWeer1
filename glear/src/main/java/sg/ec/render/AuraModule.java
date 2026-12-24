@@ -8,8 +8,11 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
 import sg.ec.BooleanSetting;
 import sg.ec.ColorSetting;
@@ -20,7 +23,7 @@ import sg.ec.RenderPipelineBuilder;
 import sg.ec.SliderSetting;
 import sg.ec.ThemeColorRole;
 import sg.ec.ThemeEditor;
-import sg.ec.WorldRenderEvent;
+import sg.ec.WorldSceneEffectsEvent;
 import sg.mx.RenderPipelinesAccessor;
 import sg.mx.RenderTypeAccessor;
 
@@ -28,7 +31,6 @@ import sg.mx.RenderTypeAccessor;
 public final class AuraModule extends Module {
    private static final String MODULE_NAME = "Aura";
    private static final String MODULE_DESCRIPTION = "Три плавных волнистых кольца у своих ног";
-   private static final float HEIGHT = 0.035F;
    private static final float[] GLOW_STOPS = {0.0F, 0.30F, 0.65F, 1.0F};
    private static final int[] GLOW_ALPHA = {72, 36, 10, 0};
    private final BooleanSetting themeColorSetting = new BooleanSetting("Цвет темы", true);
@@ -36,41 +38,52 @@ public final class AuraModule extends Module {
       .visibleWhen(() -> !this.themeColorSetting.getValue());
    private final SliderSetting waveStrengthSetting = new SliderSetting("Сила волн", 0.5F, 0.0F, 1.0F).withStep(0.01F);
    private final SliderSetting deformationSpeedSetting = new SliderSetting("Скорость деформации", 1.0F, 0.0F, 3.0F).withStep(0.05F);
-   private final EventListener<WorldRenderEvent> worldRenderListener;
+   private final SliderSetting ringSpacingSetting = new SliderSetting(
+      "Расстояние между кольцами", AuraGeometry.DEFAULT_SPACING, AuraGeometry.MIN_SPACING, AuraGeometry.MAX_SPACING
+   ).withStep(0.01F);
+   private final EventListener<WorldSceneEffectsEvent> worldRenderListener;
    private final AuraGeometry geometry = new AuraGeometry();
    private final Matrix4f pose = new Matrix4f();
+   private final BlockPos.MutableBlockPos surfaceBlock = new BlockPos.MutableBlockPos();
+   private double lastSurfaceY = Double.NaN;
    private long lastFrameNanos;
    private double animationTime;
 
    public AuraModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.RENDER);
       this.worldRenderListener = this::onWorldRender;
-      this.addSettings(this.themeColorSetting, this.colorSetting, this.waveStrengthSetting, this.deformationSpeedSetting);
+      this.addSettings(this.themeColorSetting, this.colorSetting, this.waveStrengthSetting, this.deformationSpeedSetting, this.ringSpacingSetting);
    }
 
-   private void onWorldRender(WorldRenderEvent event) {
+   private void onWorldRender(WorldSceneEffectsEvent event) {
       if (MC.player == null || MC.level == null) {
-         this.lastFrameNanos = 0L;
+         this.resetAnimation();
          return;
       }
       if (event == null || event.getBuffers() == null || event.getPoseStack() == null || event.getCameraPosition() == null) return;
 
       long now = System.nanoTime();
+      if (now - this.lastFrameNanos > 1_000_000_000L) this.lastSurfaceY = Double.NaN;
       double elapsed = this.lastFrameNanos == 0L ? 0.0 : Math.clamp((now - this.lastFrameNanos) * 1.0E-9, 0.0, 0.1);
       this.lastFrameNanos = now;
       this.animationTime += elapsed * AuraGeometry.finiteClamp(this.deformationSpeedSetting.getValue(), 0.0F, 3.0F, 1.0F);
-      this.geometry.update(this.animationTime, this.waveStrengthSetting.getValue());
+      this.geometry.update(this.animationTime, this.waveStrengthSetting.getValue(), this.ringSpacingSetting.getValue());
 
       float partialTick = AuraGeometry.finiteClamp(event.getPartialTick(), 0.0F, 1.0F, 0.0F);
       Vec3 camera = event.getCameraPosition();
       // The event pose already contains view rotation, but not camera translation.
       // Subtract in double precision before converting to a camera-relative float.
-      double x = MC.player.xo + (MC.player.getX() - MC.player.xo) * partialTick - camera.x;
-      double y = MC.player.yo + (MC.player.getY() - MC.player.yo) * partialTick - camera.y;
-      double z = MC.player.zo + (MC.player.getZ() - MC.player.zo) * partialTick - camera.z;
-      this.pose.set(event.getPoseStack().last().pose()).translate((float)x, (float)y + HEIGHT, (float)z);
+      Vec3 feet = MC.player.getPosition(partialTick);
+      double surfaceY = this.findSurfaceY(feet);
+      if (!Double.isFinite(surfaceY)) return;
+      this.lastSurfaceY = surfaceY;
+      this.pose.set(event.getPoseStack().last().pose()).translate(
+         (float)(feet.x - camera.x), (float)(surfaceY + AuraSurface.HEIGHT - camera.y), (float)(feet.z - camera.z)
+      );
       int color = (this.themeColorSetting.getValue() ? ThemeEditor.Я(ThemeColorRole.MAIN) : this.colorSetting.getValue()) & 0xFFFFFF;
 
+      // Scene effects run after restoreFinalDepth(), so character models occlude the aura.
+      // WorldRenderEvent temporarily uses the opaque-only depth and is not suitable here.
       // One buffer request for the entire aura: never retain a builder across a type switch.
       VertexConsumer vertices = event.getBuffers().getBuffer(RenderLayer.TYPE);
       for (int ring = 0; ring < AuraGeometry.RINGS; ring++) {
@@ -85,6 +98,22 @@ public final class AuraModule extends Module {
             this.drawStrip(vertices, ring, -far, -near, farColor, nearColor);
          }
       }
+   }
+
+   private double findSurfaceY(Vec3 feet) {
+      int blockX = (int)Math.floor(feet.x);
+      int blockZ = (int)Math.floor(feet.z);
+      double localX = feet.x - blockX;
+      double localZ = feet.z - blockZ;
+      CollisionContext context = CollisionContext.of(MC.player);
+      return AuraSurface.renderY(feet.y, MC.level.getMinY(), MC.level.getMaxY(), blockY -> {
+         this.surfaceBlock.set(blockX, blockY, blockZ);
+         // VoxelShape.max(Y, ...) uses the cyclic axis order Z, X, not X, Z.
+         // Querying the column avoids long-ray inside hits near a grounded player's feet.
+         double top = MC.level.getBlockState(this.surfaceBlock).getCollisionShape(MC.level, this.surfaceBlock, context)
+            .max(Direction.Axis.Y, localZ, localX);
+         return blockY + top;
+      }, this.lastSurfaceY);
    }
 
    private void drawStrip(VertexConsumer vertices, int ring, float inner, float outer, int innerColor, int outerColor) {
@@ -114,6 +143,7 @@ public final class AuraModule extends Module {
    private void resetAnimation() {
       this.lastFrameNanos = 0L;
       this.animationTime = 0.0;
+      this.lastSurfaceY = Double.NaN;
    }
 
    private static final class RenderLayer {

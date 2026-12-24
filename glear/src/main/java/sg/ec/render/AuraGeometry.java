@@ -7,7 +7,10 @@ final class AuraGeometry {
    static final float CORE_HALF_WIDTH = 0.009F;
    static final float MAX_WAVE = 0.075F;
    private static final int POINTS = SEGMENTS + 1;
-   private static final float[] RADII = {0.60F, 0.95F, 1.30F};
+   static final float MIN_SPACING = 0.35F;
+   static final float MAX_SPACING = 0.80F;
+   static final float DEFAULT_SPACING = 0.40F;
+   private final float[] radii = new float[RINGS];
    private static final float[] GLOW_WIDTHS = {0.025F, 0.040F, 0.055F};
    private static final double[] WEIGHTS = {0.60, 0.28, 0.12};
    private static final int[] HARMONICS = {2, 4, 6};
@@ -35,7 +38,13 @@ final class AuraGeometry {
       }
    }
 
-   void update(double time, float strength) {
+   void update(double time, float strength, float spacing) {
+      float gap = finiteClamp(spacing, MIN_SPACING, MAX_SPACING, DEFAULT_SPACING);
+      // The slider sets the outer centre-line gap; the next gap is 30% smaller.
+      // Even at minimum spacing, the full wave + glow envelopes remain disjoint.
+      radii[0] = 0.60F;
+      radii[1] = radii[0] + gap * 0.70F;
+      radii[2] = radii[1] + gap;
       double amplitude = MAX_WAVE * finiteClamp(strength, 0.0F, 1.0F, 0.5F);
       if (!Double.isFinite(time)) time = 0.0;
       for (int ring = 0; ring < RINGS; ring++) {
@@ -45,7 +54,7 @@ final class AuraGeometry {
             phaseCos[wave] = Math.cos(phase);
          }
          for (int point = 0; point < SEGMENTS; point++) {
-            double radius = RADII[ring];
+            double radius = radii[ring];
             double derivative = 0.0;
             for (int wave = 0; wave < HARMONICS.length; wave++) {
                radius += amplitude * WEIGHTS[wave]
@@ -81,8 +90,8 @@ final class AuraGeometry {
       return GLOW_WIDTHS[ring];
    }
 
-   static float radius(int ring) {
-      return RADII[ring];
+   float radius(int ring) {
+      return radii[ring];
    }
 
    static float finiteClamp(float value, float min, float max, float fallback) {

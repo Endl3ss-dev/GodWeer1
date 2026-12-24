@@ -8,35 +8,44 @@ public final class AuraGeometryHarness {
       AuraGeometry geometry = new AuraGeometry();
       for (float strength : new float[]{0.0F, 0.5F, 1.0F, -100.0F, 100.0F, Float.NaN, Float.POSITIVE_INFINITY}) {
          for (int frame = 0; frame < 360; frame++) {
-            verify(geometry, frame * 0.173, strength);
+            verify(geometry, frame * 0.173, strength, AuraGeometry.DEFAULT_SPACING);
          }
       }
-      verify(geometry, Double.NaN, Float.NaN);
-      verify(geometry, 1.0E9, 1.0F);
-      geometry.update(0.0, 0.0F);
-      for (int ring = 0; ring < AuraGeometry.RINGS; ring++) {
-         near(Math.hypot(geometry.x(ring, 37, 0), geometry.z(ring, 37, 0)), AuraGeometry.radius(ring), 2.0E-7, "zero strength circle");
+      verify(geometry, Double.NaN, Float.NaN, Float.NaN);
+      verify(geometry, 1.0E9, 1.0F, Float.POSITIVE_INFINITY);
+      for (float spacing : new float[]{-100.0F, 0.35F, 0.40F, 0.80F, 100.0F, Float.NaN}) {
+         for (int frame = 0; frame < 360; frame++) verify(geometry, frame * 0.173, 1.0F, spacing);
       }
-      geometry.update(2.0, 1.0F);
+      for (float spacing = 0.35F; spacing < 0.805F; spacing += 0.01F) {
+         verify(geometry, 17.0, 1.0F, spacing);
+         near(geometry.radius(2) - geometry.radius(1), spacing, 2.0E-7, "slider sets outer gap");
+         near(geometry.radius(1) - geometry.radius(0), spacing * 0.70F, 2.0E-7, "inner gap is 70 percent");
+         check(geometry.radius(1) - geometry.radius(0) < geometry.radius(2) - geometry.radius(1), "gaps decrease towards centre");
+      }
+      geometry.update(0.0, 0.0F, AuraGeometry.DEFAULT_SPACING);
+      for (int ring = 0; ring < AuraGeometry.RINGS; ring++) {
+         near(Math.hypot(geometry.x(ring, 37, 0), geometry.z(ring, 37, 0)), geometry.radius(ring), 2.0E-7, "zero strength circle");
+      }
+      geometry.update(2.0, 1.0F, AuraGeometry.DEFAULT_SPACING);
       float previous = geometry.x(0, 19, 0);
-      geometry.update(2.00001, 1.0F);
+      geometry.update(2.00001, 1.0F, AuraGeometry.DEFAULT_SPACING);
       check(Math.abs(previous - geometry.x(0, 19, 0)) < 0.00001, "continuous time");
-      geometry.update(3.0, 1.0F);
-      float innerWave = geometry.x(0, 0, 0) - AuraGeometry.radius(0);
-      float outerWave = geometry.x(2, 0, 0) - AuraGeometry.radius(2);
+      geometry.update(3.0, 1.0F, AuraGeometry.DEFAULT_SPACING);
+      float innerWave = geometry.x(0, 0, 0) - geometry.radius(0);
+      float outerWave = geometry.x(2, 0, 0) - geometry.radius(2);
       check(Math.abs(innerWave - outerWave) > 0.001, "independent rings");
-      System.out.println("PASS AuraGeometry: " + checks + " checks; 3 rings, closure, symmetry, normal width, bounds, winding, no overlap, animation, invalid settings");
+      System.out.println("PASS AuraGeometry: " + checks + " checks; 3 rings, closure, symmetry, normal width, bounds, winding, no overlap, animation, invalid settings, decreasing configurable gaps");
    }
 
-   private static void verify(AuraGeometry geometry, double time, float strength) {
-      geometry.update(time, strength);
+   private static void verify(AuraGeometry geometry, double time, float strength, float spacing) {
+      geometry.update(time, strength, spacing);
       for (int ring = 0; ring < AuraGeometry.RINGS; ring++) {
          float extent = AuraGeometry.CORE_HALF_WIDTH + AuraGeometry.glowWidth(ring);
          near(geometry.x(ring, 0, extent), geometry.x(ring, AuraGeometry.SEGMENTS, extent), 0, "closed x");
          near(geometry.z(ring, 0, extent), geometry.z(ring, AuraGeometry.SEGMENTS, extent), 0, "closed z");
          for (int point = 0; point < AuraGeometry.SEGMENTS; point++) {
             double radius = Math.hypot(geometry.x(ring, point, 0), geometry.z(ring, point, 0));
-            check(Math.abs(radius - AuraGeometry.radius(ring)) <= AuraGeometry.MAX_WAVE + 2.0E-7, "bounded wave");
+            check(Math.abs(radius - geometry.radius(ring)) <= AuraGeometry.MAX_WAVE + 2.0E-7, "bounded wave");
             int opposite = (point + AuraGeometry.SEGMENTS / 2) % AuraGeometry.SEGMENTS;
             near(geometry.x(ring, point, 0), -geometry.x(ring, opposite, 0), 2.0E-7, "centred x");
             near(geometry.z(ring, point, 0), -geometry.z(ring, opposite, 0), 2.0E-7, "centred z");
@@ -51,15 +60,15 @@ public final class AuraGeometryHarness {
             for (float side : new float[]{-extent, extent}) {
                double glowRadius = Math.hypot(geometry.x(ring, point, side), geometry.z(ring, point, side));
                check(Double.isFinite(glowRadius), "finite geometry");
-               check(glowRadius >= AuraGeometry.radius(ring) - AuraGeometry.MAX_WAVE - extent - 2.0E-7, "inner envelope");
-               check(glowRadius <= AuraGeometry.radius(ring) + AuraGeometry.MAX_WAVE + extent + 2.0E-7, "outer envelope");
+               check(glowRadius >= geometry.radius(ring) - AuraGeometry.MAX_WAVE - extent - 2.0E-7, "inner envelope");
+               check(glowRadius <= geometry.radius(ring) + AuraGeometry.MAX_WAVE + extent + 2.0E-7, "outer envelope");
             }
          }
          if (ring > 0) {
             float priorExtent = AuraGeometry.CORE_HALF_WIDTH + AuraGeometry.glowWidth(ring - 1);
             // Globally disjoint envelopes, not just vertices at matching angles.
-            check(AuraGeometry.radius(ring - 1) + AuraGeometry.MAX_WAVE + priorExtent
-               < AuraGeometry.radius(ring) - AuraGeometry.MAX_WAVE - extent, "no overlap at any phase");
+            check(geometry.radius(ring - 1) + AuraGeometry.MAX_WAVE + priorExtent
+               < geometry.radius(ring) - AuraGeometry.MAX_WAVE - extent, "no overlap at any phase");
             check(AuraGeometry.glowWidth(ring - 1) < AuraGeometry.glowWidth(ring), "glow narrows towards centre");
          }
       }
