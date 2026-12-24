@@ -2,7 +2,7 @@ package sg.ec.render;
 
 import java.util.function.IntToDoubleFunction;
 
-/** Collision-column fixtures, without starting Minecraft. */
+/** Collision/visible-column fixtures, without starting Minecraft. */
 public final class AuraSurfaceHarness {
    private static int checks;
 
@@ -45,7 +45,33 @@ public final class AuraSurfaceHarness {
       int[] queried = {0};
       near(AuraSurface.findY(65.0, -64, 319, y -> { queried[0]++; return fullBlock.applyAsDouble(y); }), 64.0, "nearest support");
       if (queried[0] != 3) throw new AssertionError("must stop at the nearest support");
-      System.out.println("PASS AuraSurface: " + checks + " checks; jump, landing, slabs, thin/tall shapes, XZ columns, ledge, void, build limits");
+
+      for (int layers = 1; layers <= 8; layers++) {
+         double collisionY = 64 + (layers - 1) / 8.0;
+         double visibleY = 64 + layers / 8.0;
+         boolean emptyCollision = layers == 1;
+         IntToDoubleFunction collision = y -> y == 64 && !emptyCollision ? collisionY : fullBlock.applyAsDouble(y);
+         IntToDoubleFunction covering = y -> y == 64 ? visibleY : Double.NEGATIVE_INFINITY;
+         for (double feetY : new double[]{collisionY, collisionY + 0.5, collisionY + 1.25, collisionY}) {
+            near(AuraSurface.findY(feetY, -64, 319, collision, covering), visibleY, "snow outline stays above collision during jump/landing");
+         }
+         double takeoff = AuraSurface.renderY(collisionY, -64, 319, collision, covering, Double.NaN);
+         near(takeoff, visibleY, "snow takeoff uses visible surface");
+         near(AuraSurface.renderY(collisionY + 1.25, -64, 319, voidColumn, voidColumn, takeoff), visibleY, "snow jump over void holds visible plane");
+         near(AuraSurface.renderY(collisionY - 1, -64, 319, voidColumn, voidColumn, takeoff), collisionY - 1, "snow anchor follows a fall");
+      }
+      near(AuraSurface.findY(64.0625, -64, 319, y -> y == 64 ? 64.0625 : fullBlock.applyAsDouble(y),
+         y -> y == 64 ? 64.0625 : Double.NaN), 64.0625, "carpet upper surface");
+      near(AuraSurface.findY(64, -64, 319, fullBlock, y -> y == 64 ? 64.5 : Double.NaN), 64, "do not climb a non-colliding tall outline");
+      near(AuraSurface.findY(64, -64, 319, y -> y == 64 ? 64.0625 : fullBlock.applyAsDouble(y),
+         y -> y == 64 ? 64.0625 : Double.NaN), 64, "do not lift onto a collision above feet");
+      near(AuraSurface.findY(63.875, -64, 319, fullBlock, fullBlock), Double.NaN, "snow allowance does not admit a solid ceiling");
+      near(AuraSurface.findY(64.25, -64, 319, y -> y == 64 ? 64.125 : fullBlock.applyAsDouble(y),
+         y -> y == 64 ? 65 : Double.NaN), 64.125, "large outline mismatch does not pull aura through an overhead surface");
+      near(AuraSurface.findY(64, -64, 319, fullBlock, y -> Double.NaN), 64, "invalid covering ignored");
+      if (!(AuraSurface.HEIGHT > 0 && AuraSurface.HEIGHT <= 0.002)) throw new AssertionError("surface lift must be at most 2 mm");
+      checks++;
+      System.out.println("PASS AuraSurface: " + checks + " checks; snow 1-8, carpet, ceilings, jump, landing, slabs, thin/tall shapes, XZ columns, ledge, void, build limits");
    }
 
    private static void near(double actual, double expected, String label) {

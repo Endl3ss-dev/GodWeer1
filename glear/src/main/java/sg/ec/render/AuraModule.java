@@ -32,7 +32,6 @@ public final class AuraModule extends Module {
    private static final String MODULE_NAME = "Aura";
    private static final String MODULE_DESCRIPTION = "Три плавных волнистых кольца у своих ног";
    private static final float[] GLOW_STOPS = {0.0F, 0.30F, 0.65F, 1.0F};
-   private static final int[] GLOW_ALPHA = {72, 36, 10, 0};
    private final BooleanSetting themeColorSetting = new BooleanSetting("Цвет темы", true);
    private final ColorSetting colorSetting = new ColorSetting("Цвет", false, 0xFF9A7BFF)
       .visibleWhen(() -> !this.themeColorSetting.getValue());
@@ -41,6 +40,9 @@ public final class AuraModule extends Module {
    private final SliderSetting ringSpacingSetting = new SliderSetting(
       "Расстояние между кольцами", AuraGeometry.DEFAULT_SPACING, AuraGeometry.MIN_SPACING, AuraGeometry.MAX_SPACING
    ).withStep(0.01F);
+   private final SliderSetting glowStrengthSetting = new SliderSetting(
+      "Сила свечения", AuraGeometry.DEFAULT_GLOW, AuraGeometry.MIN_GLOW, AuraGeometry.MAX_GLOW
+   ).withStep(0.05F);
    private final EventListener<WorldSceneEffectsEvent> worldRenderListener;
    private final AuraGeometry geometry = new AuraGeometry();
    private final Matrix4f pose = new Matrix4f();
@@ -52,7 +54,7 @@ public final class AuraModule extends Module {
    public AuraModule() {
       super(MODULE_NAME, MODULE_DESCRIPTION, ModuleCategory.RENDER);
       this.worldRenderListener = this::onWorldRender;
-      this.addSettings(this.themeColorSetting, this.colorSetting, this.waveStrengthSetting, this.deformationSpeedSetting, this.ringSpacingSetting);
+      this.addSettings(this.themeColorSetting, this.colorSetting, this.waveStrengthSetting, this.deformationSpeedSetting, this.ringSpacingSetting, this.glowStrengthSetting);
    }
 
    private void onWorldRender(WorldSceneEffectsEvent event) {
@@ -67,7 +69,7 @@ public final class AuraModule extends Module {
       double elapsed = this.lastFrameNanos == 0L ? 0.0 : Math.clamp((now - this.lastFrameNanos) * 1.0E-9, 0.0, 0.1);
       this.lastFrameNanos = now;
       this.animationTime += elapsed * AuraGeometry.finiteClamp(this.deformationSpeedSetting.getValue(), 0.0F, 3.0F, 1.0F);
-      this.geometry.update(this.animationTime, this.waveStrengthSetting.getValue(), this.ringSpacingSetting.getValue());
+      this.geometry.update(this.animationTime, this.waveStrengthSetting.getValue(), this.ringSpacingSetting.getValue(), this.glowStrengthSetting.getValue());
 
       float partialTick = AuraGeometry.finiteClamp(event.getPartialTick(), 0.0F, 1.0F, 0.0F);
       Vec3 camera = event.getCameraPosition();
@@ -88,12 +90,12 @@ public final class AuraModule extends Module {
       VertexConsumer vertices = event.getBuffers().getBuffer(RenderLayer.TYPE);
       for (int ring = 0; ring < AuraGeometry.RINGS; ring++) {
          this.drawStrip(vertices, ring, -AuraGeometry.CORE_HALF_WIDTH, AuraGeometry.CORE_HALF_WIDTH, color | 0xFF000000, color | 0xFF000000);
-         float glow = AuraGeometry.glowWidth(ring);
+         float glow = this.geometry.glowWidth(ring);
          for (int band = 0; band < GLOW_STOPS.length - 1; band++) {
             float near = AuraGeometry.CORE_HALF_WIDTH + glow * GLOW_STOPS[band];
             float far = AuraGeometry.CORE_HALF_WIDTH + glow * GLOW_STOPS[band + 1];
-            int nearColor = color | GLOW_ALPHA[band] << 24;
-            int farColor = color | GLOW_ALPHA[band + 1] << 24;
+            int nearColor = color | this.geometry.glowAlpha(band) << 24;
+            int farColor = color | this.geometry.glowAlpha(band + 1) << 24;
             this.drawStrip(vertices, ring, near, far, nearColor, farColor);
             this.drawStrip(vertices, ring, -far, -near, farColor, nearColor);
          }
@@ -113,6 +115,14 @@ public final class AuraModule extends Module {
          double top = MC.level.getBlockState(this.surfaceBlock).getCollisionShape(MC.level, this.surfaceBlock, context)
             .max(Direction.Axis.Y, localZ, localX);
          return blockY + top;
+      }, blockY -> {
+         this.surfaceBlock.set(blockX, blockY, blockZ);
+         var state = MC.level.getBlockState(this.surfaceBlock);
+         // Only opaque coverings, not the selection boxes of grass/flowers.
+         // Snow's outline is one layer higher than its collision shape.
+         return state.canOcclude()
+            ? blockY + state.getShape(MC.level, this.surfaceBlock, context).max(Direction.Axis.Y, localZ, localX)
+            : Double.NaN;
       }, this.lastSurfaceY);
    }
 

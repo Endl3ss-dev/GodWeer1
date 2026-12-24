@@ -7,9 +7,15 @@ final class AuraGeometry {
    static final float CORE_HALF_WIDTH = 0.009F;
    static final float MAX_WAVE = 0.075F;
    private static final int POINTS = SEGMENTS + 1;
-   static final float MIN_SPACING = 0.35F;
-   static final float MAX_SPACING = 0.80F;
-   static final float DEFAULT_SPACING = 0.40F;
+   static final float MIN_SPACING = 0.20F;
+   static final float MAX_SPACING = 0.35F;
+   static final float DEFAULT_SPACING = MAX_SPACING;
+   static final float MIN_GLOW = 1.0F;
+   static final float DEFAULT_GLOW = 1.5F;
+   static final float MAX_GLOW = 3.0F;
+   private static final int[] GLOW_ALPHA = {72, 36, 10, 0};
+   private float glowStrength;
+   private float waveLimit;
    private final float[] radii = new float[RINGS];
    private static final float[] GLOW_WIDTHS = {0.025F, 0.040F, 0.055F};
    private static final double[] WEIGHTS = {0.60, 0.28, 0.12};
@@ -38,14 +44,22 @@ final class AuraGeometry {
       }
    }
 
-   void update(double time, float strength, float spacing) {
+   void update(double time, float strength, float spacing, float glow) {
+      glowStrength = finiteClamp(glow, MIN_GLOW, MAX_GLOW, DEFAULT_GLOW);
       float gap = finiteClamp(spacing, MIN_SPACING, MAX_SPACING, DEFAULT_SPACING);
       // The slider sets the outer centre-line gap; the next gap is 30% smaller.
       // Even at minimum spacing, the full wave + glow envelopes remain disjoint.
       radii[0] = 0.60F;
       radii[1] = radii[0] + gap * 0.70F;
       radii[2] = radii[1] + gap;
-      double amplitude = MAX_WAVE * finiteClamp(strength, 0.0F, 1.0F, 0.5F);
+      // Share the free space between the two independent waves. Reserve a small
+      // margin for tessellation so even the brightest halos stay separated.
+      waveLimit = MAX_WAVE;
+      for (int ring = 1; ring < RINGS; ring++) {
+         float free = radii[ring] - radii[ring - 1] - 2 * CORE_HALF_WIDTH - glowWidth(ring) - glowWidth(ring - 1);
+         waveLimit = Math.min(waveLimit, Math.max(0.0F, (free - 0.004F) * 0.5F));
+      }
+      double amplitude = waveLimit * finiteClamp(strength, 0.0F, 1.0F, 0.5F);
       if (!Double.isFinite(time)) time = 0.0;
       for (int ring = 0; ring < RINGS; ring++) {
          for (int wave = 0; wave < HARMONICS.length; wave++) {
@@ -86,8 +100,16 @@ final class AuraGeometry {
       return z[ring][point] + normalZ[ring][point] * offset;
    }
 
-   static float glowWidth(int ring) {
-      return GLOW_WIDTHS[ring];
+   float waveLimit() {
+      return waveLimit;
+   }
+
+   int glowAlpha(int stop) {
+      return Math.round(GLOW_ALPHA[stop] * glowStrength);
+   }
+
+   float glowWidth(int ring) {
+      return GLOW_WIDTHS[ring] * (1.0F + 0.20F * (glowStrength - 1.0F));
    }
 
    float radius(int ring) {

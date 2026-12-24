@@ -54,13 +54,21 @@ class AuraWiringTests(unittest.TestCase):
         self.assertIn("surfaceY + AuraSurface.HEIGHT - camera.y", aura)
         self.assertIn("MC.level.getMinY(), MC.level.getMaxY()", aura)
         self.assertIn("getCollisionShape(MC.level, this.surfaceBlock, context)", aura)
+        self.assertIn("state.canOcclude()", aura)
+        self.assertIn("state.getShape(MC.level, this.surfaceBlock, context)", aura)
         self.assertIn(".max(Direction.Axis.Y, localZ, localX)", aura)
         self.assertNotIn("getFluidState", aura)
+
+    def test_glow_setting_controls_alpha_and_width(self):
+        aura = source("sg/ec/render/AuraModule.java")
+        self.assertIn('"Сила свечения"', aura)
+        self.assertIn("this.geometry.glowAlpha(band)", aura)
+        self.assertIn("this.geometry.glowWidth(ring)", aura)
 
     def test_slider_is_registered_and_used(self):
         aura = source("sg/ec/render/AuraModule.java")
         self.assertIn('"Расстояние между кольцами"', aura)
-        self.assertIn("this.deformationSpeedSetting, this.ringSpacingSetting)", aura)
+        self.assertIn("this.deformationSpeedSetting, this.ringSpacingSetting, this.glowStrengthSetting)", aura)
         self.assertIn("this.waveStrengthSetting.getValue(), this.ringSpacingSetting.getValue()", aura)
 
 if __name__ == "__main__":
