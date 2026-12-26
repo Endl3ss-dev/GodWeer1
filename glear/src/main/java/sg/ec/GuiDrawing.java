@@ -203,6 +203,11 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
       renderer.reset();
    }
 
+   // [+] Submit queued draws in sampler order before an immediate backdrop pass.
+   static void flushPending() {
+      renderer.flushPending();
+   }
+
    public static void flush(SdfFont... fonts) {
       renderer.flush(fonts);
    }

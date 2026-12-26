@@ -19,6 +19,17 @@ public class ServerTickRateEstimator extends ClientService {
    private static float tickRateDelta = 0.0F;
    private static float ticksPerSecond = 20.0F;
 
+   // [+] HUD must not display the default/stale 20 TPS as a measured value.
+   private static Object sampledConnection;
+   private static long recentSampleNanos;
+   private static int connectionSamples;
+
+   public static float getRecentTicksPerSecond() {
+      return MC.getConnection() != null && MC.getConnection() == sampledConnection
+         && connectionSamples >= 2 && System.nanoTime() - recentSampleNanos <= 5000000000L
+         ? ticksPerSecond : Float.NaN;
+   }
+
    public static float getTicksPerSecond() {
       return ticksPerSecond;
    }
@@ -34,6 +45,13 @@ public class ServerTickRateEstimator extends ClientService {
    }
 
    private void sampleTimeUpdate() {
+      Object connection = MC.getConnection();
+      if (connection != sampledConnection) {
+         sampledConnection = connection;
+         connectionSamples = 0;
+      }
+      connectionSamples = Math.min(2, connectionSamples + 1);
+      recentSampleNanos = System.nanoTime();
       long elapsedNanos = System.nanoTime() - this.lastUpdateNanos;
       float maximumTps = 20.0F;
       float measuredTps = maximumTps * (1.0E9F / (float)elapsedNanos);

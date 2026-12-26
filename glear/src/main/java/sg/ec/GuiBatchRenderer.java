@@ -686,6 +686,11 @@ public class GuiBatchRenderer implements GuiRenderSupport, MinecraftAccess {
       }
    }
 
+   // [+] Submit queued draws in sampler order before an immediate backdrop pass.
+   void flushPending() {
+      this.flush(this.getSamplerFonts());
+   }
+
    public void flush(SdfFont... fonts) {
       if (this.vertices.vertices > 0) {
          this.itemAtlas.renderPending();

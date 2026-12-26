@@ -1,348 +1,417 @@
 package sg.ec;
 
-import sg.ec.combat.*;
-import sg.ec.movement.*;
-import sg.ec.render.*;
-import sg.ec.misc.*;
-import sg.ec.autobuy.*;
-
-
-import com.mojang.blaze3d.textures.GpuTextureView;
-import offline.safety.LocalIdentity;
+import java.util.TimeZone;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
 
+/** [~] Two-row watermark from the supplied HTML, using client telemetry, not its demo values. */
 public class WatermarkHud extends HudElement implements HudInteractionHandler {
-   private final ModeSetting watermarkStyleSetting;
+   private static final String CUSTOM = "Кастом";
+   private static final String TOP_LEFT = "Сверху слева";
+   private static final String TOP_CENTER = "Сверху по центру";
+   private static final String TOP_RIGHT = "Сверху справа";
+   private static final String BOTTOM_LEFT = "Снизу слева";
+   private static final String BOTTOM_CENTER = "Снизу по центру";
+   private static final String BOTTOM_RIGHT = "Снизу справа";
+   private static final String[] DIGITS = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
+   private static final int FONT_SIZE = 54;
+   private static final int TEXT = 0xFFFFFFFF;
+   final WatermarkEditor editor = new WatermarkEditor();
+   private String appliedOrder;
+   private final Vector4f corners = new Vector4f();
+   private final Vector4i fill = new Vector4i();
+   private final WatermarkSprites sprites = new WatermarkSprites();
    private final ModeSetting watermarkPositionSetting;
-   private final TimedAnimation timedAnimation;
-   private final AnimatedIntegerTransition Н;
-   private final AnimatedIntegerTransition Щ;
-   private float р弟;
-   private float рО;
-   private long хн;
-   private boolean фП;
-   private final EventListener<HudRenderEvent> hudRenderEventListener;
-   private static final String сФБ = new String("WaterMark");
-   private static final float сФ西 = 41.0F;
-   private static final float сФК = 44.0F;
-   private static final float сФ弟 = 120.0F;
-   private static final float сФО = 35.0F;
-   private static final String сФВ = new String("Вид ватермарки");
-   private static final String сФЬ = new String("Полный");
-   private static final String сФУ = new String("Компактный");
-   private static final String сФб = new String("Расположение ватермарки");
-   private static final String сФС = new String("Кастом");
-   private static final String сФд = new String("Сверху слева");
-   private static final String сФИ = new String("Сверху по центру");
-   private static final String сФ9 = new String("Сверху справа");
-   private static final String сФк = new String("Снизу слева");
-   private static final String сФ3 = new String("Снизу по центру");
-   private static final String сФ衣 = new String("Снизу справа");
-   private static final float сФХ = 10.0F;
-   private static final String сФ1 = new String("Кастом");
-   private static final float сФн = 5.0F;
-   private static final String сФ_ = new String("Сверху по центру");
-   private static final String сФ0 = new String("Снизу по центру");
-   private static final float сФу = 0.5F;
-   private static final String сФI = new String("Сверху справа");
-   private static final String сФы = new String("Снизу справа");
-   private static final String сФш = new String("Кастом");
-   private static final float сФц = 5.0F;
-   private static final String сЮЕ = new String("Снизу слева");
-   private static final String сЮЗ = new String("Снизу по центру");
-   private static final String сЮН = new String("Снизу справа");
-   private static final String сЮЩ = new String("Кастом");
-   private static final String сЮа = new String("Логотип");
-   private static final String сЮс = new String("Компактный");
-   private static final String сЮх = new String("Dimasik");
-   private static final float сЮ必 = 14.0F;
-   private static final float сЮП = 28.0F;
-   private static final String сЮф = new String("P");
-   private static final float сЮл = 17.0F;
-   private static final float сЮД = 130.0F;
-   private static final float сЮШ = 8.0F;
-   private static final String сЮР = new String("P");
-   private static final float сЮз = 17.0F;
-   private static final String сЮр = new String("U");
-   private static final float сЮГ = 13.0F;
-   private static final String сЮт = new String("|");
-   private static final float сЮА = 13.0F;
-   private static final float сЮг = 13.0F;
-   private static final float сЮЖ = 34.0F;
-   private static final float сЮЭ = 16.0F;
-   private static final String сЮЙ = new String("P");
-   private static final float сЮФ = 17.0F;
-   private static final float сЮЮ = 34.0F;
-   private static final float сЮъ = 12.0F;
-   private static final float сЮЛ = 34.0F;
-   private static final float сЮO = 12.0F;
-   private static final float сЮТ = 34.0F;
-   private static final float сЮЧ = 12.0F;
-   private static final String сЮв = new String("P");
-   private static final float сЮж = 10.0F;
-   private static final float сЮщ = 6.0F;
-   private static final float сЮ7 = 8.0F;
-   private static final float сЮl = 18.0F;
-   private static final String сЮо = new String("P");
-   private static final float сЮЪ = 17.0F;
-   private static final float сЮй = 14.0F;
-   private static final float сЮЯ = 6.0F;
-   private static final float сЮЦ = 6.0F;
-   private static final float сЮ4 = 2.5F;
-   private static final float сЮя = 14.0F;
-   private static final float сЮ5 = 17.0F;
-   private static final float сЮэ = 11.0F;
-   private static final float сЮ2 = 20.0F;
-   private static final float сЮ6 = 20.0F;
-   private static final float сЮ8 = 9.0F;
-   private static final float сЮю = 0.125F;
-   private static final float сЮм = 28.0F;
-   private static final float сЮь = 9.0F;
-   private static final float сЮи = 13.0F;
-   private static final float сЮе = 36.0F;
-   private static final float сЮМ = 17.0F;
-   private static final float сЮч = 3.0F;
-   private static final float сЮп = 6.0F;
-   private static final float сЮЫ = 6.0F;
-   private static final float сЮ诶 = 2.5F;
-   private static final float сЮБ = 14.0F;
-   private static final String сЮ西 = new String("U");
-   private static final float сЮК = 9.0F;
-   private static final String сЮ弟 = new String("U");
-   private static final float сЮО = 13.0F;
-   private static final float сЮВ = 8.0F;
-   private static final float сЮЬ = 16.0F;
-   private static final String сЮУ = new String("U");
-   private static final float сЮб = 13.0F;
-   private static final float сЮС = 17.0F;
-   private static final float сЮд = 3.0F;
-   private static final float сЮИ = 6.0F;
-   private static final float сЮ9 = 6.0F;
-   private static final float сЮк = 2.5F;
-   private static final float сЮ3 = 14.0F;
-   private static final String сЮ衣 = new String("|");
-   private static final float сЮХ = 9.0F;
-   private static final String сЮ1 = new String("|");
-   private static final float сЮн = 13.0F;
-   private static final float сЮ_ = 8.0F;
-   private static final float сЮ0 = 9.0F;
-   private static final String сЮу = new String(" ms");
-   private static final float сЮI = 9.0F;
-   private static final long сЮы = 2000000000L;
-   private static final float сЮш = 2.0E9F;
-   private static final float сЮц = 0.5F;
-   private static final float съЕ = 0.5F;
-   private static final double съЗ = Math.PI;
-   private static final float съН = 0.35F;
-   private static final String съЩ = new String("Dimasik");
-   private static final float съа = 8.0F;
-   private static final float със = 14.0F;
-   private static final float съх = 0.05F;
-   private static final float съ必 = 1.0E9F;
-   private static final String съП = new String(" fps");
-   private static final float съф = 13.0F;
-   private static final String съл = new String(" ms");
-   private static final float съД = 13.0F;
-   private static final float съШ = 9.0F;
-   private static final String съР = new String(" fps");
+   private final TimedAnimation timedAnimation = new TimedAnimation(0, 10, DoubleEasings.QUAD_OUT);
+   private final WatermarkLayout layout = new WatermarkLayout();
+   private final Matrix4f renderMatrix = new Matrix4f();
+   private final SdfFont[] batchFonts = new SdfFont[1];
+   private final EventListener<HudRenderEvent> hudRenderEventListener = this::method_37_418;
+   private final TimeZone clockZone = TimeZone.getDefault();
+   private long lastMinute = Long.MIN_VALUE;
+   private int hour;
+   private int minute;
+   private float digitWidth;
+   private float minusWidth;
+   private float decimalWidth;
+   private float colonWidth;
+   private float fpsUnitWidth;
+   private float pingUnitWidth;
+   private float tpsUnitWidth;
+   private float xLabelWidth;
+   private float yLabelWidth;
+   private float zLabelWidth;
 
    public WatermarkHud() {
-      super(сФБ, 41.0F, 44.0F, 120.0F, 35.0F);
-      this.watermarkStyleSetting = new ModeSetting(сФВ, new SettingOption(сФЬ), new SettingOption(сФУ));
+      super("WaterMark", 41, 44, 480, 73.5F);
       this.watermarkPositionSetting = new ModeSetting(
-         сФб,
-         new SettingOption(сФС),
-         new SettingOption(сФд),
-         new SettingOption(сФИ),
-         new SettingOption(сФ9),
-         new SettingOption(сФк),
-         new SettingOption(сФ3),
-         new SettingOption(сФ衣)
+         "Расположение ватермарки", new SettingOption(CUSTOM), new SettingOption(TOP_LEFT),
+         new SettingOption(TOP_CENTER), new SettingOption(TOP_RIGHT), new SettingOption(BOTTOM_LEFT),
+         new SettingOption(BOTTOM_CENTER), new SettingOption(BOTTOM_RIGHT)
       );
-      this.timedAnimation = new TimedAnimation(0.0F, 10.0F, DoubleEasings.QUAD_OUT);
-      this.Н = new AnimatedIntegerTransition();
-      this.Щ = new AnimatedIntegerTransition();
-      this.hudRenderEventListener = this::method_37_418;
-      this.у(new Setting[]{this.watermarkStyleSetting, this.watermarkPositionSetting});
+      // [-] The former full/compact skin is replaced; position/scale config keys stay unchanged.
+      this.у(this.watermarkPositionSetting);
    }
 
-   private void method_37_41f(float var1) {
-      float var2 = this.method_41c__float() + 9.0F;
-      AnimatedIntegerRenderer.draw(SdfFonts.medium(), this.Н, var1, var2, 13, ThemeEditor.Я(ThemeColorRole.WINDOW_TEXT), false);
-      GuiDrawing.drawText(
-         SdfFonts.medium(), съР, var1 + AnimatedIntegerRenderer.width(SdfFonts.medium(), this.Н, 13), var2, 13, ThemeEditor.Я(ThemeColorRole.WINDOW_SUR_TEXT)
+   public void method_37_418(HudRenderEvent event) {
+      if (MC.player == null || MC.level == null || MC.getConnection() == null
+         || !DimasikClient.getInstance().getManagers().getModules().getHud().getElementsSetting().isSelected("Логотип")) {
+         editor.finish(layout, false);
+         WatermarkBackdrop.release();
+         this.timedAnimation.reset(0);
+         this.п(0);
+         this.О(0);
+         return;
+      }
+
+      WatermarkStyle style = style();
+      String order = style.order.getValue();
+      if (appliedOrder != order) {
+         editor.finish(layout, false);
+         layout.restore(order);
+         appliedOrder = order;
+      }
+      SdfFont font = MessengerFonts.get(600);
+      this.batchFonts[0] = font;
+      this.measureType(font);
+      int fps = style.fps(Math.max(0, MC.getFps()));
+      int ping = Math.max(0, ClientDisplayInfo.getLatency(MC.player));
+      int xBlock = WatermarkLayout.blockCoordinate(MC.player.getX());
+      int yBlock = WatermarkLayout.blockCoordinate(MC.player.getY());
+      int zBlock = WatermarkLayout.blockCoordinate(MC.player.getZ());
+      float measuredTps = ServerTickRateEstimator.getRecentTicksPerSecond();
+      int tpsTenths = Float.isFinite(measuredTps) ? Math.round(Math.clamp(measuredTps, 0, 20) * 10) : -1;
+      String name = style.nickname(NameProtectText.getProtectedPlayerName(MC.player));
+      this.updateClock();
+      int clock = style.minuteOfDay(hour * 60 + minute);
+      float coordsWidth = this.numberWidth(xBlock) + 15 + this.xLabelWidth + 13
+         + this.numberWidth(yBlock) + 15 + this.yLabelWidth + 13
+         + this.numberWidth(zBlock) + 15 + this.zLabelWidth;
+      float tpsWidth = tpsTenths < 0 ? this.minusWidth : this.numberWidth(tpsTenths / 10) + this.decimalWidth + this.digitWidth;
+      this.layout.measure(
+         font.getRenderer().getWidth(name, FONT_SIZE, 0), this.numberWidth(fps) + 17 + this.fpsUnitWidth,
+         this.numberWidth(ping) + 17 + this.pingUnitWidth, 4 * this.digitWidth + this.colonWidth,
+         coordsWidth, tpsWidth + 17 + this.tpsUnitWidth
       );
-   }
-
-   @Override
-   public float method_41c__float() {
-      return this.必(this.method_49__float() + Math.max(HudObstacleAvoidance.getElementYOffset(this), this.timedAnimation.getValue()));
-   }
-
-   @Override
-   public boolean mouseClicked(float var1, float var2, int var3) {
-      if (this.getSettingsPopup() == null) {
-         return false;
-      } else if (var3 == 1
-         && ScreenProjection.containsPoint(
-            (double)var1, (double)var2, (double)this.method_435__float(), (double)this.method_41c__float(), (double)this.уе(), (double)this.у诶()
-         )) {
-         this.getSettingsPopup().toggleAt(var1, var2);
-         return true;
-      } else {
-         return this.getSettingsPopup().mouseClicked(var1, var2, var3);
+      this.п(this.layout.width * WatermarkLayout.HUD_SCALE);
+      this.О((2 * WatermarkLayout.HEIGHT + WatermarkLayout.ROW_GAP) * WatermarkLayout.HUD_SCALE);
+      this.timedAnimation.update(HudObstacleAvoidance.getBossBarVerticalOffset(
+         this.method_435__float(), this.method_49__float(), this.уе(), this.у诶()));
+      float x = this.method_435__float();
+      float y = this.method_41c__float();
+      GuiRenderContext.setMatrix(this.renderMatrix.identity());
+      // Work in reference units; the usual HUD scale still owns drag bounds and persistence.
+      float scale = this.method_419__float() * WatermarkLayout.HUD_SCALE;
+      int accent = ColorUtils.animatedAccent(0) | 0xFF000000;
+      editor.animate(layout, x, y, scale, System.nanoTime());
+      drawPanels(style, x, y, scale, accent);
+      this.sprites.prepare(scale);
+      GuiRenderContext.pushScale(x, y, scale);
+      GuiDrawing.beginBatch(this.batchFonts);
+      try {
+         int lifted = editor.detached ? editor.item : -1;
+         drawGuide(x, y, accent);
+         for (int i = 0; i < WatermarkLayout.COUNT; i++) {
+            if (layout.separator[i]) {
+               float sx = i == lifted ? layout.x[i] : editor.drawX[i];
+               float sy = i == lifted ? layout.y[i] : editor.drawY[i];
+               sprites.icon(WatermarkSprites.SEPARATOR, x + sx - WatermarkLayout.SPACE * .5F, y + sy);
+            }
+         }
+         // Draw the detached item last, so its label never goes under its neighbours.
+         for (int i = 0; i <= WatermarkLayout.COUNT; i++) {
+            if (i == lifted || (i == WatermarkLayout.COUNT && lifted < 0)) continue;
+            int id = i == WatermarkLayout.COUNT ? lifted : i;
+            float cursor = x + editor.drawX[id];
+            float row = y + editor.drawY[id];
+            if (id == lifted) {
+               float pad = 14 + 12 * editor.lift;
+               rect(cursor - pad, row + 15, layout.size[id] + pad * 2, 116, 36, 0x50000000);
+               rect(cursor - pad, row + 6, layout.size[id] + pad * 2, 116, 36, 0xFA161923);
+               rect(cursor, row + 112, layout.size[id], 4, 2, accent);
+            }
+            switch (id) {
+               case WatermarkLayout.LOGO -> sprites.logo(cursor, row, accent);
+               case 0 -> {
+                  sprites.icon(WatermarkSprites.PERSON, cursor + 23, row);
+                  text(font, name, cursor + 88, row);
+               }
+               case 1 -> {
+                  sprites.icon(WatermarkSprites.MONITOR, cursor + 26, row);
+                  cursor = number(font, fps, cursor + 94, row);
+                  text(font, "FPS", cursor + 17, row);
+               }
+               case 2 -> {
+                  sprites.icon(WatermarkSprites.WIFI, cursor + 24.5F, row);
+                  cursor = number(font, ping, cursor + 91, row);
+                  text(font, "ms", cursor + 17, row);
+               }
+               case 3 -> {
+                  sprites.icon(WatermarkSprites.CLOCK, cursor + 25, row);
+                  cursor = twoDigits(font, clock / 60, cursor + 92, row);
+                  text(font, ":", cursor, row);
+                  twoDigits(font, clock % 60, cursor + colonWidth, row);
+               }
+               case 4 -> {
+                  sprites.icon(WatermarkSprites.PIN, cursor + 21.5F, row);
+                  cursor = number(font, xBlock, cursor + 89, row);
+                  text(font, "x", cursor + 15, row);
+                  cursor = number(font, yBlock, cursor + 15 + xLabelWidth + 13, row);
+                  text(font, "y", cursor + 15, row);
+                  cursor = number(font, zBlock, cursor + 15 + yLabelWidth + 13, row);
+                  text(font, "z", cursor + 15, row);
+               }
+               case 5 -> {
+                  sprites.icon(WatermarkSprites.SERVER, cursor + 19.5F, row);
+                  cursor += 85;
+                  if (tpsTenths < 0) {
+                     text(font, "-", cursor, row);
+                     cursor += minusWidth;
+                  } else {
+                     cursor = number(font, tpsTenths / 10, cursor, row);
+                     text(font, ".", cursor, row);
+                     cursor += decimalWidth;
+                     text(font, DIGITS[tpsTenths % 10], cursor, row);
+                     cursor += digitWidth;
+                  }
+                  text(font, "TPS", cursor + 17, row);
+               }
+            }
+         }
+      } finally {
+         GuiDrawing.endBatch(this.batchFonts);
+         GuiRenderContext.popTransform();
       }
    }
 
-   public void method_37_418(HudRenderEvent var1) {
-      if (!DimasikClient.getInstance().getManagers().getModules().getHud().getElementsSetting().isSelected(сЮа)) {
-         this.хн = 0L;
-         this.timedAnimation.reset(0.0F);
-         this.п(0.0F);
-         this.О(0.0F);
+   private void measureType(SdfFont font) {
+      // Re-measuring the existing font also handles resource-pack / font reloads.
+      this.digitWidth = 0;
+      for (int i = 0; i < 10; i++) {
+         this.digitWidth = Math.max(this.digitWidth, font.getRenderer().getWidth(DIGITS[i], FONT_SIZE, 0));
+      }
+      this.minusWidth = font.getRenderer().getWidth("-", FONT_SIZE, 0);
+      this.decimalWidth = font.getRenderer().getWidth(".", FONT_SIZE, 0);
+      this.colonWidth = font.getRenderer().getWidth(":", FONT_SIZE, 0);
+      this.fpsUnitWidth = font.getRenderer().getWidth("FPS", FONT_SIZE, 0);
+      this.pingUnitWidth = font.getRenderer().getWidth("ms", FONT_SIZE, 0);
+      this.tpsUnitWidth = font.getRenderer().getWidth("TPS", FONT_SIZE, 0);
+      this.xLabelWidth = font.getRenderer().getWidth("x", FONT_SIZE, 0);
+      this.yLabelWidth = font.getRenderer().getWidth("y", FONT_SIZE, 0);
+      this.zLabelWidth = font.getRenderer().getWidth("z", FONT_SIZE, 0);
+   }
+
+   private float numberWidth(int value) {
+      return WatermarkLayout.digitCount(value) * this.digitWidth + (value < 0 ? this.minusWidth : 0);
+   }
+
+   private float number(SdfFont font, int value, float x, float y) {
+      long number = value;
+      if (number < 0) {
+         this.text(font, "-", x, y);
+         x += this.minusWidth;
+         number = -number;
+      }
+      long divisor = 1;
+      while (number / divisor >= 10) {
+         divisor *= 10;
+      }
+      do {
+         String digit = DIGITS[(int)(number / divisor % 10)];
+         this.text(font, digit, x + (this.digitWidth - font.getRenderer().getWidth(digit, FONT_SIZE, 0)) * 0.5F, y);
+         x += this.digitWidth;
+         divisor /= 10;
+      } while (divisor > 0);
+      return x;
+   }
+
+   private float twoDigits(SdfFont font, int value, float x, float y) {
+      this.text(font, DIGITS[value / 10], x, y);
+      this.text(font, DIGITS[value % 10], x + this.digitWidth, y);
+      return x + 2 * this.digitWidth;
+   }
+
+   private void updateClock() {
+      long now = System.currentTimeMillis();
+      long currentMinute = Math.floorDiv(now, 60000);
+      if (currentMinute != this.lastMinute) {
+         long localMinute = Math.floorDiv(now + this.clockZone.getOffset(now), 60000);
+         int dayMinute = (int)Math.floorMod(localMinute, 1440);
+         this.hour = dayMinute / 60;
+         this.minute = dayMinute % 60;
+         this.lastMinute = currentMinute;
+      }
+   }
+
+   private void text(SdfFont font, String text, float x, float y) {
+      float textY = y + (129 - font.getRenderer().getMetrics().getLineHeight() * FONT_SIZE) * 0.5F;
+      GuiDrawing.drawText(font, text, x, textY, FONT_SIZE, TEXT);
+   }
+
+   private static WatermarkStyle style() {
+      return DimasikClient.getInstance().getManagers().getModules().getHud().getWatermark();
+   }
+
+   private void rect(float x, float y, float w, float h, float r, int color) {
+      GuiDrawing.drawRoundedRect(x, y, w, h, corners.set(r), fill.set(color));
+   }
+
+   private void drawPanels(WatermarkStyle style, float x, float y, float scale, int accent) {
+      // [!] A single continuous surface per tile. No independently rounded atlas slices.
+      float blur = style.blur(), glass = style.glass(), liquid = style.liquid(), dark = style.darkness();
+      boolean shader = false;
+      if (blur > 0 || glass > 0 || liquid > 0 || dark > 0 || style.rim() > 0 || style.tint() > 0) {
+         GuiDrawing.flushPending();
+         float start = editor.panelLeft[0], end = start + editor.panelWidth[0];
+         for (int i = 1; i < layout.panels; i++) {
+            start = Math.min(start, editor.panelLeft[i]);
+            end = Math.max(end, editor.panelLeft[i] + editor.panelWidth[i]);
+         }
+         shader = WatermarkBackdrop.begin(blur, glass, liquid, dark, style.rim(), style.speed(), style.tint(), accent,
+            x + start * scale, y, x + end * scale, y + (WatermarkLayout.STEP + WatermarkLayout.HEIGHT) * scale);
       } else {
-         GuiRenderContext.setMatrix(new Matrix4f());
-         this.цу();
-         boolean var2 = this.watermarkStyleSetting.is(сЮс);
-         float var3 = SdfFonts.medium().getRenderer().getWidth(сЮх, 14.0F, 0.0F);
-         float var4 = 28.0F + SdfFonts.icons().getRenderer().getWidth(сЮф, 17.0F, 0.0F) + var3;
-         float var5 = 2.0F;
-         this.п(
-            130.0F
-               + (var2 ? var3 + 8.0F : 0.0F)
-               + SdfFonts.icons().getRenderer().getWidth(сЮР, 17.0F, 0.0F)
-               + SdfFonts.icons().getRenderer().getWidth(сЮр, 13.0F, 0.0F)
-               + SdfFonts.icons().getRenderer().getWidth(сЮт, 13.0F, 0.0F)
-               + this.р弟
-               + this.рО
-               + SdfFonts.medium().getRenderer().getWidth(LocalIdentity.model().getName(), 13.0F, 0.0F)
-         );
-         this.О(34.0F);
-         this.timedAnimation.update(HudObstacleAvoidance.getBossBarVerticalOffset(this.method_435__float(), this.method_49__float(), this.уе(), this.у诶()));
-         float var6 = this.method_435__float();
-         float var7 = this.method_41c__float();
-         float var8 = var6 + 16.0F + SdfFonts.icons().getRenderer().getWidth(сЮЙ, 17.0F, 0.0F);
-         this.зШ();
-         GuiDrawing.beginBatch(SdfFonts.medium(), SdfFonts.icons());
-
-         try {
-            if (var2) {
-               GuiDrawing.drawThemedPanel(var6, var7 - 1.0F, var4, 34.0F, 12.0F);
-               GuiDrawing.drawThemedPanel(var6 + var4 + var5, var7 - 1.0F, this.Шг - var4 - var5, 34.0F, 12.0F);
-            } else {
-               GuiDrawing.drawThemedPanel(var6, var7 - 1.0F, this.Шг, 34.0F, 12.0F);
-            }
-
-            GuiDrawing.drawText(SdfFonts.icons(), сЮв, var6 + 10.0F, var7 + 6.0F, 17, ThemeEditor.Я(ThemeColorRole.MAIN));
-            if (var2) {
-               var6 += var4 + var5 + 8.0F;
-            } else {
-               var6 += 18.0F + SdfFonts.icons().getRenderer().getWidth(сЮо, 17.0F, 0.0F);
-               GuiDrawing.drawRoundedRect(var6, var7 + 14.0F, 6.0F, 6.0F, 2.5F, ColorUtils.opaqueRgb(108, 108, 108));
-               var6 += 14.0F;
-            }
-
-            GpuTextureView var9 = RenderTextureUtils.getEntityTextureView(MC.player);
-            GuiDrawing.drawFlippedTextureNearest(var6, var7 + 17.0F - 11.0F, 20.0F, 20.0F, new Vector4f(9.0F), new Vector4f(0.125F), new Vector4i(-1), var9);
-            GuiDrawing.drawText(SdfFonts.medium(), LocalIdentity.model().getName(), var6 + 28.0F, var7 + 9.0F, 13, ThemeEditor.Я(ThemeColorRole.WINDOW_TEXT));
-            var6 += SdfFonts.medium().getRenderer().getWidth(LocalIdentity.model().getName(), 13.0F, 0.0F) + 36.0F;
-            GuiDrawing.drawRoundedRect(var6, var7 + 17.0F - 3.0F, 6.0F, 6.0F, 2.5F, ColorUtils.opaqueRgb(108, 108, 108));
-            var6 += 14.0F;
-            GuiDrawing.drawText(SdfFonts.icons(), сЮ西, var6, var7 + 9.0F, 13, ThemeEditor.Я(ThemeColorRole.MAIN));
-            this.method_37_41f(var6 + SdfFonts.icons().getRenderer().getWidth(сЮ弟, 13.0F, 0.0F) + 8.0F);
-            var6 += this.р弟 + 16.0F + SdfFonts.icons().getRenderer().getWidth(сЮУ, 13.0F, 0.0F);
-            GuiDrawing.drawRoundedRect(var6, var7 + 17.0F - 3.0F, 6.0F, 6.0F, 2.5F, ColorUtils.opaqueRgb(108, 108, 108));
-            var6 += 14.0F;
-            GuiDrawing.drawText(SdfFonts.icons(), сЮ衣, var6, var7 + 9.0F, 13, ThemeEditor.Я(ThemeColorRole.MAIN));
-            float var10 = var6 + SdfFonts.icons().getRenderer().getWidth(сЮ1, 13.0F, 0.0F) + 8.0F;
-            AnimatedIntegerRenderer.draw(SdfFonts.medium(), this.Щ, var10, var7 + 9.0F, 13, ThemeEditor.Я(ThemeColorRole.WINDOW_TEXT), false);
-            GuiDrawing.drawText(
-               SdfFonts.medium(),
-               сЮу,
-               var10 + AnimatedIntegerRenderer.width(SdfFonts.medium(), this.Щ, 13),
-               var7 + 9.0F,
-               13,
-               ThemeEditor.Я(ThemeColorRole.WINDOW_SUR_TEXT)
-            );
-            if (var2) {
-               GuiDrawing.flush(SdfFonts.medium(), SdfFonts.icons());
-               float var11 = (float)(System.nanoTime() % 2000000000L) / 2.0E9F;
-               float var12 = 0.5F - 0.5F * (float)Math.cos(Math.PI * (double)var11);
-               int var13 = ThemeEditor.Я(ThemeColorRole.MAIN);
-               int var14 = ColorUtils.lerpRgbaVector(var13, -1, 0.35F);
-               GuiRenderContext.drawShinyText(SdfFonts.medium(), съЩ, var8, var7 + 8.0F, 14.0F, var13, var14, var12);
-            }
-         } finally {
-            GuiDrawing.endBatch(SdfFonts.medium(), SdfFonts.icons());
-            this.зЯ();
+         WatermarkBackdrop.release();
+      }
+      float h = WatermarkLayout.HEIGHT * scale;
+      for (int i = 0; i < layout.panels; i++) {
+         float left = x + editor.panelLeft[i] * scale, top = y + layout.panelY[i] * scale;
+         float w = editor.panelWidth[i] * scale, r = layout.radius[i] * scale;
+         if (shader) {
+            shader = WatermarkBackdrop.panel(left, top, w, h, r);
+         }
+         if (!shader) {
+            int alpha = Math.round(150 + 100 * dark);
+            rect(left, top, w, h, r, (alpha << 24) | 0x101218);
          }
       }
    }
 
+   private void drawGuide(float x, float y, int accent) {
+      int id = editor.item;
+      if (id < 0 || editor.progress <= 0) return;
+      float left = x + layout.x[id], top = y + layout.y[id], width = layout.size[id];
+      float progress = editor.progress * editor.progress * (3 - 2 * editor.progress);
+      int rgb = accent & 0xFFFFFF;
+      if (editor.detached && !editor.validDrop) return;
+      float pulse = editor.detached ? (float)Math.sin(System.nanoTime() * 8e-9) * 10 : 0;
+      rect(left - 10, top + 11, width + 20, 107, 30, (Math.round(44 * progress + pulse) << 24) | rgb);
+      rect(left, top + 111, width * progress, 5, 2.5F, accent);
+   }
+
+   boolean pressItem(float x, float y) {
+      if (editor.item >= 0) editor.finish(layout, false);
+      return editor.press(layout, method_435__float(), method_41c__float(),
+         method_419__float() * WatermarkLayout.HUD_SCALE, x, y, System.nanoTime());
+   }
+
+   boolean moveItem(HudRenderEvent event) {
+      if (editor.item < 0) return false;
+      if (MC.level == null || MC.player == null || MC.getConnection() == null
+         || !DimasikClient.getInstance().getManagers().getModules().getHud().getElementsSetting().isSelected("Логотип")) {
+         editor.finish(layout, false);
+         return false;
+      }
+      return editor.move(layout, event.getMouseX(), event.getMouseY(), System.nanoTime());
+   }
+
+   @Override
+   public float method_41c__float() {
+      return this.必(this.method_49__float()
+         + Math.max(HudObstacleAvoidance.getElementYOffset(this), this.timedAnimation.getValue()));
+   }
+
+   @Override
+   public float method_49__float() {
+      if (this.watermarkPositionSetting.is(CUSTOM)) {
+         return super.method_49__float();
+      }
+      float margin = 5 * (float)MC.getWindow().getGuiScale();
+      boolean bottom = this.watermarkPositionSetting.is(BOTTOM_LEFT)
+         || this.watermarkPositionSetting.is(BOTTOM_CENTER) || this.watermarkPositionSetting.is(BOTTOM_RIGHT);
+      return this.必(bottom ? MC.getWindow().getScreenHeight() - this.у诶() - margin : margin);
+   }
+
+   @Override
+   public float уЖ() {
+      if (this.watermarkPositionSetting.is(CUSTOM)) {
+         return super.уЖ();
+      }
+      float margin = 5 * (float)MC.getWindow().getGuiScale();
+      if (this.watermarkPositionSetting.is(TOP_CENTER) || this.watermarkPositionSetting.is(BOTTOM_CENTER)) {
+         return this.衣((MC.getWindow().getScreenWidth() - this.уе()) * 0.5F);
+      }
+      return this.衣(this.watermarkPositionSetting.is(TOP_RIGHT) || this.watermarkPositionSetting.is(BOTTOM_RIGHT)
+         ? MC.getWindow().getScreenWidth() - this.уе() - margin : margin);
+   }
+
+   void drawPlacementPreview(float x, float y, int fill, int stroke) {
+      float scale = this.method_419__float() * WatermarkLayout.HUD_SCALE;
+      for (int i = 0; i < layout.panels; i++) {
+         previewPanel(x + layout.panelX[i] * scale, y + layout.panelY[i] * scale,
+            layout.panelWidth[i] * scale, WatermarkLayout.HEIGHT * scale, layout.radius[i] * scale, fill, stroke);
+      }
+   }
+
+   private static void previewPanel(float x, float y, float width, float height, float radius, int fill, int stroke) {
+      GuiDrawing.drawRoundedRect(x, y, width, height, radius, fill);
+      GuiDrawing.drawOutline(x, y, width, height, 1.25F, radius, stroke);
+   }
+
+   @Override
+   public boolean containsHudPoint(float mouseX, float mouseY) {
+      if (!super.мБ()) {
+         return false;
+      }
+      float scale = this.method_419__float() * WatermarkLayout.HUD_SCALE;
+      return this.layout.containsPoint((mouseX - this.method_435__float()) / scale,
+         (mouseY - this.method_41c__float()) / scale);
+   }
+
+   @Override
+   public void onHudDragStarted() {
+      // [!] Presets are starting positions, not a drag lock. Keep the current anchor.
+      if (!this.watermarkPositionSetting.is(CUSTOM)) {
+         float x = this.уЖ();
+         float y = this.method_49__float();
+         this.watermarkPositionSetting.selectByName(CUSTOM);
+         this.method_39_35(x);
+         this.о(y);
+      }
+   }
+
+   @Override
+   public boolean mouseClicked(float x, float y, int button) {
+      if (this.getSettingsPopup() == null) {
+         return false;
+      }
+      if (button == 1 && this.containsHudPoint(x, y)) {
+         this.getSettingsPopup().toggleAt(x, y);
+         return true;
+      }
+      return this.getSettingsPopup().mouseClicked(x, y, button);
+   }
+
    @Override
    public void closeInteractions() {
+      editor.finish(layout, false);
       if (this.getSettingsPopup() != null) {
          this.getSettingsPopup().close();
       }
    }
 
    @Override
-   public float method_49__float() {
-      if (this.watermarkPositionSetting.is(сФш)) {
-         return super.method_49__float();
-      } else {
-         float var1 = 5.0F * (float)MC.getWindow().getGuiScale();
-         boolean var2 = this.watermarkPositionSetting.is(сЮЕ) || this.watermarkPositionSetting.is(сЮЗ) || this.watermarkPositionSetting.is(сЮН);
-         return this.必(var2 ? (float)MC.getWindow().getScreenHeight() - this.у诶() - var1 : var1);
-      }
-   }
-
-   private void цу() {
-      long var1 = System.nanoTime();
-      float var3 = this.хн == 0L ? 0.0F : Math.min(0.05F, (float)(var1 - this.хн) / 1.0E9F);
-      this.хн = var1;
-      int var4 = Math.max(0, MC.getFps());
-      int var5 = Math.max(0, ClientDisplayInfo.getLatency(MC.player));
-      if (!this.фП) {
-         this.Н.reset(var4);
-         this.Щ.reset(var5);
-         this.фП = true;
-      } else {
-         this.Н.update(var4, var3);
-         this.Щ.update(var5, var3);
-      }
-
-      this.р弟 = AnimatedIntegerRenderer.width(SdfFonts.medium(), this.Н, 13) + SdfFonts.medium().getRenderer().getWidth(съП, 13.0F, 0.0F);
-      this.рО = AnimatedIntegerRenderer.width(SdfFonts.medium(), this.Щ, 13) + SdfFonts.medium().getRenderer().getWidth(съл, 13.0F, 0.0F);
-   }
-
-   @Override
    public void releaseMouse() {
+      if (editor.detached) {
+         // The release can occur between two render events.
+         editor.move(layout, (float)MC.mouseHandler.xpos(), (float)MC.mouseHandler.ypos(), System.nanoTime());
+      }
+      if (editor.finish(layout, true)) {
+         appliedOrder = layout.encode();
+         style().order.setValue(appliedOrder);
+      }
       if (this.getSettingsPopup() != null) {
          this.getSettingsPopup().releaseMouse();
       }
-   }
-
-   @Override
-   public float уЖ() {
-      if (this.watermarkPositionSetting.is(сФ1)) {
-         return super.уЖ();
-      } else {
-         float var1 = 5.0F * (float)MC.getWindow().getGuiScale();
-         if (!this.watermarkPositionSetting.is(сФ_) && !this.watermarkPositionSetting.is(сФ0)) {
-            return !this.watermarkPositionSetting.is(сФI) && !this.watermarkPositionSetting.is(сФы)
-               ? this.衣(var1)
-               : this.衣((float)MC.getWindow().getScreenWidth() - this.уе() - var1);
-         } else {
-            return this.衣(((float)MC.getWindow().getScreenWidth() - this.уе()) * 0.5F);
-         }
-      }
-   }
-
-   @Override
-   public boolean мБ() {
-      return this.watermarkPositionSetting.is(сЮЩ) && super.мБ();
    }
 }

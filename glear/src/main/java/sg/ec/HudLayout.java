@@ -222,12 +222,17 @@ public class HudLayout extends ArrayList<HudElement> {
          GuiDrawing.beginBatch(SdfFonts.medium());
 
          try {
-            this.й(var6, var7, var8, var9, 1.5F, 8.0F, 5.0F, var10);
-            this.й(var6 + var4, var7, var8 + var4, var9, 1.5F, 8.0F, 5.0F, var10);
-            this.й(var6, var7 + var5, var8, var9 + var5, 1.5F, 8.0F, 5.0F, var10);
-            this.й(var6 + var4, var7 + var5, var8 + var4, var9 + var5, 1.5F, 8.0F, 5.0F, var10);
-            GuiDrawing.drawRoundedRect(var8, var9, var4, var5, 8.0F, var12);
-            GuiDrawing.drawOutline(var8, var9, var4, var5, 1.25F, 8.0F, var11);
+            // [!] Keep the placement preview as tight as the actual clickable panels.
+            if (this.field_417__HudElement_fq76zy == this.watermarkHud) {
+               this.watermarkHud.drawPlacementPreview(var8, var9, var12, var11);
+            } else {
+               this.й(var6, var7, var8, var9, 1.5F, 8.0F, 5.0F, var10);
+               this.й(var6 + var4, var7, var8 + var4, var9, 1.5F, 8.0F, 5.0F, var10);
+               this.й(var6, var7 + var5, var8, var9 + var5, 1.5F, 8.0F, 5.0F, var10);
+               this.й(var6 + var4, var7 + var5, var8 + var4, var9 + var5, 1.5F, 8.0F, 5.0F, var10);
+               GuiDrawing.drawRoundedRect(var8, var9, var4, var5, 8.0F, var12);
+               GuiDrawing.drawOutline(var8, var9, var4, var5, 1.25F, 8.0F, var11);
+            }
             byte var14 = 11;
             float var15 = GuiRenderContext.getTextWidth(SdfFonts.medium(), Localization.translate(ЕШг), var14);
             float var16 = 9.0F;
@@ -251,23 +256,10 @@ public class HudLayout extends ArrayList<HudElement> {
       if (this.фх && var3 == 0) {
          for (HudElement var5 : this.reversed()) {
             if (var5.мБ()) {
-               if (ScreenProjection.containsPoint(
-                  (double)var1, (double)var2, (double)var5.method_435__float(), (double)var5.method_41c__float(), (double)var5.уе(), (double)var5.у诶()
-               )) {
+               if (var5.containsHudPoint(var1, var2)) {
                   this.й(var5);
-                  this.рМ = var5.уЖ() - var1;
-                  this.рч = var5.method_49__float() - var2;
-                  this.рп = var5.уЖ();
-                  this.рЫ = var5.method_49__float();
-                  this.field_417__HudElement_fq76zy = var5;
-                  this.Н = var5;
-                  if (var5 instanceof ScoreboardHud var8) {
-                     var8.method_34_420();
-                  }
-
-                  this.р诶 = var5.уЖ();
-                  this.рБ = var5.method_49__float();
-                  this.х1 = System.nanoTime();
+                  if (var5 == this.watermarkHud && this.watermarkHud.pressItem(var1, var2)) return true;
+                  this.startHudDrag(var5, var1, var2);
                   return true;
                }
             }
@@ -279,9 +271,27 @@ public class HudLayout extends ArrayList<HudElement> {
       }
    }
 
+   private void startHudDrag(HudElement element, float x, float y) {
+      element.onHudDragStarted();
+      this.рМ = element.уЖ() - x;
+      this.рч = element.method_49__float() - y;
+      this.рп = element.уЖ();
+      this.рЫ = element.method_49__float();
+      this.field_417__HudElement_fq76zy = element;
+      this.Н = element;
+      if (element instanceof ScoreboardHud var8) {
+         var8.method_34_420();
+      }
+
+      this.р诶 = element.уЖ();
+      this.рБ = element.method_49__float();
+      this.х1 = System.nanoTime();
+   }
+
    public void Чэ() {
       if (this.фх) {
          this.фх = false;
+         WatermarkBackdrop.release();
          this.targetHud.getSettingsPopup().close();
          this.statusEffectsHud.getSettingsPopup().close();
          this.pvpAssistHud.getSettingsPopup().close();
@@ -321,6 +331,10 @@ public class HudLayout extends ArrayList<HudElement> {
    }
 
    public void ъМ(HudRenderEvent var1) {
+      // [+] A stationary press belongs to the item, not to the placement preview.
+      if (this.фх && this.watermarkHud.moveItem(var1)) {
+         this.startHudDrag(this.watermarkHud, this.watermarkHud.editor.pressX, this.watermarkHud.editor.pressY);
+      }
       if (this.field_417__HudElement_fq76zy != null) {
          Minecraft var2 = Minecraft.getInstance();
          float var3 = (float)var2.getWindow().getScreenWidth();
@@ -372,7 +386,10 @@ public class HudLayout extends ArrayList<HudElement> {
          if (this.ь(var1.getMouseX(), var1.getMouseY(), var1.getButton())) {
             var1.setCancelled(true);
          } else {
-            this.я(var1.getMouseX(), var1.getMouseY(), var1.getButton());
+            if (this.я(var1.getMouseX(), var1.getMouseY(), var1.getButton())
+               && (this.watermarkHud.editor.item >= 0 || this.field_417__HudElement_fq76zy == this.watermarkHud)) {
+               var1.setCancelled(true);
+            }
          }
       }
    }
@@ -613,9 +630,7 @@ public class HudLayout extends ArrayList<HudElement> {
                if (var13.getSettingsPopup() != null
                   && var13.уе() > 1.0F
                   && var13.у诶() > 1.0F
-                  && ScreenProjection.containsPoint(
-                     (double)var1, (double)var2, (double)var13.method_435__float(), (double)var13.method_41c__float(), (double)var13.уе(), (double)var13.у诶()
-                  )) {
+                  && var13.containsHudPoint(var1, var2)) {
                   for (HudElement var7 : this) {
                      if (var7 != var13 && var7.getSettingsPopup() != null) {
                         var7.getSettingsPopup().close();
