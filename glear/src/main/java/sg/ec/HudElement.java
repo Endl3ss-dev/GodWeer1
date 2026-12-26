@@ -110,6 +110,15 @@ public class HudElement implements MinecraftAccess {
       return this.уе() > 1.0F && this.у诶() > 1.0F;
    }
 
+   // [+] Non-rectangular HUDs share one hit test for dragging and context menus.
+   public boolean containsHudPoint(float mouseX, float mouseY) {
+      return ScreenProjection.containsPoint(mouseX, mouseY, this.method_435__float(),
+         this.method_41c__float(), this.уе(), this.у诶());
+   }
+
+   public void onHudDragStarted() {
+   }
+
    public float method_445__float() {
       return this.Шт;
    }

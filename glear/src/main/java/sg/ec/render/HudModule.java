@@ -13,6 +13,10 @@ import java.util.List;
 
 public class HudModule extends Module {
    public MultiToggleSetting elementsSetting;
+   private final WatermarkStyle watermark;
+   private final List<Setting<?>> hudSettings;
+
+   public WatermarkStyle getWatermark() { return watermark; }
    /** Совместимая «выключенная» настройка для геттеров blur/свечения (см. ниже). */
    private static final BooleanSetting DISABLED_FLAG = new BooleanSetting("Размытие", false);
    private final BooleanSetting lockHotbarSetting;
@@ -70,6 +74,13 @@ public class HudModule extends Module {
             this.customScoreboardSetting
          }
       );
+      // [+] HudLayout appends popup settings later. Keep those out of the module page.
+      this.watermark = new WatermarkStyle(this.elementsSetting);
+      Setting<?>[] options = this.watermark.settings();
+      this.addSettings(options);
+      var page = new java.util.ArrayList<Setting<?>>(List.of(this.elementsSetting, this.showMovementSetting, this.customScoreboardSetting));
+      java.util.Collections.addAll(page, options);
+      this.hudSettings = List.copyOf(page);
    }
 
    public BooleanSetting getLockHotbarSetting() {
@@ -127,6 +138,6 @@ public class HudModule extends Module {
 
    @Override
    public List<Setting<?>> getSettings() {
-      return List.of(this.elementsSetting, this.showMovementSetting, this.customScoreboardSetting);
+      return this.hudSettings;
    }
 }
