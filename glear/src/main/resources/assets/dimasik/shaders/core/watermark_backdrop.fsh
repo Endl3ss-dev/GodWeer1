@@ -79,7 +79,7 @@ void main() {
     float lighting = 0.35 + 0.65 * clamp(dot(normal, normalize(vec2(-0.6, -0.8))) * 0.5 + 0.5, 0.0, 1.0);
     color = mix(color, mix(vec3(0.75, 0.84, 0.92), Accent.rgb, 0.3), rim * lighting);
 
-    // Alpha is coverage ONLY. The interior is always a complete fill, never a
-    // semi-transparent collection of corner/edge primitives with seams/holes.
-    fragColor = vec4(color, coverage);
+    // Alpha is coverage multiplied by per-panel opacity (Style.z; 1.0 for Watermark).
+    // The interior is always a complete fill, never overlapping corner/edge strips.
+    fragColor = vec4(color, coverage * clamp(Style.z, 0.0, 1.0));
 }

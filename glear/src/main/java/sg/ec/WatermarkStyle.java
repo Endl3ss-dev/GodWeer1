@@ -23,14 +23,14 @@ public final class WatermarkStyle {
 
    public WatermarkStyle(MultiToggleSetting elements) {
       this.elements = elements;
-      effects.visibleWhen(this::visible);
-      blur.visibleWhen(() -> visible() && enabled("Blur"));
-      glass.visibleWhen(() -> visible() && enabled("Glass"));
+      effects.visibleWhen(this::backdropVisible);
+      blur.visibleWhen(() -> backdropVisible() && enabled("Blur"));
+      glass.visibleWhen(() -> backdropVisible() && enabled("Glass"));
       rim.visibleWhen(this::hasGlass);
       tint.visibleWhen(this::hasGlass);
-      liquid.visibleWhen(() -> visible() && enabled("LiquidGlass"));
-      speed.visibleWhen(() -> visible() && enabled("LiquidGlass"));
-      darkness.visibleWhen(() -> visible() && enabled("Darkness"));
+      liquid.visibleWhen(() -> backdropVisible() && enabled("LiquidGlass"));
+      speed.visibleWhen(() -> backdropVisible() && enabled("LiquidGlass"));
+      darkness.visibleWhen(() -> backdropVisible() && enabled("Darkness"));
       useFps.visibleWhen(this::visible);
       useNick.visibleWhen(this::visible);
       useTime.visibleWhen(this::visible);
@@ -44,8 +44,13 @@ public final class WatermarkStyle {
    }
 
    private boolean visible() { return elements.isSelected("Логотип"); }
+   private boolean backdropVisible() {
+      return elements.isSelected("Логотип")
+         || elements.isSelected("Горячие клавиши")
+         || elements.isSelected("ArrayList");
+   }
    private boolean enabled(String name) { return effects.isSelected(name); }
-   private boolean hasGlass() { return visible() && (enabled("Glass") || enabled("LiquidGlass")); }
+   private boolean hasGlass() { return backdropVisible() && (enabled("Glass") || enabled("LiquidGlass")); }
 
    // Module.loadSettings uses setRawValue, including for stale or hand-edited profiles.
    private static float value(SliderSetting s) {

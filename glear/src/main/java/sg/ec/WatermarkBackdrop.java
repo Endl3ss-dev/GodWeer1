@@ -166,7 +166,7 @@ public final class WatermarkBackdrop {
             uniforms.putFloat(32, finiteClamp(blurPx, 12.0F)).putFloat(36, finiteClamp(glass, 1.0F));
             uniforms.putFloat(40, finiteClamp(liquidPx, 12.0F)).putFloat(44, finiteClamp(darkness, 1.0F));
             uniforms.putFloat(48, finiteClamp(rim, 1.0F)).putFloat(52, finiteClamp(tint, 1.0F));
-            uniforms.putFloat(56, 0.0F).putFloat(60, 0.0F);
+            uniforms.putFloat(56, 1.0F).putFloat(60, 0.0F);
             uniforms.putFloat(64, ((accentArgb >>> 16) & 255) / 255.0F);
             uniforms.putFloat(68, ((accentArgb >>> 8) & 255) / 255.0F);
             uniforms.putFloat(72, (accentArgb & 255) / 255.0F).putFloat(76, 1.0F);
@@ -186,8 +186,20 @@ public final class WatermarkBackdrop {
      * Invalid/fully offscreen geometry is a successful no-op.
      */
     public static boolean panel(float x, float y, float width, float height, float radius) {
+        return panel(x, y, width, height, radius, 1.0F);
+    }
+
+    /**
+     * Variant with per-panel opacity (0..1) so animated HUD widgets can fade smoothly
+     * without changing Watermark's full-opacity panels.
+     */
+    public static boolean panel(float x, float y, float width, float height, float radius, float opacity) {
         if (!ready || !RenderSystem.isOnRenderThread()) {
             return false;
+        }
+        float clampedOpacity = finiteClamp(opacity, 1.0F);
+        if (clampedOpacity <= 0.001F) {
+            return true;
         }
         x *= scaleX;
         y *= scaleY;
@@ -202,6 +214,7 @@ public final class WatermarkBackdrop {
         try {
             uniforms.putFloat(0, x).putFloat(4, y).putFloat(8, width).putFloat(12, height);
             uniforms.putFloat(24, finiteClamp(radius, Math.min(width, height) * 0.5F));
+            uniforms.putFloat(56, clampedOpacity);
             uniforms.position(0).limit(UNIFORM_BYTES);
             CommandEncoder encoder = device.createCommandEncoder();
             GpuBufferSlice data = encoder.transientMemory().uploadGpu(uniforms,

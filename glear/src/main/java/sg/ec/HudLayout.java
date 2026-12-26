@@ -152,6 +152,7 @@ public class HudLayout extends ArrayList<HudElement> {
       this.Ни = var1.getShowMovementSetting();
       this.add(new HudRenderBegin());
       this.add(new KeybindsHud());
+      this.add(new ArrayListHud());
       this.watermarkHud = new WatermarkHud();
       this.add(this.watermarkHud);
       this.targetHud = new TargetHud();
