@@ -13,7 +13,6 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -46,9 +45,6 @@ public final class RuntimeBrandHider {
    private final Map<BooleanSetting, Integer> м = new IdentityHashMap<>();
    private final Map<SettingOption, Integer> ь = new IdentityHashMap<>();
    private List<KeybindMacro> Ы = List.of();
-   private Map<String, Integer> и = Map.of();
-   private boolean ЗЖ;
-   private float Н弟;
    private volatile boolean ЗЭ;
    private volatile boolean ЗЙ;
    private volatile String З6;
@@ -94,10 +90,6 @@ public final class RuntimeBrandHider {
          }
 
          this.Ы = new ArrayList<>(var1.getMacros());
-         SoundpadController var11 = var1.getSoundpad();
-         this.и = new LinkedHashMap<>(var11.copyBindings());
-         this.ЗЖ = var11.isLocalMonitoringEnabled();
-         this.Н弟 = var11.getLocalVolume();
          this.З6 = this.нн();
          this.ЗЭ = true;
          UnhookState.method_37(true);
@@ -116,8 +108,6 @@ public final class RuntimeBrandHider {
          }
 
          var1.getMacros().clear();
-         var11.applyConfig(Map.of(), this.ЗЖ, this.Н弟);
-         var11.stop();
 
          try {
             this.field_417__TUlXgs5DGGuLKG0Y_nygiey.ц();
@@ -140,7 +130,6 @@ public final class RuntimeBrandHider {
       this.м.clear();
       this.ь.clear();
       this.Ы = List.of();
-      this.и = Map.of();
    }
 
    private void н(Module var1) {
@@ -169,7 +158,6 @@ public final class RuntimeBrandHider {
       this.ь.forEach((var0, var1x) -> var0.getBinding().setKeyCode(var1x));
       var1.getMacros().clear();
       var1.getMacros().addAll(this.Ы);
-      var1.getSoundpad().applyConfig(this.и, this.ЗЖ, this.Н弟);
       this.гт();
       this.З6 = null;
 

@@ -33,8 +33,6 @@ public class KeybindInputHandler extends ClientService {
             if (var2 == 0) {
                this.releaseHeldModules(var1.getKeyCode());
             } else if (MC.gui.screen() == null) {
-               DimasikClient.getInstance().getManagers().getSoundpad().handleKey(var1.getKeyCode());
-
                for (Module var4 : DimasikClient.getInstance().getManagers().getModules()) {
                   if (var4.getKeyBinding().getKeyCode() == var1.getKeyCode()) {
                      if (var4.getKeyBinding().getMode() == KeyBindMode.HOLD) {

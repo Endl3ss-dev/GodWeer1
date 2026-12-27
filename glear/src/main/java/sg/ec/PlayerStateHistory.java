@@ -57,7 +57,6 @@ public class PlayerStateHistory extends ClientService {
    }
 
    public void onPlayerTick(PlayerTickEvent event) {
-      VoicechatAudioPlayback.expireInactivePlayback();
       this.pitchHistory.y = this.pitchHistory.x;
       this.pitchHistory.x = MC.player.getXRot();
       this.previousYaw = this.yaw;

@@ -168,7 +168,6 @@
     "ItemModelGeneratorMixin",
     "FallbackResourceManagerMixin",
     "ArmedEntityRenderStateMixin",
-    "VoicechatPluginRegistrationMixin",
     "VulkanCheckpointMixin",
     "ClientChunkLastLookupMixin",
     "ClientLevelLightBudgetMixin",

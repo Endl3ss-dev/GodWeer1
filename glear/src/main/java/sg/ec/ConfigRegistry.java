@@ -24,7 +24,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
    private final NukerConfigFile nuker;
    private final HudLayoutConfigFile hudLayout;
    private final ThemeConfigFile theme;
-   private final SoundpadConfigFile soundpad;
    private final MainMenuConfigFile mainMenu;
    private final ThemeRegistry themes;
    private static final String сжЦ = new String("auto");
@@ -83,11 +82,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       return this.themes;
    }
 
-
-   public SoundpadConfigFile getSoundpad() {
-      return this.soundpad;
-   }
-
    public ModuleConfigFile getModules() {
       return this.modules;
    }
@@ -129,7 +123,7 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       return this.swingAnimations;
    }
 
-   public ConfigRegistry(ThemeRegistry themes, SoundpadController soundpad) {
+   public ConfigRegistry(ThemeRegistry themes) {
       this.activeConfigName = сжЦ;
       this.themes = themes;
       this.modules = new ModuleConfigFile();
@@ -139,7 +133,6 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       this.nuker = new NukerConfigFile();
       this.hudLayout = new HudLayoutConfigFile();
       this.theme = new ThemeConfigFile(themes);
-      this.soundpad = new SoundpadConfigFile(soundpad);
       this.mainMenu = new MainMenuConfigFile();
       this.add(this.theme);
       this.add(this.modules);
@@ -148,10 +141,8 @@ public class ConfigRegistry extends ArrayList<ConfigFile> {
       this.add(this.friends);
       this.add(this.nuker);
       this.add(this.hudLayout);
-      this.add(this.soundpad);
       this.add(this.mainMenu);
       themes.setChangeListener(this.theme::save);
-      soundpad.setChangeListener(this.soundpad::save);
       this.registerShutdownSave();
    }
 

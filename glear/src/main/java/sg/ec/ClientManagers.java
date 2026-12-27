@@ -21,7 +21,6 @@ public class ClientManagers {
    private final MacroRegistry macros;
    private final StaffNameRegistry staffNames = new StaffNameRegistry();
    private final ProxyConfiguration proxyConfiguration;
-   private final SoundpadController soundpad;
    private final RuntimeBrandHider field_417__L5T1QCCjVKEnCU1H_1uf0v18;
 
    public RuntimeBrandHider method_445__L5T1QCCjVKEnCU1H_1uf0v18() {
@@ -41,9 +40,8 @@ public class ClientManagers {
       this.optionalMods = new OptionalModPresence();
       this.hudLayout = new HudLayout(this.modules.getHud());
       this.macros = new MacroRegistry();
-      this.soundpad = new SoundpadController();
       this.field_417__L5T1QCCjVKEnCU1H_1uf0v18 = new RuntimeBrandHider();
-      this.configs = new ConfigRegistry(this.themes, this.soundpad);
+      this.configs = new ConfigRegistry(this.themes);
       this.proxyConfiguration = new ProxyConfiguration();
    }
 
@@ -57,10 +55,6 @@ public class ClientManagers {
 
    public ModuleRegistry getModules() {
       return this.modules;
-   }
-
-   public SoundpadController getSoundpad() {
-      return this.soundpad;
    }
 
    public StaffNameRegistry getStaffNames() {

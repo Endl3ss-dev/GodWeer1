@@ -61,23 +61,6 @@ public class StaffListTracker implements MinecraftAccess {
             var2.add(var4.getProfile().id());
          }
 
-         for (VoiceChatPlayerLookup.PlayerInfo var15 : VoiceChatPlayerLookup.players()) {
-            String var5 = var15.name();
-            if (PlayerNamePatterns.username().matcher(var5).matches() && !var2.contains(var15.uuid()) && !var1.contains(var5.toLowerCase(Locale.ROOT))) {
-               PlayerTeam var6 = this.method_433__PlayerTeam_63e3h7(var5);
-               this.必
-                  .add(
-                     new StaffListTracker.StaffEntry(
-                        var5,
-                        (Component)(var6 == null ? Component.empty() : var6.getPlayerPrefix()),
-                        StaffListHud.StaffState.VANISH,
-                        System.currentTimeMillis(),
-                        true
-                     )
-                  );
-            }
-         }
-
          for (PlayerInfo var16 : MC.player.connection.getListedOnlinePlayers()) {
             try {
                this.必.removeIf(var1x -> var1x.эу().equals(var16.getProfile().name()));
@@ -190,18 +173,6 @@ public class StaffListTracker implements MinecraftAccess {
          this.必.clear();
          this.Ъ.clear();
       }
-   }
-
-   private PlayerTeam method_433__PlayerTeam_63e3h7(String var1) {
-      for (PlayerTeam var3 : MC.level.getScoreboard().getPlayerTeams()) {
-         for (String var5 : var3.getPlayers()) {
-            if (var5.equalsIgnoreCase(var1)) {
-               return var3;
-            }
-         }
-      }
-
-      return null;
    }
 
    public Map<String, Integer> method_43e__Map_i9eozg() {
