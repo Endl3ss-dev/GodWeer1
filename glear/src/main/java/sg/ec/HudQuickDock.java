@@ -2,7 +2,6 @@ package sg.ec;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.List;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -10,40 +9,42 @@ import org.joml.Vector4i;
 import sg.ec.render.HudModule;
 
 /**
- * Watermark-styled (Darkness 100) collapsible HUD element dock shown in the
- * bottom-right corner while ChatScreen is open. Remembers its expanded state
- * across chat open/close cycles.
+ * Minimalist HUD element dock shown in the bottom-right corner while ChatScreen is open.
+ * Uses the exact same 4x reference units, corner radii ratio, and WatermarkBackdrop pass
+ * as WatermarkHud, KeybindsHud, and ArrayListHud. Remembers expanded state across chat toggles.
  */
 final class HudQuickDock implements MinecraftAccess {
    private static final Identifier ICON_ATLAS = ResourceIdentifiers.image("hud/dock_icons");
    private static final int ICON_COUNT = 10;
    private static final float ICON_UV_WIDTH = 1.0F / ICON_COUNT;
 
+   // Match WatermarkLayout / KeybindsHud / ArrayListHud 4x units and corner proportions (~0.295-0.305).
+   private static final float HUD_SCALE = 0.25F;
+   private static final float FALLBACK_RGB_ALPHA_BASE = 150.0F;
+   private static final float FALLBACK_RGB_ALPHA_DARK = 100.0F;
    private static final int FALLBACK_RGB = 0x101218;
-   private static final int WHITE = 0xFFFFFFFF;
-   private static final int DIM_ICON = 0x7AFFFFFF;
-   private static final int HOVER_OFF_ICON = 0xC8FFFFFF;
-   private static final int BORDER_IDLE = 0x26FFFFFF;
 
-   // Dimensions in pixels scaled by dockScale (matched to Watermark / Keybinds visual weight).
-   private static final float TOGGLE_SIZE = 38.0F;
-   private static final float TOGGLE_ICON_SIZE = 18.0F;
-   private static final float TOGGLE_RADIUS = 11.0F;
-   private static final float BAR_GAP = 8.0F;
-   private static final float BAR_PAD_X = 6.0F;
-   private static final float BAR_PAD_Y = 4.0F;
-   private static final float BAR_HEIGHT = 38.0F;
-   private static final float BAR_RADIUS = 11.0F;
-   private static final float SLOT_SIZE = 30.0F;
-   private static final float SLOT_GAP = 4.0F;
-   private static final float SLOT_RADIUS = 8.0F;
-   private static final float SLOT_ICON_SIZE = 18.0F;
-   private static final float RIGHT_MARGIN = 12.0F;
-   private static final float TOOLTIP_GAP = 8.0F;
-   private static final float TOOLTIP_PAD_X = 10.0F;
-   private static final float TOOLTIP_HEIGHT = 24.0F;
-   private static final float TOOLTIP_RADIUS = 8.0F;
-   private static final int TOOLTIP_FONT_SIZE = 11;
+   private static final int WHITE = 0xFFFFFFFF;
+   private static final int TOGGLE_IDLE_ICON = 0xE6FFFFFF;
+   private static final int OFF_ICON = 0x8CFFFFFF;
+   private static final int OFF_HOVER_ICON = 0xE8FFFFFF;
+
+   // 4x reference units (at HUD_SCALE = 0.25F: toggle/bar = 45px, slot = 37px, icon = 24px).
+   private static final float BAR_HEIGHT_REF = 180.0F;
+   private static final float PANEL_RADIUS_REF = 54.0F; // 54/180 = 0.300 (matches Keybinds/Watermark)
+   private static final float BAR_PAD_REF = 16.0F;
+   private static final float BAR_GAP_REF = 24.0F;
+   private static final float SLOT_SIZE_REF = 148.0F;
+   private static final float SLOT_GAP_REF = 16.0F;
+   private static final float SLOT_RADIUS_REF = 44.0F; // 44/148 = 0.297 (matches Keybinds/ArrayList)
+   private static final float ICON_SIZE_REF = 96.0F;
+   private static final float ACTIVE_OUTLINE_REF = 4.5F; // ~1.1px
+   private static final float RIGHT_MARGIN_REF = 48.0F;
+   private static final float TOOLTIP_GAP_REF = 14.0F; // sits right above the dock
+   private static final float TOOLTIP_PAD_X_REF = 40.0F;
+   private static final float TOOLTIP_HEIGHT_REF = 96.0F; // matches ArrayList/Keybinds row pill
+   private static final float TOOLTIP_RADIUS_REF = 28.0F; // 28/96 = 0.292 (exact match)
+   private static final int TOOLTIP_FONT_SIZE = 44;
    private static final String TOGGLE_TOOLTIP = "Интерфейсы HUD";
 
    private static final DockItem[] ITEMS = new DockItem[]{
@@ -58,7 +59,7 @@ final class HudQuickDock implements MinecraftAccess {
       new DockItem("Уведомления", 9)
    };
 
-   // Persistent across chat open/close cycles as requested.
+   // Persistent across chat open/close cycles.
    private boolean expanded;
    private boolean lastChatOpen;
    private int hoveredIndex = -2; // -2 none, -1 toggle button, 0..N-1 item slot
@@ -66,7 +67,6 @@ final class HudQuickDock implements MinecraftAccess {
 
    private final TimedAnimation chatAnim = new TimedAnimation(0.0F, 13.0F, DoubleEasings.CUBIC_OUT);
    private final TimedAnimation expandAnim = new TimedAnimation(0.0F, 13.0F, DoubleEasings.CUBIC_OUT);
-   private final TimedAnimation toggleHoverAnim = new TimedAnimation(0.0F, 16.0F);
    private final TimedAnimation tooltipAnim = new TimedAnimation(0.0F, 16.0F, DoubleEasings.CUBIC_OUT);
    private final TimedAnimation[] slotHoverAnims = new TimedAnimation[ITEMS.length];
    private final TimedAnimation[] slotActiveAnims = new TimedAnimation[ITEMS.length];
@@ -77,11 +77,11 @@ final class HudQuickDock implements MinecraftAccess {
    private final Vector4i color = new Vector4i();
    private final SdfFont[] fonts = new SdfFont[1];
 
-   // Cached layout geometry for accurate hit testing.
-   private float scale = 1.0F;
+   // Cached screen-space geometry for exact hit testing.
+   private float renderScale = HUD_SCALE;
    private float toggleX, toggleY, toggleSize;
    private float barFullWidth, barHeight, barRight, barY;
-   private float slotSize, slotGap, barPadX, barPadY;
+   private float slotSize, slotGap, barPad;
    private float screenWidth, screenHeight;
 
    HudQuickDock() {
@@ -159,13 +159,13 @@ final class HudQuickDock implements MinecraftAccess {
          return;
       }
       MultiToggleSetting elements = hud.getElementsSetting();
+      WatermarkStyle style = hud.getWatermark();
       this.updateGeometry();
       this.expandAnim.update(this.expanded ? 1.0F : 0.0F);
       float open = this.expandAnim.getValue();
       float barWidth = this.barFullWidth * open;
       float barX = this.barRight - barWidth;
 
-      // Update hover target only while chat is actually open.
       int newHover = -2;
       if (chatOpen) {
          if (hitRect(mouseX, mouseY, this.toggleX, this.toggleY, this.toggleSize, this.toggleSize)) {
@@ -181,7 +181,6 @@ final class HudQuickDock implements MinecraftAccess {
       if (newHover != -2) {
          this.tooltipIndex = newHover;
       }
-      this.toggleHoverAnim.update(newHover == -1 ? 1.0F : 0.0F);
       this.tooltipAnim.update(newHover != -2 ? 1.0F : 0.0F);
       for (int i = 0; i < ITEMS.length; i++) {
          this.slotHoverAnims[i].update(newHover == i ? 1.0F : 0.0F);
@@ -192,43 +191,30 @@ final class HudQuickDock implements MinecraftAccess {
       this.fonts[0] = font;
       GpuTextureView atlas = MC.getTextureManager().getTexture(ICON_ATLAS).getTextureView();
       int accent = ColorUtils.animatedAccent(0) | 0xFF000000;
-      float s = this.scale;
-      float slideY = (1.0F - visibility) * 14.0F * s;
+      float s = this.renderScale;
+      float slideY = (1.0F - visibility) * 48.0F * s;
       float drawToggleY = this.toggleY + slideY;
       float drawBarY = this.barY + slideY;
 
-      // Compute tooltip geometry before backdrop begin so its pill shares the single snapshot pass.
+      // Tooltip geometry (in screen px, laid out from 4x reference units).
       float tipAlpha = visibility * this.tooltipAnim.getValue();
       String tipText = null;
-      boolean tipHasDot = false;
-      boolean tipActive = false;
       float tipX = 0.0F, tipY = 0.0F, tipW = 0.0F, tipH = 0.0F;
-      int tipFontSize = Math.max(8, Math.round(TOOLTIP_FONT_SIZE * s));
-      float dotSize = 5.0F * s;
-      float dotGap = 6.0F * s;
       if (tipAlpha > 0.01F && this.tooltipIndex != -2) {
-         if (this.tooltipIndex == -1) {
-            tipText = TOGGLE_TOOLTIP;
-         } else {
-            DockItem item = ITEMS[this.tooltipIndex];
-            tipText = item.optionName;
-            tipHasDot = true;
-            tipActive = elements.isSelected(item.optionName);
-         }
-         float textW = font.getRenderer().getWidth(tipText, (float)tipFontSize, 0.0F);
-         float padX = TOOLTIP_PAD_X * s;
-         tipW = textW + padX * 2.0F + (tipHasDot ? dotSize + dotGap : 0.0F);
-         tipH = TOOLTIP_HEIGHT * s;
+         tipText = this.tooltipIndex == -1 ? TOGGLE_TOOLTIP : ITEMS[this.tooltipIndex].optionName;
+         float textWRef = font.getRenderer().getWidth(tipText, TOOLTIP_FONT_SIZE, 0.0F);
+         tipW = (textWRef + TOOLTIP_PAD_X_REF * 2.0F) * s;
+         tipH = TOOLTIP_HEIGHT_REF * s;
          float anchorCenterX = this.tooltipIndex == -1
             ? this.toggleX + this.toggleSize * 0.5F
             : this.getSlotLeft(this.tooltipIndex, barX) + this.slotSize * 0.5F;
-         float margin = 6.0F * s;
-         tipX = Math.clamp(anchorCenterX - tipW * 0.5F, margin, Math.max(margin, this.screenWidth - tipW - margin));
-         float lift = (1.0F - this.tooltipAnim.getValue()) * 4.0F * s;
-         tipY = drawToggleY - tipH - TOOLTIP_GAP * s + lift;
+         float edgeMargin = 24.0F * s;
+         tipX = Math.clamp(anchorCenterX - tipW * 0.5F, edgeMargin, Math.max(edgeMargin, this.screenWidth - tipW - edgeMargin));
+         float lift = (1.0F - this.tooltipAnim.getValue()) * 10.0F * s;
+         tipY = drawBarY - tipH - TOOLTIP_GAP_REF * s + lift;
       }
 
-      // Compute combined backdrop bounds (toggle + expanded bar + optional tooltip).
+      // Single combined snapshot region matching WatermarkHud / KeybindsHud / ArrayListHud.
       float minX = this.toggleX;
       float minY = drawToggleY;
       float maxX = this.toggleX + this.toggleSize;
@@ -246,127 +232,125 @@ final class HudQuickDock implements MinecraftAccess {
          maxY = Math.max(maxY, tipY + tipH);
       }
 
+      float blur = style.blur();
+      float glass = style.glass();
+      float liquid = style.liquid();
+      float dark = style.darkness();
+      boolean shader = false;
       GuiRenderContext.setMatrix(this.renderMatrix.identity());
       GuiRenderContext.resetOpacity();
-      GuiDrawing.flushPending();
-      boolean shader = WatermarkBackdrop.begin(
-         0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, accent, minX, minY, maxX, maxY
-      );
+      if (blur > 0.0F || glass > 0.0F || liquid > 0.0F || dark > 0.0F || style.rim() > 0.0F || style.tint() > 0.0F) {
+         GuiDrawing.flushPending();
+         shader = WatermarkBackdrop.begin(
+            blur, glass, liquid, dark, style.rim(), style.speed(), style.tint(), accent,
+            minX, minY, maxX, maxY
+         );
+      }
 
-      float toggleRadius = TOGGLE_RADIUS * s;
-      float barRadius = BAR_RADIUS * s;
-      float tipRadius = TOOLTIP_RADIUS * s;
+      float panelRadiusPx = PANEL_RADIUS_REF * s;
+      float tipRadiusPx = TOOLTIP_RADIUS_REF * s;
 
-      // 1) Draw Darkness-100 backdrop panels.
-      shader = this.drawBackdropPanel(shader, this.toggleX, drawToggleY, this.toggleSize, this.toggleSize, toggleRadius, visibility);
+      // 1) Pure Darkness-100 backdrop panels — no gray border anywhere.
+      shader = this.drawBackdropPanel(shader, this.toggleX, drawToggleY, this.toggleSize, this.toggleSize, panelRadiusPx, dark, visibility);
       if (open > 0.01F && barWidth > 2.0F) {
          float barOpacity = visibility * Math.min(1.0F, open * 1.4F);
-         shader = this.drawBackdropPanel(shader, barX, drawBarY, barWidth, this.barHeight, barRadius, barOpacity);
+         shader = this.drawBackdropPanel(shader, barX, drawBarY, barWidth, this.barHeight, panelRadiusPx, dark, barOpacity);
       }
       if (tipText != null) {
-         this.drawBackdropPanel(shader, tipX, tipY, tipW, tipH, tipRadius, tipAlpha);
+         this.drawBackdropPanel(shader, tipX, tipY, tipW, tipH, tipRadiusPx, dark, tipAlpha);
       }
 
-      // 2) Draw crisp borders, active highlights, icons, and tooltip text in one batch.
+      // 2) Draw icons, active theme outlines, and tooltip text in 4x reference units for crispness.
+      GuiRenderContext.pushScale(0.0F, 0.0F, s);
       GuiDrawing.beginBatch(this.fonts);
       try {
-         // Toggle button highlight & icon.
-         float tHover = this.toggleHoverAnim.getValue();
-         if (tHover > 0.01F || open > 0.01F) {
-            float glowStrength = Math.max(open * 0.22F, tHover * 0.14F);
-            int bg = ColorUtils.withOpacity(accent, glowStrength * visibility);
-            GuiDrawing.drawRoundedRect(this.toggleX + 2.0F * s, drawToggleY + 2.0F * s, this.toggleSize - 4.0F * s, this.toggleSize - 4.0F * s,
-               this.radii.set(Math.max(4.0F, toggleRadius - 2.0F * s)), this.color.set(bg));
+         float toggleXRef = this.toggleX / s;
+         float toggleYRef = drawToggleY / s;
+         float toggleSizeRef = this.toggleSize / s;
+         float iconSizeRef = ICON_SIZE_REF;
+
+         // Toggle button: subtle theme outline only when expanded; no gray border and no hover outline.
+         if (open > 0.02F) {
+            int toggleOutline = scaleAlpha(ColorUtils.withOpacity(accent, 0.45F), visibility * open);
+            GuiDrawing.drawOutline(
+               toggleXRef + BAR_PAD_REF * 0.5F,
+               toggleYRef + BAR_PAD_REF * 0.5F,
+               toggleSizeRef - BAR_PAD_REF,
+               toggleSizeRef - BAR_PAD_REF,
+               ACTIVE_OUTLINE_REF,
+               this.radii.set(PANEL_RADIUS_REF - BAR_PAD_REF * 0.5F),
+               this.color.set(toggleOutline)
+            );
          }
-         int toggleBorder = lerpColor(BORDER_IDLE, accent, Math.max(open * 0.85F, tHover * 0.55F));
-         GuiDrawing.drawOutline(this.toggleX, drawToggleY, this.toggleSize, this.toggleSize, Math.max(1.0F, s),
-            this.radii.set(toggleRadius), this.color.set(scaleAlpha(toggleBorder, visibility)));
-         float tIconBase = TOGGLE_ICON_SIZE * s * (1.0F + 0.06F * tHover);
-         float tIconX = this.toggleX + (this.toggleSize - tIconBase) * 0.5F;
-         float tIconY = drawToggleY + (this.toggleSize - tIconBase) * 0.5F;
-         int tIconColor = lerpColor(WHITE, accent, open);
-         this.drawAtlasIcon(atlas, 0, tIconX, tIconY, tIconBase, scaleAlpha(tIconColor, visibility));
+         int toggleIconColor = lerpColor(TOGGLE_IDLE_ICON, accent, open);
+         float tIconX = toggleXRef + (toggleSizeRef - iconSizeRef) * 0.5F;
+         float tIconY = toggleYRef + (toggleSizeRef - iconSizeRef) * 0.5F;
+         this.drawAtlasIcon(atlas, 0, tIconX, tIconY, iconSizeRef, scaleAlpha(toggleIconColor, visibility));
 
-         // Expanded dock bar border + 9 HUD icons with staggered reveal.
+         // Expanded bar: 9 HUD element icons.
          if (open > 0.01F && barWidth > 2.0F) {
-            float barOpacity = visibility * Math.min(1.0F, open * 1.4F);
-            GuiDrawing.drawOutline(barX, drawBarY, barWidth, this.barHeight, Math.max(1.0F, s),
-               this.radii.set(barRadius), this.color.set(scaleAlpha(BORDER_IDLE, barOpacity)));
+            float barXRef = barX / s;
+            float barYRef = drawBarY / s;
+            float slotSizeRef = this.slotSize / s;
+            float padRef = this.barPad / s;
+            float gapRef = this.slotGap / s;
+            float barLeftFullRef = (this.barRight - this.barFullWidth) / s;
 
-            float slotR = SLOT_RADIUS * s;
             for (int i = 0; i < ITEMS.length; i++) {
-               float targetSlotLeft = this.getSlotLeft(i, this.barRight - this.barFullWidth);
-               // Reveal right-to-left as the bar emerges from the toggle button.
+               float targetSlotLeftRef = barLeftFullRef + padRef + i * (slotSizeRef + gapRef);
+               // Smooth right-to-left stagger as the bar slides out from the toggle button.
                float orderFromRight = (ITEMS.length - 1 - i) / (float)ITEMS.length;
-               float reveal = Math.clamp((open - orderFromRight * 0.55F) / 0.45F, 0.0F, 1.0F);
+               float reveal = Math.clamp((open - orderFromRight * 0.52F) / 0.48F, 0.0F, 1.0F);
                if (reveal <= 0.02F) {
                   continue;
                }
                float smoothReveal = reveal * reveal * (3.0F - 2.0F * reveal);
-               float slotX = targetSlotLeft + (1.0F - smoothReveal) * 14.0F * s;
-               if (slotX < barX + 1.0F) {
+               float slotXRef = targetSlotLeftRef + (1.0F - smoothReveal) * 40.0F;
+               if (slotXRef < barXRef + 4.0F) {
                   continue;
                }
-               float slotY = drawBarY + this.barPadY;
+               float slotYRef = barYRef + padRef;
                float slotAlpha = visibility * smoothReveal;
                float active = this.slotActiveAnims[i].getValue();
                float hover = this.slotHoverAnims[i].getValue();
 
-               // Slot background fill (active / hover).
-               float fillStrength = active * 0.22F + hover * 0.14F;
-               if (fillStrength > 0.005F) {
-                  int slotBg = lerpColor(WHITE, accent, active);
-                  GuiDrawing.drawRoundedRect(slotX, slotY, this.slotSize, this.slotSize,
-                     this.radii.set(slotR), this.color.set(scaleAlpha(ColorUtils.withOpacity(slotBg, fillStrength), slotAlpha)));
-               }
-               if (active > 0.02F || hover > 0.02F) {
-                  float outlineStrength = Math.max(active * 0.45F, hover * 0.28F);
-                  int outlineColor = lerpColor(WHITE, accent, active);
-                  GuiDrawing.drawOutline(slotX, slotY, this.slotSize, this.slotSize, Math.max(0.9F, 0.9F * s),
-                     this.radii.set(slotR), this.color.set(scaleAlpha(ColorUtils.withOpacity(outlineColor, outlineStrength), slotAlpha)));
-               }
-
-               // Crisp icon (centered, gentle zoom on hover).
-               float iconDim = SLOT_ICON_SIZE * s * (1.0F + 0.09F * hover);
-               float iconX = slotX + (this.slotSize - iconDim) * 0.5F;
-               float iconY = slotY + (this.slotSize - iconDim) * 0.5F - active * 1.2F * s;
-               int offColor = lerpColor(DIM_ICON, HOVER_OFF_ICON, hover);
-               int iconColor = lerpColor(offColor, WHITE, active);
-               this.drawAtlasIcon(atlas, ITEMS[i].iconSlot, iconX, iconY, iconDim, scaleAlpha(iconColor, slotAlpha));
-
-               // Compact bottom accent indicator when enabled.
+               // Enabled elements get a light theme-colored outline; hovered elements get NO outline.
                if (active > 0.02F) {
-                  float barW = 10.0F * s * active;
-                  float barH = Math.max(1.8F, 2.0F * s);
-                  float indicatorX = slotX + (this.slotSize - barW) * 0.5F;
-                  float indicatorY = slotY + this.slotSize - barH - 2.0F * s;
-                  GuiDrawing.drawRoundedRect(indicatorX, indicatorY, barW, barH,
-                     this.radii.set(barH * 0.5F), this.color.set(scaleAlpha(accent, slotAlpha * active)));
+                  GuiDrawing.drawOutline(
+                     slotXRef, slotYRef, slotSizeRef, slotSizeRef, ACTIVE_OUTLINE_REF,
+                     this.radii.set(SLOT_RADIUS_REF),
+                     this.color.set(scaleAlpha(ColorUtils.withOpacity(accent, 0.46F), slotAlpha * active))
+                  );
                }
+
+               // Icon stays strictly centered (no upward lift when enabled).
+               float iconXRef = slotXRef + (slotSizeRef - iconSizeRef) * 0.5F;
+               float iconYRef = slotYRef + (slotSizeRef - iconSizeRef) * 0.5F;
+               int offColor = lerpColor(OFF_ICON, OFF_HOVER_ICON, hover);
+               int iconColor = lerpColor(offColor, accent, active);
+               this.drawAtlasIcon(atlas, ITEMS[i].iconSlot, iconXRef, iconYRef, iconSizeRef, scaleAlpha(iconColor, slotAlpha));
             }
          }
 
-         // Tooltip overlay.
+         // Clean tooltip right above the dock (no gray outline, no decorative dot).
          if (tipText != null) {
-            GuiDrawing.drawOutline(tipX, tipY, tipW, tipH, Math.max(0.9F, 0.9F * s),
-               this.radii.set(tipRadius), this.color.set(scaleAlpha(BORDER_IDLE, tipAlpha)));
-            float textX = tipX + TOOLTIP_PAD_X * s;
-            if (tipHasDot) {
-               int dotColor = tipActive ? accent : 0x80FFFFFF;
-               GuiDrawing.drawRoundedRect(textX, tipY + (tipH - dotSize) * 0.5F, dotSize, dotSize,
-                  this.radii.set(dotSize * 0.5F), this.color.set(scaleAlpha(dotColor, tipAlpha)));
-               textX += dotSize + dotGap;
-            }
-            float textY = tipY + tipH * 0.5F - font.getRenderer().getVerticalCenter((float)tipFontSize);
-            GuiDrawing.drawText(font, tipText, textX, textY, tipFontSize, scaleAlpha(WHITE, tipAlpha));
+            float tipXRef = tipX / s;
+            float tipYRef = tipY / s;
+            float tipHRef = tipH / s;
+            float textXRef = tipXRef + TOOLTIP_PAD_X_REF;
+            float textYRef = tipYRef + tipHRef * 0.5F - font.getRenderer().getVerticalCenter(TOOLTIP_FONT_SIZE);
+            GuiDrawing.drawText(font, tipText, textXRef, textYRef, TOOLTIP_FONT_SIZE, scaleAlpha(WHITE, tipAlpha));
          }
       } finally {
          GuiDrawing.endBatch(this.fonts);
          GuiRenderContext.resetOpacity();
+         GuiRenderContext.popTransform();
       }
    }
 
-   private boolean drawBackdropPanel(boolean shader, float x, float y, float w, float h, float r, float opacity) {
+   private boolean drawBackdropPanel(
+      boolean shader, float x, float y, float w, float h, float r, float dark, float opacity
+   ) {
       if (opacity <= 0.005F) {
          return shader;
       }
@@ -374,7 +358,7 @@ final class HudQuickDock implements MinecraftAccess {
          shader = WatermarkBackdrop.panel(x, y, w, h, r, opacity);
       }
       if (!shader) {
-         int alpha = Math.round(248.0F * Math.clamp(opacity, 0.0F, 1.0F));
+         int alpha = Math.round((FALLBACK_RGB_ALPHA_BASE + FALLBACK_RGB_ALPHA_DARK * dark) * Math.clamp(opacity, 0.0F, 1.0F));
          if (alpha > 0) {
             GuiDrawing.drawRoundedRect(x, y, w, h, this.radii.set(r), this.color.set((alpha << 24) | FALLBACK_RGB));
          }
@@ -388,44 +372,40 @@ final class HudQuickDock implements MinecraftAccess {
    }
 
    private void updateGeometry() {
-      Minecraft mc = MC;
-      if (mc == null || mc.getWindow() == null) {
+      if (MC == null || MC.getWindow() == null) {
          return;
       }
-      this.screenWidth = (float)mc.getWindow().getScreenWidth();
-      this.screenHeight = (float)mc.getWindow().getScreenHeight();
-      float guiScale = (float)mc.getWindow().getGuiScale();
-      this.scale = Math.clamp(guiScale * 0.45F, 0.85F, 1.35F);
+      this.screenWidth = (float)MC.getWindow().getScreenWidth();
+      this.screenHeight = (float)MC.getWindow().getScreenHeight();
+      float guiScale = (float)MC.getWindow().getGuiScale();
 
-      this.toggleSize = TOGGLE_SIZE * this.scale;
-      this.barHeight = BAR_HEIGHT * this.scale;
-      this.barPadX = BAR_PAD_X * this.scale;
-      this.barPadY = BAR_PAD_Y * this.scale;
-      this.slotSize = SLOT_SIZE * this.scale;
-      this.slotGap = SLOT_GAP * this.scale;
-      this.barFullWidth = this.barPadX * 2.0F + ITEMS.length * this.slotSize + (ITEMS.length - 1) * this.slotGap;
+      // Match Watermark / Keybinds / ArrayList 0.25F reference scale; shrink only if screen is very narrow.
+      float fullWidthBase = (BAR_PAD_REF * 2.0F + ITEMS.length * SLOT_SIZE_REF + (ITEMS.length - 1) * SLOT_GAP_REF
+         + BAR_GAP_REF + BAR_HEIGHT_REF + RIGHT_MARGIN_REF * 2.0F) * HUD_SCALE;
+      float shrink = fullWidthBase > this.screenWidth && this.screenWidth > 100.0F
+         ? this.screenWidth / fullWidthBase
+         : 1.0F;
+      this.renderScale = HUD_SCALE * shrink;
 
-      float marginRight = RIGHT_MARGIN * this.scale;
-      // Stay cleanly above vanilla MC chat input bar (14 gui px height + gap).
-      float bottomOffset = Math.max(20.0F * guiScale, 26.0F * this.scale);
+      float s = this.renderScale;
+      this.toggleSize = BAR_HEIGHT_REF * s;
+      this.barHeight = BAR_HEIGHT_REF * s;
+      this.barPad = BAR_PAD_REF * s;
+      this.slotSize = SLOT_SIZE_REF * s;
+      this.slotGap = SLOT_GAP_REF * s;
+      this.barFullWidth = this.barPad * 2.0F + ITEMS.length * this.slotSize + (ITEMS.length - 1) * this.slotGap;
+
+      float marginRight = RIGHT_MARGIN_REF * s;
+      // Keep clear of vanilla chat input bar (14 gui px height + breathing room).
+      float bottomOffset = Math.max(19.0F * guiScale, 28.0F * s * 4.0F);
       this.toggleX = this.screenWidth - marginRight - this.toggleSize;
       this.toggleY = Math.max(8.0F, this.screenHeight - bottomOffset - this.toggleSize);
-      this.barRight = this.toggleX - BAR_GAP * this.scale;
-      this.barY = this.toggleY + (this.toggleSize - this.barHeight) * 0.5F;
-
-      // Safety clamp for narrow screens.
-      float maxAvailableBar = Math.max(60.0F, this.barRight - 8.0F);
-      if (this.barFullWidth > maxAvailableBar) {
-         float shrink = maxAvailableBar / this.barFullWidth;
-         this.barPadX *= shrink;
-         this.slotSize *= shrink;
-         this.slotGap *= shrink;
-         this.barFullWidth = maxAvailableBar;
-      }
+      this.barRight = this.toggleX - BAR_GAP_REF * s;
+      this.barY = this.toggleY;
    }
 
    private float getSlotLeft(int index, float barLeft) {
-      return barLeft + this.barPadX + index * (this.slotSize + this.slotGap);
+      return barLeft + this.barPad + index * (this.slotSize + this.slotGap);
    }
 
    private int findSlotAt(float mouseX, float mouseY, float barLeft) {
