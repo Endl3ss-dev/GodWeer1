@@ -19,6 +19,7 @@ final class WatermarkLayout {
    static final float STEP = HEIGHT + ROW_GAP;
    static final float SPACE = GAP * 2 + DOT;
    final int[] ids = {LOGO, 0, 1, 2, 3, 4, 5};
+   final int[] visibleIds = new int[COUNT];
    final float[] size = new float[COUNT];
    final float[] x = new float[COUNT];
    final float[] y = new float[COUNT];
@@ -29,6 +30,8 @@ final class WatermarkLayout {
    final float[] panelWidth = new float[3];
    final float[] radius = new float[3];
    int panels;
+   int visibleCount = COUNT;
+   int visibleSplit = 5;
    int split = 5;
    float topWidth;
    float bottomWidth;
@@ -51,6 +54,7 @@ final class WatermarkLayout {
       if (!valid(order)) order = DEFAULT;
       split = order.indexOf('|');
       for (int i = 0; i < COUNT; i++) ids[i] = order.charAt(i < split ? i : i + 1) - '0';
+      arrange();
    }
 
    String encode() {
@@ -72,28 +76,45 @@ final class WatermarkLayout {
    }
 
    void arrange() {
-      topWidth = measureRow(0, 0, split);
-      bottomWidth = measureRow(1, split, COUNT);
+      arrangeExcluding(-1);
+   }
+
+   void arrangeExcluding(int excludedId) {
+      visibleCount = 0;
+      visibleSplit = 0;
+      for (int i = 0; i < COUNT; i++) {
+         int id = ids[i];
+         if (id == excludedId) continue;
+         visibleIds[visibleCount++] = id;
+         if (i < split) visibleSplit++;
+      }
+      for (int id = 0; id < COUNT; id++) separator[id] = false;
+      topWidth = measureRow(0, 0, visibleSplit);
+      bottomWidth = measureRow(1, visibleSplit, visibleCount);
       width = Math.max(rowWidth[0], rowWidth[1]);
       panels = 0;
-      placeRow(0, 0, split, topWidth);
-      placeRow(1, split, COUNT, bottomWidth);
+      placeRow(0, 0, visibleSplit, topWidth);
+      placeRow(1, visibleSplit, visibleCount, bottomWidth);
    }
 
    private float measureRow(int row, int start, int end) {
-      // At the start of either row the mark gets its original floating tile.
-      boolean separate = ids[start] == LOGO;
+      if (start >= end) {
+         rowWidth[row] = 0;
+         return 0;
+      }
+      boolean separate = visibleIds[start] == LOGO;
       if (separate) start++;
       float body = start == end ? 0 : PADDING * 2 + (end - start - 1) * SPACE;
-      for (int i = start; i < end; i++) body += size[ids[i]];
+      for (int i = start; i < end; i++) body += size[visibleIds[i]];
       rowWidth[row] = body + (separate ? LOGO_WIDTH + (body > 0 ? LOGO_GAP : 0) : 0);
       return body;
    }
 
    private void placeRow(int row, int start, int end, float body) {
+      if (start >= end) return;
       float cursor = (width - rowWidth[row]) * .5F;
       float top = row * STEP;
-      if (ids[start] == LOGO) {
+      if (visibleIds[start] == LOGO) {
          x[LOGO] = cursor;
          y[LOGO] = top;
          separator[LOGO] = false;
@@ -105,7 +126,7 @@ final class WatermarkLayout {
       addPanel(cursor, top, body, PANEL_RADIUS);
       cursor += PADDING;
       for (int i = start; i < end; i++) {
-         int id = ids[i];
+         int id = visibleIds[i];
          x[id] = cursor;
          y[id] = top;
          separator[id] = i > start;
@@ -130,9 +151,20 @@ final class WatermarkLayout {
       return false;
    }
 
+   boolean overlapsRect(float left, float top, float width, float height) {
+      for (int i = 0; i < panels; i++) {
+         if (left < panelX[i] + panelWidth[i] && left + width > panelX[i]
+            && top < panelY[i] + HEIGHT && top + height > panelY[i]) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    int hitItem(float px, float py) {
       if (containsPoint(px, py)) {
-         for (int id = 0; id < COUNT; id++) {
+         for (int i = 0; i < visibleCount; i++) {
+            int id = visibleIds[i];
             if (py >= y[id] && py <= y[id] + HEIGHT && px >= x[id] - 12 && px <= x[id] + size[id] + 12) return id;
          }
       }

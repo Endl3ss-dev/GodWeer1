@@ -16,7 +16,6 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
    private static final String BOTTOM_RIGHT = "Снизу справа";
    private static final String[] DIGITS = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
    private static final int FONT_SIZE = 54;
-   private static final int TEXT = 0xFFFFFFFF;
    final WatermarkEditor editor = new WatermarkEditor();
    private String appliedOrder;
    private final Vector4f corners = new Vector4f();
@@ -94,7 +93,9 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
          this.numberWidth(ping) + 17 + this.pingUnitWidth, 4 * this.digitWidth + this.colonWidth,
          coordsWidth, tpsWidth + 17 + this.tpsUnitWidth
       );
-      this.п(this.layout.width * WatermarkLayout.HUD_SCALE);
+      if (editor.detached) this.layout.arrangeExcluding(editor.item);
+      WatermarkLayout display = editor.previewValid ? editor.previewLayout : layout;
+      this.п(display.width * WatermarkLayout.HUD_SCALE);
       this.О((2 * WatermarkLayout.HEIGHT + WatermarkLayout.ROW_GAP) * WatermarkLayout.HUD_SCALE);
       this.timedAnimation.update(HudObstacleAvoidance.getBossBarVerticalOffset(
          this.method_435__float(), this.method_49__float(), this.уе(), this.у诶()));
@@ -104,80 +105,33 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
       // Work in reference units; the usual HUD scale still owns drag bounds and persistence.
       float scale = this.method_419__float() * WatermarkLayout.HUD_SCALE;
       int accent = ColorUtils.animatedAccent(0) | 0xFF000000;
-      editor.animate(layout, x, y, scale, System.nanoTime());
-      drawPanels(style, x, y, scale, accent);
+      editor.animate(display, x, y, scale, System.nanoTime());
+      drawPanels(display, style, x, y, scale, accent);
       this.sprites.prepare(scale);
       GuiRenderContext.pushScale(x, y, scale);
       GuiDrawing.beginBatch(this.batchFonts);
       try {
-         int lifted = editor.detached ? editor.item : -1;
          drawGuide(x, y, accent);
-         for (int i = 0; i < WatermarkLayout.COUNT; i++) {
-            if (layout.separator[i]) {
-               float sx = i == lifted ? layout.x[i] : editor.drawX[i];
-               float sy = i == lifted ? layout.y[i] : editor.drawY[i];
-               sprites.icon(WatermarkSprites.SEPARATOR, x + sx - WatermarkLayout.SPACE * .5F, y + sy);
+         for (int i = 0; i < display.visibleCount; i++) {
+            int id = display.visibleIds[i];
+            if (display.separator[id]) {
+               sprites.icon(WatermarkSprites.SEPARATOR,
+                  x + (id == editor.item ? display.x[id] : editor.drawX[id]) - WatermarkLayout.SPACE * .5F,
+                  y + (id == editor.item ? display.y[id] : editor.drawY[id]));
             }
          }
-         // Draw the detached item last, so its label never goes under its neighbours.
-         for (int i = 0; i <= WatermarkLayout.COUNT; i++) {
-            if (i == lifted || (i == WatermarkLayout.COUNT && lifted < 0)) continue;
-            int id = i == WatermarkLayout.COUNT ? lifted : i;
-            float cursor = x + editor.drawX[id];
-            float row = y + editor.drawY[id];
-            if (id == lifted) {
-               float pad = 14 + 12 * editor.lift;
-               rect(cursor - pad, row + 15, layout.size[id] + pad * 2, 116, 36, 0x50000000);
-               rect(cursor - pad, row + 6, layout.size[id] + pad * 2, 116, 36, 0xFA161923);
-               rect(cursor, row + 112, layout.size[id], 4, 2, accent);
-            }
-            switch (id) {
-               case WatermarkLayout.LOGO -> sprites.logo(cursor, row, accent, style.themedLogo());
-               case 0 -> {
-                  sprites.icon(WatermarkSprites.PERSON, cursor + 23, row);
-                  text(font, name, cursor + 88, row);
-               }
-               case 1 -> {
-                  sprites.icon(WatermarkSprites.MONITOR, cursor + 26, row);
-                  cursor = number(font, fps, cursor + 94, row);
-                  text(font, "FPS", cursor + 17, row);
-               }
-               case 2 -> {
-                  sprites.icon(WatermarkSprites.WIFI, cursor + 24.5F, row);
-                  cursor = number(font, ping, cursor + 91, row);
-                  text(font, "ms", cursor + 17, row);
-               }
-               case 3 -> {
-                  sprites.icon(WatermarkSprites.CLOCK, cursor + 25, row);
-                  cursor = twoDigits(font, clock / 60, cursor + 92, row);
-                  text(font, ":", cursor, row);
-                  twoDigits(font, clock % 60, cursor + colonWidth, row);
-               }
-               case 4 -> {
-                  sprites.icon(WatermarkSprites.PIN, cursor + 21.5F, row);
-                  cursor = number(font, xBlock, cursor + 89, row);
-                  text(font, "x", cursor + 15, row);
-                  cursor = number(font, yBlock, cursor + 15 + xLabelWidth + 13, row);
-                  text(font, "y", cursor + 15, row);
-                  cursor = number(font, zBlock, cursor + 15 + yLabelWidth + 13, row);
-                  text(font, "z", cursor + 15, row);
-               }
-               case 5 -> {
-                  sprites.icon(WatermarkSprites.SERVER, cursor + 19.5F, row);
-                  cursor += 85;
-                  if (tpsTenths < 0) {
-                     text(font, "-", cursor, row);
-                     cursor += minusWidth;
-                  } else {
-                     cursor = number(font, tpsTenths / 10, cursor, row);
-                     text(font, ".", cursor, row);
-                     cursor += decimalWidth;
-                     text(font, DIGITS[tpsTenths % 10], cursor, row);
-                     cursor += digitWidth;
-                  }
-                  text(font, "TPS", cursor + 17, row);
-               }
-            }
+         for (int i = 0; i < layout.visibleCount; i++) {
+            int id = layout.visibleIds[i];
+            drawItem(font, id, x + editor.drawX[id], y + editor.drawY[id], style, accent, 255,
+               name, fps, ping, clock, xBlock, yBlock, zBlock, tpsTenths);
+         }
+         if (editor.detached && editor.previewValid) {
+            drawItem(font, editor.item, x + editor.previewX, y + editor.previewY, style, accent, Math.round(128 * editor.ghostAlpha),
+               name, fps, ping, clock, xBlock, yBlock, zBlock, tpsTenths);
+         }
+         if (editor.detached) {
+            drawItem(font, editor.item, x + editor.drawX[editor.item], y + editor.drawY[editor.item],
+               style, accent, Math.round(255 * editor.liftAlpha), name, fps, ping, clock, xBlock, yBlock, zBlock, tpsTenths);
          }
       } finally {
          GuiDrawing.endBatch(this.batchFonts);
@@ -206,10 +160,61 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
       return WatermarkLayout.digitCount(value) * this.digitWidth + (value < 0 ? this.minusWidth : 0);
    }
 
-   private float number(SdfFont font, int value, float x, float y) {
+   private void drawItem(SdfFont font, int id, float cursor, float row, WatermarkStyle style, int accent, int alpha,
+      String name, int fps, int ping, int clock, int xBlock, int yBlock, int zBlock, int tpsTenths) {
+      switch (id) {
+         case WatermarkLayout.LOGO -> sprites.logo(cursor, row, accent, style.themedLogo(), alpha);
+         case 0 -> {
+            sprites.icon(WatermarkSprites.PERSON, cursor + 23, row, alpha);
+            text(font, name, cursor + 88, row, alpha);
+         }
+         case 1 -> {
+            sprites.icon(WatermarkSprites.MONITOR, cursor + 26, row, alpha);
+            cursor = number(font, fps, cursor + 94, row, alpha);
+            text(font, "FPS", cursor + 17, row, alpha);
+         }
+         case 2 -> {
+            sprites.icon(WatermarkSprites.WIFI, cursor + 24.5F, row, alpha);
+            cursor = number(font, ping, cursor + 91, row, alpha);
+            text(font, "ms", cursor + 17, row, alpha);
+         }
+         case 3 -> {
+            sprites.icon(WatermarkSprites.CLOCK, cursor + 25, row, alpha);
+            cursor = twoDigits(font, clock / 60, cursor + 92, row, alpha);
+            text(font, ":", cursor, row, alpha);
+            twoDigits(font, clock % 60, cursor + colonWidth, row, alpha);
+         }
+         case 4 -> {
+            sprites.icon(WatermarkSprites.PIN, cursor + 21.5F, row, alpha);
+            cursor = number(font, xBlock, cursor + 89, row, alpha);
+            text(font, "x", cursor + 15, row, alpha);
+            cursor = number(font, yBlock, cursor + 15 + xLabelWidth + 13, row, alpha);
+            text(font, "y", cursor + 15, row, alpha);
+            cursor = number(font, zBlock, cursor + 15 + yLabelWidth + 13, row, alpha);
+            text(font, "z", cursor + 15, row, alpha);
+         }
+         case 5 -> {
+            sprites.icon(WatermarkSprites.SERVER, cursor + 19.5F, row, alpha);
+            cursor += 85;
+            if (tpsTenths < 0) {
+               text(font, "-", cursor, row, alpha);
+               cursor += minusWidth;
+            } else {
+               cursor = number(font, tpsTenths / 10, cursor, row, alpha);
+               text(font, ".", cursor, row, alpha);
+               cursor += decimalWidth;
+               text(font, DIGITS[tpsTenths % 10], cursor, row, alpha);
+               cursor += digitWidth;
+            }
+            text(font, "TPS", cursor + 17, row, alpha);
+         }
+      }
+   }
+
+   private float number(SdfFont font, int value, float x, float y, int alpha) {
       long number = value;
       if (number < 0) {
-         this.text(font, "-", x, y);
+         this.text(font, "-", x, y, alpha);
          x += this.minusWidth;
          number = -number;
       }
@@ -219,16 +224,16 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
       }
       do {
          String digit = DIGITS[(int)(number / divisor % 10)];
-         this.text(font, digit, x + (this.digitWidth - font.getRenderer().getWidth(digit, FONT_SIZE, 0)) * 0.5F, y);
+         this.text(font, digit, x + (this.digitWidth - font.getRenderer().getWidth(digit, FONT_SIZE, 0)) * 0.5F, y, alpha);
          x += this.digitWidth;
          divisor /= 10;
       } while (divisor > 0);
       return x;
    }
 
-   private float twoDigits(SdfFont font, int value, float x, float y) {
-      this.text(font, DIGITS[value / 10], x, y);
-      this.text(font, DIGITS[value % 10], x + this.digitWidth, y);
+   private float twoDigits(SdfFont font, int value, float x, float y, int alpha) {
+      this.text(font, DIGITS[value / 10], x, y, alpha);
+      this.text(font, DIGITS[value % 10], x + this.digitWidth, y, alpha);
       return x + 2 * this.digitWidth;
    }
 
@@ -244,9 +249,9 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
       }
    }
 
-   private void text(SdfFont font, String text, float x, float y) {
+   private void text(SdfFont font, String text, float x, float y, int alpha) {
       float textY = y + (129 - font.getRenderer().getMetrics().getLineHeight() * FONT_SIZE) * 0.5F;
-      GuiDrawing.drawText(font, text, x, textY, FONT_SIZE, TEXT);
+      GuiDrawing.drawText(font, text, x, textY, FONT_SIZE, (Math.clamp(alpha, 0, 255) << 24) | 0x00FFFFFF);
    }
 
    private static WatermarkStyle style() {
@@ -257,7 +262,7 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
       GuiDrawing.drawRoundedRect(x, y, w, h, corners.set(r), fill.set(color));
    }
 
-   private void drawPanels(WatermarkStyle style, float x, float y, float scale, int accent) {
+   private void drawPanels(WatermarkLayout layout, WatermarkStyle style, float x, float y, float scale, int accent) {
       // [!] A single continuous surface per tile. No independently rounded atlas slices.
       float blur = style.blur(), glass = style.glass(), liquid = style.liquid(), dark = style.darkness();
       boolean shader = false;
@@ -289,14 +294,66 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
 
    private void drawGuide(float x, float y, int accent) {
       int id = editor.item;
-      if (id < 0 || editor.progress <= 0) return;
-      float left = x + layout.x[id], top = y + layout.y[id], width = layout.size[id];
+      if (id < 0 || editor.detached || editor.progress <= 0) return;
+      float left = x + editor.drawX[id] - 10;
+      float top = y + editor.drawY[id] + 11;
+      float width = layout.size[id] + 20;
       float progress = editor.progress * editor.progress * (3 - 2 * editor.progress);
-      int rgb = accent & 0xFFFFFF;
-      if (editor.detached && !editor.validDrop) return;
-      float pulse = editor.detached ? (float)Math.sin(System.nanoTime() * 8e-9) * 10 : 0;
-      rect(left - 10, top + 11, width + 20, 107, 30, (Math.round(44 * progress + pulse) << 24) | rgb);
-      rect(left, top + 111, width * progress, 5, 2.5F, accent);
+      drawProgressOutline(left, top, width, 107, 30, 5, progress, accent);
+   }
+
+   private void drawProgressOutline(float x, float y, float width, float height, float radius,
+      float thickness, float progress, int color) {
+      float r = Math.min(radius, Math.min(width, height) * 0.5F);
+      float straightX = width - 2 * r;
+      float straightY = height - 2 * r;
+      float quarter = (float)(Math.PI * r * 0.5);
+      float remaining = Math.clamp(progress, 0, 1) * (2 * straightX + 2 * straightY + 4 * quarter);
+      remaining = drawHorizontal(remaining, x + r, y, straightX, false, thickness, color);
+      remaining = drawArc(remaining, x + width - r, y + r, r, (float)(-Math.PI * 0.5), 1, thickness, color);
+      remaining = drawVertical(remaining, x + width, y + r, straightY, false, thickness, color);
+      remaining = drawArc(remaining, x + width - r, y + height - r, r, 0, 1, thickness, color);
+      remaining = drawHorizontal(remaining, x + r, y + height, straightX, true, thickness, color);
+      remaining = drawArc(remaining, x + r, y + height - r, r, (float)(Math.PI * 0.5), 1, thickness, color);
+      remaining = drawVertical(remaining, x, y + r, straightY, true, thickness, color);
+      drawArc(remaining, x + r, y + r, r, (float)Math.PI, 1, thickness, color);
+   }
+
+   private float drawHorizontal(float remaining, float x, float y, float length,
+      boolean reverse, float thickness, int color) {
+      float used = Math.min(remaining, length);
+      if (used > 0) {
+         float left = reverse ? x + length - used : x;
+         rect(left, y - thickness * 0.5F, used, thickness, thickness * 0.5F, color);
+      }
+      return remaining - used;
+   }
+
+   private float drawVertical(float remaining, float x, float y, float length,
+      boolean reverse, float thickness, int color) {
+      float used = Math.min(remaining, length);
+      if (used > 0) {
+         float top = reverse ? y + length - used : y;
+         rect(x - thickness * 0.5F, top, thickness, used, thickness * 0.5F, color);
+      }
+      return remaining - used;
+   }
+
+   private float drawArc(float remaining, float centerX, float centerY, float radius,
+      float startAngle, int direction, float thickness, int color) {
+      float arcLength = (float)(Math.PI * radius * 0.5);
+      float used = Math.min(remaining, arcLength);
+      if (used <= 0) return remaining;
+      int steps = Math.max(1, (int)Math.ceil(used / Math.max(2, thickness * 0.7F)));
+      for (int i = 0; i <= steps; i++) {
+         float distance = used * i / steps;
+         float angle = startAngle + direction * distance / radius;
+         float px = centerX + (float)Math.cos(angle) * radius;
+         float py = centerY + (float)Math.sin(angle) * radius;
+         rect(px - thickness * 0.5F, py - thickness * 0.5F,
+            thickness, thickness, thickness * 0.5F, color);
+      }
+      return remaining - used;
    }
 
    boolean pressItem(float x, float y) {
@@ -312,7 +369,8 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
          editor.finish(layout, false);
          return false;
       }
-      return editor.move(layout, event.getMouseX(), event.getMouseY(), System.nanoTime());
+      return editor.move(layout, method_435__float(), method_41c__float(),
+         method_419__float() * WatermarkLayout.HUD_SCALE, event.getMouseX(), event.getMouseY(), System.nanoTime());
    }
 
    @Override
@@ -404,7 +462,9 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
    public void releaseMouse() {
       if (editor.detached) {
          // The release can occur between two render events.
-         editor.move(layout, (float)MC.mouseHandler.xpos(), (float)MC.mouseHandler.ypos(), System.nanoTime());
+         editor.move(layout, method_435__float(), method_41c__float(),
+            method_419__float() * WatermarkLayout.HUD_SCALE, (float)MC.mouseHandler.xpos(),
+            (float)MC.mouseHandler.ypos(), System.nanoTime());
       }
       if (editor.finish(layout, true)) {
          appliedOrder = layout.encode();

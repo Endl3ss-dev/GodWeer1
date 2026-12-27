@@ -20,7 +20,6 @@ final class WatermarkSprites implements MinecraftAccess {
    private static final Vector4f NO_RADIUS = new Vector4f();
    private static final float LOGO_BAND = 1.0F / 6.0F;
    private final Vector4f logoUv = new Vector4f();
-   private static final Vector4i WHITE = new Vector4i(0xFFFFFFFF);
    private static final float LOGO_SIZE = 114.0F;
    private static final float LOGO_OFFSET_X = (WatermarkLayout.LOGO_WIDTH - LOGO_SIZE) * 0.5F;
    private static final float LOGO_OFFSET_Y = (WatermarkLayout.HEIGHT - LOGO_SIZE) * 0.5F;
@@ -47,20 +46,29 @@ final class WatermarkSprites implements MinecraftAccess {
    }
 
    void icon(int slot, float centerX, float rowY) {
-      this.draw(centerX - 40, rowY + 24.5F, 80, 80, 4 + 88 * slot, 254, 80);
+      icon(slot, centerX, rowY, 255);
+   }
+
+   void icon(int slot, float centerX, float rowY, int alpha) {
+      this.draw(centerX - 40, rowY + 24.5F, 80, 80, 4 + 88 * slot, 254, 80, alpha);
    }
 
    void logo(float x, float y, int accentColor, boolean themed) {
+      logo(x, y, accentColor, themed, 255);
+   }
+
+   void logo(float x, float y, int accentColor, boolean themed, int alpha) {
       // Default: white L with baked soft glow. Themed: crisp flat L tinted with theme accent (no glow).
       GpuTextureView target = themed ? this.logoFlatView : this.logoGlowView;
-      int color = themed ? accentColor : 0xFFFFFFFF;
+      int color = (Math.clamp(alpha, 0, 255) << 24) | (themed ? accentColor & 0x00FFFFFF : 0x00FFFFFF);
       GuiDrawing.drawFlippedTexture(
          x + LOGO_OFFSET_X, y + LOGO_OFFSET_Y, LOGO_SIZE, LOGO_SIZE, NO_RADIUS, this.logoUv, this.tint.set(color), target
       );
    }
 
-   private void draw(float x, float y, float w, float h, int u, int v, int sourceWidth) {
+   private void draw(float x, float y, float w, float h, int u, int v, int sourceWidth, int alpha) {
       this.uv.set(u / 640F, (this.row + v) / 2016F, sourceWidth / 640F, h / 2016F);
-      GuiDrawing.drawFlippedTexture(x, y, w, h, NO_RADIUS, this.uv, WHITE, this.view);
+      int color = (Math.clamp(alpha, 0, 255) << 24) | 0x00FFFFFF;
+      GuiDrawing.drawFlippedTexture(x, y, w, h, NO_RADIUS, this.uv, this.tint.set(color), this.view);
    }
 }
