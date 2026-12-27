@@ -121,11 +121,11 @@ public class ArrayListHud extends HudElement {
          targetHeightRef = ROW_HEIGHT;
       }
 
-      this.updateAlignment();
       this.widthAnim.update(targetWidthRef * HUD_SCALE);
       this.heightAnim.update(targetHeightRef * HUD_SCALE);
       this.п(this.widthAnim.getValue());
       this.О(this.heightAnim.getValue());
+      this.updateAlignment();
 
       float screenX = this.method_435__float();
       float screenY = this.method_41c__float();
@@ -256,12 +256,21 @@ public class ArrayListHud extends HudElement {
       if (MC.getWindow() == null) {
          return;
       }
+      // Do not flip left/right anchor mid-drag or pills teleport across the cursor.
+      HudLayout hudLayout = DimasikClient.getInstance().getManagers().getHudLayout();
+      if (hudLayout != null && hudLayout.method_49__boolean(this)) {
+         if (this.alignRight) {
+            this.rightAnchorX = super.уЖ() + this.уе();
+         }
+         return;
+      }
       float screenWidth = (float)MC.getWindow().getScreenWidth();
       float currentX = this.уЖ();
       float center = currentX + this.уе() * 0.5F;
       boolean wantRight = center >= screenWidth * 0.5F;
       if (wantRight != this.alignRight) {
          if (wantRight) {
+            super.method_39_35(currentX);
             this.rightAnchorX = currentX + this.уе();
          } else {
             super.method_39_35(currentX);

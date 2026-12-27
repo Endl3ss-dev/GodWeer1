@@ -352,7 +352,7 @@ public final class HudObstacleAvoidance {
          elementOffsets.keySet().removeIf(var1x -> !layout.contains(var1x));
 
          for (HudElement element : layout) {
-            if (!RENDER_SETUP_ELEMENT_NAME.equals(element.getName()) && !(element instanceof ScoreboardHud)) {
+            if (!RENDER_SETUP_ELEMENT_NAME.equals(element.getName()) && !(element instanceof ScoreboardHud) && !layout.method_49__boolean(element)) {
                float width = element.уе();
                float height = element.у诶();
                if (!(width <= 1.0F) && !(height <= 1.0F)) {

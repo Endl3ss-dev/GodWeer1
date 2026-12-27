@@ -132,7 +132,7 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
                rect(cursor, row + 112, layout.size[id], 4, 2, accent);
             }
             switch (id) {
-               case WatermarkLayout.LOGO -> sprites.logo(cursor, row, accent);
+               case WatermarkLayout.LOGO -> sprites.logo(cursor, row, accent, style.themedLogo());
                case 0 -> {
                   sprites.icon(WatermarkSprites.PERSON, cursor + 23, row);
                   text(font, name, cursor + 88, row);

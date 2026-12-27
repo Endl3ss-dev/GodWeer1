@@ -33,11 +33,11 @@ public class HudLayout extends ArrayList<HudElement> {
    private final WatermarkHud watermarkHud;
    private final TargetHud targetHud;
    private final StatusEffectsHud statusEffectsHud;
-   private final PvpAssistHud pvpAssistHud;
    private final KillCardsHud killCardsHud;
    private final ScoreboardHud scoreboardHud;
    private final NotificationsHud notificationsHud;
    private final HudElement Щ;
+   private final HudQuickDock quickDock = new HudQuickDock();
    private final BooleanSetting Ни;
    private final TimedAnimation timedAnimation = new TimedAnimation(0.0F, 12.0F);
    private boolean фх;
@@ -159,25 +159,18 @@ public class HudLayout extends ArrayList<HudElement> {
       this.add(this.targetHud);
       this.statusEffectsHud = new StatusEffectsHud();
       this.add(this.statusEffectsHud);
-      this.add(new ItemCooldownsHud());
       this.add(new StaffListHud());
-      this.add(new CoordinatesHud());
-      this.Щ = new HudElement(ЕДн, -1.0F, -1.0F, 0.0F, 0.0F);
-      this.add(this.Щ);
       this.add(new SpeedHud());
-      this.add(new ProfilerHud());
-      this.add(new TimerHud());
-      this.add(new InventoryHud());
       this.add(new ArmorTotemHud(false));
-      this.add(new ArmorTotemHud(true));
-      this.pvpAssistHud = new PvpAssistHud();
-      this.add(this.pvpAssistHud);
-      this.killCardsHud = new KillCardsHud();
-      this.add(this.killCardsHud);
-      this.scoreboardHud = new ScoreboardHud();
-      this.add(this.scoreboardHud);
       this.notificationsHud = new NotificationsHud();
       this.add(this.notificationsHud);
+      // Kept for external modules/mixins (GpsArrowHudRenderer, KillCardsModule, ScoreboardPanelRenderer).
+      this.Щ = new HudElement(ЕДн, -1.0F, -1.0F, 0.0F, 0.0F);
+      this.killCardsHud = new KillCardsHud();
+      this.scoreboardHud = new ScoreboardHud();
+      this.add(this.Щ);
+      this.add(this.killCardsHud);
+      this.add(this.scoreboardHud);
       this.add(new HudRenderFinish());
       ArrayList<Setting<?>> var2 = new ArrayList<>();
 
@@ -256,13 +249,14 @@ public class HudLayout extends ArrayList<HudElement> {
    public boolean я(float var1, float var2, int var3) {
       if (this.фх && var3 == 0) {
          for (HudElement var5 : this.reversed()) {
-            if (var5.мБ()) {
-               if (var5.containsHudPoint(var1, var2)) {
-                  this.й(var5);
-                  if (var5 == this.watermarkHud && this.watermarkHud.pressItem(var1, var2)) return true;
-                  this.startHudDrag(var5, var1, var2);
+            if (var5.мБ() && var5.containsHudPoint(var1, var2)) {
+               this.closeAllPopups();
+               this.й(var5);
+               if (var5 == this.watermarkHud && this.watermarkHud.pressItem(var1, var2)) {
                   return true;
                }
+               this.startHudDrag(var5, var1, var2);
+               return true;
             }
          }
 
@@ -272,30 +266,43 @@ public class HudLayout extends ArrayList<HudElement> {
       }
    }
 
+   private void closeAllPopups() {
+      for (HudElement element : this) {
+         if (element.getSettingsPopup() != null) {
+            element.getSettingsPopup().close();
+         }
+      }
+   }
+
    private void startHudDrag(HudElement element, float x, float y) {
       element.onHudDragStarted();
-      this.рМ = element.уЖ() - x;
-      this.рч = element.method_49__float() - y;
+      float visualX = element.method_435__float();
+      float visualY = element.method_41c__float();
+      this.рМ = visualX - x;
+      this.рч = visualY - y;
       this.рп = element.уЖ();
       this.рЫ = element.method_49__float();
+      this.р诶 = visualX;
+      this.рБ = visualY;
+      this.р西 = Float.NaN;
+      this.рК = Float.NaN;
       this.field_417__HudElement_fq76zy = element;
       this.Н = element;
       if (element instanceof ScoreboardHud var8) {
          var8.method_34_420();
       }
 
-      this.р诶 = element.уЖ();
-      this.рБ = element.method_49__float();
       this.х1 = System.nanoTime();
    }
 
    public void Чэ() {
       if (this.фх) {
          this.фх = false;
+         this.quickDock.onHudDisabled();
          WatermarkBackdrop.release();
+         this.ЧЖ();
          this.targetHud.getSettingsPopup().close();
          this.statusEffectsHud.getSettingsPopup().close();
-         this.pvpAssistHud.getSettingsPopup().close();
          this.notificationsHud.closeInteractions();
          this.notificationsHud.п(0.0F);
          this.notificationsHud.О(0.0F);
@@ -332,12 +339,23 @@ public class HudLayout extends ArrayList<HudElement> {
    }
 
    public void ъМ(HudRenderEvent var1) {
+      Minecraft var2 = Minecraft.getInstance();
+      boolean chatOpen = var2.gui.screen() instanceof ChatScreen;
+      boolean editorOpen = chatOpen || var2.gui.screen() instanceof ModuleBrowserScreen;
+      boolean leftDown = GLFW.glfwGetMouseButton(var2.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+
+      // Auto-release stuck drags if focus was lost, screen changed, or mouseReleased was missed.
+      if (this.field_417__HudElement_fq76zy != null && (!editorOpen || !leftDown)) {
+         this.ЧЖ();
+         return;
+      }
+
       // [+] A stationary press belongs to the item, not to the placement preview.
       if (this.фх && this.watermarkHud.moveItem(var1)) {
          this.startHudDrag(this.watermarkHud, this.watermarkHud.editor.pressX, this.watermarkHud.editor.pressY);
       }
+
       if (this.field_417__HudElement_fq76zy != null) {
-         Minecraft var2 = Minecraft.getInstance();
          float var3 = (float)var2.getWindow().getScreenWidth();
          float var4 = (float)var2.getWindow().getScreenHeight();
          float var5 = Math.max(0.0F, var3 - this.field_417__HudElement_fq76zy.уе());
@@ -351,7 +369,6 @@ public class HudLayout extends ArrayList<HudElement> {
 
          if (this.field_417__HudElement_fq76zy instanceof NotificationsHud) {
             var6 = this.field_417__HudElement_fq76zy.method_435__float();
-            this.р诶 = var6;
             this.р西 = Float.NaN;
          }
 
@@ -365,32 +382,34 @@ public class HudLayout extends ArrayList<HudElement> {
 
          this.р诶 = var6;
          this.рБ = var9;
-      }
 
-      if (!(this.field_417__HudElement_fq76zy instanceof KeybindsHud)) {
          if (this.Бщ()) {
+            // Preview-only mode: keep element at original anchor while preview box follows cursor.
             this.field_417__HudElement_fq76zy.method_39_35(this.рп);
             this.field_417__HudElement_fq76zy.о(this.рЫ);
-            this.х1 = System.nanoTime();
          } else {
-            this.ЧТ();
+            // Direct drag for ALL elements: avoids conflicts between raw field lerp and anchors.
+            this.field_417__HudElement_fq76zy.method_39_35(this.р诶);
+            this.field_417__HudElement_fq76zy.о(this.рБ);
          }
-      } else {
-         this.field_417__HudElement_fq76zy.method_39_35(this.р诶);
-         this.field_417__HudElement_fq76zy.о(this.рБ);
          this.х1 = System.nanoTime();
+      } else {
+         this.р西 = Float.NaN;
+         this.рК = Float.NaN;
+         this.ЧТ();
       }
    }
 
    public void й(ChatMouseClickEvent var1) {
       if (!var1.isCancelled()) {
-         if (this.ь(var1.getMouseX(), var1.getMouseY(), var1.getButton())) {
+         // Quick dock always gets first priority so clicks never drag HUD elements behind it.
+         if (this.quickDock.mouseClicked(var1.getMouseX(), var1.getMouseY(), var1.getButton())) {
             var1.setCancelled(true);
-         } else {
-            if (this.я(var1.getMouseX(), var1.getMouseY(), var1.getButton())
-               && (this.watermarkHud.editor.item >= 0 || this.field_417__HudElement_fq76zy == this.watermarkHud)) {
-               var1.setCancelled(true);
-            }
+         } else if (this.ь(var1.getMouseX(), var1.getMouseY(), var1.getButton())) {
+            var1.setCancelled(true);
+         } else if (this.я(var1.getMouseX(), var1.getMouseY(), var1.getButton())) {
+            // Cancel click for ANY grabbed HUD element so ChatScreen doesn't lose focus or trigger links.
+            var1.setCancelled(true);
          }
       }
    }
@@ -476,16 +495,37 @@ public class HudLayout extends ArrayList<HudElement> {
                   var9.method_34_41e(var1);
                }
             }
+            // Draw the collapsible HUD quick dock above HUD elements while chat is open/fading.
+            this.quickDock.render(var3, var1.getMouseX(), var1.getMouseY());
          }
       }
    }
 
    private float I(float var1, float var2, float var3, float var4, boolean var5) {
+      // Soft edge snap so elements align cleanly to screen boundaries.
+      if (var1 <= 12.0F) {
+         if (var5) {
+            this.р西 = Float.NaN;
+         } else {
+            this.рК = Float.NaN;
+         }
+         return 0.0F;
+      }
+      if (var4 - var1 <= 12.0F) {
+         if (var5) {
+            this.р西 = Float.NaN;
+         } else {
+            this.рК = Float.NaN;
+         }
+         return var4;
+      }
+
       float var6 = var1 + var2 * 0.5F;
       float var7 = var5 ? this.р西 : this.рК;
       if (!Float.isNaN(var7)) {
-         if (Math.abs(var6 - var7) <= 40.0F) {
-            return Math.clamp(var7 - var2 * 0.5F, 0.0F, var4);
+         float snapped = Math.clamp(var7 - var2 * 0.5F, 0.0F, var4);
+         if (Math.abs(var6 - var7) <= 32.0F && Math.abs(snapped - (var7 - var2 * 0.5F)) < 1.0F) {
+            return snapped;
          }
 
          if (var5) {
@@ -500,6 +540,10 @@ public class HudLayout extends ArrayList<HudElement> {
 
       for (float var13 : Ез) {
          float var14 = var3 * var13;
+         float candidate = var14 - var2 * 0.5F;
+         if (candidate < 0.0F || candidate > var4) {
+            continue;
+         }
          float var15 = Math.abs(var6 - var14);
          if (var15 < var9) {
             var9 = var15;
@@ -548,6 +592,10 @@ public class HudLayout extends ArrayList<HudElement> {
 
    public void I(HudMouseScrollEvent var1) {
       if (this.фх) {
+         if (this.quickDock.isPointInside(var1.getMouseX(), var1.getMouseY())) {
+            var1.setCancelled(true);
+            return;
+         }
          for (HudElement var3 : this.reversed()) {
             if (var3 instanceof HudInteractionHandler var4 && var4.mouseScrolled(var1.getMouseX(), var1.getMouseY(), var1.getScrollDelta())) {
                var1.setCancelled(true);
@@ -582,6 +630,10 @@ public class HudLayout extends ArrayList<HudElement> {
    }
 
    public void й(ChatScreenRemovedEvent var1) {
+      // Commit active drag position instead of reverting it when chat closes.
+      this.ЧЖ();
+      this.quickDock.onChatClosed();
+
       for (HudElement var3 : this) {
          if (var3.getSettingsPopup() != null) {
             var3.getSettingsPopup().close();
@@ -592,7 +644,7 @@ public class HudLayout extends ArrayList<HudElement> {
          }
       }
 
-      this.й((HudElement)null);
+      this.ЧЩ();
       this.field_417__HudElement_fq76zy = null;
       this.рМ = 0.0F;
       this.рч = 0.0F;

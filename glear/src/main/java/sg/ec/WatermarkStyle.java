@@ -3,16 +3,7 @@ package sg.ec;
 /** [+] Local display overrides only. The clock and connection are never modified. */
 public final class WatermarkStyle {
    private final MultiToggleSetting elements;
-   private final MultiToggleSetting effects = new MultiToggleSetting("Шейдеры Watermark",
-      new SettingOption("Blur", true), new SettingOption("Glass", true),
-      new SettingOption("LiquidGlass", false), new SettingOption("Darkness", true));
-   private final SliderSetting blur = new SliderSetting("Радиус Blur", 4, 0, 12).withStep(.25F);
-   private final SliderSetting glass = new SliderSetting("Блик Glass", 28, 0, 100).withStep(1);
-   private final SliderSetting rim = new SliderSetting("Контур стекла", 32, 0, 100).withStep(1);
-   private final SliderSetting tint = new SliderSetting("Оттенок темы", 8, 0, 100).withStep(1);
-   private final SliderSetting liquid = new SliderSetting("Преломление LiquidGlass", 4, 0, 12).withStep(.25F);
-   private final SliderSetting speed = new SliderSetting("Скорость волн", .8F, 0, 3).withStep(.05F);
-   private final SliderSetting darkness = new SliderSetting("Затемнение Darkness", 75, 0, 100).withStep(1);
+   private final BooleanSetting logoThemed = new BooleanSetting("Логотип в цвете темы", false);
    private final BooleanSetting useFps = new BooleanSetting("Кастомный FPS", false);
    private final BooleanSetting useNick = new BooleanSetting("Кастомный NickName", false);
    private final BooleanSetting useTime = new BooleanSetting("Кастомное время", false);
@@ -23,14 +14,7 @@ public final class WatermarkStyle {
 
    public WatermarkStyle(MultiToggleSetting elements) {
       this.elements = elements;
-      effects.visibleWhen(this::backdropVisible);
-      blur.visibleWhen(() -> backdropVisible() && enabled("Blur"));
-      glass.visibleWhen(() -> backdropVisible() && enabled("Glass"));
-      rim.visibleWhen(this::hasGlass);
-      tint.visibleWhen(this::hasGlass);
-      liquid.visibleWhen(() -> backdropVisible() && enabled("LiquidGlass"));
-      speed.visibleWhen(() -> backdropVisible() && enabled("LiquidGlass"));
-      darkness.visibleWhen(() -> backdropVisible() && enabled("Darkness"));
+      logoThemed.visibleWhen(this::visible);
       useFps.visibleWhen(this::visible);
       useNick.visibleWhen(this::visible);
       useTime.visibleWhen(this::visible);
@@ -40,31 +24,21 @@ public final class WatermarkStyle {
    }
 
    public Setting<?>[] settings() {
-      return new Setting<?>[]{useFps, fps, useNick, nick, useTime, time, effects, blur, glass, rim, tint, liquid, speed, darkness, order};
+      return new Setting<?>[]{logoThemed, useFps, fps, useNick, nick, useTime, time, order};
    }
 
    private boolean visible() { return elements.isSelected("Логотип"); }
-   private boolean backdropVisible() {
-      return elements.isSelected("Логотип")
-         || elements.isSelected("Горячие клавиши")
-         || elements.isSelected("ArrayList");
-   }
-   private boolean enabled(String name) { return effects.isSelected(name); }
-   private boolean hasGlass() { return backdropVisible() && (enabled("Glass") || enabled("LiquidGlass")); }
 
-   // Module.loadSettings uses setRawValue, including for stale or hand-edited profiles.
-   private static float value(SliderSetting s) {
-      float v = s.getValue();
-      return Float.isFinite(v) ? Math.clamp(v, s.getMinimum(), s.getMaximum()) : s.getDefaultValue();
-   }
+   boolean themedLogo() { return logoThemed.getValue(); }
 
-   float blur() { return enabled("Blur") ? value(blur) : 0; }
-   float glass() { return enabled("Glass") ? value(glass) * .01F : 0; }
-   float liquid() { return enabled("LiquidGlass") ? value(liquid) : 0; }
-   float speed() { return enabled("LiquidGlass") ? value(speed) : 0; }
-   float darkness() { return enabled("Darkness") ? value(darkness) * .01F : 0; }
-   float rim() { return hasGlass() ? value(rim) * .01F : 0; }
-   float tint() { return hasGlass() ? value(tint) * .01F : 0; }
+   // Backdrop shader settings were removed; default is pure Darkness 100.
+   float blur() { return 0.0F; }
+   float glass() { return 0.0F; }
+   float liquid() { return 0.0F; }
+   float speed() { return 0.0F; }
+   float darkness() { return 1.0F; }
+   float rim() { return 0.0F; }
+   float tint() { return 0.0F; }
 
    int fps(int live) {
       String text = fps.getValue();

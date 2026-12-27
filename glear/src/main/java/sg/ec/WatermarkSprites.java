@@ -15,11 +15,19 @@ final class WatermarkSprites implements MinecraftAccess {
    static final int SERVER = 5;
    static final int SEPARATOR = 6;
    private static final Identifier SHEET = ResourceIdentifiers.image("hud/watermark/smooth");
+   private static final Identifier LOGO_GLOW = ResourceIdentifiers.image("hud/watermark/logo_l_glow");
+   private static final Identifier LOGO_FLAT = ResourceIdentifiers.image("hud/watermark/logo_l_flat");
    private static final Vector4f NO_RADIUS = new Vector4f();
+   private static final Vector4f FULL_UV = new Vector4f(0.0F, 0.0F, 1.0F, 1.0F);
    private static final Vector4i WHITE = new Vector4i(0xFFFFFFFF);
+   private static final float LOGO_SIZE = 114.0F;
+   private static final float LOGO_OFFSET_X = (WatermarkLayout.LOGO_WIDTH - LOGO_SIZE) * 0.5F;
+   private static final float LOGO_OFFSET_Y = (WatermarkLayout.HEIGHT - LOGO_SIZE) * 0.5F;
    private final Vector4f uv = new Vector4f();
-   private final Vector4i accent = new Vector4i();
+   private final Vector4i tint = new Vector4i();
    private GpuTextureView view;
+   private GpuTextureView logoGlowView;
+   private GpuTextureView logoFlatView;
    private int row;
 
    void prepare(float scale) {
@@ -28,18 +36,24 @@ final class WatermarkSprites implements MinecraftAccess {
       int level = scale < .15F ? 0 : scale < .212F ? 1 : scale < .30F ? 2
          : scale < .424F ? 3 : scale < .596F ? 4 : 5;
       this.row = 336 * level;
-      // Resolve the texture view after resource reloads. drawFlippedTexture uses LINEAR and top-down UVs.
-      this.view = MC.getTextureManager().getTexture(SHEET).getTextureView();
+      // Resolve texture views after resource reloads. drawFlippedTexture uses LINEAR and top-down UVs.
+      var manager = MC.getTextureManager();
+      this.view = manager.getTexture(SHEET).getTextureView();
+      this.logoGlowView = manager.getTexture(LOGO_GLOW).getTextureView();
+      this.logoFlatView = manager.getTexture(LOGO_FLAT).getTextureView();
    }
 
    void icon(int slot, float centerX, float rowY) {
       this.draw(centerX - 40, rowY + 24.5F, 80, 80, 4 + 88 * slot, 254, 80);
    }
 
-   void logo(float x, float y, int color) {
-      // White coverage + halo, tinted at draw time rather than a baked green tile.
-      this.uv.set(4 / 640F, (this.row + 4) / 2016F, 128 / 640F, 128 / 2016F);
-      GuiDrawing.drawFlippedTexture(x + 15.5F, y + .5F, 128, 128, NO_RADIUS, this.uv, accent.set(color), this.view);
+   void logo(float x, float y, int accentColor, boolean themed) {
+      // Default: white L with baked soft glow. Themed: crisp flat L tinted with theme accent (no glow).
+      GpuTextureView target = themed ? this.logoFlatView : this.logoGlowView;
+      int color = themed ? accentColor : 0xFFFFFFFF;
+      GuiDrawing.drawFlippedTexture(
+         x + LOGO_OFFSET_X, y + LOGO_OFFSET_Y, LOGO_SIZE, LOGO_SIZE, NO_RADIUS, FULL_UV, this.tint.set(color), target
+      );
    }
 
    private void draw(float x, float y, float w, float h, int u, int v, int sourceWidth) {
