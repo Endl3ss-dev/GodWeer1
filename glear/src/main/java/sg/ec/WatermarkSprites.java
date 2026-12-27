@@ -18,7 +18,8 @@ final class WatermarkSprites implements MinecraftAccess {
    private static final Identifier LOGO_GLOW = ResourceIdentifiers.image("hud/watermark/logo_l_glow");
    private static final Identifier LOGO_FLAT = ResourceIdentifiers.image("hud/watermark/logo_l_flat");
    private static final Vector4f NO_RADIUS = new Vector4f();
-   private static final Vector4f FULL_UV = new Vector4f(0.0F, 0.0F, 1.0F, 1.0F);
+   private static final float LOGO_BAND = 1.0F / 6.0F;
+   private final Vector4f logoUv = new Vector4f();
    private static final Vector4i WHITE = new Vector4i(0xFFFFFFFF);
    private static final float LOGO_SIZE = 114.0F;
    private static final float LOGO_OFFSET_X = (WatermarkLayout.LOGO_WIDTH - LOGO_SIZE) * 0.5F;
@@ -36,6 +37,8 @@ final class WatermarkSprites implements MinecraftAccess {
       int level = scale < .15F ? 0 : scale < .212F ? 1 : scale < .30F ? 2
          : scale < .424F ? 3 : scale < .596F ? 4 : 5;
       this.row = 336 * level;
+      // Logo sheets use the same six coverage levels as the adjacent icons.
+      this.logoUv.set(0.0F, level * LOGO_BAND, 1.0F, LOGO_BAND);
       // Resolve texture views after resource reloads. drawFlippedTexture uses LINEAR and top-down UVs.
       var manager = MC.getTextureManager();
       this.view = manager.getTexture(SHEET).getTextureView();
@@ -52,7 +55,7 @@ final class WatermarkSprites implements MinecraftAccess {
       GpuTextureView target = themed ? this.logoFlatView : this.logoGlowView;
       int color = themed ? accentColor : 0xFFFFFFFF;
       GuiDrawing.drawFlippedTexture(
-         x + LOGO_OFFSET_X, y + LOGO_OFFSET_Y, LOGO_SIZE, LOGO_SIZE, NO_RADIUS, FULL_UV, this.tint.set(color), target
+         x + LOGO_OFFSET_X, y + LOGO_OFFSET_Y, LOGO_SIZE, LOGO_SIZE, NO_RADIUS, this.logoUv, this.tint.set(color), target
       );
    }
 

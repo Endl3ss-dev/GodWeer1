@@ -29,16 +29,15 @@ final class HudQuickDock implements MinecraftAccess {
    private static final int OFF_ICON = 0x8CFFFFFF;
    private static final int OFF_HOVER_ICON = 0xE8FFFFFF;
 
-   // 4x reference units (at HUD_SCALE = 0.25F: toggle/bar = 45px, slot = 37px, icon = 24px).
-   private static final float BAR_HEIGHT_REF = 180.0F;
-   private static final float PANEL_RADIUS_REF = 54.0F; // 54/180 = 0.300 (matches Keybinds/Watermark)
-   private static final float BAR_PAD_REF = 16.0F;
-   private static final float BAR_GAP_REF = 24.0F;
-   private static final float SLOT_SIZE_REF = 148.0F;
-   private static final float SLOT_GAP_REF = 16.0F;
-   private static final float SLOT_RADIUS_REF = 44.0F; // 44/148 = 0.297 (matches Keybinds/ArrayList)
-   private static final float ICON_SIZE_REF = 96.0F;
-   private static final float ACTIVE_OUTLINE_REF = 4.5F; // ~1.1px
+   // 34px panel, 28px targets, 20px icons at the default scale.
+   private static final float BAR_HEIGHT_REF = 136.0F;
+   private static final float PANEL_RADIUS_REF = 22.0F;
+   private static final float BAR_PAD_REF = 12.0F;
+   private static final float BAR_GAP_REF = 20.0F;
+   private static final float SLOT_SIZE_REF = BAR_HEIGHT_REF - 2.0F * BAR_PAD_REF;
+   private static final float SLOT_GAP_REF = 8.0F;
+   private static final float SLOT_RADIUS_REF = 18.0F;
+   private static final float ICON_SIZE_REF = 80.0F;
    private static final float RIGHT_MARGIN_REF = 48.0F;
    private static final float TOOLTIP_GAP_REF = 14.0F; // sits right above the dock
    private static final float TOOLTIP_PAD_X_REF = 40.0F;
@@ -260,7 +259,7 @@ final class HudQuickDock implements MinecraftAccess {
          this.drawBackdropPanel(shader, tipX, tipY, tipW, tipH, tipRadiusPx, dark, tipAlpha);
       }
 
-      // 2) Draw icons, active theme outlines, and tooltip text in 4x reference units for crispness.
+      // 2) Draw icons, soft selection fills, and tooltip text in 4x reference units for crispness.
       GuiRenderContext.pushScale(0.0F, 0.0F, s);
       GuiDrawing.beginBatch(this.fonts);
       try {
@@ -269,19 +268,6 @@ final class HudQuickDock implements MinecraftAccess {
          float toggleSizeRef = this.toggleSize / s;
          float iconSizeRef = ICON_SIZE_REF;
 
-         // Toggle button: subtle theme outline only when expanded; no gray border and no hover outline.
-         if (open > 0.02F) {
-            int toggleOutline = scaleAlpha(ColorUtils.withOpacity(accent, 0.45F), visibility * open);
-            GuiDrawing.drawOutline(
-               toggleXRef + BAR_PAD_REF * 0.5F,
-               toggleYRef + BAR_PAD_REF * 0.5F,
-               toggleSizeRef - BAR_PAD_REF,
-               toggleSizeRef - BAR_PAD_REF,
-               ACTIVE_OUTLINE_REF,
-               this.radii.set(PANEL_RADIUS_REF - BAR_PAD_REF * 0.5F),
-               this.color.set(toggleOutline)
-            );
-         }
          int toggleIconColor = lerpColor(TOGGLE_IDLE_ICON, accent, open);
          float tIconX = toggleXRef + (toggleSizeRef - iconSizeRef) * 0.5F;
          float tIconY = toggleYRef + (toggleSizeRef - iconSizeRef) * 0.5F;
@@ -314,20 +300,19 @@ final class HudQuickDock implements MinecraftAccess {
                float active = this.slotActiveAnims[i].getValue();
                float hover = this.slotHoverAnims[i].getValue();
 
-               // Enabled elements get a light theme-colored outline; hovered elements get NO outline.
-               if (active > 0.02F) {
-                  GuiDrawing.drawOutline(
-                     slotXRef, slotYRef, slotSizeRef, slotSizeRef, ACTIVE_OUTLINE_REF,
+               // Separate hover feedback from the persistent theme tint.
+               float fillAlpha = 0.13F * active + 0.08F * hover;
+               if (fillAlpha > 0.001F) {
+                  GuiDrawing.drawRoundedRect(slotXRef, slotYRef, slotSizeRef, slotSizeRef,
                      this.radii.set(SLOT_RADIUS_REF),
-                     this.color.set(scaleAlpha(ColorUtils.withOpacity(accent, 0.46F), slotAlpha * active))
-                  );
+                     this.color.set(scaleAlpha(lerpColor(WHITE, accent, active), slotAlpha * fillAlpha)));
                }
 
                // Icon stays strictly centered (no upward lift when enabled).
                float iconXRef = slotXRef + (slotSizeRef - iconSizeRef) * 0.5F;
                float iconYRef = slotYRef + (slotSizeRef - iconSizeRef) * 0.5F;
                int offColor = lerpColor(OFF_ICON, OFF_HOVER_ICON, hover);
-               int iconColor = lerpColor(offColor, accent, active);
+               int iconColor = lerpColor(offColor, lerpColor(accent, WHITE, 0.28F + hover * 0.2F), active);
                this.drawAtlasIcon(atlas, ITEMS[i].iconSlot, iconXRef, iconYRef, iconSizeRef, scaleAlpha(iconColor, slotAlpha));
             }
          }
