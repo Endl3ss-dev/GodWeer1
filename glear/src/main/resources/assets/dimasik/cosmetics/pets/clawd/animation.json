@@ -1,0 +1,85 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "walk": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "run": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "jump": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "fall": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "greeting": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "thinking": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "using_tool": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "done": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "asleep": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "error": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "waiting": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "typing": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "dance": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "coffee": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    },
+    "robot": {
+      "loop": true,
+      "animation_length": 5,
+      "bones": {}
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "party.exist": "Party already exists!",
+  "unknown.data": "Unknown packet data!",
+  "party.created": "Party successfully created!",
+  "party.joined": "You successfully joined a party!",
+  "party.already": "You already in party!",
+  "party.not.found": "Party not found!",
+  "party.password.incorrect": "Password incorrect!",
+  "party.new.owner": "You a new party owner!",
+  "party.null": "You dont have party!",
+  "party.not.owner": "You a not owner this party!",
+  "party.disband": "Party have been disbanded!",
+  "cannot.yourself": "You cannot send packet in yourself!",
+  "user.not.found": "User not found!",
+  "party.leaved": "You has successfully leave party!"
+}
