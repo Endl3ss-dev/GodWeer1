@@ -31,7 +31,7 @@ final class HudQuickDock implements MinecraftAccess {
 
    // 34px panel, 28px targets, 20px icons at the default scale.
    private static final float BAR_HEIGHT_REF = 136.0F;
-   private static final float PANEL_RADIUS_REF = 22.0F;
+   private static final float PANEL_RADIUS_REF = 18.0F;
    private static final float BAR_PAD_REF = 12.0F;
    private static final float BAR_GAP_REF = 20.0F;
    private static final float SLOT_SIZE_REF = BAR_HEIGHT_REF - 2.0F * BAR_PAD_REF;

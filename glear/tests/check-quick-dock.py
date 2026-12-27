@@ -15,6 +15,7 @@ slot = height - 2 * pad
 count = source.count('new DockItem("')
 width = 2 * pad + count * slot + (count - 1) * gap + px('BAR_GAP') + height
 assert count == 9 and px('ICON_SIZE') < slot and (width, height) == (313, 34)
+assert px('PANEL_RADIUS') == 4.5 and px('SLOT_RADIUS') == 4.5
 for screen in (240, 320, 854, 1920, 3840):
     scale = min(1, screen / (width + 2 * px('RIGHT_MARGIN')))
     left = screen - (width + px('RIGHT_MARGIN')) * scale
