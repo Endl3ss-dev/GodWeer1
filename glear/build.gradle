@@ -11,9 +11,6 @@ buildscript {
     }
 }
 
-plugins {
-    id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
-}
 
 apply plugin: net.fabricmc.loom.LoomGradlePlugin
 
@@ -55,15 +52,10 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     modImplementation "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
 
-    // Kotlin runtime для Scaffold (LB-порт). На проде даётся модом fabric-language-kotlin.
-    modImplementation "net.fabricmc:fabric-language-kotlin:${project.fabric_language_kotlin_version}"
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 }
 
-kotlin {
-    jvmToolchain(21)
-}
 
 java {
     toolchain {

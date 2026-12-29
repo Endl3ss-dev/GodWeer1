@@ -81,9 +81,6 @@ public class ModuleRegistry extends ArrayList<Module> {
    private final BedTeleportModule bedTeleport = new BedTeleportModule();
    private final ClickTpModule clickTp = new ClickTpModule();
    private final ItemSaverModule itemSaver = new ItemSaverModule();
-   // LB Scaffold port (transfer plan phase 6): owns the "Scaffold" name after the old
-   // sg.ec.movement.ScaffoldModule was deleted; FQN keeps sg.ec.movement.* unambiguous.
-   private final sg.ec.movement.scaffold.ScaffoldModule scaffold = new sg.ec.movement.scaffold.ScaffoldModule();
    private final SwingAnimationsModule swingAnimations = new SwingAnimationsModule();
    private final ViewModelModule viewModel = new ViewModelModule();
    private final GuiMoveModule guiMove = new GuiMoveModule();
@@ -472,9 +469,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       return this.hitMarkers;
    }
 
-   public sg.ec.movement.scaffold.ScaffoldModule getScaffold() {
-      return this.scaffold;
-   }
 
    public TpBackModule getTpBack() {
       return this.tpBack;
@@ -751,7 +745,6 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.bedTeleport);
       this.add(this.clickTp);
       this.add(this.itemSaver);
-      this.add(this.scaffold);
       this.add(this.autoRespawn);
       this.add(this.windHop);
       this.add(this.autoSprint);

@@ -19,21 +19,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.client.Minecraft;
 import sg.ec.AttackSprintReductionEvent;
 import sg.ec.DimasikClient;
-import sg.ec.movement.scaffold.ScaffoldModule;
 import sg.ec.HurtAnimationEvent;
 
 @Mixin({Player.class})
 public abstract class PlayerMixin {
-   // LiquidBounce MixinPlayer.hookSafeWalk: preserve vanilla sneak and other mods' decisions.
-   @Inject(method = "isStayingOnGroundSurface()Z", at = @At("RETURN"), cancellable = true, require = 0)
-   private void glear$scaffoldSafeWalk(CallbackInfoReturnable<Boolean> result) {
-      if ((Object)this != Minecraft.getInstance().player || result.getReturnValue()) return;
-      DimasikClient client = DimasikClient.getInstance();
-      if (client == null || client.getManagers() == null || client.getManagers().getModules() == null) return;
-      ScaffoldModule scaffold = client.getManagers().getModules().getScaffold();
-      if (scaffold != null && scaffold.safeWalk()) result.setReturnValue(true);
-   }
-
    @Inject(
       method = {"animateHurt"},
       at = {@At("HEAD")}
