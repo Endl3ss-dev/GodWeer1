@@ -148,7 +148,7 @@ public class WindHopModule extends Module {
    }
 
    private void УШ() {
-      if (MC.player.onGround() && MC.gui.screen() == null && MC.player.containerMenu == MC.player.inventoryMenu) {
+      if (MC.player.onGround() && MC.screen == null && MC.player.containerMenu == MC.player.inventoryMenu) {
          this.ШО = MC.player.getInventory().getSelectedSlot();
          boolean var1 = MC.player.getMainHandItem().is(Items.WIND_CHARGE);
          this.ШВ = var1 ? this.ШО + 36 : TrackedInventoryActions.findItemMenuSlot(Items.WIND_CHARGE);

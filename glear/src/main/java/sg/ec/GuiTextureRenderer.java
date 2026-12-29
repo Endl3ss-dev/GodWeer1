@@ -7,25 +7,25 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.ShaderSource;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
 import org.lwjgl.system.MemoryStack;
@@ -75,13 +75,13 @@ public class GuiTextureRenderer implements GuiRenderSupport, MinecraftAccess {
       builder.addVertex(GuiRenderContext.getMatrix(), clipLeft, clipBottom + clipHeight, 0.0F).setUv(uvRect.x, uvRect.y);
    }
 
-   public void draw(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, Identifier id, FilterMode filter) {
+   public void draw(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, ResourceLocation id, FilterMode filter) {
       if (!this.isClipped(x, y, width, height) && !this.isTransparent(colors)) {
          ManagedVertexBuffer vertexBuffer = ManagedVertexBuffer.shared();
          BufferBuilder vertices = vertexBuffer.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
          this.addTexturedQuad(vertices, x, y, width, height, uvRect);
          AbstractTexture texture = EncryptedTextureCache.get(id);
-         RenderPass pass = this.encoder.createRenderPass(() -> ЩбО, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+         RenderPass pass = this.encoder.createRenderPass(() -> ЩбО, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
          RenderSystem.bindDefaultUniforms(pass);
          pass.bindTexture(ЩбЫ, texture.getTextureView(), filter != null ? RenderSystem.getSamplerCache().getClampToEdge(filter) : texture.getSampler());
          MemoryStack stack = MemoryStack.stackPush();
@@ -119,7 +119,7 @@ public class GuiTextureRenderer implements GuiRenderSupport, MinecraftAccess {
       }
    }
 
-   public void draw(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, Identifier id) {
+   public void draw(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, ResourceLocation id) {
       this.draw(x, y, width, height, radii, uvRect, colors, id, null);
    }
 

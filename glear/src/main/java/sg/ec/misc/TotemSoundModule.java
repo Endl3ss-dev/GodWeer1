@@ -21,7 +21,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -116,7 +116,7 @@ public final class TotemSoundModule extends Module {
          }
 
          this.activeSound = new SimpleSoundInstance(
-            Identifier.fromNamespaceAndPath(SOUND_NAMESPACE, path),
+            ResourceLocation.fromNamespaceAndPath(SOUND_NAMESPACE, path),
             SoundSource.MASTER,
             this.volumeSetting.getValue() / 100.0F,
             1.0F,

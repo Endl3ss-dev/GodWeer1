@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -407,7 +407,7 @@ public class BrewingStandQuestRunner implements MinecraftAccess {
       }
    }
 
-   private void ы(int var1, int var2, ContainerInput var3) {
+   private void ы(int var1, int var2, ClickType var3) {
       if (MC.player != null && MC.player.containerMenu != null) {
          InventoryMenuActions.clickSlot(MC.player.containerMenu, var1, var2, var3);
       }
@@ -476,7 +476,7 @@ public class BrewingStandQuestRunner implements MinecraftAccess {
    }
 
    private void И(int var1, int var2) {
-      this.ы(var1, var2, ContainerInput.PICKUP);
+      this.ы(var1, var2, ClickType.PICKUP);
    }
 
    private void ча() {
@@ -610,7 +610,7 @@ public class BrewingStandQuestRunner implements MinecraftAccess {
 
       for (int var2 = 1; var2 <= 9; var2++) {
          if (!var1.getSlot(var2).getItem().isEmpty()) {
-            this.ы(var2, 0, ContainerInput.QUICK_MOVE);
+            this.ы(var2, 0, ClickType.QUICK_MOVE);
          }
       }
 
@@ -1102,7 +1102,7 @@ public class BrewingStandQuestRunner implements MinecraftAccess {
                      }
 
                      for (int var5 = 0; var5 < 12; var5++) {
-                        this.ы(0, 1, ContainerInput.QUICK_MOVE);
+                        this.ы(0, 1, ClickType.QUICK_MOVE);
                      }
 
                      this.必Г = 1;

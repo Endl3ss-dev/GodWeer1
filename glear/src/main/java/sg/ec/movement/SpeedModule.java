@@ -31,7 +31,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -499,7 +499,7 @@ public class SpeedModule extends Module {
       return MC.player != null
          && MC.level != null
          && MC.getConnection() != null
-         && MC.gui.screen() == null
+         && MC.screen == null
          && MC.player.isAlive()
          && !MC.player.isInWater()
          && !MC.player.isInLava()

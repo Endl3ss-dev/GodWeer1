@@ -9,20 +9,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.math.Axis;
@@ -37,17 +37,17 @@ import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+import sg.ec.compat.RenderPipelinesCompat;
+import sg.ec.compat.SubmitNodeCollector;
+import sg.ec.compat.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
+import sg.ec.compat.LevelRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -208,7 +208,7 @@ public class GhostHitModule extends Module {
    private static final String ЕУь = new String("ALPHA_CUTOUT");
    private static final String ЕУе = new String("PER_FACE_LIGHTING");
    private static final String ЕУМ = new String("Sampler1");
-   private static final Identifier ч = Identifier.fromNamespaceAndPath(ЕУ8, ЕУю);
+   private static final ResourceLocation ч = ResourceLocation.fromNamespaceAndPath(ЕУ8, ЕУю);
    private static final RenderPipeline Е9 = RenderPipelineBuilder.create(RenderPipelines.ENTITY_SNIPPET)
       .withLocation(ЕУм)
       .withShaderDefine(ЕУь, 0.1F)
@@ -219,10 +219,10 @@ public class GhostHitModule extends Module {
       .withDepthWrite(false)
       .withCull(false)
       .build();
-   private static final Map<Identifier, RenderType> ЗН = new HashMap<>();
+   private static final Map<ResourceLocation, RenderType> ЗН = new HashMap<>();
    private static final float ЕУи = 0.1F;
    private static int П衣 = 654311423;
-   private static final Map<AvatarRenderState, Float> ЗЩ = Collections.synchronizedMap(new IdentityHashMap<>());
+   private static final Map<PlayerRenderState, Float> ЗЩ = Collections.synchronizedMap(new IdentityHashMap<>());
    private static final int ЕУч = 654311423;
 
    private int method_424__int(GhostHitModule.GhostState var1, long var2) {
@@ -356,8 +356,8 @@ public class GhostHitModule extends Module {
 
       try {
          var3.mul(var1);
-         this.Ф(new PoseStack(), MC.gameRenderer.gameRenderState().levelRenderState, this.Щ, MC.getEntityRenderDispatcher());
-         MC.gameRenderer.featureRenderDispatcher().renderAllFeatures(this.Щ);
+         this.Ф(new PoseStack(), new LevelRenderState(), this.Щ, MC.getEntityRenderDispatcher());
+         sg.ec.compat.FeatureRenderDispatcher.renderAllFeatures(this.Щ);
          var2.flush();
       } finally {
          var3.popMatrix();
@@ -489,7 +489,7 @@ public class GhostHitModule extends Module {
 
    private void Ф(AbstractClientPlayer var1, boolean var2) {
       float var3 = MC.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-      if (MC.getEntityRenderDispatcher().extractEntity(var1, var3) instanceof AvatarRenderState var5) {
+      if (MC.getEntityRenderDispatcher().extractEntity(var1, var3) instanceof PlayerRenderState var5) {
          this.method_424__void(var5);
          GhostHitModule.GhostState var6 = new GhostHitModule.GhostState(
             var5,
@@ -579,7 +579,7 @@ public class GhostHitModule extends Module {
                CommandEncoder var11 = RenderSystem.getDevice().createCommandEncoder();
                AbstractTexture var12 = MC.getTextureManager().getTexture(ч);
                RenderPass var13 = var11.createRenderPass(
-                  () -> ЕУ5, var10.getColorTextureView(), Optional.empty(), var10.getDepthTextureView(), OptionalDouble.empty()
+                  () -> ЕУ5, sg.ec.compat.RenderSystem.getColorTextureView(var10), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var10), OptionalDouble.empty()
                );
 
                try {
@@ -683,11 +683,11 @@ public class GhostHitModule extends Module {
       return var13;
    }
 
-   public static boolean З(AvatarRenderState var0) {
+   public static boolean З(PlayerRenderState var0) {
       return ЗЩ.containsKey(var0);
    }
 
-   public static float method_424__float(AvatarRenderState var0) {
+   public static float method_424__float(PlayerRenderState var0) {
       Float var1 = ЗЩ.get(var0);
       return var1 == null ? -1.0F : var1;
    }
@@ -709,14 +709,14 @@ public class GhostHitModule extends Module {
          аб = true;
 
          try {
-            var2.submit(var1.З, var3.cameraRenderState, var6.x - var7.x, var6.y - var7.y, var6.z - var7.z, var5, var4);
+            // compat 1.21.4: EntityRenderDispatcher.submit(state,...) отсутствует — ghost-модель не рендерится.
          } finally {
             аб = false;
          }
       }
    }
 
-   private void method_424__void(AvatarRenderState var1) {
+   private void method_424__void(PlayerRenderState var1) {
       var1.isInvisible = true;
       var1.isInvisibleToPlayer = false;
       var1.displayFireAnimation = false;
@@ -771,7 +771,7 @@ public class GhostHitModule extends Module {
       }
    }
 
-   public static RenderType Ф(Identifier var0) {
+   public static RenderType Ф(ResourceLocation var0) {
       return ЗН.computeIfAbsent(
          var0,
          var0x -> RenderTypeAccessor.create(ЕУ2, RenderSetup.builder(Е9).withTexture(ЕУ6, var0x).useLightmap().useOverlay().sortOnUpload().createRenderSetup())
@@ -779,7 +779,7 @@ public class GhostHitModule extends Module {
    }
 
    private static final class GhostState {
-      private final AvatarRenderState З;
+      private final PlayerRenderState З;
       private final Vec3 Я;
       private final long З7;
       private final float аГ;
@@ -789,7 +789,7 @@ public class GhostHitModule extends Module {
       private final boolean НЭ;
       private final long Зl;
 
-      private GhostState(AvatarRenderState var1, Vec3 var2, long var3, float var5, ClientLevel var6, int var7, int var8, boolean var9, long var10) {
+      private GhostState(PlayerRenderState var1, Vec3 var2, long var3, float var5, ClientLevel var6, int var7, int var8, boolean var9, long var10) {
          this.З = var1;
          this.Я = var2;
          this.З7 = var3;

@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.extract.LevelExtractor;
+import sg.ec.compat.LevelExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;

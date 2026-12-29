@@ -7,16 +7,16 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.ShaderSource;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTextureView;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
@@ -130,7 +130,7 @@ public final class GuiRenderContext {
       drawBlur(x, y, width, height, amount, radii, new Vector4i(argb));
    }
 
-   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4f uvRect, int argb, Identifier id, FilterMode filter) {
+   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4f uvRect, int argb, ResourceLocation id, FilterMode filter) {
       drawTexture(x, y, width, height, new Vector4f(radius), uvRect, new Vector4i(argb), id, filter);
    }
 
@@ -177,7 +177,7 @@ public final class GuiRenderContext {
       drawShadow(x, y, width, height, new Vector4f(spread), argb);
    }
 
-   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4f uvRect, int argb, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4f uvRect, int argb, ResourceLocation id) {
       drawTexture(x, y, width, height, new Vector4f(radius), uvRect, new Vector4i(argb), id);
    }
 
@@ -193,7 +193,7 @@ public final class GuiRenderContext {
       return matrix;
    }
 
-   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4f uvRect, Vector4i colors, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4f uvRect, Vector4i colors, ResourceLocation id) {
       drawTexture(x, y, width, height, new Vector4f(radius), uvRect, colors, id);
    }
 
@@ -201,7 +201,7 @@ public final class GuiRenderContext {
       getItemRenderer().drawRotated(stack, x, y, scale, pitch, yaw, roll);
    }
 
-   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4i colors, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4i colors, ResourceLocation id) {
       drawTexture(x, y, width, height, radii, new Vector4f(1.0F), colors, id);
    }
 
@@ -224,7 +224,7 @@ public final class GuiRenderContext {
       }
    }
 
-   public static void drawTexture(float x, float y, float width, float height, float radius, int argb, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, float radius, int argb, ResourceLocation id) {
       drawTexture(x, y, width, height, new Vector4f(radius), new Vector4f(1.0F), new Vector4i(argb), id);
    }
 
@@ -353,7 +353,7 @@ public final class GuiRenderContext {
       getTextRenderer().衣(font, text, x, y, size, argb, shineColor, shineProgress);
    }
 
-   public static void drawItem(GuiGraphicsExtractor extractor, ItemStack stack, float x, float y, float scale) {
+   public static void drawItem(GuiGraphics extractor, ItemStack stack, float x, float y, float scale) {
       drawItem(extractor, stack, x, y, scale, true);
    }
 
@@ -432,7 +432,7 @@ public final class GuiRenderContext {
       opacity = 255.0F;
    }
 
-   public static void drawItem(GuiGraphicsExtractor extractor, ItemStack stack, float x, float y, float scale, boolean decorations) {
+   public static void drawItem(GuiGraphics extractor, ItemStack stack, float x, float y, float scale, boolean decorations) {
       drawItem(stack, x, y, scale, decorations);
    }
 
@@ -512,7 +512,7 @@ public final class GuiRenderContext {
       return centerY - font.getRenderer().getVerticalCenter(size);
    }
 
-   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, ResourceLocation id) {
       getTextureRenderer().draw(x, y, width, height, radii, uvRect, colors, id);
    }
 
@@ -527,7 +527,7 @@ public final class GuiRenderContext {
       }
    }
 
-   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, int argb, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, int argb, ResourceLocation id) {
       drawTexture(x, y, width, height, radii, uvRect, new Vector4i(argb), id);
    }
 
@@ -559,12 +559,12 @@ public final class GuiRenderContext {
    public static void drawShadow(float x, float y, float width, float height, Vector4f radii, int argb) {
    }
 
-   public static void drawTexture(float x, float y, float width, float height, float radius, int argb, Identifier id, FilterMode filter) {
+   public static void drawTexture(float x, float y, float width, float height, float radius, int argb, ResourceLocation id, FilterMode filter) {
       drawTexture(x, y, width, height, new Vector4f(radius), new Vector4f(1.0F), new Vector4i(argb), id, filter);
    }
 
    public static void drawTexture(
-      float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, Identifier id, FilterMode filter
+      float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, ResourceLocation id, FilterMode filter
    ) {
       getTextureRenderer().draw(x, y, width, height, radii, uvRect, colors, id, filter);
    }
@@ -582,7 +582,7 @@ public final class GuiRenderContext {
       getRectRenderer().draw(x, y, width, height, radii, colors);
    }
 
-   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, int argb, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, int argb, ResourceLocation id) {
       drawTexture(x, y, width, height, radii, new Vector4f(1.0F), new Vector4i(argb), id);
    }
 
@@ -590,7 +590,7 @@ public final class GuiRenderContext {
       getGlareRenderer().draw(x, y, width, height, phase, alpha, bandWidth, radius);
    }
 
-   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4i colors, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, float radius, Vector4i colors, ResourceLocation id) {
       drawTexture(x, y, width, height, new Vector4f(radius), new Vector4f(1.0F), colors, id);
    }
 

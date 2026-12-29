@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.Set;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.LevelLoadTracker;
+import sg.ec.compat.LevelLoadTracker;
 import net.minecraft.client.multiplayer.ClientLevel.ClientLevelData;
 import net.minecraft.network.chat.LastSeenMessagesTracker;
 import net.minecraft.resources.ResourceKey;

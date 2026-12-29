@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -39,7 +39,7 @@ public enum ForBlockOptionalMeta implements IDatatypeFor<BlockOptionalMeta> {
          String[] var5 = splitLast(var2, '[');
          String var3 = var5[0];
          String var4 = var5[1];
-         Block var12 = (Block)BuiltInRegistries.BLOCK.getOptional(Identifier.parse(var3)).orElse(null);
+         Block var12 = (Block)BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(var3)).orElse(null);
          if (var12 == null) {
             return Stream.empty();
          } else {

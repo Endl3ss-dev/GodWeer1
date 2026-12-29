@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.renderer.state.GameRenderState;
+import sg.ec.compat.GameRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import sg.ec.misc.OptimizationModule;

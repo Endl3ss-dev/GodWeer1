@@ -7,8 +7,8 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.renderer.LightmapRenderStateExtractor;
-import net.minecraft.client.renderer.state.LightmapRenderState;
+import sg.ec.compat.LightmapRenderStateExtractor;
+import sg.ec.compat.LightmapRenderState;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

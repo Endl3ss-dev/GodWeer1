@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.BufferBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;

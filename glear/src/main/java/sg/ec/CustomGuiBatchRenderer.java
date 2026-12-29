@@ -8,23 +8,23 @@ import sg.ec.autobuy.*;
 
 
 import com.google.common.base.Suppliers;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
 
@@ -73,8 +73,8 @@ public class CustomGuiBatchRenderer implements MinecraftAccess, CustomGuiRenderS
       }
 
       var1.copyTextureToTexture(
-         MC.gameRenderer.mainRenderTarget().getColorTexture(),
-         sx.getColorTexture(),
+         sg.ec.compat.RenderSystem.getColorTexture(MC.gameRenderer.mainRenderTarget()),
+         sg.ec.compat.RenderSystem.getColorTexture(sx),
          0,
          0,
          0,
@@ -83,9 +83,9 @@ public class CustomGuiBatchRenderer implements MinecraftAccess, CustomGuiRenderS
          MC.gameRenderer.mainRenderTarget().width,
          MC.gameRenderer.mainRenderTarget().height
       );
-      RenderPass sxx = var1.createRenderPass(() -> НвЯ, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+      RenderPass sxx = var1.createRenderPass(() -> НвЯ, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
       RenderSystem.bindDefaultUniforms(sxx);
-      sxx.bindTexture(НвЪ, sx.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+      sxx.bindTexture(НвЪ, sg.ec.compat.RenderSystem.getColorTextureView(sx), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
       int sxxx = 1;
 
       for (Entry<SdfFontRenderer, Integer> sxxxx : this.fontSamplers.entrySet()) {
@@ -122,7 +122,7 @@ public class CustomGuiBatchRenderer implements MinecraftAccess, CustomGuiRenderS
          .render(this.vertices, text, x, y, size, 0.0F, font.getRenderer().getAtlas().getDistanceRange(), argb, this.fontSamplers.get(font.getRenderer()));
    }
 
-   public void drawShaderQuad(float x, float y, float width, float height, float value, int instruction, Identifier id, Vector4f radii, Vector4i colors) {
+   public void drawShaderQuad(float x, float y, float width, float height, float value, int instruction, ResourceLocation id, Vector4f radii, Vector4i colors) {
       Vector4f var10 = ColorUtils.normalizedArgb(colors.x);
       Vector4f var11 = ColorUtils.normalizedArgb(colors.y);
       Vector4f var12 = ColorUtils.normalizedArgb(colors.z);
@@ -203,7 +203,7 @@ public class CustomGuiBatchRenderer implements MinecraftAccess, CustomGuiRenderS
    }
 
    public CustomGuiBatchRenderer() {
-      this.format = VertexFormat.builder(0)
+      this.format = VertexFormat.builder()
          .addAttribute(НвР, GpuFormat.RGB32_FLOAT)
          .addAttribute(Нвз, GpuFormat.RGBA8_UNORM)
          .addAttribute(Нвр, GpuFormat.RG32_FLOAT)

@@ -11,7 +11,7 @@ import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,7 +40,7 @@ public final class LitematicaSchematic extends CompositeSchematic implements ISt
 
       for (int sx = 0; sx < var0.size(); sx++) {
          CompoundTag sxx = (CompoundTag)var0.get(sx);
-         Identifier sxxx = Identifier.tryParse(sxx.getString("Name").orElse(""));
+         ResourceLocation sxxx = ResourceLocation.tryParse(sxx.getString("Name").orElse(""));
          Block sxxxx = sxxx == null ? Blocks.AIR : BuiltInRegistries.BLOCK.get(sxxx).<Block>map(Reference::value).orElse(Blocks.AIR);
          CompoundTag sxxxxx = sxx.getCompound("Properties").orElse(new CompoundTag());
          var1[sx] = getBlockState(sxxxx, sxxxxx);

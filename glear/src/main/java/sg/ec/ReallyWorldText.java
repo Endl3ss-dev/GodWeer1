@@ -18,7 +18,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.ClickEvent.OpenUrl;
 
 public final class ReallyWorldText {
    public static final int DEFAULT_MENU_SLOT = 49;
@@ -124,7 +123,7 @@ public final class ReallyWorldText {
          return Optional.empty();
       } else {
          Optional clicked = component.visit(
-            (var0x, var1x) -> var0x.getClickEvent() instanceof OpenUrl var2 ? validateAuthorizationUri(var2.uri().toString()) : Optional.empty(), Style.EMPTY
+            (var0x, var1x) -> var0x.getClickEvent() != null && var0x.getClickEvent().getAction() == net.minecraft.network.chat.ClickEvent.Action.OPEN_URL ? validateAuthorizationUri(var0x.getClickEvent().getValue()) : Optional.empty(), Style.EMPTY
          );
          return clicked.isPresent() ? clicked : findAuthorizationLink(component.getString());
       }

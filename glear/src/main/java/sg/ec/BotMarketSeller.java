@@ -13,9 +13,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -675,7 +675,7 @@ public final class BotMarketSeller implements MinecraftAccess {
                      return;
                   }
 
-                  InventoryMenuActions.clickSlot(MC.player.containerMenu, var1, 0, ContainerInput.PICKUP);
+                  InventoryMenuActions.clickSlot(MC.player.containerMenu, var1, 0, ClickType.PICKUP);
                   this.щэ();
                   this.Гу = 0;
                   this.field_417__WXhJyfCKHsaoyeYq_Z8hFGhFt4KxV1QIW_1up38vb = BotMarketSeller.SellPhase.SELLMINE_WAIT;
@@ -817,7 +817,7 @@ public final class BotMarketSeller implements MinecraftAccess {
    }
 
    private static String х(Item var0) {
-      Identifier var1 = BuiltInRegistries.ITEM.getKey(var0);
+      ResourceLocation var1 = BuiltInRegistries.ITEM.getKey(var0);
       return var1 == null ? "" : var1.getPath();
    }
 

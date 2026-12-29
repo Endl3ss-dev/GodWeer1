@@ -17,10 +17,10 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
@@ -64,7 +64,7 @@ public final class SpearLungeController implements MinecraftAccess {
          try {
             ((MultiPlayerGameModeAccessor)MC.gameMode).syncSelectedSlot$drug();
             if (var1 >= 9) {
-               MC.gameMode.handleContainerInput(0, var1, var4, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(0, var1, var4, ClickType.SWAP, MC.player);
                var5 = true;
             } else if (var1 != var4) {
                MC.getConnection().send(new ServerboundSetCarriedItemPacket(var1));
@@ -91,7 +91,7 @@ public final class SpearLungeController implements MinecraftAccess {
             }
 
             if (var5) {
-               MC.gameMode.handleContainerInput(0, var1, var4, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(0, var1, var4, ClickType.SWAP, MC.player);
             } else if (var1 != var4) {
                MC.getConnection().send(new ServerboundSetCarriedItemPacket(var4));
             }
@@ -152,7 +152,7 @@ public final class SpearLungeController implements MinecraftAccess {
 
    public boolean method_43a__boolean() {
       return MC.player != null
-         && (MC.player.input.getMoveVector().y > 0.0F || this.Х && MC.gui.screen() == null && InventoryInputHelpers.method_427__boolean(MC.options.keyUp));
+         && (MC.player.input.getMoveVector().y > 0.0F || this.Х && MC.screen == null && InventoryInputHelpers.method_427__boolean(MC.options.keyUp));
    }
 
    public void жь() {
@@ -279,7 +279,7 @@ public final class SpearLungeController implements MinecraftAccess {
          ? MC.level
             .registryAccess()
             .lookup(Registries.ENCHANTMENT)
-            .flatMap(var0 -> var0.get(ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(Е2н))))
+            .flatMap(var0 -> var0.get(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(Е2н))))
             .map(var1xx -> EnchantmentHelper.getItemEnchantmentLevel(var1xx, var1))
             .orElse(0)
          : 0;

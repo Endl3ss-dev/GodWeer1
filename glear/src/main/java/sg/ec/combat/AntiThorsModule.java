@@ -12,7 +12,7 @@ import sg.ec.autobuy.*;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.damagesource.DamageTypes;
 
 public class AntiThorsModule extends Module {

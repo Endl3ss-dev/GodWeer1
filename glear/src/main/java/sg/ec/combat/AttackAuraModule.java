@@ -1071,7 +1071,7 @@ public class AttackAuraModule extends Module {
 
    private boolean isManualBlockPlacement() {
       LocalPlayer player = MC.player;
-      if (player == null || MC.gui.screen() != null || MC.options == null) {
+      if (player == null || MC.screen != null || MC.options == null) {
          return false;
       }
       if (!MC.options.keyUse.isDown()) {

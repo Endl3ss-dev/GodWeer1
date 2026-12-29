@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +28,7 @@ public final class TextureContentsCompatibility {
    private static final String Зюй = new String("Invalid cubemap {} in resource pack, using missing sprite");
    private static final Set<String> С = ConcurrentHashMap.newKeySet();
 
-   public static TextureContents loadContents(ResourceManager resources, Identifier texture) throws IOException {
+   public static TextureContents loadContents(ResourceManager resources, ResourceLocation texture) throws IOException {
       try {
          return texture == null ? TextureContents.createMissing() : TextureContents.load(resources, texture);
       } catch (Throwable var3) {
@@ -52,7 +52,7 @@ public final class TextureContentsCompatibility {
       return new TextureContents(var0, null);
    }
 
-   public static TextureContents missingCubeMap(Identifier var0, Exception var1) {
+   public static TextureContents missingCubeMap(ResourceLocation var0, Exception var1) {
       if (var0 == null || С.add(var0 + "#cubemap")) {
          LoggerFactory.getLogger(ЗюЪ).warn(Зюй, var0, var1);
       }
@@ -60,7 +60,7 @@ public final class TextureContentsCompatibility {
       return createMissingCubeMap();
    }
 
-   public static TextureContents normalizeCubeMap(Identifier var0, TextureContents var1) {
+   public static TextureContents normalizeCubeMap(ResourceLocation var0, TextureContents var1) {
       NativeImage var2 = var1.image();
       if (var2 == null) {
          return var1;

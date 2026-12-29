@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import sg.ec.compat.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;

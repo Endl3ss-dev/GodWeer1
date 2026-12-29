@@ -7,9 +7,9 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.RenderType;
+import sg.ec.compat.RenderTypes;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,7 +23,7 @@ public class RenderTypesMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private static void renderCompleteEntityEspMask(Identifier var0, CallbackInfoReturnable<RenderType> var1) {
+   private static void renderCompleteEntityEspMask(ResourceLocation var0, CallbackInfoReturnable<RenderType> var1) {
       if (EntityEspOutlineTypes.isActive()) {
          var1.setReturnValue(EntityEspOutlineTypes.getOutline(var0));
       }

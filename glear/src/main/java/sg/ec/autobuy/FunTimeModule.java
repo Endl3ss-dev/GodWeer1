@@ -22,7 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.HashedStack;
+import sg.ec.compat.HashedStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
@@ -35,7 +35,7 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -297,11 +297,11 @@ public class FunTimeModule extends Module {
 
    private boolean шЬ() {
       if (!this.щу()) {
-         return MC.gui.screen() != null && MC.gui.screen().getTitle() != null
-            ? FuntimeItemCatalog.isAuctionTitle(MC.gui.screen().getTitle().getString())
+         return MC.screen != null && MC.screen.getTitle() != null
+            ? FuntimeItemCatalog.isAuctionTitle(MC.screen.getTitle().getString())
             : false;
       } else {
-         if (MC.gui.screen() instanceof ContainerScreen var1 && AuctionMenuParser.isAuctionMenu(var1.getMenu())) {
+         if (MC.screen instanceof ContainerScreen var1 && AuctionMenuParser.isAuctionMenu(var1.getMenu())) {
             return true;
          }
 
@@ -358,7 +358,7 @@ public class FunTimeModule extends Module {
          if (this.хя) {
             this.method_433__void(var1);
          } else if (var1 >= this.а9) {
-            if (MC.gui.screen() instanceof ContainerScreen var3) {
+            if (MC.screen instanceof ContainerScreen var3) {
                AbstractContainerMenu var7 = var3.getMenu();
                if (this.и(var3)) {
                   this.Цх();
@@ -368,7 +368,7 @@ public class FunTimeModule extends Module {
                   this.Цщ();
                   if (var1 - this.аС >= 100L) {
                      if (var7.slots.size() > 1) {
-                        this.ъ(var7, 1, ContainerInput.QUICK_MOVE);
+                        this.ъ(var7, 1, ClickType.QUICK_MOVE);
                      }
 
                      this.аС = var1;
@@ -400,11 +400,11 @@ public class FunTimeModule extends Module {
                      this.аб = 0L;
                      this.Цщ();
                      if (var1 - this.аУ >= 100L) {
-                        this.ъ(var7, var8, ContainerInput.QUICK_MOVE);
+                        this.ъ(var7, var8, ClickType.QUICK_MOVE);
                         this.аУ = var1;
                      }
                   } else if (var7.slots.size() > 49 && this.ДА == var7.containerId && var1 - this.аб >= 100L) {
-                     ContainerInput var6 = ThreadLocalRandom.current().nextInt(100) < 25 ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP;
+                     ClickType var6 = ThreadLocalRandom.current().nextInt(100) < 25 ? ClickType.QUICK_MOVE : ClickType.PICKUP;
                      this.ъ(var7, 49, var6);
                      this.аб = var1;
                      this.ДА = -1;
@@ -424,7 +424,7 @@ public class FunTimeModule extends Module {
                      this.А(var1);
                   }
                }
-            } else if (MC.gui.screen() == null && var1 - this.аЬ >= 900L) {
+            } else if (MC.screen == null && var1 - this.аЬ >= 900L) {
                this.А(var1);
             }
          }
@@ -557,7 +557,7 @@ public class FunTimeModule extends Module {
                   this.ДЮ = 1;
                   this.аХ = var1;
                } else {
-                  boolean var4 = MC.gui.screen() instanceof ContainerScreen && this.шЬ();
+                  boolean var4 = MC.screen instanceof ContainerScreen && this.шЬ();
                   if (this.ДЮ == 1) {
                      if (var4 && var1 - this.аХ >= 350L) {
                         this.ДЮ = 2;
@@ -677,7 +677,7 @@ public class FunTimeModule extends Module {
       this.аб = 0L;
       this.Цщ();
       this.хя = false;
-      if (MC.gui.screen() != null) {
+      if (MC.screen != null) {
          MC.player.clientSideCloseContainer();
       }
 
@@ -720,7 +720,7 @@ public class FunTimeModule extends Module {
       if (MC.gameMode != null) {
          long var1 = System.currentTimeMillis();
          this.Зй.values().removeIf(var2 -> var2 <= var1);
-         if (MC.gui.screen() instanceof ContainerScreen var3) {
+         if (MC.screen instanceof ContainerScreen var3) {
             AbstractContainerMenu var14 = var3.getMenu();
             boolean var5 = AuctionMenuParser.isAuctionMenu(var14);
             if (this.а != null) {
@@ -802,7 +802,7 @@ public class FunTimeModule extends Module {
             }
          } else {
             this.Цъ();
-            if (MC.gui.screen() == null && var1 - this.аЬ >= 900L) {
+            if (MC.screen == null && var1 - this.аЬ >= 900L) {
                this.Ъ(var1);
             }
          }
@@ -842,11 +842,10 @@ public class FunTimeModule extends Module {
       return this.wholeLotPriceSetting.getValue();
    }
 
-   private void ъ(AbstractContainerMenu var1, int var2, ContainerInput var3) {
-      HashedStack var4 = HashedStack.create(var1.getCarried(), MC.player.connection.decoratedHashOpsGenenerator());
+   private void ъ(AbstractContainerMenu var1, int var2, ClickType var3) {
       MC.player
          .connection
-         .send(new ServerboundContainerClickPacket(var1.containerId, var1.getStateId(), (short)var2, (byte)0, var3, Int2ObjectMaps.emptyMap(), var4));
+         .send(new ServerboundContainerClickPacket(var1.containerId, var1.getStateId(), var2, 0, var3, var1.getCarried(), Int2ObjectMaps.emptyMap()));
    }
 
    public List<FunTimeModule.Product> жМ() {
@@ -892,7 +891,7 @@ public class FunTimeModule extends Module {
          if (var1.getPacket() instanceof ClientboundSoundPacket var12) {
             if (this.хЦ
                && MC.player != null
-               && MC.gui.screen() instanceof ContainerScreen
+               && MC.screen instanceof ContainerScreen
                && ((SoundEvent)var12.getSound().value()).location().getPath().equals(З4Ь)
                && this.шЬ()) {
                long var19 = this.аИ;
@@ -1156,7 +1155,7 @@ public class FunTimeModule extends Module {
    }
 
    private void и(AbstractContainerMenu var1, int var2) {
-      MC.gameMode.handleContainerInput(var1.containerId, var2, 0, ContainerInput.PICKUP, MC.player);
+      MC.gameMode.handleInventoryMouseClick(var1.containerId, var2, 0, ClickType.PICKUP, MC.player);
    }
 
    public String е(long var1) {

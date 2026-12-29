@@ -9,11 +9,11 @@ import sg.ec.autobuy.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
@@ -32,7 +32,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
    private final TimedAnimation previewAnimation = new TimedAnimation(0.0F, 7.0F, DoubleEasings.CUBIC_OUT);
    private boolean previewRequested;
    private boolean open = true;
-   private GuiGraphicsExtractor frameContext;
+   private GuiGraphics frameContext;
    private DropdownModuleEntry previewModuleEntry;
    private final GuiRevealRenderer revealRenderer = new GuiRevealRenderer();
    private final TimedAnimation backdropAnimation = new TimedAnimation(0.0F, 7.0F, DoubleEasings.CUBIC_OUT);
@@ -115,7 +115,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       }
    }
 
-   public void renderGui(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void renderGui(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       Vector2f mouse = this.mouse((double)mouseX, (double)mouseY);
       Matrix4f previousMatrix = new Matrix4f(GuiRenderContext.getMatrix());
       float previousOpacity = GuiRenderContext.getOpacity();
@@ -159,7 +159,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       return this.backgroundAnimation.getValue();
    }
 
-   protected void extractMenuBackground(GuiGraphicsExtractor var1, int var2, int var3, int var4, int var5) {
+   protected void extractMenuBackground(GuiGraphics var1, int var2, int var3, int var4, int var5) {
    }
 
    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
@@ -185,7 +185,12 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       }
    }
 
-   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+   @Override
+   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+      return this.mouseDraggedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), dragX, dragY);
+   }
+
+   public boolean mouseDraggedOriginalCompat(MouseButtonEvent event, double dragX, double dragY) {
       if (this.revealRenderer.isActive()) {
          return true;
       } else if (this.keybindPopup.isOpen()) {
@@ -338,7 +343,12 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       return this.layoutWidth();
    }
 
-   public boolean keyPressed(KeyEvent event) {
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent event) {
       if (this.keybindPopup.keyPressed(event.key())) {
          return true;
       } else if (DropdownColorWidget.keyPressedActive(event.key(), event.modifiers())) {
@@ -359,7 +369,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
             this.previewRequested = false;
             return true;
          } else {
-            return super.keyPressed(event);
+            return super.keyPressed(event.key(), event.scancode(), event.modifiers());
          }
       }
    }
@@ -376,7 +386,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       this.releasePanels();
    }
 
-   private void renderPreview(GuiGraphicsExtractor graphics, float mouseX, float mouseY) {
+   private void renderPreview(GuiGraphics graphics, float mouseX, float mouseY) {
       float x = this.previewX();
       float y = this.getGuiY();
       float progress = this.previewAnimation.getValue();
@@ -404,7 +414,12 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       }
    }
 
-   public boolean charTyped(CharacterEvent event) {
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent event) {
       if (this.keybindPopup.isOpen()) {
          return true;
       } else if (DropdownColorWidget.typeActive(event.codepointAsString())) {
@@ -418,11 +433,16 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
             }
          }
 
-         return super.charTyped(event);
+         return super.charTyped((char) event.codepoint(), event.modifiers());
       }
    }
 
-   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent event, boolean doubleClick) {
       if (!this.open) {
          return true;
       } else if (this.revealRenderer.isActive()) {
@@ -532,7 +552,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       }
    }
 
-   protected void extractPanorama(GuiGraphicsExtractor var1, float var2) {
+   protected void extractPanorama(GuiGraphics var1, float var2) {
    }
 
    public boolean isPauseScreen() {
@@ -545,7 +565,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
    }
 
    @Override
-   public GuiGraphicsExtractor getFrameContext() {
+   public GuiGraphics getFrameContext() {
       return this.frameContext;
    }
 
@@ -570,7 +590,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       ClientSoundsModule.playUiSound(ClientSoundsModule.UiSound.OPEN);
    }
 
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       this.frameContext = graphics;
       this.previewAnimation.update(this.previewRequested ? 1.0F : 0.0F);
       if (!this.previewRequested && this.previewAnimation.getValue() < 0.005F && this.entityEspEditor.isOpen()) {
@@ -615,7 +635,12 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       return this.getGuiX();
    }
 
-   public boolean mouseReleased(MouseButtonEvent event) {
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+   }
+
+   public boolean mouseReleasedOriginalCompat(MouseButtonEvent event) {
       Vector2f mouse = this.mouse(event.x(), event.y());
       DropdownColorWidget.releaseActive(event.button());
       if (this.entityEspEditor.isOpen()) {
@@ -629,7 +654,7 @@ public class DropdownGuiScreen extends Screen implements GuiViewportContext, Min
       return true;
    }
 
-   protected void extractBlurredBackground(GuiGraphicsExtractor var1) {
+   protected void extractBlurredBackground(GuiGraphics var1) {
    }
 
    @Override

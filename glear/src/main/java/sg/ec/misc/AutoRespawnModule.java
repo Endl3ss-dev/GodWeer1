@@ -22,9 +22,9 @@ public class AutoRespawnModule extends Module {
    }
 
    public void onPlayerTick(PlayerTickEvent event) {
-      if (Minecraft.getInstance().gui.screen() instanceof DeathScreen) {
+      if (Minecraft.getInstance().screen instanceof DeathScreen) {
          Minecraft.getInstance().player.respawn();
-         Minecraft.getInstance().gui.setScreen(null);
+         Minecraft.getInstance().setScreen(null);
       }
    }
 }

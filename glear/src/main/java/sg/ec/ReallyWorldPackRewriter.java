@@ -16,7 +16,7 @@ import com.mojang.serialization.JsonOps;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.server.packs.OverlayMetadataSection;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.pack.PackFormat;
+import sg.ec.compat.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 
 public final class ReallyWorldPackRewriter {

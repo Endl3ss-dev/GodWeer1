@@ -11,12 +11,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.SubmitNodeCollector;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.world.entity.player.PlayerModelType;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
 
 public final class PreviewMannequinRenderer {
    private static final CosmeticModel classicModel = createModel(false);
@@ -62,7 +61,7 @@ public final class PreviewMannequinRenderer {
    private static final int хЭ衣 = 15728880;
 
    public static void render(PoseStack matrices, VertexConsumer vertices, float alpha) {
-      renderModel(matrices, vertices, getPlayerSkin().model() == PlayerModelType.SLIM ? slimModel : classicModel, alpha);
+      renderModel(matrices, vertices, getPlayerSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slimModel : classicModel, alpha);
    }
 
    private static CosmeticModel createModel(boolean slim) {
@@ -113,7 +112,7 @@ public final class PreviewMannequinRenderer {
 
    public static void submit(PoseStack matrices, SubmitNodeCollector collector, float alpha) {
       PlayerSkin var3 = getPlayerSkin();
-      CosmeticModel var4 = var3.model() == PlayerModelType.SLIM ? slimModel : classicModel;
+      CosmeticModel var4 = var3.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slimModel : classicModel;
       collector.submitCustomGeometry(matrices, RenderTypes.entityCutout(var3.body().texturePath()), (var2x, var3x) -> {
          PoseStack poseStack = new PoseStack();
          poseStack.last().set(var2x);

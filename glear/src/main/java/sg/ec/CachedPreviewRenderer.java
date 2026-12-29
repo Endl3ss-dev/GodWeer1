@@ -11,10 +11,10 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import sg.ec.compat.PictureInPictureRenderer;
+import sg.ec.compat.FeatureRenderDispatcher;
+import sg.ec.compat.GuiRenderState;
+import sg.ec.compat.PictureInPictureRenderState;
 
 public abstract class CachedPreviewRenderer<T extends PictureInPictureRenderState> extends PictureInPictureRenderer<T> {
    private static final int MAX_CACHED_PREVIEWS = 64;

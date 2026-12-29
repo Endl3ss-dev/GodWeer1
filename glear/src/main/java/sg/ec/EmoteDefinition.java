@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import java.util.List;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public record EmoteDefinition(String id, String title, String file, List<String> animations, boolean loop) {
    public static final List<EmoteDefinition> ALL = List.of(
@@ -55,7 +55,7 @@ public record EmoteDefinition(String id, String title, String file, List<String>
       return variant(id, title, file, loop, id);
    }
 
-   public Identifier icon() {
+   public ResourceLocation icon() {
       String var2 = this.id;
 
       String var1 = switch (var2) {
@@ -63,7 +63,7 @@ public record EmoteDefinition(String id, String title, String file, List<String>
          case "take_the_l" -> "robot_dance";
          default -> this.id;
       };
-      return Identifier.fromNamespaceAndPath("dimasik", "textures/gui/emotes/" + var1 + ".png");
+      return ResourceLocation.fromNamespaceAndPath("dimasik", "textures/gui/emotes/" + var1 + ".png");
    }
 
    private static EmoteDefinition variants(String id, String title, String file, boolean loop, String... animationNames) {

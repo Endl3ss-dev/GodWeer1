@@ -16,7 +16,7 @@ import baritone.api.utils.interfaces.IGoalRenderPos;
 import baritone.behavior.PathingBehavior;
 import baritone.pathing.calc.AbstractNodeCostSearch;
 import baritone.pathing.path.PathExecutor;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
@@ -369,8 +369,8 @@ public final class PathRenderer implements IRenderer {
          updateReveal(null, null);
       } else {
          IRenderer.beginFrame(var2.minecraft().player, var0.getPartialTicks());
-         if (var2.minecraft().gui.screen() instanceof GuiClick) {
-            ((GuiClick)var2.minecraft().gui.screen()).onRender(var0.getModelViewStack(), var0.getProjectionMatrix());
+         if (var2.minecraft().screen instanceof GuiClick) {
+            ((GuiClick)var2.minecraft().screen).onRender(var0.getModelViewStack(), var0.getProjectionMatrix());
          }
 
          float var3 = var0.getPartialTicks();

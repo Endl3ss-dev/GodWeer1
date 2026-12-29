@@ -25,7 +25,7 @@ public class ClickFriendModule extends Module {
    }
 
    public void onInputKey(InputKeyEvent event) {
-      if (MC.gui.screen() == null && event.getAction() == 1 && event.getKeyCode() == this.keybind.getValue() && MC.crosshairPickEntity instanceof Player player
+      if (MC.screen == null && event.getAction() == 1 && event.getKeyCode() == this.keybind.getValue() && MC.crosshairPickEntity instanceof Player player
          )
        {
          String name = player.getGameProfile().name();

@@ -9,8 +9,8 @@ import sg.ec.autobuy.*;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.world.inventory.ContainerInput;
+import sg.ec.compat.KeyEvent;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 
 public final class AutoSwapItemPickerScreen extends InventoryScreen {
@@ -20,26 +20,31 @@ public final class AutoSwapItemPickerScreen extends InventoryScreen {
    private final int activationKey;
 
    public void onClose() {
-      this.minecraft.gui.setScreen(this.parent);
+      this.minecraft.setScreen(this.parent);
    }
 
-   public boolean keyReleased(KeyEvent event) {
+   @Override
+   public boolean keyReleased(int keyCode, int scancode, int modifiers) {
+      return this.keyReleasedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 0, modifiers));
+   }
+
+   public boolean keyReleasedOriginalCompat(KeyEvent event) {
       if (event.key() == this.activationKey) {
-         this.minecraft.gui.setScreen(null);
+         this.minecraft.setScreen(null);
          return true;
       } else {
-         return super.keyReleased(event);
+         return super.keyReleased(event.key(), event.scancode(), event.modifiers());
       }
    }
 
-   protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
+   protected void slotClicked(Slot slot, int slotId, int button, ClickType input) {
       if (slot != null
          && slot.container == this.minecraft.player.getInventory()
          && slot.getContainerSlot() >= 0
          && slot.getContainerSlot() < 36
          && slot.hasItem()
          && this.module.setEntry(this.entryIndex, slot.getItem())) {
-         this.minecraft.gui.setScreen(this.parent);
+         this.minecraft.setScreen(this.parent);
          this.parent.selectAndFinish(this.entryIndex);
       }
    }

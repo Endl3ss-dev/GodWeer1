@@ -7,11 +7,11 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import org.joml.Matrix4f;
 

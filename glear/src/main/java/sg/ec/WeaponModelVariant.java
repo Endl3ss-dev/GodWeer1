@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public enum WeaponModelVariant {
    MELEE_BAYOAUTO("Bayonet | Autotronic", "evovis_bayoauto"),
@@ -183,11 +183,11 @@ public enum WeaponModelVariant {
 
    private static final Map<String, WeaponModelVariant> byDisplayName = new HashMap<>();
    private final String displayName;
-   private final Identifier modelId;
+   private final ResourceLocation modelId;
 
    private WeaponModelVariant(String displayName, String modelName) {
       this.displayName = displayName;
-      this.modelId = Identifier.fromNamespaceAndPath("minecraft", modelName);
+      this.modelId = ResourceLocation.fromNamespaceAndPath("minecraft", modelName);
    }
 
    public String getDisplayName() {
@@ -198,7 +198,7 @@ public enum WeaponModelVariant {
       return this.name().startsWith("MELEE_");
    }
 
-   public Identifier getModelId() {
+   public ResourceLocation getModelId() {
       return this.modelId;
    }
 

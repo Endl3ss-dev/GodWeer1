@@ -187,7 +187,7 @@ public final class ScriptBlockInteraction {
 
    private static boolean canInteract() {
       Minecraft minecraft = Minecraft.getInstance();
-      return minecraft.player != null && minecraft.level != null && minecraft.gameMode != null && minecraft.gui.screen() == null;
+      return minecraft.player != null && minecraft.level != null && minecraft.gameMode != null && minecraft.screen == null;
    }
 
    static boolean breakBlock(Object owner, int x, int y, int z, String face) {

@@ -12,11 +12,10 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.PlayerModelType;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
 
 public final class PlayerSkinMeshBuilder {
    public static final PlayerSkinMeshBuilder field_417__N6o3bYRviO5iOIsi_1g0v7t3 = new PlayerSkinMeshBuilder();
@@ -286,7 +285,7 @@ public final class PlayerSkinMeshBuilder {
             var12 = 6;
          }
 
-         Identifier var13 = (Identifier)var8.get(var7[var11 * 4]);
+         ResourceLocation var13 = (ResourceLocation)var8.get(var7[var11 * 4]);
          var10.add(this.в(var2, var3, var4, var5, var6, var11, var12, var13));
          var11 += var12;
       }
@@ -339,7 +338,7 @@ public final class PlayerSkinMeshBuilder {
       this.в(var1, var28[4], var28[5], var28[6], var28[7], var23, var26, var24, var27, var11, var12);
    }
 
-   private PlayerSkinMeshBuilder.Mesh в(float[] var1, float[] var2, int[] var3, int[] var4, int[] var5, int var6, int var7, Identifier var8) {
+   private PlayerSkinMeshBuilder.Mesh в(float[] var1, float[] var2, int[] var3, int[] var4, int[] var5, int var6, int var7, ResourceLocation var8) {
       int var9 = var7 * 4;
       int var10 = var6 * 12;
       float var11 = 0.0F;
@@ -445,8 +444,8 @@ public final class PlayerSkinMeshBuilder {
 
    private List<PlayerSkinMeshBuilder.Mesh> в(AbstractClientPlayer var1, float var2, int var3) {
       PlayerSkin var4 = var1.getSkin();
-      Identifier var5 = var4.body().texturePath();
-      boolean var6 = var4.model() == PlayerModelType.SLIM;
+      ResourceLocation var5 = var4.body().texturePath();
+      boolean var6 = var4.model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
       float var7 = Mth.rotLerp(var2, var1.yBodyRotO, var1.yBodyRot);
       double var8 = Math.toRadians((double)(180.0F - var7));
       float var10 = (float)Math.cos(var8);
@@ -490,14 +489,14 @@ public final class PlayerSkinMeshBuilder {
       public final int[] х;
       public final int[] field_5fc5__intArray1;
       public final int[] field_41f__intArray1;
-      public final Identifier field_41f__Identifier_1cexznr;
+      public final ResourceLocation field_41f__Identifier_1cexznr;
 
       public int Ь() {
          return this.х.length;
       }
 
       public Mesh(
-         float var1, float var2, float var3, float[] var4, float[] var5, float[] var6, float[] var7, int[] var8, int[] var9, int[] var10, Identifier var11
+         float var1, float var2, float var3, float[] var4, float[] var5, float[] var6, float[] var7, int[] var8, int[] var9, int[] var10, ResourceLocation var11
       ) {
          this.ЕХ = var1;
          this.Е1 = var2;
@@ -520,7 +519,7 @@ public final class PlayerSkinMeshBuilder {
       final IntArrayList field_41d__IntArrayList_17hkyam = new IntArrayList();
       final IntArrayList Щ = new IntArrayList();
       final IntArrayList а = new IntArrayList();
-      final ArrayList<Identifier> р = new ArrayList<>();
+      final ArrayList<ResourceLocation> р = new ArrayList<>();
       private int Шь;
       private int Ши = 15728880;
       private int Ше = -1;
@@ -534,7 +533,7 @@ public final class PlayerSkinMeshBuilder {
          }
       }
 
-      void O(Identifier var1) {
+      void O(ResourceLocation var1) {
          if (var1 == null) {
             this.Ше = -1;
          } else {

@@ -12,7 +12,7 @@ import sg.ec.autobuy.*;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 
@@ -75,7 +75,7 @@ public class CreamyKeysModule extends Module {
       if (MC.getSoundManager() != null && profile != null) {
          int sampleIndex = ThreadLocalRandom.current().nextInt(1, 41);
          String sampleSuffix = sampleIndex < 10 ? "0" + sampleIndex : Integer.toString(sampleIndex);
-         Identifier soundId = Identifier.fromNamespaceAndPath(SOUND_NAMESPACE, "keyboards." + profile + ".key_" + sampleSuffix);
+         ResourceLocation soundId = ResourceLocation.fromNamespaceAndPath(SOUND_NAMESPACE, "keyboards." + profile + ".key_" + sampleSuffix);
          float volume = Math.max(0.0F, Math.min(1.0F, this.volumeSetting.getValue()));
          int layers = Math.max(1, Math.round(this.amplificationSetting.getValue()));
 

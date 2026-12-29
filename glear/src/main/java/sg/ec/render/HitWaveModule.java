@@ -9,20 +9,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -32,7 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.attribute.EnvironmentAttributes;
+import sg.ec.compat.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
@@ -138,8 +138,8 @@ public final class HitWaveModule extends Module {
       this.пн();
       if (!this.Ем.isEmpty() && MC.level != null && var1.getProjectionMatrix() != null && var1.getViewRotationMatrix() != null) {
          RenderTarget var2 = MC.gameRenderer.mainRenderTarget();
-         if (var2 != null && var2.getColorTexture() != null && var2.getDepthTexture() != null && !var2.getDepthTexture().isClosed()) {
-            GpuTextureView sx = var2.getDepthTextureView();
+         if (var2 != null && sg.ec.compat.RenderSystem.getColorTexture(var2) != null && sg.ec.compat.RenderSystem.getDepthTexture(var2) != null && !sg.ec.compat.RenderSystem.getDepthTexture(var2).isClosed()) {
+            GpuTextureView sx = sg.ec.compat.RenderSystem.getDepthTextureView(var2);
             long sxx = System.currentTimeMillis();
             Vec3 sxxx = MC.gameRenderer.mainCamera().position();
             List<HitWaveModule.UniformParameters> sxxxx = this.р(sxx, sxxx);
@@ -246,8 +246,8 @@ public final class HitWaveModule extends Module {
          return -10000.0F;
       } else {
          float var2 = var1.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-         int var3 = (Integer)MC.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.CLOUD_COLOR, var2);
-         return var3 >>> 24 == 0 ? -10000.0F : (Float)MC.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, var2);
+         int var3 = 0;
+         return var3 >>> 24 == 0 ? -10000.0F : 192.0F;
       }
    }
 
@@ -279,7 +279,7 @@ public final class HitWaveModule extends Module {
    private void р(GpuTextureView var1, GpuBuffer var2) {
       RenderPass var3 = RenderSystem.getDevice()
          .createCommandEncoder()
-         .createRenderPass(() -> Нс0, this.field_34.getColorTextureView(), Optional.of(new Vector4f(0.0F)));
+         .createRenderPass(() -> Нс0, sg.ec.compat.RenderSystem.getColorTextureView(this.field_34), Optional.of(new Vector4f(0.0F)));
 
       try {
          var3.setPipeline(this.Еч);
@@ -316,7 +316,7 @@ public final class HitWaveModule extends Module {
    }
 
    private void р(RenderTarget var1, GpuTextureView var2, GpuBuffer var3) {
-      RenderPass var4 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> Нс_, var1.getColorTextureView(), Optional.empty());
+      RenderPass var4 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> Нс_, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty());
 
       try {
          var4.setPipeline(this.Еп);

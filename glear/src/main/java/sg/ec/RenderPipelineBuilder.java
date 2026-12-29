@@ -7,27 +7,27 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.platform.PolygonMode;
-import com.mojang.blaze3d.shaders.UniformType;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BindGroupLayout;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.ColorTargetState;
+import sg.ec.compat.DepthStencilState;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.RenderPipeline$Builder;
+import sg.ec.compat.RenderPipeline$Snippet;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.PolygonMode;
+import sg.ec.compat.UniformType;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.BindGroupLayouts;
+import net.minecraft.resources.ResourceLocation;
 
 public final class RenderPipelineBuilder {
-   public static final VertexFormat EMPTY_VERTEX_FORMAT = VertexFormat.builder(0).build();
+   public static final VertexFormat EMPTY_VERTEX_FORMAT = VertexFormat.builder().build();
    public static final Snippet PROJECTION_SNIPPET = RenderPipeline.builder(new Snippet[0])
       .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
       .buildSnippet();
@@ -74,7 +74,7 @@ public final class RenderPipelineBuilder {
       return this;
    }
 
-   public RenderPipelineBuilder withLocation(Identifier location) {
+   public RenderPipelineBuilder withLocation(ResourceLocation location) {
       this.builder.withLocation(location);
       return this;
    }
@@ -166,7 +166,7 @@ public final class RenderPipelineBuilder {
       return this;
    }
 
-   public RenderPipelineBuilder withFragmentShader(Identifier shader) {
+   public RenderPipelineBuilder withFragmentShader(ResourceLocation shader) {
       this.builder.withFragmentShader(shader);
       return this;
    }
@@ -199,7 +199,7 @@ public final class RenderPipelineBuilder {
       return this;
    }
 
-   public RenderPipelineBuilder withVertexShader(Identifier shader) {
+   public RenderPipelineBuilder withVertexShader(ResourceLocation shader) {
       this.builder.withVertexShader(shader);
       return this;
    }

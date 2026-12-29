@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector4f;
 
 public enum MainMenuBackground {
@@ -24,7 +24,7 @@ public enum MainMenuBackground {
 
    private final String id;
    private final String label;
-   private final Identifier texture;
+   private final ResourceLocation texture;
    private final int width;
    private final int height;
    private final float aspectRatio;
@@ -48,7 +48,7 @@ public enum MainMenuBackground {
       return this.label;
    }
 
-   public Identifier getTexture() {
+   public ResourceLocation getTexture() {
       return this.texture;
    }
 

@@ -27,7 +27,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import offline.safety.LocalIdentity;
 import offline.safety.OptionalProfile;
 

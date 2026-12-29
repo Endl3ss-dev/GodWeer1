@@ -28,7 +28,7 @@ public final class InventoryBlockPlacementController implements MinecraftAccess 
    }
 
    public void Я(MovementInputEvent var1) {
-      if (MC.gui.screen() == null && !this.З.Нл() && this.З.必У() >= 0 && !MC.player.isInWater() && !MC.player.isInLava() && !var1.isSneaking()) {
+      if (MC.screen == null && !this.З.Нл() && this.З.必У() >= 0 && !MC.player.isInWater() && !MC.player.isInLava() && !var1.isSneaking()) {
          var1.setJumping(true);
       }
    }
@@ -39,7 +39,7 @@ public final class InventoryBlockPlacementController implements MinecraftAccess 
    }
 
    public void нФ() {
-      if (MC.gui.screen() != null) {
+      if (MC.screen != null) {
          this.З.сС();
       } else {
          this.Щп = true;

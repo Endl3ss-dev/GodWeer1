@@ -7,25 +7,25 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
+import sg.ec.compat.CompareOp;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
@@ -881,7 +881,7 @@ public final class ScriptSceneRenderer implements AutoCloseable {
       RenderPass var16 = RenderSystem.getDevice()
          .createCommandEncoder()
          .createRenderPass(
-            () -> ЕХи, this.з.getColorTextureView(), Optional.empty(), this.з.getDepthTextureView(), var7 ? OptionalDouble.of(1.0) : OptionalDouble.empty()
+            () -> ЕХи, sg.ec.compat.RenderSystem.getColorTextureView(this.з), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(this.з), var7 ? OptionalDouble.of(1.0) : OptionalDouble.empty()
          );
 
       try {
@@ -972,7 +972,7 @@ public final class ScriptSceneRenderer implements AutoCloseable {
 
             GpuBufferSlice var14 = GpuStaging.uploadVertices(var13.vertexBuffer(), DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize());
             RenderTarget var15 = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-            RenderPass var16 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> ЕХь, var15.getColorTextureView(), Optional.empty());
+            RenderPass var16 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> ЕХь, sg.ec.compat.RenderSystem.getColorTextureView(var15), Optional.empty());
 
             try {
                var16.setPipeline(诶);
@@ -997,7 +997,7 @@ public final class ScriptSceneRenderer implements AutoCloseable {
                   var17.close();
                }
 
-               var16.bindTexture(ЕХм, this.з.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+               var16.bindTexture(ЕХм, sg.ec.compat.RenderSystem.getColorTextureView(this.з), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                var16.draw(6, 1, 0, 0);
             } catch (Throwable var24) {
                if (var16 != null) {
@@ -1082,7 +1082,7 @@ public final class ScriptSceneRenderer implements AutoCloseable {
                   }
 
                   CommandEncoder var25 = RenderSystem.getDevice().createCommandEncoder();
-                  var25.clearColorAndDepthTextures(this.з.getColorTexture(), new Vector4f(0.48F, 0.75F, 0.91F, 1.0F), this.з.getDepthTexture(), 1.0);
+                  var25.clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(this.з), new Vector4f(0.48F, 0.75F, 0.91F, 1.0F), sg.ec.compat.RenderSystem.getDepthTexture(this.з), 1.0);
                   float var26 = var4 / var5;
                   float var27 = 2.0F * (float)Math.atan((double)(0.47F * (1.0F - var10 * (var17 == 3 ? 0.72F : 0.3F))));
                   Matrix4f var28 = new Matrix4f().perspective(var27, var26, 0.035F, 90.0F, true);

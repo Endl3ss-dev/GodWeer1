@@ -7,16 +7,16 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.nio.ByteBuffer;
 import net.minecraft.client.Minecraft;

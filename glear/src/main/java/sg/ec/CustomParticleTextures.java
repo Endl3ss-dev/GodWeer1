@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class CustomParticleTextures implements MinecraftAccess {
    private static final String с6Э = new String("README.txt");
@@ -66,11 +66,11 @@ public final class CustomParticleTextures implements MinecraftAccess {
    private static final String с6п = new String("рандом");
    public static final File З = new File(System.getenv(с64) + "\\Dimas\\", с6я);
    private static final Set<String> э = Set.of(с65, с6э, с62, с66, с68, с6ю, с6м, с6ь, с6и, с6е, с6М, с6ч, с6п);
-   private static final Map<String, Identifier> ЕЫ = new LinkedHashMap<>();
-   private static final List<Identifier> Е4 = new ArrayList<>();
+   private static final Map<String, ResourceLocation> ЕЫ = new LinkedHashMap<>();
+   private static final List<ResourceLocation> Е4 = new ArrayList<>();
    private static final AtomicInteger Н = new AtomicInteger();
 
-   public static synchronized Identifier method_413__Identifier_1cexznr(String var0) {
+   public static synchronized ResourceLocation method_413__Identifier_1cexznr(String var0) {
       return ЕЫ.get(var0);
    }
 
@@ -111,7 +111,7 @@ public final class CustomParticleTextures implements MinecraftAccess {
       return ЕЫ.containsKey(var0);
    }
 
-   public static synchronized List<Identifier> method_41c__List_1wvunsu() {
+   public static synchronized List<ResourceLocation> method_41c__List_1wvunsu() {
       return Collections.unmodifiableList(new ArrayList<>(ЕЫ.values()));
    }
 
@@ -167,7 +167,7 @@ public final class CustomParticleTextures implements MinecraftAccess {
                            } else if (!ЕЫ.containsKey(var9)) {
                               try {
                                  NativeImage var10 = й(var5);
-                                 Identifier var13 = Identifier.fromNamespaceAndPath(с6O, "custom_particle/" + Н.incrementAndGet());
+                                 ResourceLocation var13 = ResourceLocation.fromNamespaceAndPath(с6O, "custom_particle/" + Н.incrementAndGet());
                                  MC.getTextureManager().register(var13, new DynamicTexture(() -> с6Ц, var10));
                                  Е4.add(var13);
                                  ЕЫ.put(var9, var13);
@@ -222,7 +222,7 @@ public final class CustomParticleTextures implements MinecraftAccess {
 
    private static void 弟У() {
       if (MC != null && MC.getTextureManager() != null) {
-         for (Identifier var1 : Е4) {
+         for (ResourceLocation var1 : Е4) {
             MC.getTextureManager().release(var1);
          }
 

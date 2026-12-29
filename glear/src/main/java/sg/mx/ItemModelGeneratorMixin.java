@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
+import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;

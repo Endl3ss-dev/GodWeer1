@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList.OnlineServerEntry;
 import net.minecraft.client.multiplayer.ServerData;
@@ -29,7 +29,7 @@ public abstract class ServerSelectionListOnlineServerEntryMixin {
       method = {"extractContent"},
       at = {@At("HEAD")}
    )
-   private void dimasik$drawPinnedBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo callback) {
+   private void dimasik$drawPinnedBackground(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo callback) {
       PinnedServers.Background background = PinnedServers.getBackground(this.serverData);
       if (background != null) {
          LayoutElement layout = (LayoutElement)(Object)this;

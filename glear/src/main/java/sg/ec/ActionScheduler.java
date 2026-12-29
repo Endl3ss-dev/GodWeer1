@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 
 public class ActionScheduler implements MinecraftAccess {
    private final CopyOnWriteArrayList<ActionScheduler.ScheduledAction> Н = new CopyOnWriteArrayList<>();
@@ -97,7 +97,7 @@ public class ActionScheduler implements MinecraftAccess {
    }
 
    public void е1() {
-      if (MC.gui.screen() == null) {
+      if (MC.screen == null) {
          MC.player.connection.send(new ServerboundContainerClosePacket(0));
       }
    }
@@ -171,7 +171,7 @@ public class ActionScheduler implements MinecraftAccess {
          method_412__CopyOnWriteArrayList_giui9w().add(var7);
       }
 
-      MC.gameMode.handleContainerInput(0, var2, var1, ContainerInput.SWAP, MC.player);
+      MC.gameMode.handleInventoryMouseClick(0, var2, var1, ClickType.SWAP, MC.player);
    }
 
    public CopyOnWriteArrayList<ActionScheduler.ScheduledAction> method_417__CopyOnWriteArrayList_giui9w() {
@@ -195,7 +195,7 @@ public class ActionScheduler implements MinecraftAccess {
    }
 
    public void ь(int var1, int var2) {
-      MC.gameMode.handleContainerInput(0, var2, var1, ContainerInput.SWAP, MC.player);
+      MC.gameMode.handleInventoryMouseClick(0, var2, var1, ClickType.SWAP, MC.player);
    }
 
    public void В(String var1, Runnable var2) {

@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.GeneralSecurityException;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.FallbackResourceManager;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -36,7 +36,7 @@ public abstract class FallbackResourceManagerMixin {
       cancellable = true
    )
    private static void decryptDimasikResource(
-      PackResources var0, Identifier var1, IoSupplier<InputStream> var2, IoSupplier<ResourceMetadata> var3, CallbackInfoReturnable<Resource> var4
+      PackResources var0, ResourceLocation var1, IoSupplier<InputStream> var2, IoSupplier<ResourceMetadata> var3, CallbackInfoReturnable<Resource> var4
    ) {
       if (shouldDecrypt(var1)) {
          Resource var5 = (Resource)var4.getReturnValue();
@@ -45,7 +45,7 @@ public abstract class FallbackResourceManagerMixin {
       }
    }
 
-   private static InputStream decrypt(Resource var0, Identifier var1) throws IOException {
+   private static InputStream decrypt(Resource var0, ResourceLocation var1) throws IOException {
       InputStream var6;
       try (InputStream var2 = var0.open()) {
          try {
@@ -58,7 +58,7 @@ public abstract class FallbackResourceManagerMixin {
       return var6;
    }
 
-   private static boolean shouldDecrypt(Identifier var0) {
+   private static boolean shouldDecrypt(ResourceLocation var0) {
       if (!Зь8.equals(var0.getNamespace())) {
          return false;
       } else {

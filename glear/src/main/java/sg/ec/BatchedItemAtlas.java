@@ -7,20 +7,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
+import sg.ec.compat.GpuFormat;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.platform.Lighting.Entry;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.LightingEntry;
+import sg.ec.compat.GpuDevice;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import sg.ec.compat.SubmitNodeStorage;
+import sg.ec.compat.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -214,10 +214,14 @@ public final class BatchedItemAtlas implements AutoCloseable, MinecraftAccess {
       try {
          poses.translate((float)entry.pixelX + 16.0F, (float)entry.pixelY + 16.0F, 0.0F);
          poses.scale(32.0F, -32.0F, 32.0F);
-         MC.gameRenderer.lighting().setupFor(state.usesBlockLight() ? Entry.ITEMS_3D : Entry.ITEMS_FLAT);
+         if (state.usesBlockLight()) {
+            MC.gameRenderer.lighting().setupFor3DItems();
+         } else {
+            MC.gameRenderer.lighting().setupForFlatItems();
+         }
          RenderSystem.enableScissorForRenderTypeDraws(entry.pixelX, 1024 - entry.pixelY - 32, 32, 32);
          state.submit(poses, this.submitNodes, 15728880, OverlayTexture.NO_OVERLAY, 0);
-         MC.gameRenderer.featureRenderDispatcher().renderAllFeatures(this.submitNodes);
+         sg.ec.compat.FeatureRenderDispatcher.renderAllFeatures(this.submitNodes);
          renderBuffers.flush();
       } finally {
          RenderSystem.disableScissorForRenderTypeDraws();

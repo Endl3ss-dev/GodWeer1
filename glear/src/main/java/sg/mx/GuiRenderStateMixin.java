@@ -9,8 +9,8 @@ import sg.ec.autobuy.*;
 
 import java.util.List;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.state.gui.ScreenArea;
+import sg.ec.compat.GuiRenderState;
+import sg.ec.compat.ScreenArea;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;

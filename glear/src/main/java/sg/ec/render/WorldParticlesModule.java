@@ -9,20 +9,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -281,7 +281,7 @@ public class WorldParticlesModule extends Module {
       this.г(var1, var4, var11, var15);
    }
 
-   private void в(BufferBuilder var1, Identifier var2, int var3) {
+   private void в(BufferBuilder var1, ResourceLocation var2, int var3) {
       MeshData var4 = var1.build();
       if (var4 != null) {
          if (var3 == 0) {
@@ -300,7 +300,7 @@ public class WorldParticlesModule extends Module {
                CommandEncoder var12 = RenderSystem.getDevice().createCommandEncoder();
                AbstractTexture var13 = MC.getTextureManager().getTexture(var2);
                RenderPass var14 = var12.createRenderPass(
-                  () -> field_32_427, var11.getColorTextureView(), Optional.empty(), var11.getDepthTextureView(), OptionalDouble.empty()
+                  () -> field_32_427, sg.ec.compat.RenderSystem.getColorTextureView(var11), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var11), OptionalDouble.empty()
                );
 
                try {
@@ -337,7 +337,7 @@ public class WorldParticlesModule extends Module {
    }
 
    private void Е(
-      Identifier var1,
+      ResourceLocation var1,
       WorldParticlesModule.Shape var2,
       boolean var3,
       float var4,
@@ -900,11 +900,11 @@ public class WorldParticlesModule extends Module {
       private static final WorldParticlesModule.Shape[] З = new WorldParticlesModule.Shape[]{
          CROWN, CUBE_BLAST, DOLLAR, HEART, LIGHTNING, LINE, RHOMBUS, SNOWFLAKE, STAR, STAR_ALT, TRIANGLE, GLOW
       };
-      private static final Identifier Х = Identifier.fromNamespaceAndPath("dimasik", "textures/world/dashbloomsample.png");
-      private final Identifier field_31;
+      private static final ResourceLocation Х = ResourceLocation.fromNamespaceAndPath("dimasik", "textures/world/dashbloomsample.png");
+      private final ResourceLocation field_31;
 
       private Shape(String var3) {
-         this.field_31 = var3 == null ? null : Identifier.fromNamespaceAndPath("dimasik", "textures/world/" + var3);
+         this.field_31 = var3 == null ? null : ResourceLocation.fromNamespaceAndPath("dimasik", "textures/world/" + var3);
       }
 
       private static WorldParticlesModule.Shape l() {

@@ -21,7 +21,7 @@ import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -110,7 +110,7 @@ public final class TrackedInventoryActions implements MinecraftAccess {
          && (hotbarOrOffhandSlot == 40 || hotbarOrOffhandSlot >= 0 && hotbarOrOffhandSlot <= 8)
          && menuSlot >= 0
          && menuSlot < MC.player.inventoryMenu.slots.size()) {
-         MC.gameMode.handleContainerInput(0, menuSlot, hotbarOrOffhandSlot, ContainerInput.SWAP, MC.player);
+         MC.gameMode.handleInventoryMouseClick(0, menuSlot, hotbarOrOffhandSlot, ClickType.SWAP, MC.player);
          int otherMenuSlot = hotbarOrOffhandSlot == 40 ? 45 : hotbarOrOffhandSlot + 36;
          swapHistory.removeIf(var0x -> var0x.getTimer().hasElapsed(60));
          swapHistory.add(

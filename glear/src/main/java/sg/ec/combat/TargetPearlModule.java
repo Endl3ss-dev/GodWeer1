@@ -25,10 +25,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import sg.ec.compat.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -390,7 +390,7 @@ public class TargetPearlModule extends Module {
 
    private void lН() {
       TargetPearlModule.ThrowContext var1 = this.field_417__TargetPearlModule_r0fBt0vkVGQ7h3QJ_8z2v3b;
-      if (var1.field_414__LocalPlayer_w4tbgu != MC.player || var1.O != MC.level || !this.ю6() || MC.gui.screen() != null || ++var1.必и > 100) {
+      if (var1.field_414__LocalPlayer_w4tbgu != MC.player || var1.O != MC.level || !this.ю6() || MC.screen != null || ++var1.必и > 100) {
          this.lТ();
       } else if (InventoryActionPause.Ц(this)) {
          if (var1.аЙ) {
@@ -561,7 +561,7 @@ public class TargetPearlModule extends Module {
          && this.ю6()
          && var2.field_414__LocalPlayer_w4tbgu == MC.player
          && var2.O == MC.level
-         && MC.gui.screen() == null
+         && MC.screen == null
          && !MC.player.isUsingItem()
          && var2.必е == MC.player.tickCount
          && !var1.isCancelled()
@@ -691,7 +691,7 @@ public class TargetPearlModule extends Module {
    }
 
    private boolean А(Vec3 var1, LivingEntity var2) {
-      if (this.field_417__TargetPearlModule_r0fBt0vkVGQ7h3QJ_8z2v3b == null && this.ю6() && MC.gui.screen() == null) {
+      if (this.field_417__TargetPearlModule_r0fBt0vkVGQ7h3QJ_8z2v3b == null && this.ю6() && MC.screen == null) {
          int var3 = var2 == null ? TrackedInventoryActions.findItemMenuSlot(Items.ENDER_PEARL) : this.method_8bf6__int();
          if (var3 != -1 && InventoryActionPause.Ц(this)) {
             GuiMoveModule var4 = DimasikClient.getInstance().getManagers().getModules().getGuiMove();
@@ -979,7 +979,7 @@ public class TargetPearlModule extends Module {
    }
 
    private void lИ() {
-      if (TrackedInventoryActions.findItemMenuSlot(Items.ENDER_PEARL) != -1 && MC.gui.screen() == null && (!this.considerWaterSetting.getValue() || !this.юЭ())
+      if (TrackedInventoryActions.findItemMenuSlot(Items.ENDER_PEARL) != -1 && MC.screen == null && (!this.considerWaterSetting.getValue() || !this.юЭ())
          )
        {
          ThrownEnderpearl var1 = null;

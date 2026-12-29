@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class RankGlyphExporter {
    private static final String FONT_DEFINITION_ENTRY = new String("assets/minecraft/font/default.json");
@@ -185,9 +185,9 @@ public final class RankGlyphExporter {
       }
    }
 
-   public static Identifier getTexture(int codePoint) {
+   public static ResourceLocation getTexture(int codePoint) {
       return codePoint <= 65535 && FontGlyphAliases.isNamedRank((char)codePoint)
-         ? Identifier.fromNamespaceAndPath(TEXTURE_NAMESPACE, "textures/reallyworld/ranks/" + getFileBase(codePoint) + ".png")
+         ? ResourceLocation.fromNamespaceAndPath(TEXTURE_NAMESPACE, "textures/reallyworld/ranks/" + getFileBase(codePoint) + ".png")
          : null;
    }
 

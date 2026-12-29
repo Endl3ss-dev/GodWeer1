@@ -9,12 +9,12 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
+import sg.ec.compat.RenderPipelinesCompat;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -65,7 +65,7 @@ public final class ShulkerViewModule extends Module {
    private static final float Ноц = 175.0F;
    private static final float НЪЕ = 0.5F;
    private static final float НЪЗ = 70.0F;
-   private static final Identifier Э = ResourceIdentifiers.image(НЪщ);
+   private static final ResourceLocation Э = ResourceIdentifiers.image(НЪщ);
    private static final float НЪЩ = 0.5F;
    private static final float НЪа = 1.05F;
    private static final float НЪс = 0.55F;
@@ -116,7 +116,7 @@ public final class ShulkerViewModule extends Module {
       }
    }
 
-   private void м(GuiGraphicsExtractor var1, Slot var2, int var3, int var4) {
+   private void м(GuiGraphics var1, Slot var2, int var3, int var4) {
       ItemStack var5 = this.O(var2);
       if (в(var5)) {
          ItemContainerContents var6 = (ItemContainerContents)var5.get(DataComponents.CONTAINER);
@@ -157,7 +157,7 @@ public final class ShulkerViewModule extends Module {
    }
 
    private void Х(HudRenderEvent var1) {
-      if (var1.getGraphics() != null && MC.level != null && MC.player != null && MC.gui.screen() == null) {
+      if (var1.getGraphics() != null && MC.level != null && MC.player != null && MC.screen == null) {
          float var2 = MC.getDeltaTracker().getGameTimeDeltaPartialTick(true);
          float var3 = 0.5F * (float)MC.getWindow().getGuiScale();
          float var4 = 64.0F;
@@ -205,7 +205,7 @@ public final class ShulkerViewModule extends Module {
       }
    }
 
-   private void O(GuiGraphicsExtractor var1, ItemStack var2, Vector2f var3, float var4, float var5) {
+   private void O(GuiGraphics var1, ItemStack var2, Vector2f var3, float var4, float var5) {
       if (var3 != null && в(var2)) {
          ItemContainerContents var6 = (ItemContainerContents)var2.get(DataComponents.CONTAINER);
          if (var6 != null) {
@@ -226,8 +226,7 @@ public final class ShulkerViewModule extends Module {
       }
    }
 
-   private void O(GuiGraphicsExtractor var1, ItemStack var2, List<ItemStack> var3, float var4, float var5) {
-      var1.nextStratum();
+   private void O(GuiGraphics var1, ItemStack var2, List<ItemStack> var3, float var4, float var5) {
       var1.pose().pushMatrix();
       var1.pose().translate(var4, var5);
       var1.blit(RenderPipelines.GUI_TEXTURED, Э, 0, 0, 0.0F, 0.0F, 175, 70, 256, 256, 必(var2));
@@ -253,13 +252,13 @@ public final class ShulkerViewModule extends Module {
       return var0 != null && !var0.isEmpty() && var0.getItem() instanceof BlockItem var1 && var1.getBlock() instanceof ShulkerBoxBlock;
    }
 
-   public static void O(GuiGraphicsExtractor var0, Slot var1, int var2, int var3) {
+   public static void O(GuiGraphics var0, Slot var1, int var2, int var3) {
       if (З != null && З.isEnabled() && З.displaySetting.isSelected(Но3)) {
          З.м(var0, var1, var2, var3);
       }
    }
 
-   private void O(GuiGraphicsExtractor var1, ItemStack var2, List<ItemStack> var3, float var4, float var5, float var6, boolean var7) {
+   private void O(GuiGraphics var1, ItemStack var2, List<ItemStack> var3, float var4, float var5, float var6, boolean var7) {
       GuiRenderContext.setMatrix(new Matrix4f());
       GuiRenderContext.drawTexture(var4, var5, 175.0F * var6, 70.0F * var6, 0.0F, Щ, 必(var2), Э, FilterMode.NEAREST);
 

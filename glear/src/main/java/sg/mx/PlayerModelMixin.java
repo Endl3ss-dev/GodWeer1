@@ -10,8 +10,8 @@ import sg.ec.autobuy.*;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,9 +35,9 @@ public class PlayerModelMixin {
    private static final float ав必 = 0.07F;
 
    @WrapMethod(
-      method = {"translateToHand(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V"}
+      method = {"translateToHand(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V"}
    )
-   private void transformHeldItem(AvatarRenderState var1, HumanoidArm var2, PoseStack var3, Operation<Void> var4) {
+   private void transformHeldItem(PlayerRenderState var1, HumanoidArm var2, PoseStack var3, Operation<Void> var4) {
       PlayerModel var5 = (PlayerModel)(Object)this;
       Object var6 = ModelBendingRenderer.pushOwnerForPart(var5.root());
 
@@ -50,10 +50,10 @@ public class PlayerModelMixin {
    }
 
    @Inject(
-      method = {"setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V"},
+      method = {"setupAnim(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;)V"},
       at = {@At("TAIL")}
    )
-   private void animatePlayerModel(AvatarRenderState var1, CallbackInfo var2) {
+   private void animatePlayerModel(PlayerRenderState var1, CallbackInfo var2) {
       PlayerModel var3 = (PlayerModel)(Object)this;
       EmotePoseAnimator.Э(var3, var1);
       float var4 = GhostHitModule.method_424__float(var1);

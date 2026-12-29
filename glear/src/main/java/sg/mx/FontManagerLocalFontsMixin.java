@@ -11,7 +11,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.font.FontManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,7 +28,7 @@ public class FontManagerLocalFontsMixin {
          target = "Lnet/minecraft/resources/FileToIdConverter;listMatchingResourceStacks(Lnet/minecraft/server/packs/resources/ResourceManager;)Ljava/util/Map;"
       )}
    )
-   private Map<Identifier, List<Resource>> dimasik$localFonts(Map<Identifier, List<Resource>> resources) {
+   private Map<ResourceLocation, List<Resource>> dimasik$localFonts(Map<ResourceLocation, List<Resource>> resources) {
       return LocalFontResources.addFontDefinitions(resources);
    }
 }

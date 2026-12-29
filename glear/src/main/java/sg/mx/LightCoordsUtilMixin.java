@@ -8,9 +8,9 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.LightCoordsUtil.BrightnessGetter;
-import net.minecraft.world.level.BlockAndLightGetter;
+import sg.ec.compat.LightCoordsUtil;
+import sg.ec.compat.LightCoordsUtil$BrightnessGetter;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

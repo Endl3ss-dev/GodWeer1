@@ -9,6 +9,6 @@ public class BaritoneToast {
    private static final SystemToastId BARITONE_TOAST_ID = new SystemToastId(5000L);
 
    public static void addOrUpdate(Component var0, Component var1) {
-      SystemToast.addOrUpdate(Minecraft.getInstance().gui.toastManager(), BARITONE_TOAST_ID, var0, var1);
+      SystemToast.addOrUpdate(Minecraft.getInstance().getToastManager(), BARITONE_TOAST_ID, var0, var1);
    }
 }

@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.renderer.SectionOcclusionGraph;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.state.level.ChunkLoadingRenderState;
+import sg.ec.compat.CameraRenderState;
+import sg.ec.compat.ChunkLoadingRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

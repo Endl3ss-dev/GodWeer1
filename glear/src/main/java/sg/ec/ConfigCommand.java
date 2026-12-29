@@ -16,9 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 public class ConfigCommand extends ClientCommand {
    private final StringChoiceArgument stringChoiceArgument = new StringChoiceArgument();
@@ -207,7 +205,7 @@ public class ConfigCommand extends ClientCommand {
 
    private static Component Ы(String var0, int var1, String var2, String var3) {
       return Component.literal(var0)
-         .setStyle(Style.EMPTY.withColor(var1).withBold(true).withClickEvent(new RunCommand(var2)).withHoverEvent(new ShowText(Component.literal(var3))));
+         .setStyle(Style.EMPTY.withColor(var1).withBold(true).withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, var2)).withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(var3))));
    }
 
    public ConfigCommand() {

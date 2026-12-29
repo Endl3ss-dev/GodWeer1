@@ -16,12 +16,12 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.SubmitNodeCollector;
+import sg.ec.compat.RenderType;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.resources.ResourceLocation;
+import sg.ec.compat.LightCoordsUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -58,10 +58,10 @@ public class ScriptParticle {
    private boolean gravity;
    public InteractionHand field_417__InteractionHand_mvgtrk;
    private double elapsedLife = 0.0;
-   private Identifier texture;
-   private List<Identifier> textures = new ArrayList<>();
+   private ResourceLocation texture;
+   private List<ResourceLocation> textures = new ArrayList<>();
    public PoseStack field_417__PoseStack_o5inhz = null;
-   Iterator<Identifier> textureIterator;
+   Iterator<ResourceLocation> textureIterator;
    private static final double DEFAULT_OPACITY = 255.0;
    private static final float TIME_SCALE = 30.0F;
    private static final float LIFE_DECREMENT = 0.1F;
@@ -159,7 +159,7 @@ public class ScriptParticle {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
+      ResourceLocation texture,
       String metadata,
       InteractionHand hand,
       String animation,
@@ -211,7 +211,7 @@ public class ScriptParticle {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
+      ResourceLocation texture,
       String metadata,
       InteractionHand hand,
       String animation,
@@ -262,7 +262,7 @@ public class ScriptParticle {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
+      ResourceLocation texture,
       String metadata,
       InteractionHand hand,
       String animation,
@@ -315,8 +315,8 @@ public class ScriptParticle {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
-      List<Identifier> textures,
+      ResourceLocation texture,
+      List<ResourceLocation> textures,
       String metadata,
       InteractionHand hand,
       String animation,
@@ -368,8 +368,8 @@ public class ScriptParticle {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
-      List<Identifier> textures,
+      ResourceLocation texture,
+      List<ResourceLocation> textures,
       String metadata,
       InteractionHand hand,
       String animation,

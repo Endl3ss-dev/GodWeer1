@@ -9,14 +9,13 @@ import sg.ec.autobuy.*;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.world.entity.Avatar;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.CameraRenderState;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,25 +32,25 @@ import sg.ec.PlayerWingRenderLayer;
 import sg.ec.SantaHatRenderLayer;
 import sg.ec.SelectedPlayerHighlight;
 
-@Mixin({AvatarRenderer.class})
+@Mixin({PlayerRenderer.class})
 public class AvatarRendererCosmeticHooksMixin {
    @Inject(
       method = {"<init>"},
       at = {@At("TAIL")}
    )
    private void addCosmeticWings(Context context, boolean slim, CallbackInfo callback) {
-      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new PlayerWingRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)(Object)this));
-      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new PlayerHeadCosmeticRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)(Object)this));
-      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new BackpackRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)(Object)this));
-      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new CosmeticRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)(Object)this));
-      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new SantaHatRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)(Object)this));
+      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new PlayerWingRenderLayer((RenderLayerParent<PlayerRenderState, PlayerModel>)(Object)this));
+      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new PlayerHeadCosmeticRenderLayer((RenderLayerParent<PlayerRenderState, PlayerModel>)(Object)this));
+      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new BackpackRenderLayer((RenderLayerParent<PlayerRenderState, PlayerModel>)(Object)this));
+      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new CosmeticRenderLayer((RenderLayerParent<PlayerRenderState, PlayerModel>)(Object)this));
+      ((LivingEntityRendererAccessor)(Object)this).invokeAddFeature(new SantaHatRenderLayer((RenderLayerParent<PlayerRenderState, PlayerModel>)(Object)this));
    }
 
    @Inject(
-      method = {"extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V"},
+      method = {"extractRenderState(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V"},
       at = {@At("RETURN")}
    )
-   private void protectPlayerName(Avatar avatar, AvatarRenderState renderState, float partialTick, CallbackInfo callback) {
+   private void protectPlayerName(Player avatar, PlayerRenderState renderState, float partialTick, CallbackInfo callback) {
       String playerName = avatar instanceof Player player ? player.getGameProfile().name() : avatar.getName().getString();
       if (renderState.nameTag != null) {
          Minecraft nameClient = Minecraft.getInstance();
@@ -83,19 +82,19 @@ public class AvatarRendererCosmeticHooksMixin {
    }
 
    @Inject(
-      method = {"setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V"},
+      method = {"setupRotations(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V"},
       at = {@At("TAIL")}
    )
-   private void applyEmoteBodyTransform(AvatarRenderState renderState, PoseStack pose, float bodyYaw, float partialTick, CallbackInfo callback) {
+   private void applyEmoteBodyTransform(PlayerRenderState renderState, PoseStack pose, float bodyYaw, float partialTick, CallbackInfo callback) {
       EmotePoseAnimator.Э(renderState, pose);
    }
 
    @Inject(
-      method = {"submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"},
+      method = {"submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void renderLabel(AvatarRenderState renderState, PoseStack pose, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback) {
+   private void renderLabel(PlayerRenderState renderState, PoseStack pose, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback) {
       PlayerNameTagRenderEvent event = new PlayerNameTagRenderEvent();
       DimasikClient.getInstance().getEventBus().post(event);
       if (event.isCancelled()) {

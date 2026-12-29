@@ -7,17 +7,17 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import org.lwjgl.system.MemoryStack;
@@ -65,7 +65,7 @@ public final class PanelBackgroundRenderer implements MinecraftAccess {
                   )
                   .get();
                GpuBufferSlice uniforms = GpuStaging.uploadUniforms(bytes);
-               RenderPass pass = encoder.createRenderPass(() -> PASS_LABEL, target.getColorTextureView(), Optional.empty());
+               RenderPass pass = encoder.createRenderPass(() -> PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
                try {
                   RenderSystem.bindDefaultUniforms(pass);

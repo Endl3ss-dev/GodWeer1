@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -75,7 +75,7 @@ public final class AutoThrowModule extends Module {
    }
 
    private void Ца(boolean var1) {
-      if (this.ПЫ() && MC.gui.screen() == null && this.З == AutoThrowModule.ThrowPhase.IDLE) {
+      if (this.ПЫ() && MC.screen == null && this.З == AutoThrowModule.ThrowPhase.IDLE) {
          int var2 = this.бЬ();
          if (var2 < 0) {
             if (var1) {
@@ -113,7 +113,7 @@ public final class AutoThrowModule extends Module {
          this.必ц = 1;
          this.З = AutoThrowModule.ThrowPhase.THROW;
       } else if (this.а.к(() -> {
-         MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, this.必ы, 8, ContainerInput.SWAP, MC.player);
+         MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, this.必ы, 8, ClickType.SWAP, MC.player);
          this.аЯ = true;
       }, true) == InventoryActionPause.ActionResult.SUCCESS) {
          this.ЦЦ(8);
@@ -167,7 +167,7 @@ public final class AutoThrowModule extends Module {
          && var1.getAction() == 1
          && this.keybindSetting.getValue() >= 0
          && var1.getKeyCode() == this.keybindSetting.getValue()
-         && MC.gui.screen() == null) {
+         && MC.screen == null) {
          this.Ца(true);
       }
    }
@@ -177,7 +177,7 @@ public final class AutoThrowModule extends Module {
          this.Цл(false);
       } else if (this.З != AutoThrowModule.ThrowPhase.IDLE) {
          this.щ西();
-      } else if (this.modeSetting.is(хрш) && MC.gui.screen() == null && System.nanoTime() - this.Нк >= 5000000000L) {
+      } else if (this.modeSetting.is(хрш) && MC.screen == null && System.nanoTime() - this.Нк >= 5000000000L) {
          LivingEntity var2 = DimasikClient.getInstance().getManagers().getModules().getAttackAura().method_420__LivingEntity_2zo57r();
          if (var2 instanceof Player
             && var2.isAlive()
@@ -217,7 +217,7 @@ public final class AutoThrowModule extends Module {
       if (!this.аЯ) {
          this.ЦЦ(this.必ш);
          this.Цл(false);
-      } else if (this.а.к(() -> MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, this.必ы, 8, ContainerInput.SWAP, MC.player), true)
+      } else if (this.а.к(() -> MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, this.必ы, 8, ClickType.SWAP, MC.player), true)
          == InventoryActionPause.ActionResult.SUCCESS) {
          this.аЯ = false;
          this.ЦЦ(this.必ш);
@@ -259,7 +259,7 @@ public final class AutoThrowModule extends Module {
    private void Цл(boolean var1) {
       if (var1 && this.ПЫ()) {
          if (this.аЯ && this.必ы >= 9) {
-            MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, this.必ы, 8, ContainerInput.SWAP, MC.player);
+            MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, this.必ы, 8, ClickType.SWAP, MC.player);
          }
 
          this.ЦЦ(this.必ш);

@@ -8,20 +8,20 @@ import sg.ec.autobuy.*;
 
 
 import com.google.common.base.Suppliers;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTextureView;
+import sg.ec.compat.BufferBuilder;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +35,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
@@ -281,7 +281,7 @@ public class GuiBatchRenderer implements GuiRenderSupport, MinecraftAccess {
    }
 
    public GuiBatchRenderer() {
-      this.format = VertexFormat.builder(0)
+      this.format = VertexFormat.builder()
          .addAttribute(З5т, GpuFormat.RGB32_FLOAT)
          .addAttribute(З5А, GpuFormat.RGBA8_UNORM)
          .addAttribute(З5г, GpuFormat.RG32_FLOAT)
@@ -291,7 +291,7 @@ public class GuiBatchRenderer implements GuiRenderSupport, MinecraftAccess {
       this.normalPipeline = this.createPipeline(З5Й, BlendFunction.TRANSLUCENT);
       this.lightningPipeline = this.createPipeline(З5Ф, BlendFunction.LIGHTNING);
       this.pipeline = this.normalPipeline;
-      this.textureAtlas = new AsyncDynamicTextureAtlas(Identifier.fromNamespaceAndPath(З5Ю, З5ъ), 4096);
+      this.textureAtlas = new AsyncDynamicTextureAtlas(ResourceLocation.fromNamespaceAndPath(З5Ю, З5ъ), 4096);
       this.itemAtlas = new BatchedItemAtlas();
       this.blurTarget = Suppliers.memoize(() -> new TextureTarget(З50, 1920, 1024, false, GpuFormat.RGBA8_UNORM));
       this.mainRenderTarget = MC.gameRenderer.mainRenderTarget();
@@ -496,7 +496,7 @@ public class GuiBatchRenderer implements GuiRenderSupport, MinecraftAccess {
       return x;
    }
 
-   public void drawAtlasTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, Identifier id) {
+   public void drawAtlasTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, ResourceLocation id) {
       if (!(width <= 0.0F) && !(height <= 0.0F) && !(GuiRenderContext.getOpacity() <= 0.0F) && (colors.x | colors.y | colors.z | colors.w) >>> 24 != 0) {
          AsyncDynamicTextureAtlas.Region var9 = this.textureAtlas.getOrRequest(id);
          if (var9 != null) {
@@ -706,16 +706,16 @@ public class GuiBatchRenderer implements GuiRenderSupport, MinecraftAccess {
 
             if (this.refreshBlur || !this.blurSnapshotReady) {
                var2.copyTextureToTexture(
-                  this.mainRenderTarget.getColorTexture(), var4.getColorTexture(), 0, 0, 0, 0, 0, this.mainRenderTarget.width, this.mainRenderTarget.height
+                  sg.ec.compat.RenderSystem.getColorTexture(this.mainRenderTarget), sg.ec.compat.RenderSystem.getColorTexture(var4), 0, 0, 0, 0, 0, this.mainRenderTarget.width, this.mainRenderTarget.height
                );
                this.blurSnapshotReady = true;
             }
 
-            var3 = var4.getColorTextureView();
+            var3 = sg.ec.compat.RenderSystem.getColorTextureView(var4);
          }
 
          RenderTarget var14 = this.renderTarget == null ? MC.gameRenderer.mainRenderTarget() : this.renderTarget;
-         RenderPass var5 = var2.createRenderPass(() -> З5_, var14.getColorTextureView(), Optional.empty());
+         RenderPass var5 = var2.createRenderPass(() -> З5_, sg.ec.compat.RenderSystem.getColorTextureView(var14), Optional.empty());
          RenderSystem.bindDefaultUniforms(var5);
          int var6 = 0;
 

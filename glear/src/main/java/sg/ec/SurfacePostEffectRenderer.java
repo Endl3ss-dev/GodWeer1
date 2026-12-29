@@ -7,20 +7,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
@@ -56,7 +56,7 @@ public final class SurfacePostEffectRenderer implements AutoCloseable {
 
    public void render(RenderTarget target, ByteBuffer uniformData) {
       if (isTargetReady(target)) {
-         GpuTexture colorTexture = target.getColorTexture();
+         GpuTexture colorTexture = sg.ec.compat.RenderSystem.getColorTexture(target);
          if (this.sceneTexture == null
             || this.sceneTexture.isClosed()
             || this.sceneTextureView == null
@@ -88,14 +88,14 @@ public final class SurfacePostEffectRenderer implements AutoCloseable {
          }
 
          RenderPass effectPass = encoder.createRenderPass(
-            () -> this.shaderName, this.downsampleFactor > 1 ? this.reducedEffectTarget.getColorTextureView() : target.getColorTextureView(), Optional.empty()
+            () -> this.shaderName, this.downsampleFactor > 1 ? sg.ec.compat.RenderSystem.getColorTextureView(this.reducedEffectTarget) : sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty()
          );
 
          try {
             effectPass.setPipeline(this.effectPipeline);
             effectPass.setUniform(UNIFORM_BINDING, this.uniformBuffer);
             effectPass.bindTexture(SCENE_SAMPLER_BINDING, this.sceneTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-            effectPass.bindTexture(DEPTH_SAMPLER_BINDING, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            effectPass.bindTexture(DEPTH_SAMPLER_BINDING, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             effectPass.draw(3, 1, 0, 0);
          } catch (Throwable var11) {
             if (effectPass != null) {
@@ -114,14 +114,14 @@ public final class SurfacePostEffectRenderer implements AutoCloseable {
          }
 
          if (this.downsampleFactor > 1) {
-            effectPass = encoder.createRenderPass(() -> this.shaderName + " compose", target.getColorTextureView(), Optional.empty());
+            effectPass = encoder.createRenderPass(() -> this.shaderName + " compose", sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
             try {
                effectPass.setPipeline(this.upsamplePipeline);
                effectPass.bindTexture(UPSAMPLE_SCENE_BINDING, this.sceneTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-               effectPass.bindTexture(UPSAMPLE_DEPTH_BINDING, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+               effectPass.bindTexture(UPSAMPLE_DEPTH_BINDING, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                effectPass.bindTexture(
-                  UPSAMPLE_EFFECT_BINDING, this.reducedEffectTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+                  UPSAMPLE_EFFECT_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.reducedEffectTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
                );
                effectPass.draw(3, 1, 0, 0);
             } catch (Throwable var10) {
@@ -222,13 +222,13 @@ public final class SurfacePostEffectRenderer implements AutoCloseable {
       return target != null
          && target.width > 0
          && target.height > 0
-         && target.getColorTexture() != null
-         && !target.getColorTexture().isClosed()
-         && target.getDepthTexture() != null
-         && !target.getDepthTexture().isClosed()
-         && target.getColorTextureView() != null
-         && !target.getColorTextureView().isClosed()
-         && target.getDepthTextureView() != null
-         && !target.getDepthTextureView().isClosed();
+         && sg.ec.compat.RenderSystem.getColorTexture(target) != null
+         && !sg.ec.compat.RenderSystem.getColorTexture(target).isClosed()
+         && sg.ec.compat.RenderSystem.getDepthTexture(target) != null
+         && !sg.ec.compat.RenderSystem.getDepthTexture(target).isClosed()
+         && sg.ec.compat.RenderSystem.getColorTextureView(target) != null
+         && !sg.ec.compat.RenderSystem.getColorTextureView(target).isClosed()
+         && sg.ec.compat.RenderSystem.getDepthTextureView(target) != null
+         && !sg.ec.compat.RenderSystem.getDepthTextureView(target).isClosed();
    }
 }

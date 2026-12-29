@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
-import net.minecraft.client.input.MouseButtonInfo;
+import sg.ec.compat.MouseButtonInfo;
 import net.minecraft.client.player.LocalPlayer;
 import org.joml.Vector2f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,18 +37,19 @@ public class MouseHandlerMixin {
    private static final String сдЯ = new String("input:mouse");
 
    @Inject(
-      method = {"onButton"},
+      method = {"onPress"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void onMouseButton(long var1, MouseButtonInfo var3, int var4, CallbackInfo var5) {
+   private void onMouseButton(long var1, int var1b, int var4, int var4b, CallbackInfo var5) {
+      MouseButtonInfo var3 = new MouseButtonInfo(var1b, var4b);
       if (!UnhookState.诶Б()) {
          FirstPersonMeleeRenderer.onInput(var3.button(), var4);
-         Object[] var100001 = new Object[]{var3.button(), var4, Minecraft.getInstance().gui.screen() != null};
+         Object[] var100001 = new Object[]{var3.button(), var4, Minecraft.getInstance().screen != null};
          Object var10000x = null;
          DimasikClient.getInstance().getEventBus().post(new InputKeyEvent(var3.button(), var4));
          Minecraft var6 = Minecraft.getInstance();
-         if (var4 == 1 && var6.gui.screen() != null) {
+         if (var4 == 1 && var6.screen != null) {
             Vector2f var7 = ScreenProjection.guiToPixels(var6.mouseHandler.xpos(), var6.mouseHandler.ypos());
             HudMouseClickEvent var8 = new HudMouseClickEvent(var7.x, var7.y, var3.button());
             DimasikClient.getInstance().getEventBus().post(var8);

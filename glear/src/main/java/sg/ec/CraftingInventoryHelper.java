@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -47,7 +47,7 @@ public final class CraftingInventoryHelper implements MinecraftAccess {
                }
 
                if (returnSlot != -1) {
-                  click(menu, returnSlot, 0, ContainerInput.PICKUP);
+                  click(menu, returnSlot, 0, ClickType.PICKUP);
                   return true;
                }
             }
@@ -68,7 +68,7 @@ public final class CraftingInventoryHelper implements MinecraftAccess {
                   return false;
                } else {
                   currentState().returnSlot = sourceSlot;
-                  click(menu, sourceSlot, 0, ContainerInput.PICKUP);
+                  click(menu, sourceSlot, 0, ClickType.PICKUP);
                   return true;
                }
             } else {
@@ -76,7 +76,7 @@ public final class CraftingInventoryHelper implements MinecraftAccess {
                if (emptySlot == -1) {
                   return true;
                } else {
-                  click(menu, emptySlot, 1, ContainerInput.PICKUP);
+                  click(menu, emptySlot, 1, ClickType.PICKUP);
                   return true;
                }
             }
@@ -112,7 +112,7 @@ public final class CraftingInventoryHelper implements MinecraftAccess {
             }
 
             if (destinationSlot != -1) {
-               click(menu, destinationSlot, 0, ContainerInput.PICKUP);
+               click(menu, destinationSlot, 0, ClickType.PICKUP);
             }
          }
       }
@@ -122,7 +122,7 @@ public final class CraftingInventoryHelper implements MinecraftAccess {
       return !isCraftingMenuOpen() ? false : consolidateRange(MC.player.containerMenu, 10, 45);
    }
 
-   private static void click(AbstractContainerMenu menu, int slot, int button, ContainerInput input) {
+   private static void click(AbstractContainerMenu menu, int slot, int button, ClickType input) {
       InventoryMenuActions.clickSlot(menu, slot, button, input);
    }
 
@@ -155,13 +155,13 @@ public final class CraftingInventoryHelper implements MinecraftAccess {
          if (index >= 0 && index <= 8) {
             int gridSlot = 1 + index;
             if (!menu.getSlot(gridSlot).getItem().isEmpty()) {
-               click(menu, gridSlot, 0, ContainerInput.QUICK_MOVE);
+               click(menu, gridSlot, 0, ClickType.QUICK_MOVE);
             }
 
             return true;
          } else if (index == 9) {
             if (!menu.getSlot(0).getItem().isEmpty()) {
-               click(menu, 0, 0, ContainerInput.QUICK_MOVE);
+               click(menu, 0, 0, ClickType.QUICK_MOVE);
             }
 
             return true;
@@ -173,7 +173,7 @@ public final class CraftingInventoryHelper implements MinecraftAccess {
                }
 
                if (returnSlot != -1) {
-                  click(menu, returnSlot, 0, ContainerInput.PICKUP);
+                  click(menu, returnSlot, 0, ClickType.PICKUP);
                   return true;
                }
             }

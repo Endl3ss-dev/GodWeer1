@@ -19,7 +19,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.StructureBlockEditScreen;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 public final class InventoryMoveController implements MinecraftAccess {
    private final List<ServerboundContainerClickPacket> Зъ = new ArrayList<>();
    private final PlayerTickTimer playerTickTimer = new PlayerTickTimer();
@@ -44,7 +44,7 @@ public final class InventoryMoveController implements MinecraftAccess {
             this.З = InventoryMoveController.PausePhase.STOPPING;
          }
 
-         MC.gui.setScreen(null);
+         MC.setScreen(null);
          return true;
       } else {
          return false;
@@ -65,15 +65,15 @@ public final class InventoryMoveController implements MinecraftAccess {
       return this.Б == MC.player && this.西 == MC.level && this.К == MC.getConnection();
    }
 
-   public boolean А(int var1, ContainerInput var2) {
+   public boolean А(int var1, ClickType var2) {
       return !this.х9
          && this.лО()
          && (!this.Зъ.isEmpty() || this.лч())
-         && (var1 == 1 && var2 != ContainerInput.SWAP && var2 != ContainerInput.THROW || var2 == ContainerInput.PICKUP_ALL);
+         && (var1 == 1 && var2 != ClickType.SWAP && var2 != ClickType.THROW || var2 == ClickType.PICKUP_ALL);
    }
 
    private boolean лО() {
-      Screen var1 = MC.gui.screen();
+      Screen var1 = MC.screen;
       return !BotWorldContexts.isBackgroundContext()
          && !BotWorldContexts.isIsolatedScreenContext()
          && var1 != null
@@ -138,7 +138,7 @@ public final class InventoryMoveController implements MinecraftAccess {
 
          this.Зъ.clear();
          if (MC.gameMode != null) {
-            MC.gameMode.handleContainerInput(this.Дд, 0, 0, ContainerInput.PICKUP_ALL, MC.player);
+            MC.gameMode.handleInventoryMouseClick(this.Дд, 0, 0, ClickType.PICKUP_ALL, MC.player);
          }
       } finally {
          this.х9 = false;

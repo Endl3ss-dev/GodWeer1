@@ -29,7 +29,7 @@ import net.minecraft.world.BossEvent.BossBarOverlay;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -202,10 +202,10 @@ public final class AutoPotionModule extends Module {
                   continue;
                }
 
-               MC.gameMode.handleContainerInput(0, var5, var2, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(0, var5, var2, ClickType.SWAP, MC.player);
                InventoryActions.sendSelectedSlot(var2);
                MC.gameMode.useItem(MC.player, InteractionHand.MAIN_HAND);
-               MC.gameMode.handleContainerInput(0, var5, var2, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(0, var5, var2, ClickType.SWAP, MC.player);
             }
 
             var3 = true;
@@ -304,7 +304,7 @@ public final class AutoPotionModule extends Module {
    }
 
    private boolean Чэ() {
-      return MC.player != null && MC.player.isAlive() && !MC.player.isSpectator() && MC.gameMode != null && MC.gui.screen() == null && this.ЧЪ();
+      return MC.player != null && MC.player.isAlive() && !MC.player.isSpectator() && MC.gameMode != null && MC.screen == null && this.ЧЪ();
    }
 
    private int у(boolean var1, Holder<MobEffect> var2) {

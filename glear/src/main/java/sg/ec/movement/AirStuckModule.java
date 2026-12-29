@@ -20,7 +20,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundClientTickEndPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -225,12 +224,12 @@ public class AirStuckModule extends Module {
             return false;
          }
       } else {
-         if (this.Iщ() && var1 instanceof ServerboundAttackPacket var2) {
+         if (this.Iщ() && var1 instanceof net.minecraft.network.protocol.game.ServerboundInteractPacket var2 && var2.action == net.minecraft.network.protocol.game.ServerboundInteractPacket.ActionType.ATTACK) {
             AttackAuraModule var3 = DimasikClient.getInstance().getManagers().getModules().getAttackAura();
             if (var3.isEnabled()
                && var3.method_420__LivingEntity_2zo57r() != null
-               && var3.method_420__LivingEntity_2zo57r().getId() == var2.entityId()
-               && !this.л(var2.entityId())) {
+               && var3.method_420__LivingEntity_2zo57r().getId() == var2.entityId
+               && !this.л(var2.entityId)) {
                Vector2f var4 = DimasikClient.getInstance().getServices().getSelectedRotationService().getAppliedRotation();
                if (this.у(var4.x, var4.y)) {
                   Rot var5 = new Rot(var4.x, var4.y, this.фГ, MC.player.horizontalCollision);
@@ -328,7 +327,7 @@ public class AirStuckModule extends Module {
       if (this.фг) {
          GuiMoveModule var1 = DimasikClient.getInstance().getManagers().getModules().getGuiMove();
          var1.з(false);
-         if (MC.gui.screen() == null && !var1.method_34_36()) {
+         if (MC.screen == null && !var1.method_34_36()) {
             KeyMapping[] var2 = new KeyMapping[]{
                MC.options.keyUp, MC.options.keyDown, MC.options.keyLeft, MC.options.keyRight, MC.options.keyJump, MC.options.keySprint
             };
@@ -464,7 +463,7 @@ public class AirStuckModule extends Module {
             this.у9();
          } else if (!this.фЖ && !this.swapChestplateSetting.getValue()) {
             this.у4();
-         } else if (MC.gui.screen() == null && MC.player.containerMenu == MC.player.inventoryMenu) {
+         } else if (MC.screen == null && MC.player.containerMenu == MC.player.inventoryMenu) {
             GuiMoveModule var1 = DimasikClient.getInstance().getManagers().getModules().getGuiMove();
             if (!this.фг) {
                if (var1.method_34_36()) {
@@ -584,7 +583,6 @@ public class AirStuckModule extends Module {
                   && !var7.has(DataComponents.CONSUMABLE)
                   && !var7.has(DataComponents.EQUIPPABLE)
                   && !var7.has(DataComponents.BLOCKS_ATTACKS)
-                  && !var7.has(DataComponents.KINETIC_WEAPON)
                   && !var7.has(DataComponents.USE_REMAINDER)
                   && !var7.has(DataComponents.USE_COOLDOWN)) {
                   try {

@@ -153,7 +153,7 @@ public final class MultiplayerIntegrationScreens {
                   parentField.set(screen, parent);
                }
 
-               Minecraft.getInstance().gui.setScreen((Screen)screen);
+               Minecraft.getInstance().setScreen((Screen)screen);
                return true;
             }
          } catch (Throwable var51) {
@@ -177,7 +177,7 @@ public final class MultiplayerIntegrationScreens {
          if (screen == null) {
             return false;
          } else {
-            Minecraft.getInstance().gui.setScreen(screen);
+            Minecraft.getInstance().setScreen(screen);
             return true;
          }
       } catch (Throwable var31) {

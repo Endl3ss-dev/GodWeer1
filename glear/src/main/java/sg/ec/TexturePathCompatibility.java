@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class TexturePathCompatibility {
    private static final String с4 = "textures/block/";
@@ -386,7 +386,7 @@ public final class TexturePathCompatibility {
       return Щвл.equals(var0) ? ЩвД : var0;
    }
 
-   private static void х(String var0, String var1, Set<Identifier> var2) {
+   private static void х(String var0, String var1, Set<ResourceLocation> var2) {
       if (ЩЧй.equals(var1)) {
          х(var2, var0, ЩЧЯ);
       }
@@ -503,7 +503,7 @@ public final class TexturePathCompatibility {
       }
    }
 
-   public static List<Identifier> aliasesFor(Identifier var0) {
+   public static List<ResourceLocation> aliasesFor(ResourceLocation var0) {
       LinkedHashSet var1 = new LinkedHashSet();
       String var2 = var0.getNamespace();
       String var3 = var0.getPath();
@@ -557,7 +557,7 @@ public final class TexturePathCompatibility {
       }
    }
 
-   private static void х(Set<Identifier> var0, String var1, String var2, String var3, String var4) {
+   private static void х(Set<ResourceLocation> var0, String var1, String var2, String var3, String var4) {
       String var5 = Т2(var2);
       if (ЩТу.equals(var2) && (ЩТI.equals(var3) || ЩТы.equals(var3) || ЩТш.equals(var3))) {
          х(var0, var1, "sounds/random/glass" + var4 + ".ogg");
@@ -620,7 +620,7 @@ public final class TexturePathCompatibility {
       return new ArrayList<>(var1);
    }
 
-   private static void ь(Set<Identifier> var0, String var1, String var2, String var3) {
+   private static void ь(Set<ResourceLocation> var0, String var1, String var2, String var3) {
       if (var3 != null) {
          х(var0, var1, var2 + var3 + ".png");
       }
@@ -630,7 +630,7 @@ public final class TexturePathCompatibility {
       throw new UnsupportedOperationException(ЩЧа);
    }
 
-   private static void П(String var0, String var1, Set<Identifier> var2) {
+   private static void П(String var0, String var1, Set<ResourceLocation> var2) {
       if (ЩвП.equals(var1)) {
          х(var2, var0, Щвф);
       } else {
@@ -673,25 +673,25 @@ public final class TexturePathCompatibility {
       return var0.endsWith(ЩвК) ? var0.substring(0, var0.length() - Щв弟.length()) : var0;
    }
 
-   private static Identifier х(String var0, String var1) {
+   private static ResourceLocation х(String var0, String var1) {
       if (Щво.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, ЩвЪ);
+         return ResourceLocation.fromNamespaceAndPath(var0, ЩвЪ);
       } else if (Щвй.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, ЩвЯ);
+         return ResourceLocation.fromNamespaceAndPath(var0, ЩвЯ);
       } else if (ЩвЦ.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, Щв4);
+         return ResourceLocation.fromNamespaceAndPath(var0, Щв4);
       } else if (Щвя.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, Щв5);
+         return ResourceLocation.fromNamespaceAndPath(var0, Щв5);
       } else if (Щвэ.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, Щв2);
+         return ResourceLocation.fromNamespaceAndPath(var0, Щв2);
       } else if (Щв6.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, Щв8);
+         return ResourceLocation.fromNamespaceAndPath(var0, Щв8);
       } else if (Щвю.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, Щвм);
+         return ResourceLocation.fromNamespaceAndPath(var0, Щвм);
       } else if (Щвь.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, Щви);
+         return ResourceLocation.fromNamespaceAndPath(var0, Щви);
       } else if (Щве.equals(var1)) {
-         return Identifier.fromNamespaceAndPath(var0, ЩвМ);
+         return ResourceLocation.fromNamespaceAndPath(var0, ЩвМ);
       } else {
          Matcher var2 = field_34.matcher(var1);
          if (var2.matches()) {
@@ -700,18 +700,18 @@ public final class TexturePathCompatibility {
             String var10 = Тl(var9);
             String var6 = var2.group(3);
             String var7 = Щвч.equals(var8) ? Щвп : ЩвЫ;
-            return Identifier.fromNamespaceAndPath(var0, "sounds/block/" + var10 + "/" + var7 + var6 + ".ogg");
+            return ResourceLocation.fromNamespaceAndPath(var0, "sounds/block/" + var10 + "/" + var7 + var6 + ".ogg");
          } else {
             Matcher var3 = я.matcher(var1);
             if (var3.matches()) {
-               return Identifier.fromNamespaceAndPath(var0, "sounds/block/glass/break" + var3.group(1) + ".ogg");
+               return ResourceLocation.fromNamespaceAndPath(var0, "sounds/block/glass/break" + var3.group(1) + ".ogg");
             } else {
                Matcher var4 = field_35.matcher(var1);
                if (var4.matches()) {
-                  return Identifier.fromNamespaceAndPath(var0, "sounds/entity/generic/eat" + var4.group(1) + ".ogg");
+                  return ResourceLocation.fromNamespaceAndPath(var0, "sounds/entity/generic/eat" + var4.group(1) + ".ogg");
                } else {
                   Matcher var5 = э.matcher(var1);
-                  return var5.matches() ? Identifier.fromNamespaceAndPath(var0, "sounds/entity/generic/explode" + var5.group(1) + ".ogg") : null;
+                  return var5.matches() ? ResourceLocation.fromNamespaceAndPath(var0, "sounds/entity/generic/explode" + var5.group(1) + ".ogg") : null;
                }
             }
          }
@@ -732,21 +732,21 @@ public final class TexturePathCompatibility {
       return var2.toString();
    }
 
-   public static Identifier upgradeLegacyPath(Identifier var0) {
+   public static ResourceLocation upgradeLegacyPath(ResourceLocation var0) {
       String var1 = var0.getNamespace();
       String var2 = var0.getPath();
       if (var2.startsWith(ЩЧТ)) {
          String var11 = var2.substring(ЩЧЧ.length());
          String var13 = LegacyTextureNames.modernBlockName(ТВ(var11));
-         return Identifier.fromNamespaceAndPath(var1, "textures/block/" + (var13 == null ? var11 : var13 + ".png"));
+         return ResourceLocation.fromNamespaceAndPath(var1, "textures/block/" + (var13 == null ? var11 : var13 + ".png"));
       } else if (var2.startsWith(ЩЧв)) {
          String var10 = var2.substring(ЩЧж.length());
          String var12 = LegacyTextureNames.modernItemName(ТВ(var10));
-         return Identifier.fromNamespaceAndPath(var1, "textures/item/" + (var12 == null ? var10 : var12 + ".png"));
+         return ResourceLocation.fromNamespaceAndPath(var1, "textures/item/" + (var12 == null ? var10 : var12 + ".png"));
       } else if (ЩЧщ.equals(var2)) {
-         return Identifier.fromNamespaceAndPath(var1, ЩЧ7);
+         return ResourceLocation.fromNamespaceAndPath(var1, ЩЧ7);
       } else {
-         Identifier var3 = х(var1, var2);
+         ResourceLocation var3 = х(var1, var2);
          if (var3 != null) {
             return var3;
          } else {
@@ -759,7 +759,7 @@ public final class TexturePathCompatibility {
                boolean var7 = var4.group(3) != null;
                String var8 = var6 == 1 ? ЩЧl : ЩЧо;
                String var9 = var5 + (var7 ? ЩЧЪ : "") + ".png";
-               return Identifier.fromNamespaceAndPath(var1, var8 + var9);
+               return ResourceLocation.fromNamespaceAndPath(var1, var8 + var9);
             }
          }
       }
@@ -792,9 +792,9 @@ public final class TexturePathCompatibility {
       }
    }
 
-   private static void х(Set<Identifier> var0, String var1, String var2) {
+   private static void х(Set<ResourceLocation> var0, String var1, String var2) {
       try {
-         var0.add(Identifier.fromNamespaceAndPath(var1, var2));
+         var0.add(ResourceLocation.fromNamespaceAndPath(var1, var2));
       } catch (Exception var4) {
       }
    }

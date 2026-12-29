@@ -12,7 +12,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Vector2f;
 
 public class ThemeEditor {
@@ -511,7 +511,7 @@ public class ThemeEditor {
       return this.themeRegistry.deleteByName(var1);
    }
 
-   private void г(GuiGraphicsExtractor var1, float var2, float var3, float var4) {
+   private void г(GuiGraphics var1, float var2, float var3, float var4) {
       float var5 = this.guiViewportContext.getGuiY();
       float var6 = this.х(this.хЧ, 0.0F, 0.3F);
       float var7 = this.method_37_42b() - 34.0F * (1.0F - var6);
@@ -725,7 +725,7 @@ public class ThemeEditor {
       }
    }
 
-   public void method_30(GuiGraphicsExtractor var1, float var2, float var3, float var4) {
+   public void method_30(GuiGraphics var1, float var2, float var3, float var4) {
       if (this.guiViewportContext instanceof ModuleBrowserScreen) {
          this.field_417__uPqXEkuyWYDs2JS4_434r1o.и(var2, var3);
          this.зф = this.guiViewportContext.getModuleViewportHeight();
@@ -833,7 +833,7 @@ public class ThemeEditor {
       this.themeRegistry.commitIfChanged();
    }
 
-   public void method_34(GuiGraphicsExtractor var1, float var2, float var3, float var4) {
+   public void method_34(GuiGraphics var1, float var2, float var3, float var4) {
       float var5 = this.guiViewportContext.getGuiY();
       this.ЕЫ.update(this.ПТ ? 1.0F : 0.0F);
       if (this.ЕЫ.getValue() > 0.01F) {

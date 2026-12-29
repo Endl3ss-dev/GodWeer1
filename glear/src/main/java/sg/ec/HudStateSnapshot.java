@@ -44,7 +44,7 @@ public final class HudStateSnapshot {
    }
 
    private static HudAccessor getHud() {
-      return (HudAccessor)Minecraft.getInstance().gui.hud;
+      return (HudAccessor)Minecraft.getInstance().gui.hudRenderState;
    }
 
    void capture() {

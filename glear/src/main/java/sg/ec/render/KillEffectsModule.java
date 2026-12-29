@@ -9,20 +9,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.math.Axis;
@@ -40,7 +40,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -327,14 +327,14 @@ public class KillEffectsModule extends Module {
    private static final String Зхх = new String("strikesf_2");
    private static final String Зх必 = new String("dimasik");
    private static final String ЗхП = new String("strikesf_5");
-   private static final Identifier п = Identifier.fromNamespaceAndPath(Зс_, Зс0);
-   private static final Identifier Ы = Identifier.fromNamespaceAndPath(Зсу, ЗсI);
-   private static final Identifier 诶 = Identifier.fromNamespaceAndPath(Зсы, Зсш);
-   private static final Identifier field_411__Identifier_1cexznr = Identifier.fromNamespaceAndPath(Зсц, ЗхЕ);
-   private static final Identifier field_897f__Identifier_1cexznr = Identifier.fromNamespaceAndPath(ЗхЗ, ЗхН);
-   private static final Identifier К = Identifier.fromNamespaceAndPath(ЗхЩ, Зха);
-   private static final SoundEvent З = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Зхс, Зхх));
-   private static final SoundEvent field_41d__SoundEvent_tvfwi = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Зх必, ЗхП));
+   private static final ResourceLocation п = ResourceLocation.fromNamespaceAndPath(Зс_, Зс0);
+   private static final ResourceLocation Ы = ResourceLocation.fromNamespaceAndPath(Зсу, ЗсI);
+   private static final ResourceLocation 诶 = ResourceLocation.fromNamespaceAndPath(Зсы, Зсш);
+   private static final ResourceLocation field_411__Identifier_1cexznr = ResourceLocation.fromNamespaceAndPath(Зсц, ЗхЕ);
+   private static final ResourceLocation field_897f__Identifier_1cexznr = ResourceLocation.fromNamespaceAndPath(ЗхЗ, ЗхН);
+   private static final ResourceLocation К = ResourceLocation.fromNamespaceAndPath(ЗхЩ, Зха);
+   private static final SoundEvent З = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Зхс, Зхх));
+   private static final SoundEvent field_41d__SoundEvent_tvfwi = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Зх必, ЗхП));
 
    private void 衣(Vec3 var1, float var2, float var3, int var4, float var5, float var6, float var7) {
       this.Еб.add(new KillEffectsModule.FlashParticle(var1.x, var1.y + 0.05, var1.z, var4, var5 * 2.4F, (long)(var6 * 700.0F)));
@@ -996,7 +996,7 @@ public class KillEffectsModule extends Module {
       );
    }
 
-   private void р(float var1, float var2, float var3, float var4, Vector4f var5, Identifier var6) {
+   private void р(float var1, float var2, float var3, float var4, Vector4f var5, ResourceLocation var6) {
       int var7 = MC.getWindow().getWidth();
       int var8 = MC.getWindow().getHeight();
       float var9 = (float)MC.getWindow().getGuiScaledWidth();
@@ -1063,7 +1063,7 @@ public class KillEffectsModule extends Module {
       }
    }
 
-   private void р(BufferBuilder var1, Identifier var2, int var3, String var4, RenderPipeline var5, boolean var6) {
+   private void р(BufferBuilder var1, ResourceLocation var2, int var3, String var4, RenderPipeline var5, boolean var6) {
       MeshData var7 = var1.build();
       if (var7 != null) {
          if (var3 == 0) {
@@ -1082,7 +1082,7 @@ public class KillEffectsModule extends Module {
                CommandEncoder var15 = RenderSystem.getDevice().createCommandEncoder();
                AbstractTexture var16 = MC.getTextureManager().getTexture(var2);
                RenderPass var17 = var15.createRenderPass(
-                  () -> var4, var14.getColorTextureView(), Optional.empty(), var14.getDepthTextureView(), OptionalDouble.empty()
+                  () -> var4, sg.ec.compat.RenderSystem.getColorTextureView(var14), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var14), OptionalDouble.empty()
                );
 
                try {
@@ -1118,7 +1118,7 @@ public class KillEffectsModule extends Module {
       }
    }
 
-   private void р(PoseStack var1, Vec3 var2, float var3, float var4, float var5, KillEffectsModule.ParticleKind var6, Identifier var7, float var8) {
+   private void р(PoseStack var1, Vec3 var2, float var3, float var4, float var5, KillEffectsModule.ParticleKind var6, ResourceLocation var7, float var8) {
       BufferBuilder var9 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
       int var10 = 0;
 

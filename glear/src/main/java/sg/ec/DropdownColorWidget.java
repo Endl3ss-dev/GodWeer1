@@ -320,7 +320,7 @@ public class DropdownColorWidget extends DropdownComponent {
       this.openAnimation.update(this.open ? 1.0F : 0.0F);
       float openProgress = this.openAnimation.getValue();
       if (!(openProgress < 0.005F)) {
-         float screenScale = MinecraftAccess.MC.gui.screen() instanceof DropdownGuiScreen screen ? screen.toScreenPosition(1.0F, 1.0F).x : 1.0F;
+         float screenScale = MinecraftAccess.MC.screen instanceof DropdownGuiScreen screen ? screen.toScreenPosition(1.0F, 1.0F).x : 1.0F;
          float screenWidth = (float)MinecraftAccess.MC.getWindow().getScreenWidth() / Math.max(0.1F, screenScale);
          float screenHeight = (float)MinecraftAccess.MC.getWindow().getScreenHeight() / Math.max(0.1F, screenScale);
          this.popupX = this.getX() + this.getWidth() + 12.0F;

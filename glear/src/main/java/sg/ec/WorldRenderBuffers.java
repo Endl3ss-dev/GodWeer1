@@ -7,15 +7,15 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.StagedVertexBuffer;
-import net.minecraft.client.renderer.StagedVertexBuffer.Draw;
-import net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo;
-import net.minecraft.client.renderer.rendertype.PreparedRenderType;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import sg.ec.compat.StagedVertexBuffer;
+import sg.ec.compat.StagedVertexBuffer$Draw;
+import sg.ec.compat.StagedVertexBuffer$ExecuteInfo;
+import sg.ec.compat.PreparedRenderType;
+import sg.ec.compat.RenderType;
 
 public interface WorldRenderBuffers {
    VertexConsumer getBuffer(RenderType var1);

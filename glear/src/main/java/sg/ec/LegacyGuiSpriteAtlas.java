@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class LegacyGuiSpriteAtlas {
    public static final String З9 = "textures/gui/sprites";
@@ -391,7 +391,7 @@ public final class LegacyGuiSpriteAtlas {
       }
    }
 
-   public static LegacyGuiSpriteAtlas.SpriteRegion е(Identifier var0) {
+   public static LegacyGuiSpriteAtlas.SpriteRegion е(ResourceLocation var0) {
       return 弟.get(var0.getPath());
    }
 

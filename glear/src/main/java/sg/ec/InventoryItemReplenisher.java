@@ -13,7 +13,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -203,7 +203,7 @@ public final class InventoryItemReplenisher implements MinecraftAccess {
             }
 
             if (var4 >= 0) {
-               InventoryMenuActions.clickInventorySlot(method_36(var4), 0, ContainerInput.PICKUP_ALL);
+               InventoryMenuActions.clickInventorySlot(method_36(var4), 0, ClickType.PICKUP_ALL);
                method_437__To8AE4cOPbxnzW6Q_C_2BPz4o5GoPqirVju_v1hbmm().Ащ = var4;
                method_437__To8AE4cOPbxnzW6Q_C_2BPz4o5GoPqirVju_v1hbmm().ля = false;
                method_437__To8AE4cOPbxnzW6Q_C_2BPz4o5GoPqirVju_v1hbmm().л5 = true;
@@ -240,11 +240,11 @@ public final class InventoryItemReplenisher implements MinecraftAccess {
 
                if (var8 < 0) {
                   int var9 = method_36(Math.max(0, method_437__To8AE4cOPbxnzW6Q_C_2BPz4o5GoPqirVju_v1hbmm().Ащ));
-                  InventoryMenuActions.clickInventorySlot(var9 >= 0 ? var9 : 36, 1, ContainerInput.THROW);
+                  InventoryMenuActions.clickInventorySlot(var9 >= 0 ? var9 : 36, 1, ClickType.THROW);
                   чю();
                   return true;
                } else {
-                  InventoryMenuActions.clickInventorySlot(method_36(var8), 0, ContainerInput.PICKUP);
+                  InventoryMenuActions.clickInventorySlot(method_36(var8), 0, ClickType.PICKUP);
                   if (MC.player.containerMenu.getCarried().isEmpty()) {
                      чю();
                   } else {
@@ -259,7 +259,7 @@ public final class InventoryItemReplenisher implements MinecraftAccess {
             int var7 = method_410__int(var3);
             if (var7 >= 0) {
                method_437__To8AE4cOPbxnzW6Q_C_2BPz4o5GoPqirVju_v1hbmm().Ащ = var7;
-               InventoryMenuActions.clickInventorySlot(method_36(var7), 0, ContainerInput.PICKUP);
+               InventoryMenuActions.clickInventorySlot(method_36(var7), 0, ClickType.PICKUP);
                if (MC.player.containerMenu.getCarried().isEmpty()) {
                   чю();
                   return true;
@@ -270,7 +270,7 @@ public final class InventoryItemReplenisher implements MinecraftAccess {
             } else {
                int var1;
                if (!иФ() && (var1 = method_35(var3)) >= 0) {
-                  InventoryMenuActions.clickInventorySlot(method_36(var1), 1, ContainerInput.THROW);
+                  InventoryMenuActions.clickInventorySlot(method_36(var1), 1, ClickType.THROW);
                   return true;
                } else {
                   чю();

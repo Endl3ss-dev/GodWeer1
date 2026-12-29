@@ -17,14 +17,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 public final class BotPlayerPreviewRenderer {
@@ -88,7 +88,7 @@ public final class BotPlayerPreviewRenderer {
       return player;
    }
 
-   void render(GuiGraphicsExtractor graphics, String nickname, float x, float y, float width, float height, float clipTop, float clipBottom) {
+   void render(GuiGraphics graphics, String nickname, float x, float y, float width, float height, float clipTop, float clipBottom) {
       this.refreshWorld();
       Minecraft minecraft = Minecraft.getInstance();
       if (this.level != null
@@ -120,7 +120,7 @@ public final class BotPlayerPreviewRenderer {
             renderState.scoreText = null;
             renderState.isInvisible = false;
             renderState.displayFireAnimation = false;
-            if (renderState instanceof AvatarRenderState avatarState) {
+            if (renderState instanceof PlayerRenderState avatarState) {
                avatarState.showHat = true;
                avatarState.showJacket = true;
                avatarState.showLeftPants = true;

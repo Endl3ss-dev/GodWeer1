@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -538,7 +538,7 @@ public final class CosmeticsPanel {
    private static final float хЫБ = 12.0F;
    private static float previewAlpha = 1.0F;
 
-   private void renderBackpacks(GuiGraphicsExtractor graphics, float gridX, float scroll) {
+   private void renderBackpacks(GuiGraphics graphics, float gridX, float scroll) {
       this.backpackPreviews.clear();
       this.modelPreviews.clear();
       BackpackVariant[] var4 = BackpackVariant.values();
@@ -570,7 +570,7 @@ public final class CosmeticsPanel {
       return animation.getValue();
    }
 
-   private void disableScissor(GuiGraphicsExtractor graphics) {
+   private void disableScissor(GuiGraphics graphics) {
       graphics.disableScissor();
       GuiRenderContext.disableScissor();
    }
@@ -656,7 +656,7 @@ public final class CosmeticsPanel {
          && y <= this.context.getGuiY() + 106.0F + this.getScrollViewportHeight();
    }
 
-   private void enableScissor(GuiGraphicsExtractor graphics, float x, float y, float width, float height) {
+   private void enableScissor(GuiGraphics graphics, float x, float y, float width, float height) {
       GuiRenderContext.setScissor(x, y, width, height);
       GuiPreviewViewport var6 = GuiPreviewViewport.of(x, y, width, height);
       graphics.enableScissor(var6.x1(), var6.y1(), var6.x2(), var6.y2());
@@ -771,7 +771,7 @@ public final class CosmeticsPanel {
       this.draggingPreview = false;
    }
 
-   private void renderPlayerPreview(GuiGraphicsExtractor graphics, float mouseX, float mouseY) {
+   private void renderPlayerPreview(GuiGraphics graphics, float mouseX, float mouseY) {
       if (this.isDocked()) {
          this.updatePreviewRotation(mouseX);
       }
@@ -1404,7 +1404,7 @@ public final class CosmeticsPanel {
       return this.getCellHeight() - 10.0F - (float)(this.isDocked() ? 10 : 50);
    }
 
-   public void render(GuiGraphicsExtractor graphics, float mouseX, float mouseY, float scroll) {
+   public void render(GuiGraphics graphics, float mouseX, float mouseY, float scroll) {
       this.mouseX = mouseX;
       this.mouseY = mouseY;
       this.refreshColors();
@@ -1702,7 +1702,7 @@ public final class CosmeticsPanel {
       return this.isDocked() ? 10.0F : 16.0F;
    }
 
-   private void renderCatalogCategory(GuiGraphicsExtractor graphics, float gridX, float scroll, CosmeticCategory category) {
+   private void renderCatalogCategory(GuiGraphics graphics, float gridX, float scroll, CosmeticCategory category) {
       this.modelPreviews.clear();
       this.renderCatalogItems(gridX, scroll, category, 0);
       this.modelPreviews.extract(graphics, gridX, this.context.getGuiY() + this.getClipOffsetY(), this.getGridWidth(), this.getClipHeight());
@@ -1828,7 +1828,7 @@ public final class CosmeticsPanel {
       return this.getClipOffsetY();
    }
 
-   private void renderHats(GuiGraphicsExtractor graphics, float gridX, float scroll) {
+   private void renderHats(GuiGraphics graphics, float gridX, float scroll) {
       this.modelPreviews.clear();
       List var4 = this.cachedHats;
 
@@ -1912,7 +1912,7 @@ public final class CosmeticsPanel {
       }
    }
 
-   private void renderWeapons(GuiGraphicsExtractor graphics, float gridX, float scroll) {
+   private void renderWeapons(GuiGraphics graphics, float gridX, float scroll) {
       WeaponModelVariant[] var4 = this.getWeaponVariants();
 
       for (int var5 = 0; var5 < var4.length; var5++) {
@@ -1941,7 +1941,7 @@ public final class CosmeticsPanel {
       return this.getGridTopOffset() - 106.0F + (float)rows * (this.getCellHeight() + this.getRowGap()) - (rows == 0 ? 0.0F : this.getRowGap()) + 4.0F;
    }
 
-   private void renderPets(GuiGraphicsExtractor graphics, float gridX, float scroll) {
+   private void renderPets(GuiGraphics graphics, float gridX, float scroll) {
       this.modelPreviews.clear();
       this.renderCatalogItems(gridX, scroll, CosmeticCategory.PETS, 0);
       this.modelPreviews.extract(graphics, gridX, this.context.getGuiY() + this.getClipOffsetY(), this.getGridWidth(), this.getClipHeight());
@@ -1959,7 +1959,7 @@ public final class CosmeticsPanel {
       return this.context instanceof ModuleBrowserScreen;
    }
 
-   private void renderBodyPartItems(GuiGraphicsExtractor graphics, float gridX, float scroll) {
+   private void renderBodyPartItems(GuiGraphics graphics, float gridX, float scroll) {
       this.modelPreviews.clear();
       this.renderCatalogItems(gridX, scroll, this.selectedBodyPartTab.category, 0);
       this.modelPreviews.extract(graphics, gridX, this.context.getGuiY() + this.getClipOffsetY(), this.getGridWidth(), this.getClipHeight());
@@ -2055,7 +2055,7 @@ public final class CosmeticsPanel {
       return filteredIndex < 0 ? Float.NaN : gridX + (float)(filteredIndex % this.getColumnCount()) * (this.getCellWidth() + 14.0F);
    }
 
-   private void renderWings(GuiGraphicsExtractor graphics, float gridX, float scroll) {
+   private void renderWings(GuiGraphics graphics, float gridX, float scroll) {
       this.wingPreviews.clear();
       this.modelPreviews.clear();
       WingVariant[] var4 = WingVariant.values();
@@ -2140,7 +2140,7 @@ public final class CosmeticsPanel {
       }
    }
 
-   private void renderMasks(GuiGraphicsExtractor graphics, float gridX, float scroll) {
+   private void renderMasks(GuiGraphics graphics, float gridX, float scroll) {
       this.modelPreviews.clear();
       MaskVariant[] var4 = MaskVariant.values();
 

@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.state.gui.ScreenArea;
+import sg.ec.compat.ScreenArea;
 
 public final class GuiScreenAreaList<E> extends ArrayList<E> {
    public GuiScreenAreaList(int capacity) {
@@ -23,7 +23,7 @@ public final class GuiScreenAreaList<E> extends ArrayList<E> {
 
          for (int count = areas.size(); index < count; index++) {
             ScreenRectangle bounds = areas.get(index).bounds();
-            if (bounds != null && bounds.intersects(rectangle)) {
+            if (bounds != null && bounds.overlaps(rectangle)) {
                return true;
             }
          }

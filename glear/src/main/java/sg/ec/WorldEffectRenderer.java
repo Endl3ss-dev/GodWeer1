@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import sg.ec.compat.GpuBufferSlice;
 
 public interface WorldEffectRenderer {
    void dimasik$renderWorldEffects();

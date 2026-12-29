@@ -11,9 +11,9 @@ import sg.ec.autobuy.*;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -205,7 +205,7 @@ public final class ViewModelModule extends Module {
          лэ = false;
          з = null;
          this.л2 = false;
-         if (MC.gui.screen() instanceof ViewModelModule.EditorState && MC.gameRenderer.mainRenderTarget() != null) {
+         if (MC.screen instanceof ViewModelModule.EditorState && MC.gameRenderer.mainRenderTarget() != null) {
             ViewModelEditorRenderer.З
                .method_32(Math.round(this.Аг), Math.round((float)MC.gameRenderer.mainRenderTarget().height - this.АЖ - 1.0F), var1 -> this.л6 = var1);
             ViewModelEditorRenderer.З
@@ -231,7 +231,7 @@ public final class ViewModelModule extends Module {
    }
 
    public boolean Уч() {
-      if (MC.gui.screen() instanceof ViewModelModule.EditorState && !this.л2 && MC.gameRenderer.mainRenderTarget() != null) {
+      if (MC.screen instanceof ViewModelModule.EditorState && !this.л2 && MC.gameRenderer.mainRenderTarget() != null) {
          RenderTarget var1 = MC.gameRenderer.mainRenderTarget();
          ViewModelEditorRenderer.З.в(Math.max(1, var1.width), Math.max(1, var1.height));
          З = З == ViewModelModule.EditorPart.HAND ? ViewModelModule.EditorPart.ITEM : ViewModelModule.EditorPart.HAND;
@@ -262,7 +262,7 @@ public final class ViewModelModule extends Module {
             this.enable();
          }
 
-         MC.gui.setScreen(new ViewModelModule.EditorState(this));
+         MC.setScreen(new ViewModelModule.EditorState(this));
       }
    }
 
@@ -368,8 +368,8 @@ public final class ViewModelModule extends Module {
          return new ViewModelModule.HandBounds(var1, sxxxxxx - sxxxxxxxx * 0.5F, sxxxxxxx - sxxxxxxxxx * 0.5F, sxxxxxxxx, sxxxxxxxxx);
       }
 
-      public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
-         super.extractRenderState(var1, var2, var3, var4);
+      public void render(GuiGraphics var1, int var2, int var3, float var4) {
+         super.render(var1, var2, var3, var4);
          GuiRenderContext.setMatrix(new Matrix4f());
          GuiRenderContext.disableScissor();
          this.updateScaleAnimation();
@@ -415,7 +415,12 @@ public final class ViewModelModule extends Module {
          this.drawHelp();
       }
 
-      public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
+      @Override
+      public boolean mouseClicked(double mouseX, double mouseY, int button) {
+         return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+      }
+
+      public boolean mouseClickedOriginalCompat(MouseButtonEvent var1, boolean var2) {
          if (var1.button() == 0) {
             Vector2f var3 = ScreenProjection.guiToPixels(var1.x(), var1.y());
             ViewModelModule.HandPart var4 = this.hoveredSelection(var3.x, var3.y);
@@ -430,7 +435,7 @@ public final class ViewModelModule extends Module {
             }
          }
 
-         return super.mouseClicked(var1, var2);
+         return super.mouseClicked(var1.x(), var1.y(), var1.button());
       }
 
       private ViewModelModule.HandPart hoveredSelection(float var1, float var2) {
@@ -527,13 +532,18 @@ public final class ViewModelModule extends Module {
          }
       }
 
-      public boolean mouseReleased(MouseButtonEvent var1) {
+      @Override
+      public boolean mouseReleased(double mouseX, double mouseY, int button) {
+         return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+      }
+
+      public boolean mouseReleasedOriginalCompat(MouseButtonEvent var1) {
          if (var1.button() == 0 && this.Д != null) {
             this.Д = null;
             this.З = null;
             return true;
          } else {
-            return super.mouseReleased(var1);
+            return super.mouseReleased(var1.x(), var1.y(), var1.button());
          }
       }
 
@@ -558,9 +568,14 @@ public final class ViewModelModule extends Module {
          return false;
       }
 
-      public boolean mouseDragged(MouseButtonEvent var1, double var2, double var4) {
+      @Override
+      public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+         return this.mouseDraggedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), dragX, dragY);
+      }
+
+      public boolean mouseDraggedOriginalCompat(MouseButtonEvent var1, double var2, double var4) {
          if (this.Д == null) {
-            return super.mouseDragged(var1, var2, var4);
+            return super.mouseDragged(var1.x(), var1.y(), var1.button(), var2, var4);
          } else {
             Vector2f var6 = ScreenProjection.guiToPixels(var1.x(), var1.y());
             float var7 = var6.x - this.Дя;

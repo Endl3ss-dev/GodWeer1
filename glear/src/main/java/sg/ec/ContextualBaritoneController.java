@@ -17,7 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -91,7 +91,7 @@ public final class ContextualBaritoneController implements IPlayerController {
    }
 
    @Override
-   public void windowClick(int windowId, int slot, int button, ContainerInput input, Player player) {
+   public void windowClick(int windowId, int slot, int button, ClickType input, Player player) {
       this.runInWorld(() -> this.delegate.windowClick(windowId, slot, button, input, player));
    }
 }

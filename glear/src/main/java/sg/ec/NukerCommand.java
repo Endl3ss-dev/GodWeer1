@@ -13,7 +13,7 @@ import java.util.List;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 
 public final class NukerCommand extends ClientCommand {
@@ -51,7 +51,7 @@ public final class NukerCommand extends ClientCommand {
                         this.argument(Щ衣К, StringArgumentType.greedyString())
                            .suggests(
                               (var1x, var2) -> SharedSuggestionProvider.suggestResource(
-                                    this.method_428__C_2m7fV9wETwevjlTJ_z91xdp().copyBlocks().stream().map(Identifier::parse), var2
+                                    this.method_428__C_2m7fV9wETwevjlTJ_z91xdp().copyBlocks().stream().map(ResourceLocation::parse), var2
                                  )
                            )
                            .executes(var1x -> this.Н((String)var1x.getArgument(Щ衣к, String.class), false))
@@ -76,7 +76,7 @@ public final class NukerCommand extends ClientCommand {
 
    private int Н(String var1, boolean var2) {
       String var3 = NukerBlockRegistry.normalizeBlockId(var1);
-      Identifier var4 = var3 == null ? null : Identifier.tryParse(var3);
+      ResourceLocation var4 = var3 == null ? null : ResourceLocation.tryParse(var3);
       if (var4 != null && BuiltInRegistries.BLOCK.containsKey(var4)) {
          if (var2 && BuiltInRegistries.BLOCK.getOptional(var4).orElse(Blocks.AIR).defaultBlockState().isAir()) {
             ChatMessages.show(Щ衣В);

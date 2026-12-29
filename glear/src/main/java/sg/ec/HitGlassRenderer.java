@@ -7,38 +7,38 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.buffers.Std140SizeCalculator;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.Std140SizeCalculator;
+import sg.ec.compat.BindGroupLayout;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.ColorTargetState;
+import sg.ec.compat.DepthStencilState;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import sg.ec.compat.RenderPipeline$Builder;
+import sg.ec.compat.RenderPipeline$Snippet;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuSampler;
+import sg.ec.compat.GpuTextureView;
+import sg.ec.compat.BufferBuilder;
+import sg.ec.compat.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.BindGroupLayouts;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -256,7 +256,7 @@ public final class HitGlassRenderer {
       Minecraft var14 = Minecraft.getInstance();
       if (var1 != null && var14.level != null && var14.player != null && !(var8 < 0.003F)) {
          RenderTarget var15 = var14.gameRenderer.mainRenderTarget();
-         GpuTextureView var16 = var15 == null ? null : var15.getColorTextureView();
+         GpuTextureView var16 = var15 == null ? null : sg.ec.compat.RenderSystem.getColorTextureView(var15);
          if (var16 != null) {
             Camera var17 = var14.gameRenderer.mainCamera();
             Matrix4f var18 = WorldToViewTransform.getViewRotation(var17);
@@ -287,7 +287,7 @@ public final class HitGlassRenderer {
                }
             }
 
-            GpuTextureView var40 = var15.getDepthTextureView();
+            GpuTextureView var40 = sg.ec.compat.RenderSystem.getDepthTextureView(var15);
             CommandEncoder var41 = RenderSystem.getDevice().createCommandEncoder();
             RenderPass var42 = var40 != null
                ? var41.createRenderPass(() -> сЗо, var16, Optional.empty(), var40, OptionalDouble.empty())
@@ -396,9 +396,9 @@ public final class HitGlassRenderer {
 
    private static RenderPipeline I(String var0, boolean var1, boolean var2) {
       Builder var3 = RenderPipeline.builder(new Snippet[0])
-         .withLocation(Identifier.parse("dimasik:pipeline/world/" + var0 + (var2 ? сЕ0 : "")))
-         .withVertexShader(Identifier.parse("dimasik:core/" + var0))
-         .withFragmentShader(Identifier.parse("dimasik:core/" + var0))
+         .withLocation(ResourceLocation.parse("dimasik:pipeline/world/" + var0 + (var2 ? сЕ0 : "")))
+         .withVertexShader(ResourceLocation.parse("dimasik:core/" + var0))
+         .withFragmentShader(ResourceLocation.parse("dimasik:core/" + var0))
          .withBindGroupLayout(BindGroupLayouts.PROJECTION)
          .withBindGroupLayout(field_417__BindGroupLayout_aq1je)
          .withColorTargetState(new ColorTargetState(var2 ? BlendFunction.ADDITIVE : BlendFunction.TRANSLUCENT))

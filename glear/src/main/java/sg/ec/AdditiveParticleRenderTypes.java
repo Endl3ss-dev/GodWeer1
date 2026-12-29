@@ -7,16 +7,16 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
 import java.util.function.Function;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import sg.ec.compat.RenderPipelinesCompat;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
 
 public class AdditiveParticleRenderTypes {
    private static final String RENDER_TYPE_NAME = new String("fire_screen_effect");
@@ -31,11 +31,11 @@ public class AdditiveParticleRenderTypes {
          .withBlend(blend)
          .build()
    );
-   private static final Function<Identifier, RenderType> types = Util.memoize(
+   private static final Function<ResourceLocation, RenderType> types = Util.memoize(
       var0 -> RenderType.create(RENDER_TYPE_NAME, RenderSetup.builder(pipeline).withTexture(SAMPLER_NAME, var0).createRenderSetup())
    );
 
-   public static RenderType get(Identifier texture) {
+   public static RenderType get(ResourceLocation texture) {
       return types.apply(texture);
    }
 }

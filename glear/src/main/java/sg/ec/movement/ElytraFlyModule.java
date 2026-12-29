@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Abilities;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -1065,9 +1065,9 @@ public final class ElytraFlyModule extends Module {
       }
 
       this.elytraOriginMenuSlot = menuSlot;
-      this.handleContainerInput(menuSlot, 0, ContainerInput.PICKUP);
-      this.handleContainerInput(6, 0, ContainerInput.PICKUP);
-      this.handleContainerInput(menuSlot, 0, ContainerInput.PICKUP);
+      this.handleInventoryMouseClick(menuSlot, 0, ClickType.PICKUP);
+      this.handleInventoryMouseClick(6, 0, ClickType.PICKUP);
+      this.handleInventoryMouseClick(menuSlot, 0, ClickType.PICKUP);
       this.closeContainer();
       this.autoEquippedElytra = true;
    }
@@ -1084,9 +1084,9 @@ public final class ElytraFlyModule extends Module {
          return;
       }
 
-      this.handleContainerInput(origin, 0, ContainerInput.PICKUP);
-      this.handleContainerInput(6, 0, ContainerInput.PICKUP);
-      this.handleContainerInput(origin, 0, ContainerInput.PICKUP);
+      this.handleInventoryMouseClick(origin, 0, ClickType.PICKUP);
+      this.handleInventoryMouseClick(6, 0, ClickType.PICKUP);
+      this.handleInventoryMouseClick(origin, 0, ClickType.PICKUP);
       this.closeContainer();
    }
 
@@ -1104,15 +1104,15 @@ public final class ElytraFlyModule extends Module {
       }
 
       int fireMenuSlot = 36 + this.fireSlotIndex();
-      this.handleContainerInput(origin, 0, ContainerInput.PICKUP);
-      this.handleContainerInput(fireMenuSlot, 0, ContainerInput.PICKUP);
-      this.handleContainerInput(origin, 0, ContainerInput.PICKUP);
+      this.handleInventoryMouseClick(origin, 0, ClickType.PICKUP);
+      this.handleInventoryMouseClick(fireMenuSlot, 0, ClickType.PICKUP);
+      this.handleInventoryMouseClick(origin, 0, ClickType.PICKUP);
       this.closeContainer();
    }
 
-   private void handleContainerInput(int menuSlot, int button, ContainerInput type) {
+   private void handleInventoryMouseClick(int menuSlot, int button, ClickType type) {
       if (MC.gameMode != null && MC.player != null) {
-         MC.gameMode.handleContainerInput(0, menuSlot, button, type, MC.player);
+         MC.gameMode.handleInventoryMouseClick(0, menuSlot, button, type, MC.player);
       }
    }
 
@@ -1178,9 +1178,9 @@ public final class ElytraFlyModule extends Module {
          this.useFireworkViaSelection(fireIndex);
       } else {
          // ctln updateValue(): move one rocket into the configured hotbar slot first.
-         this.handleContainerInput(rocketSlot, 0, ContainerInput.PICKUP);
-         this.handleContainerInput(fireMenuSlot, 0, ContainerInput.PICKUP);
-         this.handleContainerInput(rocketSlot, 0, ContainerInput.PICKUP);
+         this.handleInventoryMouseClick(rocketSlot, 0, ClickType.PICKUP);
+         this.handleInventoryMouseClick(fireMenuSlot, 0, ClickType.PICKUP);
+         this.handleInventoryMouseClick(rocketSlot, 0, ClickType.PICKUP);
          this.closeContainer();
          this.fireSwapOriginMenuSlot = rocketSlot;
          this.fireSwapActive = true;
@@ -1244,25 +1244,25 @@ public final class ElytraFlyModule extends Module {
          this.lastElytraSwapTick = MC.player.tickCount;
          if (elytraMenuSlot >= 36 && elytraMenuSlot <= 44) {
             int hotbar = TrackedInventoryActions.toInventorySlot(elytraMenuSlot);
-            this.handleContainerInput(6, hotbar, ContainerInput.SWAP);
+            this.handleInventoryMouseClick(6, hotbar, ClickType.SWAP);
             this.closeContainer();
             this.startFallFlying();
-            this.handleContainerInput(6, hotbar, ContainerInput.SWAP);
+            this.handleInventoryMouseClick(6, hotbar, ClickType.SWAP);
             this.closeContainer();
          } else {
             boolean skipClicks = this.minimizeClicks.getValue();
-            this.handleContainerInput(elytraMenuSlot, 0, ContainerInput.PICKUP);
-            this.handleContainerInput(6, 0, ContainerInput.PICKUP);
+            this.handleInventoryMouseClick(elytraMenuSlot, 0, ClickType.PICKUP);
+            this.handleInventoryMouseClick(6, 0, ClickType.PICKUP);
             if (!skipClicks) {
-               this.handleContainerInput(elytraMenuSlot, 0, ContainerInput.PICKUP);
+               this.handleInventoryMouseClick(elytraMenuSlot, 0, ClickType.PICKUP);
                this.closeContainer();
             }
             this.startFallFlying();
             if (!skipClicks) {
-               this.handleContainerInput(elytraMenuSlot, 0, ContainerInput.PICKUP);
+               this.handleInventoryMouseClick(elytraMenuSlot, 0, ClickType.PICKUP);
             }
-            this.handleContainerInput(6, 0, ContainerInput.PICKUP);
-            this.handleContainerInput(elytraMenuSlot, 0, ContainerInput.PICKUP);
+            this.handleInventoryMouseClick(6, 0, ClickType.PICKUP);
+            this.handleInventoryMouseClick(elytraMenuSlot, 0, ClickType.PICKUP);
             this.closeContainer();
          }
       }
@@ -1311,16 +1311,16 @@ public final class ElytraFlyModule extends Module {
 
          if (this.altFireworkSwap.getValue()) {
             // Three-click swap: pick up the rocket, click the offhand slot (45), put the leftover back.
-            this.handleContainerInput(rocketSlot, 0, ContainerInput.PICKUP);
-            this.handleContainerInput(45, 0, ContainerInput.PICKUP);
-            this.handleContainerInput(rocketSlot, 0, ContainerInput.PICKUP);
+            this.handleInventoryMouseClick(rocketSlot, 0, ClickType.PICKUP);
+            this.handleInventoryMouseClick(45, 0, ClickType.PICKUP);
+            this.handleInventoryMouseClick(rocketSlot, 0, ClickType.PICKUP);
          } else {
-            this.handleContainerInput(rocketSlot, 40, ContainerInput.SWAP);
+            this.handleInventoryMouseClick(rocketSlot, 40, ClickType.SWAP);
          }
 
          InteractionHand hand = MC.player.getOffhandItem().is(Items.FIREWORK_ROCKET) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
          this.useHand(hand);
-         this.handleContainerInput(rocketSlot, 40, ContainerInput.SWAP);
+         this.handleInventoryMouseClick(rocketSlot, 40, ClickType.SWAP);
          this.closeContainer();
          this.armBoost();
          return true;
@@ -1339,9 +1339,9 @@ public final class ElytraFlyModule extends Module {
          this.useFireworkViaSelection(TrackedInventoryActions.toInventorySlot(rocketSlot));
       } else {
          int adjacent = TrackedInventoryActions.getAdjacentHotbarSlot();
-         this.handleContainerInput(rocketSlot, adjacent, ContainerInput.SWAP);
+         this.handleInventoryMouseClick(rocketSlot, adjacent, ClickType.SWAP);
          this.useFireworkViaSelection(adjacent);
-         this.handleContainerInput(rocketSlot, adjacent, ContainerInput.SWAP);
+         this.handleInventoryMouseClick(rocketSlot, adjacent, ClickType.SWAP);
          this.closeContainer();
       }
 

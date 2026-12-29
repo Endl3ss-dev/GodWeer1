@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.scores.DisplaySlot;
 
 public final class ScoreboardHud extends HudElement implements HudInteractionHandler {
@@ -83,7 +83,7 @@ public final class ScoreboardHud extends HudElement implements HudInteractionHan
       }
    }
 
-   public void я(GuiGraphicsExtractor var1) {
+   public void я(GuiGraphics var1) {
       this.т4 = 0.0F;
       this.тя = 0.0F;
       this.лс = false;
@@ -196,7 +196,7 @@ public final class ScoreboardHud extends HudElement implements HudInteractionHan
       return Н == null ? 0.0F : Н.тя;
    }
 
-   public void l(GuiGraphicsExtractor var1) {
+   public void l(GuiGraphics var1) {
       if (this.лх) {
          this.лх = false;
          if (this.лс && var1 != null) {

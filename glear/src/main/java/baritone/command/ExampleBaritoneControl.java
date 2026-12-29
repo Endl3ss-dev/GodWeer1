@@ -23,9 +23,7 @@ import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 public class ExampleBaritoneControl extends Behavior implements Helper {
    private static final Settings settings = BaritoneAPI.getSettings();
@@ -160,8 +158,8 @@ public class ExampleBaritoneControl extends Behavior implements Helper {
          var5.setStyle(
             var5.getStyle()
                .withColor(ChatFormatting.WHITE)
-               .withHoverEvent(new ShowText(Component.literal("Click to rerun command")))
-               .withClickEvent(new RunCommand(IBaritoneChatControl.FORCE_COMMAND_PREFIX + var3))
+               .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Click to rerun command")))
+               .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, IBaritoneChatControl.FORCE_COMMAND_PREFIX + var3))
          );
          this.logDirect(new Component[]{var5});
       }

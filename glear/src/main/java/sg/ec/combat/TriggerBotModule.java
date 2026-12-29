@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -80,10 +80,10 @@ public final class TriggerBotModule extends Module {
                MC.player.swing(InteractionHand.MAIN_HAND);
                MC.getConnection().send(new ServerboundSetCarriedItemPacket(MC.player.getInventory().selected));
             } else {
-               MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, var3, MC.player.getInventory().selected, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, var3, MC.player.getInventory().selected, ClickType.SWAP, MC.player);
                MC.gameMode.attack(MC.player, var2);
                MC.player.swing(InteractionHand.MAIN_HAND);
-               MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, var3, MC.player.getInventory().selected, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, var3, MC.player.getInventory().selected, ClickType.SWAP, MC.player);
             }
 
             return true;

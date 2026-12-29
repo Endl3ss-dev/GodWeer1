@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,7 +72,7 @@ public final class SpongeSchematic extends StaticSchematic {
 
    private static final class SerializedBlockState {
       private static final Pattern REGEX = Pattern.compile("(?<location>(\\w+:)?\\w+)(\\[(?<properties>(\\w+=\\w+,?)+)])?");
-      private final Identifier identifier;
+      private final ResourceLocation identifier;
       private final Map<String, String> properties;
       private BlockState blockState;
 
@@ -93,7 +93,7 @@ public final class SpongeSchematic extends StaticSchematic {
             try {
                String var2 = var1.group("location");
                String var3 = var1.group("properties");
-               Identifier var4 = Identifier.parse(var2);
+               ResourceLocation var4 = ResourceLocation.parse(var2);
                HashMap var5 = new HashMap();
                if (var3 != null) {
                   for (String var9 : var3.split(",")) {
@@ -110,7 +110,7 @@ public final class SpongeSchematic extends StaticSchematic {
          }
       }
 
-      private SerializedBlockState(Identifier var1, Map<String, String> var2) {
+      private SerializedBlockState(ResourceLocation var1, Map<String, String> var2) {
          this.identifier = var1;
          this.properties = var2;
       }

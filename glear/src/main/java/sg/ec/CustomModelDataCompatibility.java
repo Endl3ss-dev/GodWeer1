@@ -13,7 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.Comparator;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class CustomModelDataCompatibility {
    public static final String аЕ = "items";
@@ -110,7 +110,7 @@ public final class CustomModelDataCompatibility {
       if (!var1.isJsonPrimitive() || !var1.getAsJsonPrimitive().isNumber()) {
          return null;
       } else if (var2 != null && var2.isJsonPrimitive() && var2.getAsJsonPrimitive().isString()) {
-         Identifier var3 = method_31(var2.getAsString());
+         ResourceLocation var3 = method_31(var2.getAsString());
          if (var3 == null) {
             return null;
          } else {
@@ -134,40 +134,40 @@ public final class CustomModelDataCompatibility {
       }
    }
 
-   private static Identifier method_31(String var0) {
+   private static ResourceLocation method_31(String var0) {
       try {
-         return Identifier.parse(var0);
+         return ResourceLocation.parse(var0);
       } catch (Exception var2) {
          return null;
       }
    }
 
-   public static Identifier Т(Identifier var0) {
+   public static ResourceLocation Т(ResourceLocation var0) {
       String var1 = var0.getPath();
-      return var1.startsWith(сЪЬ) && var1.endsWith(сЪУ) ? Identifier.fromNamespaceAndPath(var0.getNamespace(), "items" + var1.substring(сЪб.length())) : null;
+      return var1.startsWith(сЪЬ) && var1.endsWith(сЪУ) ? ResourceLocation.fromNamespaceAndPath(var0.getNamespace(), "items" + var1.substring(сЪб.length())) : null;
    }
 
-   private static JsonObject Л(Identifier var0) {
+   private static JsonObject Л(ResourceLocation var0) {
       JsonObject var1 = new JsonObject();
       var1.addProperty(сЪК, сЪ弟);
       var1.addProperty(сЪО, var0.toString());
       return var1;
    }
 
-   public static Identifier method_31(Identifier var0) {
-      return Identifier.fromNamespaceAndPath(var0.getNamespace(), "models/item" + var0.getPath().substring(сЪю.length()));
+   public static ResourceLocation method_31(ResourceLocation var0) {
+      return ResourceLocation.fromNamespaceAndPath(var0.getNamespace(), "models/item" + var0.getPath().substring(сЪю.length()));
    }
 
    private CustomModelDataCompatibility() {
       throw new UnsupportedOperationException(сЪВ);
    }
 
-   public static boolean Н(Identifier var0) {
+   public static boolean Н(ResourceLocation var0) {
       String var1 = var0.getPath();
       return var1.startsWith(сЪС) && var1.endsWith(сЪд);
    }
 
-   public static String Л(Identifier var0, String var1) {
+   public static String Л(ResourceLocation var0, String var1) {
       JsonArray var2 = method_41d__JsonArray_p8b051(var1);
       if (var2 == null) {
          return null;
@@ -205,8 +205,8 @@ public final class CustomModelDataCompatibility {
       }
    }
 
-   private static Identifier ф(Identifier var0) {
+   private static ResourceLocation ф(ResourceLocation var0) {
       String var1 = var0.getPath();
-      return Identifier.fromNamespaceAndPath(var0.getNamespace(), var1.substring(сЪм.length(), var1.length() - сЪь.length()));
+      return ResourceLocation.fromNamespaceAndPath(var0.getNamespace(), var1.substring(сЪм.length(), var1.length() - сЪь.length()));
    }
 }

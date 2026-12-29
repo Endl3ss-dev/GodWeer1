@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -78,7 +78,7 @@ public class FollowCommand extends Command {
          var5.stream().<String>map(Entity::toString).forEach(this::logDirect);
       } else {
          this.logDirect("Following these types of entities:");
-         var6.stream().map(BuiltInRegistries.ENTITY_TYPE::getKey).map(Objects::requireNonNull).<String>map(Identifier::toString).forEach(this::logDirect);
+         var6.stream().map(BuiltInRegistries.ENTITY_TYPE::getKey).map(Objects::requireNonNull).<String>map(ResourceLocation::toString).forEach(this::logDirect);
       }
    }
 

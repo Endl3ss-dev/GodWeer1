@@ -32,7 +32,7 @@ public class GpsArrowHudRenderer extends ClientService {
 
    public void render(HudRenderEvent var1) {
       HudElement var2 = DimasikClient.getInstance().getManagers().getHudLayout().method_49__HudElement_fq76zy();
-      if (MC.player != null && (GpsCommand.enabled || MC.gui.screen() instanceof ChatScreen)) {
+      if (MC.player != null && (GpsCommand.enabled || MC.screen instanceof ChatScreen)) {
          double var3 = GpsCommand.targetX - MC.player.getX();
          double var5 = GpsCommand.targetZ - MC.player.getZ();
          String var7 = GpsCommand.enabled ? Math.round(Math.hypot(var3, var5)) + "m" : Нт必;

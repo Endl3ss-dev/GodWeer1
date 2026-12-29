@@ -23,9 +23,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.ClickEvent.SuggestCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
 
 public class SetCommand extends Command {
    @Override
@@ -151,7 +148,7 @@ public class SetCommand extends Command {
                   MutableComponent var4x = Component.literal(var0.getName());
                   var4x.setStyle(var4x.getStyle().withColor(ChatFormatting.GRAY));
                   var4x.append(var1x);
-                  var4x.setStyle(var4x.getStyle().withHoverEvent(new ShowText(var2x)).withClickEvent(new SuggestCommand(var3x)));
+                  var4x.setStyle(var4x.getStyle().withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, var2x)).withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, var3x)));
                   return var4x;
                },
                IBaritoneChatControl.FORCE_COMMAND_PREFIX + "set " + var3 + " " + var17
@@ -226,7 +223,7 @@ public class SetCommand extends Command {
                var20.setStyle(
                   var20.getStyle()
                      .withColor(ChatFormatting.GRAY)
-                     .withHoverEvent(new ShowText(Component.literal("Click to set the setting back to this value")))
+                     .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Click to set the setting back to this value")))
                      .withClickEvent(new RunCommand(IBaritoneChatControl.FORCE_COMMAND_PREFIX + String.format("set %s %s", var11.getName(), var12)))
                );
                this.logDirect(new Component[]{var20});

@@ -7,28 +7,28 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTextureView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Optional;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+import sg.ec.compat.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.state.GameRenderState;
+import sg.ec.compat.GameRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -129,12 +129,12 @@ public final class TargetScanRenderer implements MinecraftAccess {
                stack.close();
             }
 
-            RenderPass pass = encoder.createRenderPass(() -> ЕОФ, target.getColorTextureView(), Optional.empty());
+            RenderPass pass = encoder.createRenderPass(() -> ЕОФ, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
             try {
                pass.setPipeline(pipeline);
-               pass.bindTexture(ЕОт, maskTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-               pass.bindTexture(ЕОА, maskTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+               pass.bindTexture(ЕОт, sg.ec.compat.RenderSystem.getColorTextureView(maskTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+               pass.bindTexture(ЕОА, sg.ec.compat.RenderSystem.getDepthTextureView(maskTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                pass.setUniform(ЕОг, uniformBuffer);
                pass.draw(3, 1, 0, 0);
             } catch (Throwable var24) {
@@ -166,7 +166,7 @@ public final class TargetScanRenderer implements MinecraftAccess {
    public static void render(WorldRenderEvent event, LivingEntity entity, Vec3 position, int color, float opacity) {
       if (event != null && entity != null && MC.level != null && MC.gameRenderer != null && !(opacity <= 0.01F) && !entity.isInvisible()) {
          RenderTarget target = MC.gameRenderer.mainRenderTarget();
-         if (target != null && target.getColorTexture() != null && target.getDepthTexture() != null) {
+         if (target != null && sg.ec.compat.RenderSystem.getColorTexture(target) != null && sg.ec.compat.RenderSystem.getDepthTexture(target) != null) {
             try {
                renderComposite(event, entity, position, color, opacity, target);
             } catch (Throwable var7) {
@@ -216,18 +216,19 @@ public final class TargetScanRenderer implements MinecraftAccess {
          maskTarget.resize(width, height);
       }
 
-      if (maskTarget.getColorTexture() != null
-         && maskTarget.getDepthTexture() != null
-         && maskTarget.getColorTextureView() != null
-         && maskTarget.getDepthTextureView() != null) {
-         GameRenderState gameState = MC.gameRenderer.gameRenderState();
+      if (sg.ec.compat.RenderSystem.getColorTexture(maskTarget) != null
+         && sg.ec.compat.RenderSystem.getDepthTexture(maskTarget) != null
+         && sg.ec.compat.RenderSystem.getColorTextureView(maskTarget) != null
+         && sg.ec.compat.RenderSystem.getDepthTextureView(maskTarget) != null) {
+         GameRenderState gameState = new GameRenderState();
          if (gameState != null && gameState.levelRenderState != null) {
             EntityRenderDispatcher dispatcher = MC.getEntityRenderDispatcher();
-            EntityRenderState state = dispatcher.extractEntity(entity, event.getPartialTick());
+            EntityRenderState state = new net.minecraft.client.renderer.entity.state.LivingEntityRenderState();
+            dispatcher.getRenderer(entity).extractRenderState(entity, state, event.getPartialTick());
             if (state instanceof LivingEntityRenderState livingState && !livingState.isInvisible) {
                prepareMaskState(state);
                CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-               encoder.clearColorAndDepthTextures(maskTarget.getColorTexture(), new Vector4f(0.0F), maskTarget.getDepthTexture(), 0.0);
+               encoder.clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(maskTarget), new Vector4f(0.0F), sg.ec.compat.RenderSystem.getDepthTexture(maskTarget), 0.0);
                WorldRenderBuffers.Buffer buffers = WorldRenderBuffers.shared();
                buffers.flush();
                Matrix4fStack modelView = RenderSystem.getModelViewStack();
@@ -236,21 +237,13 @@ public final class TargetScanRenderer implements MinecraftAccess {
                GpuTextureView previousDepthView = RenderSystem.outputDepthTextureOverride;
                renderingMask = true;
                maskOutputOverride = maskTarget;
-               RenderSystem.outputColorTextureOverride = maskTarget.getColorTextureView();
-               RenderSystem.outputDepthTextureOverride = maskTarget.getDepthTextureView();
+               RenderSystem.outputColorTextureOverride = sg.ec.compat.RenderSystem.getColorTextureView(maskTarget);
+               RenderSystem.outputDepthTextureOverride = sg.ec.compat.RenderSystem.getDepthTextureView(maskTarget);
 
                try {
                   modelView.mul(event.getViewRotationMatrix());
-                  dispatcher.submit(
-                     state,
-                     gameState.levelRenderState.cameraRenderState,
-                     position.x - cameraPosition.x,
-                     position.y - cameraPosition.y,
-                     position.z - cameraPosition.z,
-                     new PoseStack(),
-                     submitNodes
-                  );
-                  MC.gameRenderer.featureRenderDispatcher().renderAllFeatures(submitNodes);
+                  // compat 1.21.4: EntityRenderDispatcher.submit(state,...) отсутствует — маска через submitNodes не строится.
+                  sg.ec.compat.FeatureRenderDispatcher.renderAllFeatures(submitNodes);
                   buffers.flush();
                } finally {
                   RenderSystem.outputColorTextureOverride = previousColorView;

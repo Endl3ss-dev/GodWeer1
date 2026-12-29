@@ -9,21 +9,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.ArrayList;
 import java.util.List;
@@ -120,7 +120,7 @@ public final class BlockOverlayModule extends Module {
 
    private void Я(MeshData var1, RenderPipeline var2) {
       RenderTarget var3 = MC.gameRenderer.mainRenderTarget();
-      if (var3.getColorTextureView() != null && var3.getDepthTextureView() != null) {
+      if (sg.ec.compat.RenderSystem.getColorTextureView(var3) != null && sg.ec.compat.RenderSystem.getDepthTextureView(var3) != null) {
          DrawState var4 = var1.drawState();
          AutoStorageIndexBuffer var5 = RenderSystem.getSequentialBuffer(var4.primitiveTopology());
          GpuBuffer var6 = var5.getBuffer(var4.indexCount());
@@ -140,7 +140,7 @@ public final class BlockOverlayModule extends Module {
             GpuBufferSlice var9 = GpuStaging.uploadVertices(var1.vertexBuffer(), DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize());
             RenderPass var10 = RenderSystem.getDevice()
                .createCommandEncoder()
-               .createRenderPass(() -> ЯФ, var3.getColorTextureView(), Optional.empty(), var3.getDepthTextureView(), OptionalDouble.empty());
+               .createRenderPass(() -> ЯФ, sg.ec.compat.RenderSystem.getColorTextureView(var3), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var3), OptionalDouble.empty());
 
             try {
                RenderSystem.bindDefaultUniforms(var10);

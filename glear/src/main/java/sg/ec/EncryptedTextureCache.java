@@ -18,19 +18,19 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 public final class EncryptedTextureCache {
    private static final String Нъу = new String("dimasik");
    private static final String НъI = new String(".png");
-   private static final Set<Identifier> registeredIds = ConcurrentHashMap.newKeySet();
+   private static final Set<ResourceLocation> registeredIds = ConcurrentHashMap.newKeySet();
 
-   private static boolean isEncryptedTexture(Identifier id) {
+   private static boolean isEncryptedTexture(ResourceLocation id) {
       return Нъу.equals(id.getNamespace()) && id.getPath().endsWith(НъI);
    }
 
-   public static AbstractTexture get(Identifier id) {
+   public static AbstractTexture get(ResourceLocation id) {
       TextureManager var1 = Minecraft.getInstance().getTextureManager();
       if (!isEncryptedTexture(id)) {
          return var1.getTexture(id);
@@ -68,7 +68,7 @@ public final class EncryptedTextureCache {
          }
       }
 
-      private EncryptedTexture(Identifier id) {
+      private EncryptedTexture(ResourceLocation id) {
          super(id);
       }
    }

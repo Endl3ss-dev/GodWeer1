@@ -24,12 +24,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.CommonListenerCookie;
-import net.minecraft.client.multiplayer.LevelLoadTracker;
+import sg.ec.compat.LevelLoadTracker;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ClientLevel.ClientLevelData;
 import net.minecraft.client.multiplayer.ServerData.Type;
-import net.minecraft.client.multiplayer.chat.ChatAbilities;
+import sg.ec.compat.ChatAbilities;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.telemetry.TelemetryEventSender;
@@ -496,7 +496,7 @@ public final class BotClientWorld {
             spawnInfo.dimensionType(),
             BotClientWorld.this.chunkRadius,
             BotClientWorld.this.simulationDistance,
-            client.levelExtractor,
+            client.levelRenderer,
             spawnInfo.isDebug(),
             spawnInfo.seed(),
             spawnInfo.seaLevel()
@@ -506,7 +506,7 @@ public final class BotClientWorld {
          ((ClientPacketListenerAccessor)(Object)this).bot$setClientLoaded(false);
          BotClientWorld.this.gameMode = new MultiPlayerGameMode(client, this);
          BotClientWorld.this.player = new LocalPlayer(
-            client, BotClientWorld.this.level, this, new StatsCounter(), new ClientRecipeBook(), Input.EMPTY, false, ChatAbilities.NO_RESTRICTIONS
+            client, BotClientWorld.this.level, this, new StatsCounter(), new ClientRecipeBook(), false, false
          );
          BotClientWorld.this.player.setShowDeathScreen(false);
          BotClientWorld.this.player.setId(BotClientWorld.this.entityId);

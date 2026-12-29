@@ -19,7 +19,7 @@ import java.util.Random;
 import java.util.Map.Entry;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -231,7 +231,7 @@ public class StatusEffectsHud extends AnimatedHudList<StatusEffectRow> {
 
    private void О(HudRenderEvent var1) {
       List<StatusEffectRow> var2 = this.юЯ();
-      boolean var3 = MC.gui.screen() instanceof ChatScreen && var2.isEmpty();
+      boolean var3 = MC.screen instanceof ChatScreen && var2.isEmpty();
       if (var3) {
          this.СН();
          var2 = new ArrayList<>(this.Еь);
@@ -322,7 +322,7 @@ public class StatusEffectsHud extends AnimatedHudList<StatusEffectRow> {
       String var8 = var1.фЪ() > 0 ? " " + (var1.фЪ() + 1) : "";
       String var9 = this.С(var1.method_444__MobEffectInstance_8ejp4p().getDuration());
       String var10 = var1.method_444__MobEffectInstance_8ejp4p().getDescriptionId().replace(ЗOл, "").replace(ЗOД, "");
-      Identifier var11 = Identifier.fromNamespaceAndPath(ЗOШ, "textures/mob_effect/" + var10 + ".png");
+      ResourceLocation var11 = ResourceLocation.fromNamespaceAndPath(ЗOШ, "textures/mob_effect/" + var10 + ".png");
       float var12 = var2 + 37.0F;
       float var13 = var3 + 12.0F;
       float var14 = SdfFonts.medium().getRenderer().getWidth(var7, 13.0F, 0.0F);
@@ -458,7 +458,7 @@ public class StatusEffectsHud extends AnimatedHudList<StatusEffectRow> {
       }
 
       String var12 = var1.method_444__MobEffectInstance_8ejp4p().getDescriptionId().replace(ЗЛЬ, "").replace(ЗЛУ, "");
-      Identifier var13 = Identifier.fromNamespaceAndPath(ЗЛб, "textures/mob_effect/" + var12 + ".png");
+      ResourceLocation var13 = ResourceLocation.fromNamespaceAndPath(ЗЛб, "textures/mob_effect/" + var12 + ".png");
       GuiDrawing.drawTexture(var2 + 10.0F, var3 + 2.5F + var4, 16.0F, 16.0F, new Vector4f(0.0F), new Vector4f(0.0F, 0.0F, 1.0F, 1.0F), new Vector4i(-1), var13);
       GuiDrawing.drawText(SdfFonts.medium(), var6, var2 + 30.0F, var3 + 2.5F + var4, 13, ThemeEditor.Я(ThemeColorRole.WINDOW_TEXT));
       GuiDrawing.drawText(
@@ -484,7 +484,7 @@ public class StatusEffectsHud extends AnimatedHudList<StatusEffectRow> {
          this.О(var1);
       } else {
          List<StatusEffectRow> var2 = this.юЯ();
-         boolean var3 = MC.gui.screen() instanceof ChatScreen || !var2.isEmpty();
+         boolean var3 = MC.screen instanceof ChatScreen || !var2.isEmpty();
          this.о.update(var3 ? 1.0F : 0.0F);
          if (!var3 && this.о.getValue() <= 0.001F) {
             this.method_31_41c();
@@ -536,7 +536,7 @@ public class StatusEffectsHud extends AnimatedHudList<StatusEffectRow> {
 
    private void м(HudRenderEvent var1) {
       List<StatusEffectRow> var2 = this.юЯ();
-      if (MC.gui.screen() instanceof ChatScreen && var2.isEmpty()) {
+      if (MC.screen instanceof ChatScreen && var2.isEmpty()) {
          this.СН();
          var2 = new ArrayList<>(this.Еь);
 
@@ -551,7 +551,7 @@ public class StatusEffectsHud extends AnimatedHudList<StatusEffectRow> {
          var22.computeIfAbsent(((MobEffect)var5.method_444__MobEffectInstance_8ejp4p().getEffect().value()).getCategory(), var0 -> new ArrayList()).add(var5);
       }
 
-      boolean var24 = !var2.isEmpty() || MC.gui.screen() instanceof ChatScreen;
+      boolean var24 = !var2.isEmpty() || MC.screen instanceof ChatScreen;
       this.о.update(var24 ? 1.0F : 0.0F);
       if (!var24 && this.о.getValue() <= 0.001F) {
          this.п(0.0F);

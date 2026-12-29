@@ -12,19 +12,19 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.input.KeyEvent;
+import sg.ec.compat.KeyEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.inventory.Slot;
@@ -127,7 +127,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
    private static final long SORT_ANIMATION_MAX_AGE_MS = 180L;
 
    @Shadow
-   protected abstract void slotClicked(Slot var1, int var2, int var3, ContainerInput var4);
+   protected abstract void slotClicked(Slot var1, int var2, int var3, ClickType var4);
 
    protected ContainerScreenEnhancementsMixin(Component title) {
       super(title);
@@ -267,13 +267,12 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
       method = {"extractRenderState"},
       at = {@At("TAIL")}
    )
-   private void renderSortAnimations(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+   private void renderSortAnimations(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
       if (!this.sortAnims.isEmpty()) {
          long now = System.currentTimeMillis();
          this.sortAnims.removeIf(var2x -> now - var2x.startedAt() >= 180L);
          if (!this.sortAnims.isEmpty()) {
             AbstractContainerMenu menu = this.handler();
-            graphics.nextStratum();
 
             for (ContainerScreenEnhancementsMixin.SortAnimation animation : this.sortAnims) {
                float progress = (float)(now - animation.startedAt()) / 180.0F;
@@ -300,7 +299,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
             && this.minecraft != null
             && this.minecraft.player != null
             && this.minecraft.gameMode != null
-            && this.minecraft.gui.screen() == this) {
+            && this.minecraft.screen == this) {
             long now = System.currentTimeMillis();
 
             for (int processed = 0; !this.sortOps.isEmpty() && now - this.lastSortOpAt >= 50L && processed < 2; processed++) {
@@ -315,7 +314,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
                   this.startSortAnimation(operation.slot(), operation.partner());
                }
 
-               this.minecraft.gameMode.handleContainerInput(this.handler().containerId, operation.slot(), 0, ContainerInput.PICKUP, this.minecraft.player);
+               this.minecraft.gameMode.handleInventoryMouseClick(this.handler().containerId, operation.slot(), 0, ClickType.PICKUP, this.minecraft.player);
             }
          } else {
             this.sortOps.clear();
@@ -332,7 +331,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
       } else if (stack.isEmpty()) {
          return false;
       } else {
-         Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
          String pathQuery = query.replace(' ', '_');
          if (!itemId.toString().contains(query) && !itemId.getPath().contains(pathQuery)) {
             String displayName = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
@@ -357,7 +356,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
       method = {"extractRenderState"},
       at = {@At("TAIL")}
    )
-   private void renderItemSearch(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+   private void renderItemSearch(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext()
          && !BotWorldContexts.isIsolatedScreenContext()
          && !UnhookState.诶Б()
@@ -420,9 +419,9 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
 
                   boolean moved = switch (this.pendingAction) {
                      case NONE -> false;
-                     case TAKE -> this.bulkAct(0, this.getContainerSlotCount(), ContainerInput.QUICK_MOVE, 0);
-                     case PUT -> this.bulkAct(this.getContainerSlotCount(), this.handler().slots.size(), ContainerInput.QUICK_MOVE, 0);
-                     case THROW -> this.bulkAct(0, this.getContainerSlotCount(), ContainerInput.THROW, 1);
+                     case TAKE -> this.bulkAct(0, this.getContainerSlotCount(), ClickType.QUICK_MOVE, 0);
+                     case PUT -> this.bulkAct(this.getContainerSlotCount(), this.handler().slots.size(), ClickType.QUICK_MOVE, 0);
+                     case THROW -> this.bulkAct(0, this.getContainerSlotCount(), ClickType.THROW, 1);
                   };
                   if (!moved) {
                      this.pendingAction = ContainerScreenEnhancementsMixin.BulkAction.NONE;
@@ -436,7 +435,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
    }
 
    @Unique
-   private boolean bulkAct(int start, int end, ContainerInput input, int button) {
+   private boolean bulkAct(int start, int end, ClickType input, int button) {
       AbstractContainerMenu menu = this.handler();
       int processed = 0;
 
@@ -461,7 +460,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
       method = {"extractRenderState"},
       at = {@At("HEAD")}
    )
-   private void updateButtonStates(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+   private void updateButtonStates(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext() && !BotWorldContexts.isIsolatedScreenContext()) {
          if (UnhookState.诶Б()) {
             this.pendingAction = ContainerScreenEnhancementsMixin.BulkAction.NONE;
@@ -503,17 +502,17 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
    }
 
    @Inject(
-      method = {"extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"},
+      method = {"extractContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"},
       at = {@At("HEAD")}
    )
-   private void handleHoveredSlot(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+   private void handleHoveredSlot(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
       AbstractContainerScreen screen = (AbstractContainerScreen)(Object)this;
       Slot slot = screen.getHoveredSlot((double)mouseX, (double)mouseY);
       if (!this.dropHoveredStack(screen, slot)) {
          this.scrollHoveredStack(slot);
          HoveredSlotEvent event = new HoveredSlotEvent(screen, slot, () -> {
             if (slot != null) {
-               this.slotClicked(slot, slot.index, 1, ContainerInput.QUICK_MOVE);
+               this.slotClicked(slot, slot.index, 1, ClickType.QUICK_MOVE);
             }
          });
          DimasikClient.getInstance().getEventBus().post(event);
@@ -525,7 +524,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
       if (this.minecraft != null
          && this.minecraft.player != null
          && this.minecraft.gameMode != null
-         && this.minecraft.gui.screen() == screen
+         && this.minecraft.screen == screen
          && this.minecraft.isWindowActive()) {
          long window = this.minecraft.getWindow().handle();
          boolean control = GLFW.glfwGetKey(window, 341) == 1 || GLFW.glfwGetKey(window, 345) == 1;
@@ -534,7 +533,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
             if (slot != null && slot.isActive() && slot.hasItem() && this.handler().getCarried().isEmpty()) {
                long now = System.currentTimeMillis();
                if (now - this.lastHoveredDropAt >= 50L) {
-                  this.slotClicked(slot, slot.index, 1, ContainerInput.THROW);
+                  this.slotClicked(slot, slot.index, 1, ClickType.THROW);
                   this.lastHoveredDropAt = now;
                }
             }
@@ -556,7 +555,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
          && this.minecraft != null
          && this.minecraft.player != null
          && this.minecraft.gameMode != null
-         && this.minecraft.gui.screen() == this
+         && this.minecraft.screen == this
          && this.minecraft.isWindowActive()
          && slot != null
          && slot.isActive()) {
@@ -567,7 +566,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
                && GLFW.glfwGetKey(window, 340) == 1
                && this.itemScrollerTimer.hasElapsed(itemScroller.delay.getValue().longValue() * 100L)
                && slot.hasItem()) {
-               this.slotClicked(slot, slot.index, 0, ContainerInput.QUICK_MOVE);
+               this.slotClicked(slot, slot.index, 0, ClickType.QUICK_MOVE);
                this.itemScrollerTimer.reset();
             }
          }
@@ -578,7 +577,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
       method = {"extractRenderState"},
       at = {@At("TAIL")}
    )
-   private void renderAuctionHighlights(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+   private void renderAuctionHighlights(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
       if (!((Object)this instanceof InventoryScreen)) {
          ShulkerViewModule.O(graphics, ((AbstractContainerScreen)(Object)this).getHoveredSlot((double)mouseX, (double)mouseY), mouseX, mouseY);
       }
@@ -671,7 +670,7 @@ public abstract class ContainerScreenEnhancementsMixin extends Screen {
 
          for (Slot slot : this.handler().slots) {
             if (slot.hasItem() && slot.getItem().getItem().equals(hoveredStack.getItem())) {
-               this.slotClicked(slot, slot.index, 1, ContainerInput.THROW);
+               this.slotClicked(slot, slot.index, 1, ClickType.THROW);
             }
          }
       }

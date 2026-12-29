@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
+import sg.ec.compat.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 
@@ -42,7 +42,7 @@ public final class SceneEffectDepthManager {
    }
 
    private static boolean hasValidDepth(RenderTarget target) {
-      return target != null && target.getDepthTexture() != null && !target.getDepthTexture().isClosed();
+      return target != null && sg.ec.compat.RenderSystem.getDepthTexture(target) != null && !sg.ec.compat.RenderSystem.getDepthTexture(target).isClosed();
    }
 
    public static void restoreFinalDepth() {

@@ -105,7 +105,7 @@ public class TpBackModule extends Module {
    }
 
    private void Ж_() {
-      if (MC.options != null && MC.gui.screen() == null) {
+      if (MC.options != null && MC.screen == null) {
          MC.options.keyUp.setDown(true);
          MC.options.keyJump.setDown(true);
       }

@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 
 
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.GpuTextureView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -149,7 +149,7 @@ public class ArrowsModule extends Module {
    private static final String ЩпД = new String("^\\w{3,16}$");
    private static final String ЩпШ = new String("hud/arrow");
    private static final Pattern ъ = Pattern.compile(ЩпД);
-   private static final Identifier field_433__Identifier_1cexznr = ResourceIdentifiers.image(ЩпШ);
+   private static final ResourceLocation field_433__Identifier_1cexznr = ResourceIdentifiers.image(ЩпШ);
 
    public String method_30_44a() {
       return "arrowsEnabled="

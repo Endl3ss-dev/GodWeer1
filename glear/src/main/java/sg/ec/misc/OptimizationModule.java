@@ -146,7 +146,7 @@ public final class OptimizationModule extends Module {
       this.lastRenderDistance = -1;
       this.lastModeIndex = -1;
       if (MC.level != null) {
-         MC.levelExtractor.allChanged();
+         MC.levelRenderer.allChanged();
       }
    }
 
@@ -164,7 +164,7 @@ public final class OptimizationModule extends Module {
             this.lastRenderDistance = effectiveDistance;
             this.lastModeIndex = modeIndex;
             this.lastRenderLimit = renderLimit;
-            MC.levelExtractor.allChanged();
+            MC.levelRenderer.allChanged();
          }
       }
    }

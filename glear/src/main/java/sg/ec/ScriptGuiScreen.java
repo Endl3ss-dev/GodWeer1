@@ -11,11 +11,11 @@ import com.mojang.blaze3d.platform.Window;
 import dimasik.script.api.Render2D;
 import java.nio.DoubleBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.system.MemoryStack;
@@ -54,7 +54,12 @@ public final class ScriptGuiScreen extends Screen {
       return true;
    }
 
-   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent event, boolean doubleClick) {
       if (this.ready()) {
          this.manager.runScript(this.context, () -> this.context.script.onGuiMouse((float)event.x(), (float)event.y(), event.button(), true));
       }
@@ -62,7 +67,7 @@ public final class ScriptGuiScreen extends Screen {
       return true;
    }
 
-   public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphics extractor, int mouseX, int mouseY, float partialTick) {
    }
 
    private boolean ready() {
@@ -78,7 +83,12 @@ public final class ScriptGuiScreen extends Screen {
       this(manager, context, false);
    }
 
-   public boolean keyPressed(KeyEvent event) {
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent event) {
       if (this.ready() && this.lastFrameNanos != 0L) {
          boolean[] consumed = new boolean[]{false};
          this.manager.runScript(this.context, () -> consumed[0] = this.context.script.onGuiKey(event.key(), event.modifiers()));
@@ -92,7 +102,12 @@ public final class ScriptGuiScreen extends Screen {
       }
    }
 
-   public boolean charTyped(CharacterEvent event) {
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent event) {
       if (this.ready() && !Character.isISOControl(event.codepoint())) {
          this.manager.runScript(this.context, () -> this.context.script.onGuiChar(event.codepointAsString()));
       }
@@ -153,7 +168,12 @@ public final class ScriptGuiScreen extends Screen {
       super.removed();
    }
 
-   public boolean mouseReleased(MouseButtonEvent event) {
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+   }
+
+   public boolean mouseReleasedOriginalCompat(MouseButtonEvent event) {
       if (this.ready()) {
          this.manager.runScript(this.context, () -> this.context.script.onGuiMouse((float)event.x(), (float)event.y(), event.button(), false));
       }
@@ -192,7 +212,7 @@ public final class ScriptGuiScreen extends Screen {
       return this.context == context;
    }
 
-   public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphics extractor, int mouseX, int mouseY, float partialTick) {
       if (this.ready()) {
          long now = System.nanoTime();
          float delta = this.lastFrameNanos == 0L ? 0.0F : Math.clamp((float)(now - this.lastFrameNanos) / 1.0E9F, 0.0F, 0.1F);

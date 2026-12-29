@@ -199,14 +199,14 @@ public final class ScreenReturnModule extends Module {
       // stillValid до открытия и говорим об этом прямо, а не после первой неудачной покупки.
       if (!menu.stillValid(MC.player)) {
          this.heldMenu = menu;
-         MC.gui.setScreen(screen);
+         MC.setScreen(screen);
          ChatMessages.show(CONTAINER_OUT_OF_RANGE);
          this.warnedAboutRange = true;
          return;
       }
 
       this.heldMenu = menu;
-      MC.gui.setScreen(screen);
+      MC.setScreen(screen);
       this.warnIfOutOfRange(menu);
    }
 
@@ -283,7 +283,7 @@ public final class ScreenReturnModule extends Module {
       return this.heldMenu != null
          && MC.player != null
          && MC.player.containerMenu == this.heldMenu
-         && MC.gui.screen() instanceof AbstractContainerScreen<?> containerScreen
+         && MC.screen instanceof AbstractContainerScreen<?> containerScreen
          && containerScreen.getMenu() == this.heldMenu;
    }
 
@@ -305,7 +305,7 @@ public final class ScreenReturnModule extends Module {
     * {@code removed()} и {@code init()}, а панелям клиента это не нужно — они живут одним объектом.
     */
    private static boolean isOpen(RememberedUi ui) {
-      Screen current = MC.gui.screen();
+      Screen current = MC.screen;
 
       return switch (ui) {
          case MODULE_BROWSER -> current instanceof ModuleBrowserScreen;
@@ -328,10 +328,10 @@ public final class ScreenReturnModule extends Module {
 
       switch (ui) {
          case MODULE_BROWSER:
-            MC.gui.setScreen(DimasikClient.getInstance().getGuiScreens().getModuleBrowser());
+            MC.setScreen(DimasikClient.getInstance().getGuiScreens().getModuleBrowser());
             break;
          case DROPDOWN_GUI:
-            MC.gui.setScreen(DimasikClient.getInstance().getGuiScreens().getDropdown());
+            MC.setScreen(DimasikClient.getInstance().getGuiScreens().getDropdown());
             break;
          case BOTS:
             modules.getBots().toggle();

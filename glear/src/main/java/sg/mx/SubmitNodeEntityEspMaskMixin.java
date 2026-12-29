@@ -12,11 +12,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.SubmitNodeCollection;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
+import sg.ec.compat.SubmitNodeCollection;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.CrumblingOverlay;
 import net.minecraft.client.renderer.item.ItemStackRenderState.FoilType;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import sg.ec.compat.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
@@ -48,7 +48,7 @@ public abstract class SubmitNodeEntityEspMaskMixin {
          original.call(new Object[]{model, renderState, pose, renderType, light, overlay, tint, sprite, 0, crumblingOverlay});
       } else {
          RenderType maskType = EntityEspOutlineTypes.getMaskType(renderType);
-         if (maskType == null && renderState instanceof AvatarRenderState avatarState && avatarState.skin != null) {
+         if (maskType == null && renderState instanceof PlayerRenderState avatarState && avatarState.skin != null) {
             maskType = EntityEspOutlineTypes.getOutline(avatarState.skin.body().texturePath());
          }
 

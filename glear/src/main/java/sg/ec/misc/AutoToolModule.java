@@ -136,7 +136,7 @@ public class AutoToolModule extends Module {
       return MC.player != null
          && MC.level != null
          && MC.player.isAlive()
-         && MC.gui.screen() == null
+         && MC.screen == null
          && !MC.player.isUsingItem()
          && MC.options.keyAttack.isDown();
    }

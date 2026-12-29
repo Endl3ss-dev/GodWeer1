@@ -267,7 +267,7 @@ public class AnchorAuraModule extends Module {
 
    private void Юю() {
       if (!MC.player.isUsingItem()
-         && !(MC.gui.screen() instanceof AbstractContainerScreen)
+         && !(MC.screen instanceof AbstractContainerScreen)
          && !DimasikClient.getInstance().getManagers().getModules().getAimbot().Ив()) {
          if (this.field_417__AnchorAuraModule_BMOfG7jtVy4uEc3O_1avc5vr != AnchorAuraModule.ActionPhase.IDLE
             && this.anchorActionTicks
@@ -345,7 +345,7 @@ public class AnchorAuraModule extends Module {
             }
          }
       } else {
-         this.ы(MC.player.isUsingItem() ? ЗиП : (MC.gui.screen() instanceof AbstractContainerScreen ? Зиф : Зил));
+         this.ы(MC.player.isUsingItem() ? ЗиП : (MC.screen instanceof AbstractContainerScreen ? Зиф : Зил));
          this.Ю5();
       }
    }
@@ -605,7 +605,7 @@ public class AnchorAuraModule extends Module {
          || this.field_429__ClientLevel_1pssm9g != MC.level
          || this.field_429__Player_z1vgfo != MC.player
          || MC.player.isUsingItem()
-         || MC.gui.screen() instanceof AbstractContainerScreen
+         || MC.screen instanceof AbstractContainerScreen
          || DimasikClient.getInstance().getManagers().getModules().getAimbot().Ив();
    }
 

@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -129,7 +129,7 @@ public class SpiderModule extends Module {
       if (MC.player != null && MC.gameMode != null) {
          Inventory var1 = MC.player.getInventory();
          if (this.Ее && this.З0 != -1 && this.Зу != -1) {
-            MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, this.З0, this.Зу, ContainerInput.SWAP, MC.player);
+            MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, this.З0, this.Зу, ClickType.SWAP, MC.player);
          }
 
          if (this.З_ >= 0 && this.З_ < 9 && (!this.modeSetting.is(ЪУ) || !this.preventSwapSetting.getValue())) {
@@ -314,7 +314,7 @@ public class SpiderModule extends Module {
    private void рж() {
       this.ЕМ = false;
       DimasikClient.getInstance().getManagers().getModules().getGuiMove().з(false);
-      if (MC.gui.screen() == null && MC.options != null) {
+      if (MC.screen == null && MC.options != null) {
          for (KeyMapping var4 : this.у()) {
             var4.setDown(InputConstants.isKeyDown(MC.getWindow(), var4.key.getValue()));
          }
@@ -440,7 +440,7 @@ public class SpiderModule extends Module {
             if (var1 < 9) {
                var2.setSelectedSlot(var1);
             } else {
-               MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, var1, var3, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, var1, var3, ClickType.SWAP, MC.player);
                this.З0 = var1;
                this.Зу = var3;
                this.Ее = true;

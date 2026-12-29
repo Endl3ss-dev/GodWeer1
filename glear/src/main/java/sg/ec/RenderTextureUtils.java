@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -15,8 +15,8 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material.Baked;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.MaterialBaked;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -27,7 +27,7 @@ public final class RenderTextureUtils {
    private static final ItemStackRenderState itemState = new ItemStackRenderState();
    private static final RandomSource random = RandomSource.create();
 
-   public static Identifier getItemParticleTexture(ItemStack stack) {
+   public static ResourceLocation getItemParticleTexture(ItemStack stack) {
       Minecraft client = Minecraft.getInstance();
       client.getItemModelResolver().updateForTopItem(itemState, stack, ItemDisplayContext.GUI, client.level, null, 0);
       Baked material = itemState.pickParticleMaterial(random);
@@ -35,12 +35,12 @@ public final class RenderTextureUtils {
       if (sprite == null) {
          return null;
       } else {
-         Identifier spriteId = sprite.contents().name();
-         return Identifier.fromNamespaceAndPath(spriteId.getNamespace(), "textures/" + spriteId.getPath() + ".png");
+         ResourceLocation spriteId = sprite.contents().name();
+         return ResourceLocation.fromNamespaceAndPath(spriteId.getNamespace(), "textures/" + spriteId.getPath() + ".png");
       }
    }
 
-   public static Identifier getEntityTexture(LivingEntity entity) {
+   public static ResourceLocation getEntityTexture(LivingEntity entity) {
       if (entity instanceof AbstractClientPlayer player) {
          return player.getSkin().body().texturePath();
       } else {
@@ -61,7 +61,7 @@ public final class RenderTextureUtils {
    }
 
    public static GpuTextureView getEntityTextureView(LivingEntity entity) {
-      Identifier texture = getEntityTexture(entity);
+      ResourceLocation texture = getEntityTexture(entity);
       return texture == null ? null : Minecraft.getInstance().getTextureManager().getTexture(texture).getTextureView();
    }
 }

@@ -46,7 +46,7 @@ public final class NotificationsHud extends HudElement implements HudInteraction
    private static final long З西Ы = 2000L;
 
    public void updatePreview() {
-      if (MC.gui.screen() instanceof ChatScreen && MC.player != null) {
+      if (MC.screen instanceof ChatScreen && MC.player != null) {
          long nowNanos = System.nanoTime();
          if (this.preview == null
             || nowNanos >= this.nextPreviewNanos
@@ -115,7 +115,7 @@ public final class NotificationsHud extends HudElement implements HudInteraction
 
    @Override
    public boolean mouseClicked(float var1, float var2, int var3) {
-      if (MC.gui.screen() instanceof ChatScreen && this.мБ()) {
+      if (MC.screen instanceof ChatScreen && this.мБ()) {
          if (this.getSettingsPopup().mouseClicked(var1, var2, var3)) {
             return true;
          } else if (var3 == 1

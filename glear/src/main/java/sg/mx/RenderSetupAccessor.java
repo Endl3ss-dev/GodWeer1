@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import java.util.Map;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderSetup.TextureBinding;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderSetup$TextureBinding;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 

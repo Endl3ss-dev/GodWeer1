@@ -1,6 +1,6 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
-    id 'org.jetbrains.kotlin.jvm' version '2.5.0'
+    id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
 }
 
 version = project.mod_version
@@ -25,8 +25,7 @@ repositories {
 loom {
     runs {
         client {
-            vmArg "-XX:+UnlockDiagnosticVMOptions"
-            vmArg "-XX:-BytecodeVerificationRemote"
+            client()
             vmArg "-Xmx3G"
             programArg "--username"
             programArg "tmereadysrs"
@@ -37,37 +36,39 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    implementation "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modImplementation "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
 
     // Kotlin runtime для Scaffold (LB-порт). На проде даётся модом fabric-language-kotlin.
-    // glear использует id 'net.fabricmc.fabric-loom' = LoomNoRemapGradlePlugin (no-remap,
-    // disableObfuscation=true), поэтому mod* конфигурации не существуют — подключаем
-    // обычным implementation, как fabric-api выше (loom в no-remap не ремапит).
-    implementation "net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0"
+    modImplementation "net.fabricmc:fabric-language-kotlin:${project.fabric_language_kotlin_version}"
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 }
 
 kotlin {
-    jvmToolchain(25)
+    jvmToolchain(21)
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 25
+    it.options.release = 21
     it.options.encoding = 'UTF-8'
     it.options.compilerArgs += ['-nowarn', '-Xlint:none', '-proc:none', '-Xmaxerrs', '100000']
 }
 
 processResources {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
 }
 
 jar {

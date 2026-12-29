@@ -8,21 +8,21 @@ import sg.ec.autobuy.*;
 
 
 import com.google.common.base.Suppliers;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.nio.ByteBuffer;
 import java.util.Optional;
@@ -88,9 +88,9 @@ public final class PotionWheelRenderer implements GuiRenderSupport, MinecraftAcc
          float diameter = outerRadius * 2.0F;
          BufferBuilder vertices = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
          this.addQuad(vertices, centerX - outerRadius, centerY - outerRadius, diameter, diameter);
-         RenderPass pass = this.encoder.createRenderPass(() -> BLUR_PASS_NAME, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+         RenderPass pass = this.encoder.createRenderPass(() -> BLUR_PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
          pass.bindTexture(
-            BACKGROUND_SAMPLER_BINDING, this.backgroundTarget.get().getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+            BACKGROUND_SAMPLER_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.backgroundTarget.get()), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
          );
          RenderSystem.bindDefaultUniforms(pass);
          MemoryStack stack = MemoryStack.stackPush();
@@ -136,7 +136,7 @@ public final class PotionWheelRenderer implements GuiRenderSupport, MinecraftAcc
          float diameter = outerRadius * 2.0F;
          BufferBuilder vertices = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
          this.addQuad(vertices, centerX - outerRadius, centerY - outerRadius, diameter, diameter);
-         RenderPass pass = this.encoder.createRenderPass(() -> SECTOR_PASS_NAME, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+         RenderPass pass = this.encoder.createRenderPass(() -> SECTOR_PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
          RenderSystem.bindDefaultUniforms(pass);
          MemoryStack stack = MemoryStack.stackPush();
 
@@ -181,6 +181,6 @@ public final class PotionWheelRenderer implements GuiRenderSupport, MinecraftAcc
          background.resize(mainTarget.width, mainTarget.height);
       }
 
-      this.encoder.copyTextureToTexture(mainTarget.getColorTexture(), background.getColorTexture(), 0, 0, 0, 0, 0, mainTarget.width, mainTarget.height);
+      this.encoder.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(mainTarget), sg.ec.compat.RenderSystem.getColorTexture(background), 0, 0, 0, 0, 0, mainTarget.width, mainTarget.height);
    }
 }

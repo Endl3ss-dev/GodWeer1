@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import java.util.function.BiPredicate;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 public final class InventoryClickTracker {
@@ -106,7 +106,7 @@ public final class InventoryClickTracker {
          }
 
          this.beginTracking(menu, slotIndex, -1, expectedSlot, expectedCarried);
-         InventoryMenuActions.sendClickPacket(menu, slotIndex, button, ContainerInput.PICKUP);
+         InventoryMenuActions.sendClickPacket(menu, slotIndex, button, ClickType.PICKUP);
          return true;
       } else {
          return false;
@@ -124,7 +124,7 @@ public final class InventoryClickTracker {
             return false;
          } else {
             this.beginTracking(menu, slotIndex, hotbarSlot, menu.getSlot(hotbarSlot).getItem().copy(), menu.getSlot(slotIndex).getItem().copy());
-            InventoryMenuActions.sendClickPacket(menu, slotIndex, hotbarIndex, ContainerInput.SWAP);
+            InventoryMenuActions.sendClickPacket(menu, slotIndex, hotbarIndex, ClickType.SWAP);
             return true;
          }
       } else {

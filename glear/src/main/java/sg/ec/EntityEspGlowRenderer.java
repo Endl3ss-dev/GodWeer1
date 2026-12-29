@@ -7,20 +7,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import org.joml.Vector4f;
@@ -146,7 +146,7 @@ public final class EntityEspGlowRenderer implements MinecraftAccess, AutoCloseab
    }
 
    private static boolean method_30(RenderTarget var0) {
-      return var0 != null && var0.getColorTextureView() != null;
+      return var0 != null && sg.ec.compat.RenderSystem.getColorTextureView(var0) != null;
    }
 
    private static float п(int var0) {
@@ -227,11 +227,11 @@ public final class EntityEspGlowRenderer implements MinecraftAccess, AutoCloseab
          CommandEncoder var13 = RenderSystem.getDevice().createCommandEncoder();
          method_30(var13, var10, var11, var12);
          method_30(var13, var0, var2, var4, var5, var6, var7, var8, var9);
-         RenderPass var14 = var13.createRenderPass(() -> Зъд, р.getColorTextureView(), Optional.of(new Vector4f(0.0F)));
+         RenderPass var14 = var13.createRenderPass(() -> Зъд, sg.ec.compat.RenderSystem.getColorTextureView(р), Optional.of(new Vector4f(0.0F)));
 
          try {
             var14.setPipeline(Б);
-            var14.bindTexture(Зъю, var0.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            var14.bindTexture(Зъю, sg.ec.compat.RenderSystem.getColorTextureView(var0), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             var14.draw(3, 1, 0, 0);
          } catch (Throwable var20) {
             if (var14 != null) {
@@ -251,12 +251,12 @@ public final class EntityEspGlowRenderer implements MinecraftAccess, AutoCloseab
 
          Е(var13, р, Г, г);
          Е(var13, Г, р, Ж);
-         var14 = var13.createRenderPass(() -> ЗъС, var1.getColorTextureView(), Optional.empty());
+         var14 = var13.createRenderPass(() -> ЗъС, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty());
 
          try {
             var14.setPipeline(К);
-            var14.bindTexture(Зъм, р.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-            var14.bindTexture(Зъь, var0.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            var14.bindTexture(Зъм, sg.ec.compat.RenderSystem.getColorTextureView(р), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            var14.bindTexture(Зъь, sg.ec.compat.RenderSystem.getColorTextureView(var0), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             var14.setUniform(Зъи, Э);
             var14.draw(3, 1, 0, 0);
          } catch (Throwable var19) {
@@ -296,11 +296,11 @@ public final class EntityEspGlowRenderer implements MinecraftAccess, AutoCloseab
    }
 
    private static void Е(CommandEncoder var0, RenderTarget var1, RenderTarget var2, GpuBuffer var3) {
-      RenderPass var4 = var0.createRenderPass(() -> Зъб, var2.getColorTextureView(), Optional.of(new Vector4f(0.0F)));
+      RenderPass var4 = var0.createRenderPass(() -> Зъб, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.of(new Vector4f(0.0F)));
 
       try {
          var4.setPipeline(西);
-         var4.bindTexture(Зъе, var1.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         var4.bindTexture(Зъе, sg.ec.compat.RenderSystem.getColorTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          var4.setUniform(ЗъМ, var3);
          var4.draw(3, 1, 0, 0);
       } catch (Throwable var8) {

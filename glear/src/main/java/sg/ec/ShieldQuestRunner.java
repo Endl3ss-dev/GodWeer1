@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -160,7 +160,7 @@ public class ShieldQuestRunner implements MinecraftAccess {
    }
 
    private void э(int var1, int var2) {
-      this.Ж(var1, var2, ContainerInput.PICKUP);
+      this.Ж(var1, var2, ClickType.PICKUP);
    }
 
    private int ю(Item var1) {
@@ -177,7 +177,7 @@ public class ShieldQuestRunner implements MinecraftAccess {
       return var3;
    }
 
-   private void Ж(int var1, int var2, ContainerInput var3) {
+   private void Ж(int var1, int var2, ClickType var3) {
       if (MC.player != null && MC.player.containerMenu != null) {
          InventoryMenuActions.clickSlot(MC.player.containerMenu, var1, var2, var3);
       }
@@ -238,7 +238,7 @@ public class ShieldQuestRunner implements MinecraftAccess {
             return false;
          } else {
             for (int var4 = 0; var4 < 8 && !var1.getSlot(0).getItem().isEmpty(); var4++) {
-               this.Ж(0, 1, ContainerInput.QUICK_MOVE);
+               this.Ж(0, 1, ClickType.QUICK_MOVE);
             }
 
             this.фб();
@@ -383,7 +383,7 @@ public class ShieldQuestRunner implements MinecraftAccess {
                      }
 
                      for (int var1 = 0; var1 < 12; var1++) {
-                        this.Ж(0, 1, ContainerInput.QUICK_MOVE);
+                        this.Ж(0, 1, ClickType.QUICK_MOVE);
                      }
 
                      this.рФ = 1;
@@ -454,7 +454,7 @@ public class ShieldQuestRunner implements MinecraftAccess {
 
       for (int var2 = 1; var2 <= 9; var2++) {
          if (!var1.getSlot(var2).getItem().isEmpty()) {
-            this.Ж(var2, 0, ContainerInput.QUICK_MOVE);
+            this.Ж(var2, 0, ClickType.QUICK_MOVE);
          }
       }
    }

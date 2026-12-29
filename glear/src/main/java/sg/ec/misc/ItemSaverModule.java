@@ -66,8 +66,8 @@ public final class ItemSaverModule extends Module {
       AbstractContainerScreen<?> screen = this.savedScreen;
       boolean alive = this.isSavedMenuAlive();
       this.clear();
-      if (alive && MC.gui.screen() != screen) {
-         MC.gui.setScreen(screen);
+      if (alive && MC.screen != screen) {
+         MC.setScreen(screen);
       }
    }
 
@@ -96,7 +96,7 @@ public final class ItemSaverModule extends Module {
          return;
       }
 
-      Screen current = MC.gui.screen();
+      Screen current = MC.screen;
       if (current == null) {
          this.request = Request.SHOW;
       } else if (current instanceof AbstractContainerScreen<?> container && !(current.getFocused() instanceof EditBox)) {
@@ -115,7 +115,7 @@ public final class ItemSaverModule extends Module {
 
       Request pending = this.request;
       this.request = Request.NONE;
-      Screen current = MC.gui.screen();
+      Screen current = MC.screen;
       if (pending == Request.SHOW) {
          this.show(current);
       } else if (current instanceof AbstractContainerScreen<?> container
@@ -123,7 +123,7 @@ public final class ItemSaverModule extends Module {
          && container.getMenu().containerId != INVENTORY_MENU_ID
          && (pending == Request.HIDE || this.hideOnOpen.getValue() && container.getMenu() != this.autoHiddenMenu)) {
          this.save(container);
-         MC.gui.setScreen(null);
+         MC.setScreen(null);
       }
    }
 
@@ -133,7 +133,7 @@ public final class ItemSaverModule extends Module {
             ChatMessages.show(NOTHING_SAVED_MESSAGE);
          }
       } else if (current == null || current instanceof AbstractContainerScreen<?>) {
-         MC.gui.setScreen(this.savedScreen);
+         MC.setScreen(this.savedScreen);
       }
    }
 

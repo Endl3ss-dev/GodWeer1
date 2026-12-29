@@ -144,7 +144,7 @@ public class ElytraSwapModule extends Module {
 
    public void onInputKey(InputKeyEvent event) {
       int var2 = TrackedInventoryActions.findItemMenuSlot(Items.FIREWORK_ROCKET);
-      if (MC.gui.screen() == null && event.getAction() == 1) {
+      if (MC.screen == null && event.getAction() == 1) {
          if (event.getKeyCode() == this.elytraKeybindSetting.getValue()) {
             this.equipmentSwapCompleted = false;
             this.swapRequested = true;

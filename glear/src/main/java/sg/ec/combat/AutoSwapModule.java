@@ -116,7 +116,7 @@ public class AutoSwapModule extends Module {
       return MC.player != null
          && MC.level != null
          && MC.gameMode != null
-         && MC.gui.screen() == null
+         && MC.screen == null
          && MC.player.isAlive()
          && !MC.player.isRemoved()
          && !MC.player.isSpectator()
@@ -177,7 +177,7 @@ public class AutoSwapModule extends Module {
    @Override
    public void onDisable() {
       this.damageSwapHelper.restore();
-      if (MC.gui.screen() instanceof AutoSwapWheelScreen wheel) {
+      if (MC.screen instanceof AutoSwapWheelScreen wheel) {
          wheel.finish(false);
       }
 
@@ -286,7 +286,7 @@ public class AutoSwapModule extends Module {
          }
       }
 
-      if (MC.gui.screen() == null) {
+      if (MC.screen == null) {
          this.updateWeapon();
          if (this.swapRequested) {
             this.updateRequestedSwap();
@@ -511,7 +511,7 @@ public class AutoSwapModule extends Module {
 
    public void onKey(InputKeyEvent event) {
       if (event.getKeyCode() == this.sphereKey.getValue() && this.sphereKey.getValue() >= 0) {
-         if (event.getAction() == 1 && MC.gui.screen() == null) {
+         if (event.getAction() == 1 && MC.screen == null) {
             int sphereSlot = this.findSphereSlot();
             if (sphereSlot != -1) {
                this.pendingSlot = sphereSlot;
@@ -519,12 +519,12 @@ public class AutoSwapModule extends Module {
          }
       } else if (event.getKeyCode() == this.activationKey.getValue() && this.activationKey.getValue() >= 0) {
          if (!this.mode.is(сЕ5)) {
-            if (MC.gui.screen() == null && event.getAction() == 1) {
+            if (MC.screen == null && event.getAction() == 1) {
                this.swapRequested = true;
             }
-         } else if (event.getAction() == 1 && MC.gui.screen() == null) {
-            MC.gui.setScreen(new AutoSwapWheelScreen(this, this.activationKey.getValue()));
-         } else if (event.getAction() == 0 && MC.gui.screen() instanceof AutoSwapWheelScreen wheel) {
+         } else if (event.getAction() == 1 && MC.screen == null) {
+            MC.setScreen(new AutoSwapWheelScreen(this, this.activationKey.getValue()));
+         } else if (event.getAction() == 0 && MC.screen instanceof AutoSwapWheelScreen wheel) {
             wheel.finish(true);
          }
       }

@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -19,10 +19,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector4f;
@@ -806,8 +806,8 @@ public final class BotManagerPanel {
    private static final String ЕДМ = new String("dd.MM.yyyy");
    private static final String ЕДч = new String("Europe/Moscow");
    private static final float ЕДь = 12.0F;
-   private static final Identifier field_43b__Identifier_1cexznr = Identifier.withDefaultNamespace(ЕДи);
-   private static final Identifier field_414__Identifier_1cexznr = Identifier.withDefaultNamespace(ЕДе);
+   private static final ResourceLocation field_43b__Identifier_1cexznr = ResourceLocation.withDefaultNamespace(ЕДи);
+   private static final ResourceLocation field_414__Identifier_1cexznr = ResourceLocation.withDefaultNamespace(ЕДе);
    private static final DateTimeFormatter field_41d__DateTimeFormatter_swfmrw = DateTimeFormatter.ofPattern(ЕДМ).withZone(ZoneId.of(ЕДч));
    private static final EquipmentSlot[] field_417__EquipmentSlot_19zyjypArray1 = new EquipmentSlot[]{
       EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND
@@ -1121,7 +1121,7 @@ public final class BotManagerPanel {
       };
    }
 
-   public void 弟(GuiGraphicsExtractor var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+   public void 弟(GuiGraphics var1, float var2, float var3, float var4, float var5, float var6, float var7) {
       this.ЗТ = var2;
       this.ЗЧ = var3;
       if (System.currentTimeMillis() - this.ЕЩ > 200L) {
@@ -1473,7 +1473,7 @@ public final class BotManagerPanel {
       this.р = null;
    }
 
-   private void 弟(Identifier var1, String var2, float var3, float var4, int var5, boolean var6) {
+   private void 弟(ResourceLocation var1, String var2, float var3, float var4, int var5, boolean var6) {
       GuiRenderContext.drawTexture(
          var3,
          var4 + 1.0F,
@@ -1524,7 +1524,7 @@ public final class BotManagerPanel {
       return this.弟(ThemeColorRole.MAIN);
    }
 
-   private void 弟(GuiGraphicsExtractor var1, List<BotSessionManager.SavedBot> var2) {
+   private void 弟(GuiGraphics var1, List<BotSessionManager.SavedBot> var2) {
       this.Ь(this.Зр, this.ЗЖ, this.Зг, this.field_417_42d__float);
       this.弟(Localization.translate(ЕЩВ), this.Зр + 12.0F, this.ЗЖ + 11.0F, 10, this.method_44e__int());
       this.弟(String.valueOf(var2.size()), this.Зр + this.Зг - 23.0F, this.ЗЖ + 11.0F, 10, this.method_44d__int());

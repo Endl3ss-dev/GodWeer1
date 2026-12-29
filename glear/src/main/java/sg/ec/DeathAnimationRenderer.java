@@ -7,20 +7,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTexture;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import org.lwjgl.system.MemoryStack;
@@ -59,7 +59,7 @@ public final class DeathAnimationRenderer implements MinecraftAccess {
       if (!failed && DeathAnimationState.isActive()) {
          RenderTarget mainTarget = MC.gameRenderer.mainRenderTarget();
          if (mainTarget != null) {
-            GpuTexture colorTexture = mainTarget.getColorTexture();
+            GpuTexture colorTexture = sg.ec.compat.RenderSystem.getColorTexture(mainTarget);
             if (colorTexture != null && !colorTexture.isClosed()) {
                int width = colorTexture.getWidth(0);
                int height = colorTexture.getHeight(0);
@@ -70,7 +70,7 @@ public final class DeathAnimationRenderer implements MinecraftAccess {
                      try {
                         ensureSceneTarget(width, height);
                         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-                        encoder.copyTextureToTexture(colorTexture, sceneTarget.getColorTexture(), 0, 0, 0, 0, 0, width, height);
+                        encoder.copyTextureToTexture(colorTexture, sg.ec.compat.RenderSystem.getColorTexture(sceneTarget), 0, 0, 0, 0, 0, width, height);
                         ByteBuffer uniformData = Std140Builder.onStack(sxxxx, 48)
                            .putVec4(
                               DeathAnimationState.getProgress(),
@@ -85,12 +85,12 @@ public final class DeathAnimationRenderer implements MinecraftAccess {
 
                         try {
                            encoder.writeToBuffer(uniformBuffer.slice(), uniformData);
-                           RenderPass pass = encoder.createRenderPass(() -> RENDER_PASS_LABEL, mainTarget.getColorTextureView(), Optional.empty());
+                           RenderPass pass = encoder.createRenderPass(() -> RENDER_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(mainTarget), Optional.empty());
 
                            try {
                               pass.setPipeline(pipeline);
                               pass.bindTexture(
-                                 SAMPLER_NAME, sceneTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                                 SAMPLER_NAME, sg.ec.compat.RenderSystem.getColorTextureView(sceneTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                               );
                               pass.setUniform(UNIFORM_NAME, uniformBuffer);
                               pass.draw(3, 1, 0, 0);

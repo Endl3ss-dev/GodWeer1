@@ -17,7 +17,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
@@ -174,7 +174,7 @@ public final class SpearFlightModule extends Module {
             && MC.player.inventoryMenu.getCarried().isEmpty()
             && MC.player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
             && MC.player.inventoryMenu.getSlot(this.л9).getItem().is(Items.ELYTRA)) {
-            MC.gameMode.handleContainerInput(0, this.л9, 0, ContainerInput.QUICK_MOVE, MC.player);
+            MC.gameMode.handleInventoryMouseClick(0, this.л9, 0, ClickType.QUICK_MOVE, MC.player);
          }
 
          this.л9 = -1;
@@ -450,7 +450,7 @@ public final class SpearFlightModule extends Module {
             var7[var8] = MC.player.getInventory().getItem(var8).isEmpty();
          }
 
-         MC.gameMode.handleContainerInput(0, 6, 0, ContainerInput.QUICK_MOVE, MC.player);
+         MC.gameMode.handleInventoryMouseClick(0, 6, 0, ClickType.QUICK_MOVE, MC.player);
          if (this.дг()) {
             this.фЭ = 诶Г;
             return false;
@@ -513,7 +513,7 @@ public final class SpearFlightModule extends Module {
       return MC.player != null
          && MC.level != null
          && MC.getConnection() != null
-         && MC.gui.screen() == null
+         && MC.screen == null
          && MC.player.isAlive()
          && !MC.player.isPassenger()
          && !MC.player.getAbilities().flying

@@ -9,9 +9,9 @@ import sg.ec.autobuy.*;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.BindGroupLayout.Builder;
-import com.mojang.blaze3d.shaders.UniformType;
+import sg.ec.compat.BindGroupLayout;
+import sg.ec.compat.BindGroupLayout$Builder;
+import sg.ec.compat.UniformType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;

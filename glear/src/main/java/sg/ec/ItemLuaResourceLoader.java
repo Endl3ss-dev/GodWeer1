@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -45,8 +45,8 @@ public class ItemLuaResourceLoader implements SimpleSynchronousResourceReloadLis
    private static final String ADDON_SCRIPT_NAMESPACE = new String("minecraft");
    private static final String MODEL_ADDON_NAMESPACE = new String("minecraft");
 
-   public Identifier getFabricId() {
-      return Identifier.fromNamespaceAndPath(LOADER_NAMESPACE, LOADER_PATH);
+   public ResourceLocation getFabricId() {
+      return ResourceLocation.fromNamespaceAndPath(LOADER_NAMESPACE, LOADER_PATH);
    }
 
    private String preprocessScript(String source) {
@@ -101,7 +101,7 @@ public class ItemLuaResourceLoader implements SimpleSynchronousResourceReloadLis
    }
 
    private ArrayList<ItemModelLuaScript> loadMultipleModel(ResourceManager resources, String path) {
-      Identifier id = Identifier.fromNamespaceAndPath(MODEL_ADDON_NAMESPACE, path);
+      ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MODEL_ADDON_NAMESPACE, path);
       ArrayList scripts = new ArrayList();
 
       try {
@@ -119,7 +119,7 @@ public class ItemLuaResourceLoader implements SimpleSynchronousResourceReloadLis
    }
 
    private ArrayList<ItemLuaScript> loadMultiple(ResourceManager resources, String path) {
-      Identifier id = Identifier.fromNamespaceAndPath(ADDON_SCRIPT_NAMESPACE, path);
+      ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ADDON_SCRIPT_NAMESPACE, path);
       ArrayList scripts = new ArrayList();
 
       try {
@@ -137,7 +137,7 @@ public class ItemLuaResourceLoader implements SimpleSynchronousResourceReloadLis
    }
 
    private void loadSingle(ResourceManager resources, String path, Consumer<String> consumer) {
-      Identifier id = Identifier.fromNamespaceAndPath(SINGLE_SCRIPT_NAMESPACE, path);
+      ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SINGLE_SCRIPT_NAMESPACE, path);
 
       try {
          Resource resource = (Resource)resources.getResource(id).orElse(null);

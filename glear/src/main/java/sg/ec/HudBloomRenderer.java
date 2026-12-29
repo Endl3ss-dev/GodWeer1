@@ -7,19 +7,19 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import org.joml.Vector4f;
@@ -64,11 +64,11 @@ public final class HudBloomRenderer implements AutoCloseable {
 
    private void method_33(TextureTarget var1) {
       RenderTarget var2 = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-      RenderPass sx = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> field_37_412, var2.getColorTextureView(), Optional.empty());
+      RenderPass sx = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> field_37_412, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty());
 
       try {
          sx.setPipeline(this.Ее);
-         sx.bindTexture(field_37_41e, var1.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         sx.bindTexture(field_37_41e, sg.ec.compat.RenderSystem.getColorTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          sx.draw(3, 1, 0, 0);
       } catch (Throwable var7) {
          if (sx != null) {
@@ -172,7 +172,7 @@ public final class HudBloomRenderer implements AutoCloseable {
       GuiDrawing.setRenderTarget(this.о);
       RenderPass var6 = RenderSystem.getDevice()
          .createCommandEncoder()
-         .createRenderPass(() -> field_37_423, this.о.getColorTextureView(), Optional.of(new Vector4f()));
+         .createRenderPass(() -> field_37_423, sg.ec.compat.RenderSystem.getColorTextureView(this.о), Optional.of(new Vector4f()));
       if (var6 != null) {
          var6.close();
       }
@@ -201,12 +201,12 @@ public final class HudBloomRenderer implements AutoCloseable {
                .putVec4(1.4073334F, 3.294215F, 5.201813F, 0.0F)
                .get()
          );
-         RenderPass var7 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> field_37_42c, var2.getColorTextureView(), Optional.empty());
+         RenderPass var7 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> field_37_42c, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty());
 
          try {
             var7.setPipeline(this.Еи);
             var7.setUniform(field_37_41a, var6);
-            var7.bindTexture(field_37_5f1f, var1.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            var7.bindTexture(field_37_5f1f, sg.ec.compat.RenderSystem.getColorTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             var7.draw(3, 1, 0, 0);
          } catch (Throwable var12) {
             if (var7 != null) {

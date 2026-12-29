@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 public class PickupCommand extends Command {
@@ -47,7 +47,7 @@ public class PickupCommand extends Command {
       } else {
          this.baritone.getFollowProcess().pickup(var1x -> var3.contains(var1x.getItem()));
          this.logDirect("Picking up these items:");
-         var3.stream().map(BuiltInRegistries.ITEM::getKey).<String>map(Identifier::toString).forEach(this::logDirect);
+         var3.stream().map(BuiltInRegistries.ITEM::getKey).<String>map(ResourceLocation::toString).forEach(this::logDirect);
       }
    }
 

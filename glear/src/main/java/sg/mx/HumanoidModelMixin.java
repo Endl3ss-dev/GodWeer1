@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +24,7 @@ public class HumanoidModelMixin {
       at = {@At("TAIL")}
    )
    private void animateEmoteArmor(HumanoidRenderState var1, CallbackInfo var2) {
-      if (!((Object)this instanceof PlayerModel) && var1 instanceof AvatarRenderState var3) {
+      if (!((Object)this instanceof PlayerModel) && var1 instanceof PlayerRenderState var3) {
          EmotePoseAnimator.Э((HumanoidModel<?>)(Object)this, var3);
       }
    }

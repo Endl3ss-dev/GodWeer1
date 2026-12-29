@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.shaders.ShaderType;
+import sg.ec.compat.ShaderSource;
+import sg.ec.compat.ShaderType;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +18,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class ShaderSources {
    private static final String ЗOш = new String(".vsh");
@@ -78,7 +78,7 @@ public final class ShaderSources {
       }
    }
 
-   private static String loadSource(final Identifier shaderId, ShaderType shaderType) {
+   private static String loadSource(final ResourceLocation shaderId, ShaderType shaderType) {
       String var2 = shaderType == ShaderType.VERTEX ? ЗOш : ЗOц;
       String var3 = normalizePath(shaderId.getPath() + var2);
       String var4 = readSource(shaderId.getNamespace(), var3);
@@ -91,14 +91,14 @@ public final class ShaderSources {
             private final Set<String> Ел = new HashSet<>();
 
             public String applyImport(boolean relative, String path) {
-               Identifier var3;
+               ResourceLocation var3;
                String sx;
                try {
                   if (relative) {
                      var3 = shaderId;
                      sx = ShaderSources.normalizePath(var6 + path);
                   } else {
-                     var3 = Identifier.parse(path);
+                     var3 = ResourceLocation.parse(path);
                      sx = ShaderSources.normalizePath("include/" + var3.getPath());
                   }
                } catch (RuntimeException var7) {

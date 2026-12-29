@@ -18,9 +18,9 @@ import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.component.AttackRange;
-import net.minecraft.world.item.component.KineticWeapon;
-import net.minecraft.world.item.component.KineticWeapon.Condition;
+import sg.ec.compat.AttackRange;
+import sg.ec.compat.KineticWeapon;
+import sg.ec.compat.KineticWeapon$Condition;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
@@ -141,7 +141,7 @@ public final class SpearTargetMarkController implements MinecraftAccess {
    }
 
    public void 诶(InputKeyEvent var1) {
-      if (MC.gui.screen() == null && MC.player != null && MC.level != null && var1.getAction() == 1 && var1.getKeyCode() == this.Т.getValue()) {
+      if (MC.screen == null && MC.player != null && MC.level != null && var1.getAction() == 1 && var1.getKeyCode() == this.Т.getValue()) {
          if (this.с != null) {
             this.Х(Нч6);
          } else if (!MC.player.getAbilities().flying) {
@@ -251,19 +251,19 @@ public final class SpearTargetMarkController implements MinecraftAccess {
             boolean var2 = MC.player == this.Щ
                && this.Н == InteractionHand.MAIN_HAND
                && this.field_417__SpearExploitModule_kpuec7.О0()
-               && !this.Щ.getMainHandItem().has(DataComponents.KINETIC_WEAPON)
+               && !false
                && SpearExploitModule.й(this.Щ) >= 0;
             if (MC.player == this.Щ
                && MC.level == this.必
                && MC.gameMode != null
-               && MC.gui.screen() == null
+               && MC.screen == null
                && this.Щ.isAlive()
                && !this.Щ.isSpectator()
                && !this.Щ.isPassenger()
                && this.ъ(this.с)
                && this.с.level() == this.必
                && !(this.Щ.distanceToSqr(this.с) > 9216.0)
-               && (var2 || this.Щ.getItemInHand(this.Н).has(DataComponents.KINETIC_WEAPON))) {
+               && (var2 || false)) {
                if (!this.Щ.getAbilities().flying) {
                   this.ъы();
                   this.Э = null;
@@ -285,7 +285,7 @@ public final class SpearTargetMarkController implements MinecraftAccess {
                   }
 
                   this.ЩП++;
-                  KineticWeapon var3 = (KineticWeapon)this.Щ.getItemInHand(this.Н).get(DataComponents.KINETIC_WEAPON);
+                  KineticWeapon var3 = null;
                   if (var3.damageConditions().isEmpty()) {
                      this.Х(Нч弟);
                   } else {
@@ -514,7 +514,7 @@ public final class SpearTargetMarkController implements MinecraftAccess {
                String var22;
                if (MC.player != this.Щ || MC.level != this.必 || MC.gameMode == null) {
                   var22 = Нчч;
-               } else if (MC.gui.screen() != null) {
+               } else if (MC.screen != null) {
                   var22 = Нчп;
                } else if (this.Щ.isAlive() && !this.Щ.isSpectator() && !this.Щ.isPassenger()) {
                   if (!this.ъ(this.с) || this.с.level() != this.必) {
@@ -562,7 +562,7 @@ public final class SpearTargetMarkController implements MinecraftAccess {
          this.ъы();
          if (this.Зг) {
             Key var4 = InputConstants.getKey(MC.options.keyUse.saveString());
-            boolean var5 = MC.gui.screen() == null
+            boolean var5 = MC.screen == null
                && (
                   var4.getType() == Type.MOUSE
                      ? GLFW.glfwGetMouseButton(MC.getWindow().handle(), var4.getValue()) == 1
@@ -620,10 +620,10 @@ public final class SpearTargetMarkController implements MinecraftAccess {
    }
 
    private InteractionHand 必() {
-      if (MC.player.getMainHandItem().has(DataComponents.KINETIC_WEAPON)) {
+      if false) {
          return InteractionHand.MAIN_HAND;
       } else {
-         return MC.player.getOffhandItem().has(DataComponents.KINETIC_WEAPON) ? InteractionHand.OFF_HAND : null;
+         return false ? InteractionHand.OFF_HAND : null;
       }
    }
 

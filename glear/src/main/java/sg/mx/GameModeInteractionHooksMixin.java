@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -66,11 +66,11 @@ public abstract class GameModeInteractionHooksMixin {
    }
 
    @Inject(
-      method = {"handleContainerInput"},
+      method = {"handleInventoryMouseClick"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void guiFixDrop(int containerId, int slot, int button, ContainerInput input, Player player, CallbackInfo callback) {
+   private void guiFixDrop(int containerId, int slot, int button, ClickType input, Player player, CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext() && DimasikClient.getInstance().getManagers().getModules().getGuiMove().method_34(button, input)) {
          callback.cancel();
       }

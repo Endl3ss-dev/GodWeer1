@@ -340,8 +340,8 @@ public class HudLayout extends ArrayList<HudElement> {
 
    public void ъМ(HudRenderEvent var1) {
       Minecraft var2 = Minecraft.getInstance();
-      boolean chatOpen = var2.gui.screen() instanceof ChatScreen;
-      boolean editorOpen = chatOpen || var2.gui.screen() instanceof ModuleBrowserScreen;
+      boolean chatOpen = var2.screen instanceof ChatScreen;
+      boolean editorOpen = chatOpen || var2.screen instanceof ModuleBrowserScreen;
       boolean leftDown = GLFW.glfwGetMouseButton(var2.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 
       // Auto-release stuck drags if focus was lost, screen changed, or mouseReleased was missed.
@@ -467,7 +467,7 @@ public class HudLayout extends ArrayList<HudElement> {
          this.timedAnimation.reset(0.0F);
       } else {
          Minecraft var2 = Minecraft.getInstance();
-         boolean var3 = var2.gui.screen() instanceof ChatScreen;
+         boolean var3 = var2.screen instanceof ChatScreen;
          float var4 = (float)var2.getWindow().getScreenWidth();
          float var5 = (float)var2.getWindow().getScreenHeight();
          this.timedAnimation.update(var3 && this.д(var2) ? 1.0F : 0.0F);

@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.model.object.crystal.EndCrystalModel;
+import net.minecraft.client.model.EndCrystalModel;
 import net.minecraft.client.renderer.entity.EndCrystalRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;

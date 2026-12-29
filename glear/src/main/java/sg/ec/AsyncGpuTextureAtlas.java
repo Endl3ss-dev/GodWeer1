@@ -7,15 +7,15 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
+import sg.ec.compat.GpuFormat;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.GpuDevice;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuSampler;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Queue;
@@ -24,15 +24,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.joml.Vector2i;
 import org.joml.Vector3i;
 
 public class AsyncGpuTextureAtlas implements MinecraftAccess {
-   private final HashMap<Identifier, AsyncGpuTextureAtlas.Region> regions = new HashMap<>();
-   private final Set<Identifier> pendingIds = ConcurrentHashMap.newKeySet();
-   private final Set<Identifier> failedIds = ConcurrentHashMap.newKeySet();
+   private final HashMap<ResourceLocation, AsyncGpuTextureAtlas.Region> regions = new HashMap<>();
+   private final Set<ResourceLocation> pendingIds = ConcurrentHashMap.newKeySet();
+   private final Set<ResourceLocation> failedIds = ConcurrentHashMap.newKeySet();
    private final Queue<AsyncGpuTextureAtlas.PendingUpload> pendingUploads = new ConcurrentLinkedQueue<>();
    private static final int PADDING = 0;
    private final GpuTexture texture;
@@ -94,7 +94,7 @@ public class AsyncGpuTextureAtlas implements MinecraftAccess {
       return this.sampler;
    }
 
-   private void upload(Identifier id, NativeImage image) {
+   private void upload(ResourceLocation id, NativeImage image) {
       int var3 = image.getWidth();
       int var4 = image.getHeight();
       Vector2i var5 = this.allocate(var3, var4);
@@ -109,7 +109,7 @@ public class AsyncGpuTextureAtlas implements MinecraftAccess {
       return this.texture;
    }
 
-   private NativeImage readImage(Identifier id) {
+   private NativeImage readImage(ResourceLocation id) {
       Resource var2 = (Resource)MC.getResourceManager().getResource(id).orElse(null);
       if (var2 == null) {
          return null;
@@ -151,7 +151,7 @@ public class AsyncGpuTextureAtlas implements MinecraftAccess {
       }
    }
 
-   public AsyncGpuTextureAtlas.Region getOrRequest(Identifier id) {
+   public AsyncGpuTextureAtlas.Region getOrRequest(ResourceLocation id) {
       if (id == null) {
          return null;
       } else {
@@ -189,7 +189,7 @@ public class AsyncGpuTextureAtlas implements MinecraftAccess {
       return this.textureView;
    }
 
-   private static record PendingUpload(Identifier id, NativeImage image) {
+   private static record PendingUpload(ResourceLocation id, NativeImage image) {
    }
 
    public static record Region(float u0, float v0, float u1, float v1) {

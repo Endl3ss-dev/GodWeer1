@@ -275,7 +275,7 @@ public final class LilyPadPredictionController implements MinecraftAccess {
                   }
                }
 
-               if (MC.gui.screen() != null) {
+               if (MC.screen != null) {
                   this.method_30_37();
                } else {
                   double var5 = Math.toRadians((double)MC.player.getYRot());

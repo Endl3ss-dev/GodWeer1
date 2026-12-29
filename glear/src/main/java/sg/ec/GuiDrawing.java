@@ -8,9 +8,9 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.GpuTextureView;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
@@ -232,7 +232,7 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
       drawBlur(x, y, width, height, amount, new Vector4f(radius), new Vector4i(argb));
    }
 
-   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4i colors, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4i colors, ResourceLocation id) {
       drawTexture(x, y, width, height, radii, new Vector4f(0.0F, 0.0F, 1.0F, 1.0F), colors, id);
    }
 
@@ -291,7 +291,7 @@ public final class GuiDrawing implements MinecraftAccess, GuiRenderSupport {
       }
    }
 
-   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4f uvRect, Vector4i colors, ResourceLocation id) {
       renderer.drawAtlasTexture(x, y, width, height, radii, uvRect, colors, id);
    }
 

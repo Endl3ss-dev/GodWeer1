@@ -12,11 +12,11 @@ import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -540,7 +540,7 @@ public final class ItemBindScreen extends Screen {
       this.rightText(ЕЮ9, 139.0F, 461.0F, 9.0F, color(ThemeColorRole.SUR_TEXT));
    }
 
-   public void extractBackground(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public void extractBackground(GuiGraphics var1, int var2, int var3, float var4) {
       this.minecraft.gui.hud.extractDeferredSubtitles();
    }
 
@@ -599,7 +599,7 @@ public final class ItemBindScreen extends Screen {
       }
    }
 
-   public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
       long var5 = System.nanoTime();
       float var7 = this.Щъ == 0L ? 0.016666668F : Math.clamp((float)(var5 - this.Щъ) / 1.0E9F, 0.0F, 0.1F);
       this.Щъ = var5;
@@ -671,7 +671,12 @@ public final class ItemBindScreen extends Screen {
       return this.ПI + var1 * this.Пш;
    }
 
-   public boolean keyPressed(KeyEvent var1) {
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent var1) {
       int var2 = var1.key();
       if (this.field_417__ItemBindScreen_BindEntry_1eayety != null) {
          if (var2 == 256) {
@@ -691,7 +696,7 @@ public final class ItemBindScreen extends Screen {
             this.onClose();
             return true;
          } else {
-            return super.keyPressed(var1);
+            return super.keyPressed(var1.key(), var1.scancode(), var1.modifiers());
          }
       } else {
          if (var2 != 256 && var2 != 257) {
@@ -710,11 +715,16 @@ public final class ItemBindScreen extends Screen {
       }
    }
 
-   public boolean charTyped(CharacterEvent var1) {
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent var1) {
       if (this.field_417__ItemBindScreen_BindEntry_1eayety != null) {
          return true;
       } else if (!this.а1) {
-         return super.charTyped(var1);
+         return super.charTyped((char) var1.codepoint(), var1.modifiers());
       } else if (Character.isISOControl(var1.codepoint())) {
          return true;
       } else {
@@ -950,7 +960,12 @@ public final class ItemBindScreen extends Screen {
       return 132.0F + (float)(var1 / 2) * 84.0F - this.Пц;
    }
 
-   public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent var1, boolean var2) {
       this.layout();
       Vector2f var3 = this.mouse(var1.x(), var1.y());
       if (var1.button() == 0 && inside(var3, 16.0F, 450.0F, 136.0F, 32.0F)) {
@@ -1060,7 +1075,12 @@ public final class ItemBindScreen extends Screen {
       this.renderAssignedFilter(var1);
    }
 
-   public boolean mouseReleased(MouseButtonEvent var1) {
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+   }
+
+   public boolean mouseReleasedOriginalCompat(MouseButtonEvent var1) {
       if (var1.button() == 0 && this.а0) {
          this.а0 = false;
          return true;
@@ -1087,7 +1107,7 @@ public final class ItemBindScreen extends Screen {
    public void onClose() {
       this.field_417__ItemBindScreen_BindEntry_1eayety = null;
       this.а0 = false;
-      this.minecraft.gui.setScreen(this.с);
+      this.minecraft.setScreen(this.с);
    }
 
    private void rect(float var1, float var2, float var3, float var4, float var5, int var6) {
@@ -1127,7 +1147,12 @@ public final class ItemBindScreen extends Screen {
       );
    }
 
-   public boolean mouseDragged(MouseButtonEvent var1, double var2, double var4) {
+   @Override
+   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+      return this.mouseDraggedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), dragX, dragY);
+   }
+
+   public boolean mouseDraggedOriginalCompat(MouseButtonEvent var1, double var2, double var4) {
       if (this.а0 && var1.button() == 0) {
          this.dragScrollbar(this.mouse(var1.x(), var1.y()).y);
          return true;

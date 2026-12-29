@@ -7,14 +7,14 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import sg.mx.RenderPipelinesAccessor;
 import sg.mx.RenderTypeAccessor;
 
@@ -27,7 +27,7 @@ public final class XrayRenderTypes {
    private static final String хКЫ = new String("dimasik_xray_quads");
    public static final RenderPipeline LINES_PIPELINE = RenderPipelinesAccessor.register(
       RenderPipelineBuilder.create(RenderPipelinesAccessor.getPositionColorSnippet())
-         .withLocation(Identifier.fromNamespaceAndPath(хКи, хКе))
+         .withLocation(ResourceLocation.fromNamespaceAndPath(хКи, хКе))
          .withDepthTest(CompareOp.ALWAYS_PASS)
          .withDepthWrite(false)
          .withCull(false)
@@ -37,7 +37,7 @@ public final class XrayRenderTypes {
    public static final RenderType LINES = RenderTypeAccessor.create(хКМ, RenderSetup.builder(LINES_PIPELINE).createRenderSetup());
    public static final RenderPipeline QUADS_PIPELINE = RenderPipelinesAccessor.register(
       RenderPipelineBuilder.create(RenderPipelinesAccessor.getPositionColorSnippet())
-         .withLocation(Identifier.fromNamespaceAndPath(хКч, хКп))
+         .withLocation(ResourceLocation.fromNamespaceAndPath(хКч, хКп))
          .withDepthTest(CompareOp.ALWAYS_PASS)
          .withDepthWrite(false)
          .withCull(false)

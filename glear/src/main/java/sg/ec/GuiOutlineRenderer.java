@@ -7,18 +7,18 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.ShaderSource;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.nio.ByteBuffer;
 import java.util.Optional;
@@ -66,7 +66,7 @@ public class GuiOutlineRenderer implements MinecraftAccess, GuiRenderSupport {
          ManagedVertexBuffer vertexBuffer = ManagedVertexBuffer.shared();
          BufferBuilder vertices = vertexBuffer.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
          this.addQuad(vertices, x, y, width, height);
-         RenderPass pass = this.encoder.createRenderPass(() -> ЗТГ, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+         RenderPass pass = this.encoder.createRenderPass(() -> ЗТГ, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
          RenderSystem.bindDefaultUniforms(pass);
          MemoryStack stack = MemoryStack.stackPush();
 

@@ -25,7 +25,6 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
@@ -115,13 +114,12 @@ public class ClientPacketEntityHooksMixin {
    private void onEntity(ClientboundMoveEntityPacket packet, CallbackInfo callback) {
       Entity entity = packet.getEntity(this.level);
       if (entity != null) {
-         InterpolationHandler interpolation = entity.getInterpolation();
-         float yaw = packet.hasRotation() ? packet.getYRot() : (interpolation != null ? interpolation.yRot() : entity.getYRot());
-         float pitch = packet.hasRotation() ? packet.getXRot() : (interpolation != null ? interpolation.xRot() : entity.getXRot());
+         float yaw = packet.hasRotation() ? packet.getYRot() : entity.getYRot();
+         float pitch = packet.hasRotation() ? packet.getXRot() : entity.getXRot();
          ((ResolvedEntityTransform)entity).setResolvedYaw(yaw);
          ((ResolvedEntityTransform)entity).setResolvedPitch(pitch);
          if (entity instanceof Player) {
-            Vec3 position = interpolation != null ? interpolation.position() : entity.position();
+            Vec3 position = entity.position();
             ((ResolvedEntityTransform)entity).setResolvedPos(position);
          }
       }

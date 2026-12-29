@@ -7,19 +7,18 @@ import baritone.api.command.IBaritoneChatControl;
 import baritone.api.pathing.goals.GoalBlock;
 import baritone.api.utils.BetterBlockPos;
 import baritone.api.utils.Helper;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.Collections;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
@@ -56,7 +55,12 @@ public class GuiClick extends Screen implements Helper {
       }
    }
 
-   public boolean mouseReleased(MouseButtonEvent var1) {
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+   }
+
+   public boolean mouseReleasedOriginalCompat(MouseButtonEvent var1) {
       if (this.currentMouseOver != null) {
          if (var1.button() == 0) {
             if (this.clickStart != null && !this.clickStart.equals(this.currentMouseOver)) {
@@ -67,7 +71,7 @@ public class GuiClick extends Screen implements Helper {
                   .addSelection(BetterBlockPos.from(this.clickStart), BetterBlockPos.from(this.currentMouseOver));
                MutableComponent var2 = Component.literal("Selection made! For usage: " + Baritone.settings().prefix.value + "help sel");
                var2.setStyle(
-                  var2.getStyle().withColor(ChatFormatting.WHITE).withClickEvent(new RunCommand(IBaritoneChatControl.FORCE_COMMAND_PREFIX + "help sel"))
+                  var2.getStyle().withColor(ChatFormatting.WHITE).withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, IBaritoneChatControl.FORCE_COMMAND_PREFIX + "help sel"))
                );
                Helper.HELPER.logDirect(var2);
                this.clickStart = null;
@@ -80,7 +84,7 @@ public class GuiClick extends Screen implements Helper {
       }
 
       this.clickStart = null;
-      return super.mouseReleased(var1);
+      return super.mouseReleased(var1.x(), var1.y(), var1.button());
    }
 
    public boolean isPauseScreen() {
@@ -116,12 +120,17 @@ public class GuiClick extends Screen implements Helper {
       }
    }
 
-   public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      this.clickStart = this.currentMouseOver;
-      return super.mouseClicked(var1, var2);
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
    }
 
-   public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent var1, boolean var2) {
+      this.clickStart = this.currentMouseOver;
+      return super.mouseClicked(var1.x(), var1.y(), var1.button());
+   }
+
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
       double var5 = mc.mouseHandler.xpos();
       double sx = mc.mouseHandler.ypos();
       sx = (double)mc.getWindow().getScreenHeight() - sx;
@@ -143,6 +152,6 @@ public class GuiClick extends Screen implements Helper {
       super(Component.literal("CLICK"));
    }
 
-   public void extractBackground(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public void extractBackground(GuiGraphics var1, int var2, int var3, float var4) {
    }
 }

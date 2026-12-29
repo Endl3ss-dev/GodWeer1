@@ -7,23 +7,23 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 public final class NightixCubeRenderer implements MinecraftAccess {
@@ -39,8 +39,8 @@ public final class NightixCubeRenderer implements MinecraftAccess {
    private static final String FIRST_TEXTURE_PATH = new String("textures/nightix/particles_1.png");
    private static final String SECOND_TEXTURE_NAMESPACE = new String("dimasik");
    private static final String SECOND_TEXTURE_PATH = new String("textures/nightix/particles_2.png");
-   public static final Identifier FIRST_GLOW_TEXTURE = Identifier.fromNamespaceAndPath(FIRST_TEXTURE_NAMESPACE, FIRST_TEXTURE_PATH);
-   public static final Identifier SECOND_GLOW_TEXTURE = Identifier.fromNamespaceAndPath(SECOND_TEXTURE_NAMESPACE, SECOND_TEXTURE_PATH);
+   public static final ResourceLocation FIRST_GLOW_TEXTURE = ResourceLocation.fromNamespaceAndPath(FIRST_TEXTURE_NAMESPACE, FIRST_TEXTURE_PATH);
+   public static final ResourceLocation SECOND_GLOW_TEXTURE = ResourceLocation.fromNamespaceAndPath(SECOND_TEXTURE_NAMESPACE, SECOND_TEXTURE_PATH);
    private static final RenderPipeline[] SOLID_PIPELINES = new RenderPipeline[]{createPipeline(false, false, false), createPipeline(false, false, true)};
    private static final RenderPipeline[] WIRE_PIPELINES = new RenderPipeline[]{createPipeline(true, false, false), createPipeline(true, false, true)};
    private static final RenderPipeline[] GLOW_PIPELINES = new RenderPipeline[]{createPipeline(false, true, false), createPipeline(false, true, true)};
@@ -135,7 +135,7 @@ public final class NightixCubeRenderer implements MinecraftAccess {
       );
    }
 
-   public static void draw(BufferBuilder vertices, boolean wireframe, Identifier texture, boolean depthTest) {
+   public static void draw(BufferBuilder vertices, boolean wireframe, ResourceLocation texture, boolean depthTest) {
       MeshData mesh = vertices.build();
       if (mesh != null) {
          MeshData var5 = mesh;
@@ -151,7 +151,7 @@ public final class NightixCubeRenderer implements MinecraftAccess {
                RenderPass pass = RenderSystem.getDevice()
                   .createCommandEncoder()
                   .createRenderPass(
-                     () -> PASS_NAME, mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty()
+                     () -> PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(mainTarget), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(mainTarget), OptionalDouble.empty()
                   );
 
                try {

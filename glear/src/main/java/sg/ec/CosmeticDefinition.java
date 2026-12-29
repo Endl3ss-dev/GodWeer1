@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import java.util.Map;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public record CosmeticDefinition(
    String name,
@@ -18,7 +18,7 @@ public record CosmeticDefinition(
    float x,
    float y,
    float z,
-   Identifier texture,
+   ResourceLocation texture,
    CosmeticModel model,
    CosmeticAnimationClip animation,
    CosmeticAttachment attach,
@@ -33,7 +33,7 @@ public record CosmeticDefinition(
       float x,
       float y,
       float z,
-      Identifier texture,
+      ResourceLocation texture,
       CosmeticModel model,
       CosmeticAnimationClip animation,
       CosmeticAttachment attach,

@@ -272,7 +272,7 @@ public final class CustomElytraFlightController implements MinecraftAccess {
    }
 
    private Vec3 method_436__Vec3_1tpvibv() {
-      if (MC.gui.screen() != null) {
+      if (MC.screen != null) {
          this.tickVectorSmoother.reset();
          return Vec3.ZERO;
       } else {
@@ -402,7 +402,7 @@ public final class CustomElytraFlightController implements MinecraftAccess {
                   this.ф7 = false;
                   this.Гв = this.initialAscentSpeedSetting.getValue();
                   this.tickVectorSmoother.reset();
-                  if (MC.gui.screen() == null && (this.autoTakeoffSetting.getValue() || MC.options.keyJump.isDown())) {
+                  if (MC.screen == null && (this.autoTakeoffSetting.getValue() || MC.options.keyJump.isDown())) {
                      MC.player.jumpFromGround();
                      this.Г6 = MC.player.tickCount + (this.НЬ.getValue() ? 6 : 1);
                      this.ф7 = true;
@@ -411,7 +411,7 @@ public final class CustomElytraFlightController implements MinecraftAccess {
                   this.ф7 = true;
                }
 
-               if (MC.gui.screen() == null && MC.options.keyJump.isDown()) {
+               if (MC.screen == null && MC.options.keyJump.isDown()) {
                   this.Гв = Math.min(
                      Math.max(this.initialAscentSpeedSetting.getValue(), this.maxAscentSpeedSetting.getValue()),
                      Math.max(this.initialAscentSpeedSetting.getValue(), this.Гв) + 0.012F

@@ -7,17 +7,17 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.shaders.ShaderType;
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.ShaderType;
+import sg.ec.compat.RenderSystem;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.system.MemoryStack;
 
@@ -112,7 +112,7 @@ public final class SodiumChunkOffsets implements AutoCloseable {
       return this.activeModule == null ? this.zeroOffsetsBuffer.slice() : this.regionSlices.computeIfAbsent(region, this::uploadRegionOffsets);
    }
 
-   public static String injectOffsetsShader(Identifier shaderId, ShaderType shaderType, String source) {
+   public static String injectOffsetsShader(ResourceLocation shaderId, ShaderType shaderType, String source) {
       if (source != null
          && shaderType == ShaderType.VERTEX
          && shaderId.getNamespace().equals(SODIUM_NAMESPACE)

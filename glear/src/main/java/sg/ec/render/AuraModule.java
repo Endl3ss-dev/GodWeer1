@@ -1,15 +1,15 @@
 package sg.ec.render;
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
@@ -133,7 +133,7 @@ public final class AuraModule extends Module {
       // Minecraft 26.2 uses reversed depth: GREATER, not legacy LESS.
       private static final RenderPipeline PIPELINE = RenderPipelinesAccessor.register(
          RenderPipelineBuilder.create(RenderPipelinesAccessor.getPositionColorSnippet())
-            .withLocation(Identifier.fromNamespaceAndPath("dimasik", "pipeline/aura"))
+            .withLocation(ResourceLocation.fromNamespaceAndPath("dimasik", "pipeline/aura"))
             .withDepthTest(CompareOp.GREATER_THAN_OR_EQUAL)
             .withDepthWrite(false)
             .withCull(false)

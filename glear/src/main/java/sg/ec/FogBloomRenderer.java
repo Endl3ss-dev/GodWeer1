@@ -7,20 +7,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import net.minecraft.world.phys.Vec3;
@@ -134,12 +134,12 @@ public final class FogBloomRenderer implements AutoCloseable {
          stack.close();
       }
 
-      RenderPass pass = encoder.createRenderPass(() -> BLUR_PASS_LABEL, destination.getColorTextureView(), Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> BLUR_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(destination), Optional.empty());
 
       try {
          pass.setPipeline(this.blurPipeline);
          pass.setUniform(BOUND_BLUR_UNIFORM, this.blurUniformBuffers[passIndex]);
-         pass.bindTexture(BOUND_BLUR_SOURCE_SAMPLER, source.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         pass.bindTexture(BOUND_BLUR_SOURCE_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(source), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          pass.draw(3, 1, 0, 0);
       } catch (Throwable var12) {
          if (pass != null) {
@@ -224,13 +224,13 @@ public final class FogBloomRenderer implements AutoCloseable {
             stack.close();
          }
 
-         RenderPass densityPass = encoder.createRenderPass(() -> DENSITY_PASS_LABEL, this.densityTarget.getColorTextureView(), Optional.empty());
+         RenderPass densityPass = encoder.createRenderPass(() -> DENSITY_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(this.densityTarget), Optional.empty());
 
          try {
             densityPass.setPipeline(this.densityPipeline);
             densityPass.setUniform(BOUND_DENSITY_UNIFORM, this.uniformBuffer);
             densityPass.bindTexture(
-               BOUND_DENSITY_DEPTH_SAMPLER, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               BOUND_DENSITY_DEPTH_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             densityPass.draw(3, 1, 0, 0);
          } catch (Throwable var22) {
@@ -249,14 +249,14 @@ public final class FogBloomRenderer implements AutoCloseable {
             densityPass.close();
          }
 
-         RenderPass lightPass = encoder.createRenderPass(() -> LIGHT_PASS_LABEL, this.lightTargets[0].getColorTextureView(), Optional.empty());
+         RenderPass lightPass = encoder.createRenderPass(() -> LIGHT_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(this.lightTargets[0]), Optional.empty());
 
          try {
             lightPass.setPipeline(this.lightPipeline);
             lightPass.setUniform(BOUND_LIGHT_UNIFORM, this.uniformBuffer);
-            lightPass.bindTexture(BOUND_LIGHT_DEPTH_SAMPLER, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            lightPass.bindTexture(BOUND_LIGHT_DEPTH_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             lightPass.bindTexture(
-               BOUND_LIGHT_DENSITY_SAMPLER, this.densityTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               BOUND_LIGHT_DENSITY_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.densityTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             lightPass.draw(3, 1, 0, 0);
          } catch (Throwable var21) {
@@ -280,22 +280,22 @@ public final class FogBloomRenderer implements AutoCloseable {
          this.blurPass(encoder, 1, this.lightTargets[1], this.lightTargets[2], 0.0F, blurRadius / (float)this.lightTargets[1].height);
          this.blurPass(encoder, 2, this.lightTargets[2], this.lightTargets[3], 1.25F / (float)this.lightTargets[2].width, 0.0F);
          this.blurPass(encoder, 3, this.lightTargets[3], this.lightTargets[4], 0.0F, 1.25F / (float)this.lightTargets[2].height);
-         RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, target.getColorTextureView(), Optional.empty());
+         RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
          try {
             compositePass.setPipeline(this.compositePipeline);
             compositePass.setUniform(BOUND_COMPOSITE_UNIFORM, this.uniformBuffer);
             compositePass.bindTexture(
-               BOUND_COMPOSITE_DEPTH_SAMPLER, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               BOUND_COMPOSITE_DEPTH_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             compositePass.bindTexture(
-               BOUND_COMPOSITE_DENSITY_SAMPLER, this.densityTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               BOUND_COMPOSITE_DENSITY_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.densityTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             compositePass.bindTexture(
-               BOUND_BLOOM_SAMPLER, this.lightTargets[2].getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               BOUND_BLOOM_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.lightTargets[2]), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             compositePass.bindTexture(
-               BOUND_WIDE_BLOOM_SAMPLER, this.lightTargets[4].getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               BOUND_WIDE_BLOOM_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.lightTargets[4]), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             compositePass.draw(3, 1, 0, 0);
          } catch (Throwable var20) {

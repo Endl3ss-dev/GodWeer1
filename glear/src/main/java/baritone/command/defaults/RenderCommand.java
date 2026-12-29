@@ -22,7 +22,7 @@ public class RenderCommand extends Command {
       int sx = ((Integer)this.ctx.minecraft().options.renderDistance().get() + 1) * 16;
       this.ctx
          .minecraft()
-         .levelExtractor
+         .levelRenderer
          .setBlocksDirty(var3.x - sx, this.ctx.world().getMinY(), var3.z - sx, var3.x + sx, this.ctx.world().getMaxY(), var3.z + sx);
       this.logDirect("Done");
    }

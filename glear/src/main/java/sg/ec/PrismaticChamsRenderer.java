@@ -7,29 +7,29 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuSampler;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
@@ -41,9 +41,9 @@ import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -123,10 +123,10 @@ public final class PrismaticChamsRenderer {
    private static final String НOЯ = new String("CHAMS_DEPTH_ONLY");
    private static final String НOЦ = new String("PrismaticChams");
    private static final long field_33 = System.nanoTime();
-   private static final Identifier field_444__Identifier_1cexznr = ResourceIdentifiers.core(НOг);
+   private static final ResourceLocation field_444__Identifier_1cexznr = ResourceIdentifiers.core(НOг);
    private static final RenderPipeline Ю = RenderPipelinesAccessor.register(
       RenderPipelineBuilder.create(RenderPipelineBuilder.PROJECTION_SNIPPET)
-         .withLocation(Identifier.fromNamespaceAndPath(НOЖ, НOЭ))
+         .withLocation(ResourceLocation.fromNamespaceAndPath(НOЖ, НOЭ))
          .withVertexShader(field_444__Identifier_1cexznr)
          .withFragmentShader(field_444__Identifier_1cexznr)
          .withSampler(НOЙ)
@@ -143,7 +143,7 @@ public final class PrismaticChamsRenderer {
    );
    private static final RenderPipeline ъ = RenderPipelinesAccessor.register(
       RenderPipelineBuilder.create(RenderPipelineBuilder.PROJECTION_SNIPPET)
-         .withLocation(Identifier.fromNamespaceAndPath(НOЛ, НOO))
+         .withLocation(ResourceLocation.fromNamespaceAndPath(НOЛ, НOO))
          .withVertexShader(field_444__Identifier_1cexznr)
          .withFragmentShader(field_444__Identifier_1cexznr)
          .withSampler(НOТ)
@@ -276,7 +276,7 @@ public final class PrismaticChamsRenderer {
          if (var0 != null) {
             RenderTarget var1 = var0.gameRenderer.mainRenderTarget();
             if (var1 != null) {
-               GpuTexture var2 = var1.getColorTexture();
+               GpuTexture var2 = sg.ec.compat.RenderSystem.getColorTexture(var1);
                if (var2 != null && !var2.isClosed()) {
                   int var3 = Math.max(1, var2.getWidth(0));
                   int var4 = Math.max(1, var2.getHeight(0));
@@ -440,7 +440,7 @@ public final class PrismaticChamsRenderer {
                IndexType var16 = var14.type();
                GpuBufferSlice var17 = GpuStaging.uploadVertices(var11.vertexBuffer(), var12.format().getVertexSize());
                RenderTarget var18 = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-               if (var18 == null || var18.getColorTextureView() == null) {
+               if (var18 == null || sg.ec.compat.RenderSystem.getColorTextureView(var18) == null) {
                   return;
                }
 
@@ -456,12 +456,12 @@ public final class PrismaticChamsRenderer {
                         field_444__TextureTarget_1m9mgy2.resize(var18.width, var18.height);
                      }
 
-                     var22.clearDepthTexture(field_444__TextureTarget_1m9mgy2.getDepthTexture(), 0.0);
+                     var22.clearDepthTexture(sg.ec.compat.RenderSystem.getDepthTexture(field_444__TextureTarget_1m9mgy2), 0.0);
                      RenderPass var23 = var22.createRenderPass(
                         () -> НOА,
-                        field_444__TextureTarget_1m9mgy2.getColorTextureView(),
+                        sg.ec.compat.RenderSystem.getColorTextureView(field_444__TextureTarget_1m9mgy2),
                         Optional.empty(),
-                        field_444__TextureTarget_1m9mgy2.getDepthTextureView(),
+                        sg.ec.compat.RenderSystem.getDepthTextureView(field_444__TextureTarget_1m9mgy2),
                         OptionalDouble.empty()
                      );
 
@@ -491,7 +491,7 @@ public final class PrismaticChamsRenderer {
 
                   RenderPipeline var43 = var19 ? ъ : (var6 > 0.5F ? Л : Ю);
                   RenderPass var24 = var22.createRenderPass(
-                     () -> НOт, var18.getColorTextureView(), Optional.empty(), var18.getDepthTextureView(), OptionalDouble.empty()
+                     () -> НOт, sg.ec.compat.RenderSystem.getColorTextureView(var18), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var18), OptionalDouble.empty()
                   );
 
                   try {
@@ -528,9 +528,9 @@ public final class PrismaticChamsRenderer {
                      GpuBufferSlice var44 = var19 ? var21 : П(var8, var1, var2, 0.0F, var7);
                      RenderPass var25 = var22.createRenderPass(
                         () -> НOГ,
-                        field_417__D6PWxUeG1rSUnca5_48ztwa.п().getColorTextureView(),
+                        sg.ec.compat.RenderSystem.getColorTextureView(field_417__D6PWxUeG1rSUnca5_48ztwa.п()),
                         Optional.empty(),
-                        var18.getDepthTextureView(),
+                        sg.ec.compat.RenderSystem.getDepthTextureView(var18),
                         OptionalDouble.empty()
                      );
 
@@ -618,9 +618,9 @@ public final class PrismaticChamsRenderer {
    private static void П(RenderPass var0, RenderTarget var1) {
       GpuSampler var2 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
       GpuTextureView var3 = field_444__TextureTarget_1m9mgy2 != null
-         ? field_444__TextureTarget_1m9mgy2.getDepthTextureView()
+         ? sg.ec.compat.RenderSystem.getDepthTextureView(field_444__TextureTarget_1m9mgy2)
          : field_417__GpuTextureView_rzu2ww;
-      GpuTextureView var4 = Ес && л != null && л.width == var1.width && л.height == var1.height ? л.getDepthTextureView() : var3;
+      GpuTextureView var4 = Ес && л != null && л.width == var1.width && л.height == var1.height ? sg.ec.compat.RenderSystem.getDepthTextureView(л) : var3;
       var0.bindTexture(НOЕ, var3, var2);
       var0.bindTexture(НOЗ, var4, var2);
    }

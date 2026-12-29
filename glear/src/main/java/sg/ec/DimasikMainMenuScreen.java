@@ -7,22 +7,22 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.lang.System.Logger.Level;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import offline.safety.LocalIdentity;
 import offline.safety.OptionalProfile;
 import org.joml.Matrix4f;
@@ -224,7 +224,7 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
    private static final String REPLAY_ALERT_MESSAGE = new String("Could not open the replay viewer. See latest.log for details.");
    private static final String BADGE_HAT_PATH = new String("mainmenu/santa_hat");
    private static final MainMenuBackground BACKGROUND = MainMenuBackground.NEW_YEAR;
-   private static final Identifier BADGE_HAT_TEXTURE = ResourceIdentifiers.image(BADGE_HAT_PATH);
+   private static final ResourceLocation BADGE_HAT_TEXTURE = ResourceIdentifiers.image(BADGE_HAT_PATH);
    private static final long NANOS_PER_MILLISECOND = 1000000L;
    private static final int RGB_MASK = 16777215;
    private static final Vector4f FULL_UV = new Vector4f(0.0F, 0.0F, 1.0F, 1.0F);
@@ -237,8 +237,13 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
       );
    }
 
-   public boolean keyPressed(KeyEvent event) {
-      return this.accountOverlay.Ю(event) ? true : super.keyPressed(event);
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent event) {
+      return this.accountOverlay.Ю(event) ? true : super.keyPressed(event.key(), event.scancode(), event.modifiers());
    }
 
    public boolean shouldCloseOnEsc() {
@@ -273,7 +278,7 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
       return ((float)this.minecraft.getWindow().getScreenWidth() - 1920.0F * this.layoutScale()) * 0.5F;
    }
 
-   protected void extractPanorama(GuiGraphicsExtractor graphics, float partialTick) {
+   protected void extractPanorama(GuiGraphics graphics, float partialTick) {
    }
 
    private static float slide(float progress) {
@@ -315,7 +320,7 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
       return (System.nanoTime() - startedNanos) / 1000000L;
    }
 
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       GuiRenderContext.setMatrix(new Matrix4f());
       GuiRenderContext.disableScissor();
       GuiRenderContext.resetOpacity();
@@ -394,10 +399,10 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
       this.drawLeft(var1, Localization.translate(хФП), 96.0F, var12 + 17.0F, 12.0F, applyOpacity(-1929379841, var11));
    }
 
-   protected void extractBlurredBackground(GuiGraphicsExtractor graphics) {
+   protected void extractBlurredBackground(GuiGraphics graphics) {
    }
 
-   protected void extractMenuBackground(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
+   protected void extractMenuBackground(GuiGraphics graphics, int left, int top, int right, int bottom) {
    }
 
    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
@@ -405,7 +410,12 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
       return this.accountOverlay.Е(position.x, position.y, vertical) ? true : super.mouseScrolled(x, y, horizontal, vertical);
    }
 
-   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent event, boolean doubleClick) {
       Vector2f position = this.toLayoutPosition(ScreenProjection.guiToPixels(event.x(), event.y()));
       if (this.accountOverlay.Я(position.x, position.y, event.button())) {
          return true;
@@ -417,16 +427,16 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
             if (contains((double)position.x, (double)position.y, region.x, region.y, region.w, region.h)) {
                switch (region.action) {
                   case SINGLEPLAYER:
-                     this.minecraft.gui.setScreen(new SelectWorldScreen(this));
+                     this.minecraft.setScreen(new SelectWorldScreen(this));
                      break;
                   case MULTIPLAYER:
-                     this.minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
+                     this.minecraft.setScreen(new JoinMultiplayerScreen(this));
                      break;
                   case ALT_MANAGER:
                      this.accountOverlay.Гк();
                      break;
                   case SETTINGS:
-                     this.minecraft.gui.setScreen(new OptionsScreen(this, this.minecraft.options, this.minecraft.level != null));
+                     this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options, this.minecraft.level != null));
                      break;
                   case REPLAYS:
                      this.openReplayViewer();
@@ -483,8 +493,13 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
       return power3Out(clamp((float)elapsed / 650.0F, 0.0F, 1.0F));
    }
 
-   public boolean charTyped(CharacterEvent event) {
-      return this.accountOverlay.Ю(event) ? true : super.charTyped(event);
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent event) {
+      return this.accountOverlay.Ю(event) ? true : super.charTyped((char) event.codepoint(), event.modifiers());
    }
 
    private float layoutScale() {
@@ -615,7 +630,7 @@ public final class DimasikMainMenuScreen extends Screen implements MinecraftAcce
          this.minecraft
             .gui
             .setScreen(
-               new AlertScreen(() -> this.minecraft.gui.setScreen(this), Component.literal(REPLAY_ALERT_TITLE), Component.literal(REPLAY_ALERT_MESSAGE))
+               new AlertScreen(() -> this.minecraft.setScreen(this), Component.literal(REPLAY_ALERT_TITLE), Component.literal(REPLAY_ALERT_MESSAGE))
             );
       }
    }

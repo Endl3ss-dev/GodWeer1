@@ -20,7 +20,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 
 public class GuiMoveModule extends Module {
    private final ModeSetting Э;
@@ -75,12 +75,12 @@ public class GuiMoveModule extends Module {
          this.З.method_5f(this.Э.is(Щ8Б), this.swapModeSetting.is(Щ8西) ? this.stopTicksSetting.getValue().intValue() : 2);
          KeyMapping[] var2 = new KeyMapping[]{MC.options.keyUp, MC.options.keyDown, MC.options.keyLeft, MC.options.keyRight, MC.options.keyJump};
          if (BotWorldContexts.hasLoadingWorld()
-            || MC.gui.screen() instanceof MessengerScreen
-            || MC.gui.screen() != null && MC.gui.screen().getFocused() instanceof EditBox var3 && var3.isFocused()) {
+            || MC.screen instanceof MessengerScreen
+            || MC.screen != null && MC.screen.getFocused() instanceof EditBox var3 && var3.isFocused()) {
             for (KeyMapping var7 : var2) {
                var7.setDown(false);
             }
-         } else if (!this.method_34_36() && !(MC.gui.screen() instanceof ChatScreen) && !(MC.gui.screen() instanceof SignEditScreen)) {
+         } else if (!this.method_34_36() && !(MC.screen instanceof ChatScreen) && !(MC.screen instanceof SignEditScreen)) {
             for (KeyMapping var12 : var2) {
                boolean var13 = InputConstants.isKeyDown(MC.getWindow(), var12.key.getValue());
                var12.setDown(var13);
@@ -168,7 +168,7 @@ public class GuiMoveModule extends Module {
       return this.movementInputEventListener;
    }
 
-   public boolean method_34(int var1, ContainerInput var2) {
+   public boolean method_34(int var1, ClickType var2) {
       return this.isEnabled() && (this.Э.is(Щ8К) || this.З.лФ()) && this.З.А(var1, var2);
    }
 

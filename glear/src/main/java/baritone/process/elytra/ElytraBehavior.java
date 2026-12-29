@@ -26,7 +26,7 @@ import baritone.utils.BlockStateInterface;
 import baritone.utils.IRenderer;
 import baritone.utils.PathRenderer;
 import baritone.utils.accessor.IFireworkRocketEntity;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.BufferBuilder;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatIterator;
 import java.awt.Color;
@@ -55,7 +55,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Fireworks;
@@ -706,9 +706,9 @@ public final class ElytraBehavior implements Helper {
             if (var2 != -1) {
                byte var3 = 6;
                int var4 = var2 < 9 ? var2 + 36 : var2;
-               this.queueWindowClick(this.ctx.player().inventoryMenu.containerId, var4, 0, ContainerInput.PICKUP);
-               this.queueWindowClick(this.ctx.player().inventoryMenu.containerId, 6, 0, ContainerInput.PICKUP);
-               this.queueWindowClick(this.ctx.player().inventoryMenu.containerId, var4, 0, ContainerInput.PICKUP);
+               this.queueWindowClick(this.ctx.player().inventoryMenu.containerId, var4, 0, ClickType.PICKUP);
+               this.queueWindowClick(this.ctx.player().inventoryMenu.containerId, 6, 0, ClickType.PICKUP);
+               this.queueWindowClick(this.ctx.player().inventoryMenu.containerId, var4, 0, ClickType.PICKUP);
             }
          }
       }
@@ -732,7 +732,7 @@ public final class ElytraBehavior implements Helper {
       return var2 < this.ctx.world().getMaxY() && var2 >= this.ctx.world().getMinY() ? this.npfContext.passable(var1, var2, var3) : true;
    }
 
-   private void queueWindowClick(int var1, int var2, int var3, ContainerInput var4) {
+   private void queueWindowClick(int var1, int var2, int var3, ClickType var4) {
       this.invTransactionQueue.add(() -> this.ctx.playerController().windowClick(var1, var2, var3, var4, this.ctx.player()));
    }
 

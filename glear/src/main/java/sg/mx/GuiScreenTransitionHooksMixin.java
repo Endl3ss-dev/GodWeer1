@@ -39,7 +39,7 @@ public class GuiScreenTransitionHooksMixin {
       at = {@At("HEAD")}
    )
    private void dimasik$postChatScreenRemoved(Screen screen, CallbackInfo callback) {
-      Screen currentScreen = Minecraft.getInstance().gui.screen();
+      Screen currentScreen = Minecraft.getInstance().screen;
       if (currentScreen instanceof ChatScreen && screen != currentScreen) {
          DimasikClient.getInstance().getEventBus().post(new ChatScreenRemovedEvent());
       }
@@ -73,7 +73,7 @@ public class GuiScreenTransitionHooksMixin {
       at = {@At("RETURN")}
    )
    private void scriptScreenChanged(Screen screen, CallbackInfo callback) {
-      Screen currentScreen = Minecraft.getInstance().gui.screen();
+      Screen currentScreen = Minecraft.getInstance().screen;
       Object[] var10000 = new Object[]{currentScreen != null, currentScreen == null ? "" : currentScreen.getTitle().getString()};
       Object scriptResult = null;
    }
@@ -91,7 +91,7 @@ public class GuiScreenTransitionHooksMixin {
       method = {"extractRenderState"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"
+         target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"
       )}
    )
    private void flushHudBeforeScreen(DeltaTracker deltaTracker, boolean renderLevel, boolean renderHud, CallbackInfo callback) {

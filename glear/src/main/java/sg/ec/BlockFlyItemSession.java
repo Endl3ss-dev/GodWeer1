@@ -62,7 +62,7 @@ public final class BlockFlyItemSession implements MinecraftAccess {
          && MC.gameMode != null
          && MC.getConnection() != null
          && MC.player.isAlive()
-         && MC.gui.screen() == null
+         && MC.screen == null
          && MC.player.containerMenu == MC.player.inventoryMenu
          && MC.player.inventoryMenu.getCarried().isEmpty();
    }

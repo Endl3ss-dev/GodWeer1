@@ -7,10 +7,10 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
@@ -116,14 +116,14 @@ public final class AutoSwapWheelScreen extends Screen implements MinecraftAccess
       if (!this.closing) {
          this.closing = true;
          this.module.setClosingWheel(this);
-         this.minecraft.gui.setScreen(null);
+         this.minecraft.setScreen(null);
          if (apply && this.selectedIndex >= 0) {
             this.module.selectEntry(this.selectedIndex);
          }
       }
    }
 
-   private void renderWheel(GuiGraphicsExtractor graphics, float progress) {
+   private void renderWheel(GuiGraphics graphics, float progress) {
       float screenWidth = (float)this.minecraft.getWindow().getScreenWidth();
       float screenHeight = (float)this.minecraft.getWindow().getScreenHeight();
       ArrowWheelDrawing.drawBackground(screenWidth, screenHeight);
@@ -234,7 +234,7 @@ public final class AutoSwapWheelScreen extends Screen implements MinecraftAccess
       }
    }
 
-   protected void extractPanorama(GuiGraphicsExtractor graphics, float partialTick) {
+   protected void extractPanorama(GuiGraphics graphics, float partialTick) {
    }
 
    private float smooth(float progress) {
@@ -248,12 +248,17 @@ public final class AutoSwapWheelScreen extends Screen implements MinecraftAccess
       GLFW.glfwSetCursorPos(this.minecraft.getWindow().handle(), windowX, windowY);
    }
 
-   public boolean keyReleased(KeyEvent event) {
+   @Override
+   public boolean keyReleased(int keyCode, int scancode, int modifiers) {
+      return this.keyReleasedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 0, modifiers));
+   }
+
+   public boolean keyReleasedOriginalCompat(KeyEvent event) {
       if (event.key() == this.activationKey) {
          this.finish(true);
          return true;
       } else {
-         return super.keyReleased(event);
+         return super.keyReleased(event.key(), event.scancode(), event.modifiers());
       }
    }
 
@@ -282,28 +287,38 @@ public final class AutoSwapWheelScreen extends Screen implements MinecraftAccess
       }
    }
 
-   public boolean keyPressed(KeyEvent event) {
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent event) {
       if (event.key() == 256) {
          this.finish(false);
          return true;
       } else {
-         return super.keyPressed(event);
+         return super.keyPressed(event.key(), event.scancode(), event.modifiers());
       }
    }
 
-   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent event, boolean doubleClick) {
       if ((event.button() == 0 || event.button() == 1) && this.selectedIndex >= 0) {
          if (event.button() == 0 && !this.module.getEntry(this.selectedIndex).isEmpty()) {
             this.finish(true);
          } else {
-            this.minecraft.gui.setScreen(new AutoSwapItemPickerScreen(this.module, this.selectedIndex, this, this.activationKey));
+            this.minecraft.setScreen(new AutoSwapItemPickerScreen(this.module, this.selectedIndex, this, this.activationKey));
          }
       }
 
       return true;
    }
 
-   protected void extractMenuBackground(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
+   protected void extractMenuBackground(GuiGraphics graphics, int left, int top, int right, int bottom) {
    }
 
    private float outBack(float progress) {
@@ -337,7 +352,7 @@ public final class AutoSwapWheelScreen extends Screen implements MinecraftAccess
       this.finish(true);
    }
 
-   public boolean renderClosing(GuiGraphicsExtractor graphics) {
+   public boolean renderClosing(GuiGraphics graphics) {
       GuiRenderContext.setMatrix(new Matrix4f());
       GuiRenderContext.disableScissor();
       GuiRenderContext.resetOpacity();
@@ -353,7 +368,7 @@ public final class AutoSwapWheelScreen extends Screen implements MinecraftAccess
       }
    }
 
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       GuiRenderContext.setMatrix(new Matrix4f());
       GuiRenderContext.disableScissor();
       GuiRenderContext.resetOpacity();
@@ -366,7 +381,7 @@ public final class AutoSwapWheelScreen extends Screen implements MinecraftAccess
       Vector2f mouse = this.clampMouse(ScreenProjection.transformPixelPosition((float)mouseX, (float)mouseY));
       this.updateAnimation();
       if (this.closing && this.openProgress < 0.008F) {
-         this.minecraft.gui.setScreen(null);
+         this.minecraft.setScreen(null);
       } else {
          if (!this.closing) {
             this.selectedIndex = this.selectedAt(mouse.x, mouse.y);

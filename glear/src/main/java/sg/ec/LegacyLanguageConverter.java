@@ -11,7 +11,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class LegacyLanguageConverter {
    public static final String LANGUAGE_PREFIX = "lang/";
@@ -37,9 +37,9 @@ public final class LegacyLanguageConverter {
       throw new UnsupportedOperationException(CONSTRUCTOR_MESSAGE);
    }
 
-   private static void addCandidate(List<Identifier> candidates, String namespace, String language) {
+   private static void addCandidate(List<ResourceLocation> candidates, String namespace, String language) {
       try {
-         Identifier identifier = Identifier.fromNamespaceAndPath(namespace, "lang/" + language + ".lang");
+         ResourceLocation identifier = ResourceLocation.fromNamespaceAndPath(namespace, "lang/" + language + ".lang");
          if (!candidates.contains(identifier)) {
             candidates.add(identifier);
          }
@@ -47,7 +47,7 @@ public final class LegacyLanguageConverter {
       }
    }
 
-   public static boolean isLanguageJson(Identifier identifier) {
+   public static boolean isLanguageJson(ResourceLocation identifier) {
       String path = identifier.getPath();
       return path.startsWith(JSON_LANGUAGE_PREFIX) && path.endsWith(JSON_EXTENSION);
    }
@@ -72,7 +72,7 @@ public final class LegacyLanguageConverter {
       return count == 0 ? null : json.toString();
    }
 
-   public static List<Identifier> legacyCandidates(Identifier identifier) {
+   public static List<ResourceLocation> legacyCandidates(ResourceLocation identifier) {
       String namespace = identifier.getNamespace();
       String language = identifier.getPath().substring(CANDIDATE_PREFIX.length(), identifier.getPath().length() - CANDIDATE_EXTENSION.length());
       ArrayList candidates = new ArrayList();

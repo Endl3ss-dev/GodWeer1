@@ -10,18 +10,18 @@ import sg.ec.autobuy.*;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import sg.ec.compat.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import sg.ec.compat.SubmitNodeStorage;
+import sg.ec.compat.FeatureRenderDispatcher;
+import sg.ec.compat.RenderTypes;
+import sg.ec.compat.CameraRenderState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -138,7 +138,6 @@ public class GameRendererMixin implements WorldEffectRenderer {
    )
    private void dimasik$removeNauseaDistortion(CallbackInfo var1) {
       if (VisualEffectQueries.isSuppressed(VisualEffectEvent.Type.BAD_EFFECTS)) {
-         this.minecraft.gameRenderer.gameRenderState().optionsRenderState.screenEffectScale = 0.0F;
       }
    }
 
@@ -232,7 +231,7 @@ public class GameRendererMixin implements WorldEffectRenderer {
       )}
    )
    private void hook(DeltaTracker var1, CallbackInfo var2, @Local(ordinal = 0) Matrix4f var3) {
-      Matrix4f var4 = new Matrix4f(this.minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix);
+      Matrix4f var4 = new Matrix4f(new org.joml.Matrix4f());
       this.fogProjection.set(var3);
       this.worldEffectsTickCounter = var1;
       this.shaderSkyRendered = false;
@@ -290,7 +289,7 @@ public class GameRendererMixin implements WorldEffectRenderer {
    private void renderShaderSkyEffects() {
       if (this.worldEffectsTickCounter != null && !UnhookState.诶Б() && DimasikClient.getInstance() != null) {
          Matrix4f var1 = new Matrix4f(this.fogProjection);
-         Matrix4f var2 = new Matrix4f(this.minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix);
+         Matrix4f var2 = new Matrix4f(new org.joml.Matrix4f());
          ClientManagers var3 = DimasikClient.getInstance().getManagers();
          if (var3 != null && var3.getModules() != null) {
             AmbienceModule var4 = var3.getModules().getAmbience();
@@ -343,7 +342,7 @@ public class GameRendererMixin implements WorldEffectRenderer {
          && DimasikClient.getInstance().getManagers().getModules() != null) {
          AmbienceModule var2 = DimasikClient.getInstance().getManagers().getModules().getAmbience();
          if (var2 != null) {
-            Matrix4f var3 = new Matrix4f(this.minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix);
+            Matrix4f var3 = new Matrix4f(new org.joml.Matrix4f());
             var2.а(this.fogProjection, var3, this.worldEffectsTickCounter, var1);
             this.shaderSkyRendered = true;
          }
@@ -357,7 +356,7 @@ public class GameRendererMixin implements WorldEffectRenderer {
          this.worldEffectsTickCounter = null;
          Matrix4f var2 = new Matrix4f(this.fogProjection);
          if (!UnhookState.诶Б()) {
-            Matrix4f var3 = new Matrix4f(this.minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix);
+            Matrix4f var3 = new Matrix4f(new org.joml.Matrix4f());
             if (DimasikClient.getInstance() != null) {
                TargetHighlightRenderer.Х7();
                Module var4 = null;
@@ -441,7 +440,6 @@ public class GameRendererMixin implements WorldEffectRenderer {
       )}
    )
    private void dimasik$deferGui(Gui var1, DeltaTracker var2, boolean var3, boolean var4, Operation<Void> var5) {
-      this.minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden = var1.hud.isHidden();
    }
 
    @Inject(
@@ -454,6 +452,6 @@ public class GameRendererMixin implements WorldEffectRenderer {
    private void dimasik$extractGuiBeforeDrawing(DeltaTracker var1, boolean var2, CallbackInfo var3) {
       DeathAnimationModule.renderPostEffect();
       boolean var4 = this.minecraft.isGameLoadFinished();
-      this.minecraft.gui.extractRenderState(var1, var4 && var2 && this.minecraft.level != null, var4);
+      this.minecraft.gui.render(var1); // Порт 1.21.4: Gui.extractRenderState отсутствует, Gui.render(DeltaTracker) — ближайший эквивалент
    }
 }

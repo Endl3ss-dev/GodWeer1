@@ -16,7 +16,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -308,16 +307,14 @@ public final class LivingEntitySnapshot implements MinecraftAccess {
    }
 
    private static Vec3 method_431__Vec3_1tpvibv(LivingEntity var0) {
-      InterpolationHandler var1 = var0.getInterpolation();
-      return var1.position();
+      return var0.position();
    }
 
    private static float Ц(LivingEntity var0) {
       if (var0 == MC.player) {
          return var0.getYRot();
       } else {
-         InterpolationHandler var1 = var0.getInterpolation();
-         return var1.yRot();
+         return var0.getYRot();
       }
    }
 
@@ -432,8 +429,7 @@ public final class LivingEntitySnapshot implements MinecraftAccess {
       if (var0 == MC.player) {
          return var0.getXRot();
       } else {
-         InterpolationHandler var1 = var0.getInterpolation();
-         return var1.xRot();
+         return var0.getXRot();
       }
    }
 

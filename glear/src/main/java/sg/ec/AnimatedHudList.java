@@ -201,7 +201,7 @@ public abstract class AnimatedHudList<T> extends HudElement implements HudIntera
 
    protected final void method_31(HudRenderEvent var1, int var2) {
       this.Еы = var2;
-      boolean var3 = MC.gui.screen() == null || MC.gui.screen() instanceof ChatScreen;
+      boolean var3 = MC.screen == null || MC.screen instanceof ChatScreen;
       boolean var4 = var3
          && ScreenProjection.containsPoint(
             (double)var1.getMouseX(),

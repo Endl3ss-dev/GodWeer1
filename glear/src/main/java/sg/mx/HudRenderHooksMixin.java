@@ -14,11 +14,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.GuiGraphics;
+import sg.ec.compat.Hud;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.Objective;
@@ -51,14 +51,14 @@ public class HudRenderHooksMixin {
    private final ScoreboardPanelRenderer dimas$scoreboardPanel = new ScoreboardPanelRenderer();
    @Shadow
    @Final
-   private static Identifier POWDER_SNOW_OUTLINE_LOCATION;
+   private static ResourceLocation POWDER_SNOW_OUTLINE_LOCATION;
 
    @Inject(
       method = {"extractItemHotbar"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void hideVanillaHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void hideVanillaHotbar(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (!UnhookState.诶Б()) {
          // Объект события создаётся на каждый кадр; без подписчиков его можно не создавать.
          if (DimasikClient.getInstance().getEventBus().hasActiveListeners(HudRenderEvent.Hotbar.class)) {
@@ -78,7 +78,7 @@ public class HudRenderHooksMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void hidePowderSnowOverlay(GuiGraphicsExtractor graphics, Identifier texture, float alpha, CallbackInfo callback) {
+   private void hidePowderSnowOverlay(GuiGraphics graphics, ResourceLocation texture, float alpha, CallbackInfo callback) {
       if (texture == POWDER_SNOW_OUTLINE_LOCATION && VisualEffectQueries.isSuppressed(VisualEffectEvent.Type.POWDER_SNOW)) {
          callback.cancel();
       }
@@ -89,7 +89,7 @@ public class HudRenderHooksMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void hideCrosshairInClickGui(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void hideCrosshairInClickGui(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (!UnhookState.诶Б()) {
          // Объект события создаётся на каждый кадр; без подписчиков его можно не создавать.
          if (DimasikClient.getInstance().getEventBus().hasActiveListeners(HudRenderEvent.Crosshair.class)) {
@@ -102,13 +102,13 @@ public class HudRenderHooksMixin {
             }
          }
 
-         if (Minecraft.getInstance().gui.screen() instanceof DropdownGuiScreen) {
+         if (Minecraft.getInstance().screen instanceof DropdownGuiScreen) {
             callback.cancel();
          }
 
-         if (Minecraft.getInstance().gui.screen() instanceof ModuleBrowserScreen
-            || Minecraft.getInstance().gui.screen() instanceof AutoSwapWheelScreen
-            || Minecraft.getInstance().gui.screen() instanceof ArrowWheelScreen) {
+         if (Minecraft.getInstance().screen instanceof ModuleBrowserScreen
+            || Minecraft.getInstance().screen instanceof AutoSwapWheelScreen
+            || Minecraft.getInstance().screen instanceof ArrowWheelScreen) {
             callback.cancel();
          }
       }
@@ -118,7 +118,7 @@ public class HudRenderHooksMixin {
       method = {"extractCameraOverlays"},
       at = {@At("HEAD")}
    )
-   private void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void render(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (!UnhookState.诶Б()
          && DimasikClient.getInstance() != null
          && DimasikClient.getInstance().getEventBus().hasActiveListeners(HudRenderEvent.class)) {
@@ -136,7 +136,7 @@ public class HudRenderHooksMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void renderVignetteOverlay(GuiGraphicsExtractor graphics, Entity entity, CallbackInfo callback) {
+   private void renderVignetteOverlay(GuiGraphics graphics, Entity entity, CallbackInfo callback) {
       if (VisualEffectQueries.isSuppressed(VisualEffectEvent.Type.VIGNETTE)) {
          callback.cancel();
       }
@@ -147,7 +147,7 @@ public class HudRenderHooksMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void renderTitleAndSubtitle(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void renderTitleAndSubtitle(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (VisualEffectQueries.isSuppressed(VisualEffectEvent.Type.TITLE)) {
          callback.cancel();
       }
@@ -172,11 +172,11 @@ public class HudRenderHooksMixin {
    }
 
    @Inject(
-      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/scores/Objective;)V"},
+      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/scores/Objective;)V"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void renderScoreboardSidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo callback) {
+   private void renderScoreboardSidebar(GuiGraphics graphics, Objective objective, CallbackInfo callback) {
       NameProtectText.beginScoreboard();
       ScoreboardValueEditor.beginCapture();
       if (VisualEffectQueries.isSuppressed(VisualEffectEvent.Type.SCOREBOARD)) {
@@ -198,10 +198,10 @@ public class HudRenderHooksMixin {
    }
 
    @Inject(
-      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/scores/Objective;)V"},
+      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/scores/Objective;)V"},
       at = {@At("RETURN")}
    )
-   private void endScoreboardSidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo callback) {
+   private void endScoreboardSidebar(GuiGraphics graphics, Objective objective, CallbackInfo callback) {
       this.dimas$scoreboardPanel.end(graphics);
       ScoreboardHud scoreboard = ScoreboardHud.method_425__ScoreboardHud_h6vkhz();
       if (scoreboard != null) {
@@ -213,13 +213,13 @@ public class HudRenderHooksMixin {
    }
 
    @WrapOperation(
-      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/scores/Objective;)V"},
+      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/scores/Objective;)V"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"
+         target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"
       )}
    )
-   private void captureScoreboardFill(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color, Operation<Void> original) {
+   private void captureScoreboardFill(GuiGraphics graphics, int left, int top, int right, int bottom, int color, Operation<Void> original) {
       ScoreboardHud scoreboard = ScoreboardHud.method_425__ScoreboardHud_h6vkhz();
       if (scoreboard != null) {
          scoreboard.я(left, top, right, bottom);
@@ -231,19 +231,19 @@ public class HudRenderHooksMixin {
    }
 
    @WrapOperation(
-      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/scores/Objective;)V"},
+      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/scores/Objective;)V"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V",
+         target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V",
          ordinal = 0
       ), @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V",
+         target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V",
          ordinal = 1
       )}
    )
    private void decorateScoreboardText(
-      GuiGraphicsExtractor graphics, Font font, Component component, int x, int y, int color, boolean shadow, Operation<Void> original
+      GuiGraphics graphics, Font font, Component component, int x, int y, int color, boolean shadow, Operation<Void> original
    ) {
       Component protectedComponent = NameProtectText.protectScoreboardComponent(component);
       Component editedComponent = ScoreboardValueEditor.protectComponent(protectedComponent);
@@ -262,15 +262,15 @@ public class HudRenderHooksMixin {
    }
 
    @WrapOperation(
-      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/scores/Objective;)V"},
+      method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/scores/Objective;)V"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V",
+         target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V",
          ordinal = 2
       )}
    )
    private void hideCustomScoreboardScores(
-      GuiGraphicsExtractor graphics, Font font, Component component, int x, int y, int color, boolean shadow, Operation<Void> original
+      GuiGraphics graphics, Font font, Component component, int x, int y, int color, boolean shadow, Operation<Void> original
    ) {
       if (!ScoreboardHud.т9()) {
          original.call(new Object[]{graphics, font, component, x, y, color, shadow});

@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public final class WingPreviewBatch {
    private final Map<WingVariant, WingPreviewBatch.AnimationClock> animationClocks = new EnumMap<>(WingVariant.class);
@@ -31,7 +31,7 @@ public final class WingPreviewBatch {
       this.entries.clear();
    }
 
-   public void extract(GuiGraphicsExtractor graphics, float clipX, float clipY, float clipWidth, float clipHeight) {
+   public void extract(GuiGraphics graphics, float clipX, float clipY, float clipWidth, float clipHeight) {
       if (!this.entries.isEmpty()) {
          GuiPreviewViewport var6 = GuiPreviewViewport.of(clipX, clipY, clipWidth, clipHeight);
 

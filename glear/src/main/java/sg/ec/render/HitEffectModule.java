@@ -10,24 +10,24 @@ import sg.ec.autobuy.*;
 
 
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.math.Axis;
@@ -45,7 +45,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -477,13 +477,13 @@ public class HitEffectModule extends Module {
    private static final String с6А = new String("hit_effect.hit_2");
    private static final String с6г = new String("dimasik");
    private static final String с6Ж = new String("hit_effect.hit_3");
-   private static final Identifier Еа = Identifier.fromNamespaceAndPath(с6Щ, с6а);
-   private static final Identifier Ес = Identifier.fromNamespaceAndPath(с6с, с6х);
-   private static final Identifier Ех = Identifier.fromNamespaceAndPath(с6必, с6П);
+   private static final ResourceLocation Еа = ResourceLocation.fromNamespaceAndPath(с6Щ, с6а);
+   private static final ResourceLocation Ес = ResourceLocation.fromNamespaceAndPath(с6с, с6х);
+   private static final ResourceLocation Ех = ResourceLocation.fromNamespaceAndPath(с6必, с6П);
    private static final float[] Ер = new float[]{75.0F, -75.0F, 45.0F, -45.0F, 10.0F, -10.0F, 60.0F, -60.0F};
    private static final HitEffectModule.SpriteTransform[] field_417__HitEffectModule_tuQVGS06nAYsJY1L_we1lqjArray1 = method_431__HitEffectModule_tuQVGS06nAYsJY1L_we1lqjArray1();
-   private static final SoundEvent Р = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(с6т, с6А));
-   private static final SoundEvent з = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(с6г, с6Ж));
+   private static final SoundEvent Р = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(с6т, с6А));
+   private static final SoundEvent з = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(с6г, с6Ж));
 
    private static float бб(float var0) {
       return var0 * var0 * var0;
@@ -642,7 +642,7 @@ public class HitEffectModule extends Module {
       }
    }
 
-   private static boolean method_37(Identifier var0) {
+   private static boolean method_37(ResourceLocation var0) {
       if (var0 != null && с5У.equals(var0.getNamespace()) && var0.getPath().startsWith(с5б)) {
          try {
             HitEffectModule var1 = DimasikClient.getInstance().getManagers().getModules().getHitEffect();
@@ -972,7 +972,7 @@ public class HitEffectModule extends Module {
                RenderTarget var42 = MC.gameRenderer.mainRenderTarget();
                CommandEncoder var24 = RenderSystem.getDevice().createCommandEncoder();
                RenderPass var25 = var24.createRenderPass(
-                  () -> с2К, var42.getColorTextureView(), Optional.empty(), var42.getDepthTextureView(), OptionalDouble.empty()
+                  () -> с2К, sg.ec.compat.RenderSystem.getColorTextureView(var42), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var42), OptionalDouble.empty()
                );
 
                try {
@@ -1036,7 +1036,7 @@ public class HitEffectModule extends Module {
       return this.modeSetting.is(с50) || this.modeSetting.is(с5у);
    }
 
-   private void Ш(BufferBuilder var1, Identifier var2, int var3) {
+   private void Ш(BufferBuilder var1, ResourceLocation var2, int var3) {
       this.б(var1, var2, var3, this.ЗС, true);
    }
 
@@ -1151,7 +1151,7 @@ public class HitEffectModule extends Module {
                RenderTarget var9 = MC.gameRenderer.mainRenderTarget();
                CommandEncoder var10 = RenderSystem.getDevice().createCommandEncoder();
                RenderPass var11 = var10.createRenderPass(
-                  () -> с2Б, var9.getColorTextureView(), Optional.empty(), var9.getDepthTextureView(), OptionalDouble.empty()
+                  () -> с2Б, sg.ec.compat.RenderSystem.getColorTextureView(var9), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var9), OptionalDouble.empty()
                );
 
                try {
@@ -1621,7 +1621,7 @@ public class HitEffectModule extends Module {
       }
    }
 
-   private void б(BufferBuilder var1, Identifier var2, int var3, RenderPipeline var4, boolean var5) {
+   private void б(BufferBuilder var1, ResourceLocation var2, int var3, RenderPipeline var4, boolean var5) {
       MeshData var6 = var1.build();
       if (var6 != null) {
          if (var3 == 0) {
@@ -1638,7 +1638,7 @@ public class HitEffectModule extends Module {
                CommandEncoder var14 = RenderSystem.getDevice().createCommandEncoder();
                AbstractTexture var15 = var5 && var2 != null ? MC.getTextureManager().getTexture(var2) : null;
                RenderPass var16 = var14.createRenderPass(
-                  () -> с2诶, var13.getColorTextureView(), Optional.empty(), var13.getDepthTextureView(), OptionalDouble.empty()
+                  () -> с2诶, sg.ec.compat.RenderSystem.getColorTextureView(var13), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var13), OptionalDouble.empty()
                );
 
                try {

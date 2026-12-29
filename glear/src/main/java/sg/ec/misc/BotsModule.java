@@ -21,8 +21,8 @@ public final class BotsModule extends Module {
    }
 
    private void openBotMenu() {
-      if (!(MC.gui.screen() instanceof BotManagerScreen)) {
-         MC.gui.setScreen(new BotManagerScreen(MC.gui.screen(), this.З));
+      if (!(MC.screen instanceof BotManagerScreen)) {
+         MC.setScreen(new BotManagerScreen(MC.screen, this.З));
       }
    }
 

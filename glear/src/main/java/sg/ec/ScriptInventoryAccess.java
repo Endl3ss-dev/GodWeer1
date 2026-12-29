@@ -25,7 +25,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -52,7 +52,7 @@ public final class ScriptInventoryAccess {
    static ContainerView findObservedContainer(String title) {
       LocalPlayer player = Minecraft.getInstance().player;
       if (player != null && player.containerMenu == observedContainer && player.containerMenu != player.inventoryMenu) {
-         if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen screen && screen.getMenu() == observedContainer) {
+         if (Minecraft.getInstance().screen instanceof AbstractContainerScreen screen && screen.getMenu() == observedContainer) {
             ContainerView container = containerView();
             return !title.isEmpty() && !container.title().equals(title) ? null : container;
          }
@@ -80,15 +80,15 @@ public final class ScriptInventoryAccess {
       } else {
          String actionName = action.toLowerCase(Locale.ROOT);
 
-         ContainerInput input = switch (actionName) {
-            case "pickup" -> ContainerInput.PICKUP;
-            case "quick_move" -> ContainerInput.QUICK_MOVE;
-            case "swap" -> ContainerInput.SWAP;
-            case "throw" -> ContainerInput.THROW;
-            case "pickup_all" -> ContainerInput.PICKUP_ALL;
+         ClickType input = switch (actionName) {
+            case "pickup" -> ClickType.PICKUP;
+            case "quick_move" -> ClickType.QUICK_MOVE;
+            case "swap" -> ClickType.SWAP;
+            case "throw" -> ClickType.THROW;
+            case "pickup_all" -> ClickType.PICKUP_ALL;
             default -> throw new IllegalArgumentException(INVALID_ACTION_MESSAGE);
          };
-         boolean validButton = input == ContainerInput.SWAP ? button >= 0 && button <= 8 || button == 40 : button == 0 || button == 1;
+         boolean validButton = input == ClickType.SWAP ? button >= 0 && button <= 8 || button == 40 : button == 0 || button == 1;
          if (!validButton) {
             throw new IllegalArgumentException(INVALID_BUTTON_MESSAGE);
          } else {
@@ -97,14 +97,14 @@ public final class ScriptInventoryAccess {
                AbstractContainerMenu menu = minecraft.player.containerMenu;
                if (menu.containerId != containerId || slot < 0 || slot >= menu.slots.size()) {
                   return false;
-               } else if (minecraft.gui.screen() != null && !(minecraft.gui.screen() instanceof AbstractContainerScreen)) {
+               } else if (minecraft.screen != null && !(minecraft.screen instanceof AbstractContainerScreen)) {
                   return false;
                } else {
-                  if (minecraft.gui.screen() instanceof AbstractContainerScreen screen && screen.getMenu() != menu) {
+                  if (minecraft.screen instanceof AbstractContainerScreen screen && screen.getMenu() != menu) {
                      return false;
                   }
 
-                  minecraft.gameMode.handleContainerInput(menu.containerId, slot, button, input, minecraft.player);
+                  minecraft.gameMode.handleInventoryMouseClick(menu.containerId, slot, button, input, minecraft.player);
                   return true;
                }
             } else {
@@ -136,7 +136,7 @@ public final class ScriptInventoryAccess {
    }
 
    static boolean selectBestTool(int x, int y, int z) {
-      if (Minecraft.getInstance().gui.screen() != null) {
+      if (Minecraft.getInstance().screen != null) {
          return false;
       } else {
          int slot = bestTool(x, y, z, true);
@@ -226,7 +226,7 @@ public final class ScriptInventoryAccess {
                && sourceSlot < menu.slots.size()
                && targetSlot < menu.slots.size()
                && menu.getCarried().isEmpty()) {
-               if (minecraft.gui.screen() instanceof AbstractContainerScreen screen && screen.getMenu() == menu) {
+               if (minecraft.screen instanceof AbstractContainerScreen screen && screen.getMenu() == menu) {
                   Slot source = menu.getSlot(sourceSlot);
                   Slot target = menu.getSlot(targetSlot);
                   ItemStack sourceBefore = source.getItem().copy();
@@ -250,19 +250,19 @@ public final class ScriptInventoryAccess {
                      transferring = true;
 
                      try {
-                        minecraft.gameMode.handleContainerInput(containerId, sourceSlot, 0, ContainerInput.PICKUP, minecraft.player);
+                        minecraft.gameMode.handleInventoryMouseClick(containerId, sourceSlot, 0, ClickType.PICKUP, minecraft.player);
                         if (!ItemStack.matches(menu.getCarried(), sourceBefore)) {
                            return 0;
                         }
 
                         if (transferCount == sourceBefore.getCount()) {
-                           minecraft.gameMode.handleContainerInput(containerId, targetSlot, 0, ContainerInput.PICKUP, minecraft.player);
+                           minecraft.gameMode.handleInventoryMouseClick(containerId, targetSlot, 0, ClickType.PICKUP, minecraft.player);
                         } else {
                            for (int placedCount = 0;
                               placedCount < transferCount && minecraft.player.containerMenu == menu && !menu.getCarried().isEmpty();
                               placedCount++
                            ) {
-                              minecraft.gameMode.handleContainerInput(containerId, targetSlot, 1, ContainerInput.PICKUP, minecraft.player);
+                              minecraft.gameMode.handleInventoryMouseClick(containerId, targetSlot, 1, ClickType.PICKUP, minecraft.player);
                            }
                         }
                      } finally {
@@ -273,7 +273,7 @@ public final class ScriptInventoryAccess {
                               && !menu.getCarried().isEmpty()
                               && ItemStack.isSameItemSameComponents(menu.getCarried(), sourceBefore)
                               && (source.getItem().isEmpty() || ItemStack.isSameItemSameComponents(source.getItem(), sourceBefore))) {
-                              minecraft.gameMode.handleContainerInput(containerId, sourceSlot, 0, ContainerInput.PICKUP, minecraft.player);
+                              minecraft.gameMode.handleInventoryMouseClick(containerId, sourceSlot, 0, ClickType.PICKUP, minecraft.player);
                            }
                         } finally {
                            transferring = false;
@@ -319,7 +319,7 @@ public final class ScriptInventoryAccess {
             items.add(itemView(slot, menu.getSlot(slot).getItem()));
          }
 
-         String title = minecraft.gui.screen() instanceof AbstractContainerScreen screen ? screen.getTitle().getString() : INVENTORY_TITLE;
+         String title = minecraft.screen instanceof AbstractContainerScreen screen ? screen.getTitle().getString() : INVENTORY_TITLE;
          return new ContainerView(true, menu != minecraft.player.inventoryMenu, menu.containerId, title, items, itemView(-1, menu.getCarried()));
       }
    }
@@ -328,7 +328,7 @@ public final class ScriptInventoryAccess {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player != null
          && minecraft.player.containerMenu.containerId == containerId
-         && minecraft.gui.screen() instanceof AbstractContainerScreen screen
+         && minecraft.screen instanceof AbstractContainerScreen screen
          && screen.getMenu() == minecraft.player.containerMenu) {
          minecraft.player.closeContainer();
          return true;

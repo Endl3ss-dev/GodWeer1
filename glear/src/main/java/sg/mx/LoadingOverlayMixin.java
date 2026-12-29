@@ -8,12 +8,12 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -72,7 +72,7 @@ public abstract class LoadingOverlayMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void dimasik$renderLoadingScreen(GuiGraphicsExtractor var1, int var2, int var3, float var4, CallbackInfo var5) {
+   private void dimasik$renderLoadingScreen(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       if (!UnhookState.诶Б()) {
          int var6 = var1.guiWidth();
          int var7 = var1.guiHeight();
@@ -95,8 +95,8 @@ public abstract class LoadingOverlayMixin {
             var1.fill(0, 0, var6, var7, -16447991);
             var12 = 1.0F;
          } else {
-            if (this.minecraft.gui.screen() != null && var11 < 1.0F) {
-               this.minecraft.gui.screen().extractRenderStateWithTooltipAndSubtitles(var1, var2, var3, var4);
+            if (this.minecraft.screen != null && var11 < 1.0F) {
+               this.minecraft.screen.extractRenderStateWithTooltipAndSubtitles(var1, var2, var3, var4);
             } else {
                this.minecraft.gui.hud.extractDeferredSubtitles();
             }
@@ -104,12 +104,11 @@ public abstract class LoadingOverlayMixin {
             var12 = dimasik$smooth(Mth.clamp(var11, 0.0F, 1.0F));
          }
 
-         var1.nextStratum();
          var1.fill(0, 0, var6, var7, dimasik$opacity(-16447991, var12));
          this.currentProgress = Mth.clamp(this.reload.getActualProgress(), 0.0F, 1.0F);
          LoadingOverlayRenderer.queueCinematic(this.dimasik$openedAt, var8, var6, var7, var12, this.currentProgress);
          if (var10 >= 2.0F) {
-            this.minecraft.gui.setOverlay(null);
+            this.minecraft.setOverlay(null);
          }
 
          var5.cancel();
@@ -117,9 +116,9 @@ public abstract class LoadingOverlayMixin {
    }
 
    @Unique
-   private void dimasik$renderUnderlying(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
-      if (this.minecraft.gui.screen() != null) {
-         this.minecraft.gui.screen().extractRenderStateWithTooltipAndSubtitles(var1, var2, var3, var4);
+   private void dimasik$renderUnderlying(GuiGraphics var1, int var2, int var3, float var4) {
+      if (this.minecraft.screen != null) {
+         this.minecraft.screen.extractRenderStateWithTooltipAndSubtitles(var1, var2, var3, var4);
       } else {
          this.minecraft.gui.hud.extractDeferredSubtitles();
       }

@@ -16,7 +16,7 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.Blocks;
 import sg.mx.BossHealthOverlayAccessor;
@@ -128,7 +128,7 @@ public final class GodModeModule extends Module {
 
    private void ф(InputKeyEvent var1) {
       if (this.modeSetting.is(Нп7) && var1.getAction() == 1) {
-         if (MC.gui.screen() != null && var1.getKeyCode() >= 0 && var1.getKeyCode() <= 7) {
+         if (MC.screen != null && var1.getKeyCode() >= 0 && var1.getKeyCode() <= 7) {
             this.ЕИ = System.currentTimeMillis();
          } else if (MC.options != null) {
             for (KeyMapping var5 : MC.options.keyHotbarSlots) {
@@ -156,17 +156,17 @@ public final class GodModeModule extends Module {
 
          this.ЩЯ = var3;
          if (var2 && System.currentTimeMillis() - this.Ед >= 500L && !this.З5) {
-            MC.gameMode.handleContainerInput(var1.containerId, 21, 0, ContainerInput.QUICK_MOVE, MC.player);
+            MC.gameMode.handleInventoryMouseClick(var1.containerId, 21, 0, ClickType.QUICK_MOVE, MC.player);
             this.З5 = true;
          }
 
          if (System.currentTimeMillis() - this.Ед >= 1000L && !this.Зэ && !MC.options.keyJump.isDown()) {
-            MC.gui.setScreen(null);
+            MC.setScreen(null);
             this.Зэ = true;
          }
 
          if (this.З5 && this.Чж() && this.ЩЦ >= 0 && System.currentTimeMillis() - this.ЕИ >= 700L) {
-            MC.gameMode.handleContainerInput(this.ЩЦ, 11, 0, ContainerInput.QUICK_MOVE, MC.player);
+            MC.gameMode.handleInventoryMouseClick(this.ЩЦ, 11, 0, ClickType.QUICK_MOVE, MC.player);
          }
       }
    }

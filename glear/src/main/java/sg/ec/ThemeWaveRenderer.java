@@ -7,19 +7,19 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Optional;
@@ -84,7 +84,7 @@ public final class ThemeWaveRenderer implements MinecraftAccess {
             RenderTarget target = MC.gameRenderer.mainRenderTarget();
             this.ensureTargets(target.width, target.height);
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-            encoder.copyTextureToTexture(target.getColorTexture(), this.frameCopy.getColorTexture(), 0, 0, 0, 0, 0, target.width, target.height);
+            encoder.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(target), sg.ec.compat.RenderSystem.getColorTexture(this.frameCopy), 0, 0, 0, 0, 0, target.width, target.height);
             MemoryStack stack = MemoryStack.stackPush();
 
             try {
@@ -118,16 +118,16 @@ public final class ThemeWaveRenderer implements MinecraftAccess {
                GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> UNIFORM_BUFFER_NAME, 128, data);
 
                try {
-                  RenderPass pass = encoder.createRenderPass(() -> RENDER_PASS_NAME, target.getColorTextureView(), Optional.empty());
+                  RenderPass pass = encoder.createRenderPass(() -> RENDER_PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
                   try {
                      RenderSystem.bindDefaultUniforms(pass);
                      pass.setPipeline(this.pipeline);
                      pass.bindTexture(
-                        DRAW_FRAME_SAMPLER, this.frameCopy.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                        DRAW_FRAME_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.frameCopy), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                      );
                      pass.bindTexture(
-                        DRAW_BASE_SAMPLER, this.backgroundCopy.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                        DRAW_BASE_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.backgroundCopy), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                      );
                      pass.setUniform(DRAW_UNIFORM_NAME, buffer);
                      pass.draw(3, 1, 0, 0);
@@ -253,7 +253,7 @@ public final class ThemeWaveRenderer implements MinecraftAccess {
          RenderTarget target = MC.gameRenderer.mainRenderTarget();
          this.ensureTargets(target.width, target.height);
          CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-         encoder.copyTextureToTexture(target.getColorTexture(), this.backgroundCopy.getColorTexture(), 0, 0, 0, 0, 0, target.width, target.height);
+         encoder.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(target), sg.ec.compat.RenderSystem.getColorTexture(this.backgroundCopy), 0, 0, 0, 0, 0, target.width, target.height);
          this.captured = true;
          this.addRegion(0.0F, 0.0F, (float)target.width, (float)target.height);
       }

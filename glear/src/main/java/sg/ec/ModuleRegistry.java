@@ -441,7 +441,7 @@ public class ModuleRegistry extends ArrayList<Module> {
    }
 
    public HudModule getHud() {
-      return this.hud;
+      return this.hudRenderState;
    }
 
    public WaterSpeedModule getWaterSpeed() {
@@ -843,7 +843,7 @@ public class ModuleRegistry extends ArrayList<Module> {
       this.add(this.elytraMotion);
       this.add(this.ambience);
       this.add(this.hands);
-      this.add(this.hud);
+      this.add(this.hudRenderState);
       this.add(this.removals);
       this.add(this.swingAnimations);
       this.add(this.viewModel);

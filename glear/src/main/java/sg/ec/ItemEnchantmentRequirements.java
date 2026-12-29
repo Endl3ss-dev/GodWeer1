@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -71,7 +71,7 @@ public final class ItemEnchantmentRequirements {
    }
 
    public void setLevel(String id, int level) {
-      Identifier identifier = Identifier.tryParse(id);
+      ResourceLocation identifier = ResourceLocation.tryParse(id);
       if (identifier != null) {
          String key = identifier.toString();
          if (level <= 0) {

@@ -14,18 +14,18 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
-public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public final class CosmeticRenderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
    private static final CosmeticCategory[] CATEGORIES = CosmeticCategory.values();
    private final Map<Player, Map<CosmeticCategory, CosmeticClipTransition>> ЗР = new WeakHashMap<>();
    private static final float ф7 = 0.625F;
@@ -51,7 +51,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
    private void renderOn(
       ModelPart var1,
       CosmeticDefinition var2,
-      AvatarRenderState var3,
+      PlayerRenderState var3,
       PoseStack var4,
       SubmitNodeCollector var5,
       int var6,
@@ -126,11 +126,11 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
       var4.popPose();
    }
 
-   public CosmeticRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> var1) {
+   public CosmeticRenderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> var1) {
       super(var1);
    }
 
-   public void submit(PoseStack var1, SubmitNodeCollector var2, int var3, AvatarRenderState var4, float var5, float var6) {
+   public void submit(PoseStack var1, SubmitNodeCollector var2, int var3, PlayerRenderState var4, float var5, float var6) {
       Minecraft var7 = Minecraft.getInstance();
       if (var7.level != null && !var4.isInvisible && var7.level.getEntity(var4.id) instanceof Player var8 && this.visibleFor(var8, var7)) {
          boolean self = var7.player != null && var8.getUUID().equals(var7.player.getUUID());
@@ -161,7 +161,7 @@ public final class CosmeticRenderLayer extends RenderLayer<AvatarRenderState, Pl
       return CosmeticSettings.shouldRenderForPlayer(var1, var2);
    }
 
-   private void render(CosmeticDefinition var1, AvatarRenderState var2, PoseStack var3, SubmitNodeCollector var4, int var5, float var6) {
+   private void render(CosmeticDefinition var1, PlayerRenderState var2, PoseStack var3, SubmitNodeCollector var4, int var5, float var6) {
       PlayerModel var7 = (PlayerModel)this.getParentModel();
       switch (var1.attach()) {
          case HEAD:

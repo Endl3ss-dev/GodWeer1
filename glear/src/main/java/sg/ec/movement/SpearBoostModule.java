@@ -38,7 +38,7 @@ public class SpearBoostModule extends Module {
    private static final String ЩЭб = new String("spear");
 
    public void ы(InputKeyEvent var1) {
-      if (var1.getKeyCode() == this.keybindSetting.getValue() && var1.getAction() == 1 && MC.gui.screen() == null) {
+      if (var1.getKeyCode() == this.keybindSetting.getValue() && var1.getAction() == 1 && MC.screen == null) {
          this.必ъ = true;
       }
    }

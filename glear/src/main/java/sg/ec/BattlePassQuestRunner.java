@@ -24,12 +24,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -260,14 +260,14 @@ public class BattlePassQuestRunner implements MinecraftAccess {
          if (var3 == -1) {
             return false;
          } else {
-            this.method_33(var1, var3, 1, ContainerInput.PICKUP);
+            this.method_33(var1, var3, 1, ClickType.PICKUP);
             this.ЕМ = 1;
             return true;
          }
       } else if (var1.getSlot(var2).getItem().isEmpty()) {
          return false;
       } else {
-         this.method_33(var1, var2, 0, ContainerInput.PICKUP);
+         this.method_33(var1, var2, 0, ClickType.PICKUP);
          this.ЕМ = 1;
          return true;
       }
@@ -305,7 +305,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
    }
 
    private boolean г(Item var1) {
-      Identifier var2 = BuiltInRegistries.ITEM.getKey(var1);
+      ResourceLocation var2 = BuiltInRegistries.ITEM.getKey(var1);
       if (var2 == null) {
          return false;
       } else {
@@ -396,8 +396,8 @@ public class BattlePassQuestRunner implements MinecraftAccess {
          } else {
             InventoryMenuActions.pauseNavigation();
             AbstractContainerMenu var3 = MC.player.containerMenu;
-            ContainerInput var4 = var2.З;
-            int var5 = var4 == ContainerInput.PICKUP ? 1 : 12;
+            ClickType var4 = var2.З;
+            int var5 = var4 == ClickType.PICKUP ? 1 : 12;
 
             BattlePassQuestRunner.SlotClick var1;
             for (int var6 = 0;
@@ -408,7 +408,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
                this.method_33(var3, var1.Щр, var1.ЩГ, var1.З);
             }
 
-            if (var4 == ContainerInput.PICKUP) {
+            if (var4 == ClickType.PICKUP) {
                return false;
             } else if (!this.field_429__ArrayDeque_tt8jl3.isEmpty()) {
                BattlePassQuestRunner.SlotClick var7 = this.field_429__ArrayDeque_tt8jl3.peekFirst();
@@ -539,7 +539,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
 
       for (int var3 = 1; var3 <= 4; var3++) {
          if (!var1.getSlot(var3).getItem().isEmpty()) {
-            this.Н(var3, 0, ContainerInput.QUICK_MOVE);
+            this.Н(var3, 0, ClickType.QUICK_MOVE);
             var2 = true;
          }
       }
@@ -717,7 +717,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
                int var3 = this.у();
                int var5 = BotTaskContext.stopAndReturnStatus();
                Runnable var6 = () -> {
-                  InventoryMenuActions.clickInventorySlot(var2, var3, ContainerInput.SWAP);
+                  InventoryMenuActions.clickInventorySlot(var2, var3, ClickType.SWAP);
                   this.Ж(var3);
                   this.ЕЫ = var3;
                   this.field_417__EK6giJ5uZyRDjjNd_lxOiIy3LAKoZ5H2T_r5g1ig = BattlePassQuestRunner.CraftPhase.BREAK_RTP;
@@ -751,9 +751,9 @@ public class BattlePassQuestRunner implements MinecraftAccess {
                   BotTaskContext.log(абД);
                   this.Юц();
                } else {
-                  this.Н(var3, 0, ContainerInput.PICKUP);
-                  this.Н(2, 0, ContainerInput.PICKUP);
-                  this.Н(var3, 0, ContainerInput.PICKUP);
+                  this.Н(var3, 0, ClickType.PICKUP);
+                  this.Н(2, 0, ClickType.PICKUP);
+                  this.Н(var3, 0, ClickType.PICKUP);
                }
             } else if (!this.method_41d__boolean(var1)) {
                this.field_417__EK6giJ5uZyRDjjNd_lxOiIy3LAKoZ5H2T_r5g1ig = BattlePassQuestRunner.CraftPhase.SETUP_FILL;
@@ -762,7 +762,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
                InventoryMenuActions.pauseNavigation();
 
                for (int var2 = 0; var2 < 12; var2++) {
-                  this.method_33(var1, 0, 0, ContainerInput.QUICK_MOVE);
+                  this.method_33(var1, 0, 0, ClickType.QUICK_MOVE);
                }
             }
          }
@@ -815,7 +815,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
          return true;
       } else {
          int var5 = this.ЕЫ >= 0 ? this.ЕЫ : this.у();
-         InventoryMenuActions.clickInventorySlot(var2, var5, ContainerInput.SWAP);
+         InventoryMenuActions.clickInventorySlot(var2, var5, ClickType.SWAP);
          this.Ж(var5);
          this.ЕЫ = var5;
          return MC.player.getMainHandItem().getItem() == Items.FLINT_AND_STEEL;
@@ -1055,7 +1055,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
                   BotTaskContext.log(абл);
                   this.Юц();
                } else {
-                  this.method_33(var1, var2, 0, ContainerInput.PICKUP);
+                  this.method_33(var1, var2, 0, ClickType.PICKUP);
                   this.ЕМ = 1;
                }
             } else {
@@ -1234,9 +1234,9 @@ public class BattlePassQuestRunner implements MinecraftAccess {
                BotTaskContext.log(абП);
                this.Юц();
             } else {
-               this.Н(var2, 0, ContainerInput.PICKUP);
-               this.Н(2, 0, ContainerInput.PICKUP);
-               this.Н(var2, 0, ContainerInput.PICKUP);
+               this.Н(var2, 0, ClickType.PICKUP);
+               this.Н(2, 0, ClickType.PICKUP);
+               this.Н(var2, 0, ClickType.PICKUP);
             }
          }
       }
@@ -1504,7 +1504,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
    }
 
    private boolean method_33(Item var1) {
-      Identifier var2 = BuiltInRegistries.ITEM.getKey(var1);
+      ResourceLocation var2 = BuiltInRegistries.ITEM.getKey(var1);
       return var2 == null ? false : var2.getPath().endsWith(аб西);
    }
 
@@ -1535,8 +1535,8 @@ public class BattlePassQuestRunner implements MinecraftAccess {
       }
    }
 
-   private void method_33(AbstractContainerMenu var1, int var2, int var3, ContainerInput var4) {
-      if (var4 == ContainerInput.PICKUP) {
+   private void method_33(AbstractContainerMenu var1, int var2, int var3, ClickType var4) {
+      if (var4 == ClickType.PICKUP) {
          this.inventoryClickTracker.tryPickup(var1, var2, var3);
       } else {
          InventoryMenuActions.clickSlot(var1, var2, var3, var4);
@@ -1600,7 +1600,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
          AbstractContainerMenu var1 = MC.player.containerMenu;
          int var2 = this.method_41d__int(var1);
          if (var2 != -1) {
-            this.Н(var2, 1, ContainerInput.THROW);
+            this.Н(var2, 1, ClickType.THROW);
          } else {
             this.field_417__EK6giJ5uZyRDjjNd_lxOiIy3LAKoZ5H2T_r5g1ig = BattlePassQuestRunner.CraftPhase.SETUP_CRAFT;
             this.ЕМ = 1;
@@ -1637,7 +1637,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
                int var3 = this.ЕЫ >= 0 ? this.ЕЫ : this.у();
                int var4 = BotTaskContext.stopAndReturnStatus();
                Runnable var5 = () -> {
-                  InventoryMenuActions.clickInventorySlot(var1, var3, ContainerInput.SWAP);
+                  InventoryMenuActions.clickInventorySlot(var1, var3, ClickType.SWAP);
                   this.Ж(var3);
                   this.ЕЫ = var3;
                   this.field_417__EK6giJ5uZyRDjjNd_lxOiIy3LAKoZ5H2T_r5g1ig = BattlePassQuestRunner.CraftPhase.BREAK_WORK;
@@ -1922,7 +1922,7 @@ public class BattlePassQuestRunner implements MinecraftAccess {
       this.ЕМ = 1;
    }
 
-   private void Н(int var1, int var2, ContainerInput var3) {
+   private void Н(int var1, int var2, ClickType var3) {
       this.field_429__ArrayDeque_tt8jl3.addLast(new BattlePassQuestRunner.SlotClick(var1, var2, var3));
    }
 
@@ -1971,9 +1971,9 @@ public class BattlePassQuestRunner implements MinecraftAccess {
    private static class SlotClick {
       final int Щр;
       final int ЩГ;
-      final ContainerInput З;
+      final ClickType З;
 
-      SlotClick(int var1, int var2, ContainerInput var3) {
+      SlotClick(int var1, int var2, ClickType var3) {
          this.Щр = var1;
          this.ЩГ = var2;
          this.З = var3;

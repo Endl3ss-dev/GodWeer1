@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import net.minecraft.world.phys.Vec3;
@@ -142,10 +142,10 @@ public final class VolumetricCloudRenderer implements AutoCloseable {
       if (target != null
          && target.width > 0
          && target.height > 0
-         && target.getColorTextureView() != null
-         && target.getDepthTextureView() != null
-         && !target.getColorTexture().isClosed()
-         && !target.getDepthTexture().isClosed()
+         && sg.ec.compat.RenderSystem.getColorTextureView(target) != null
+         && sg.ec.compat.RenderSystem.getDepthTextureView(target) != null
+         && !sg.ec.compat.RenderSystem.getColorTexture(target).isClosed()
+         && !sg.ec.compat.RenderSystem.getDepthTexture(target).isClosed()
          && projection != null
          && view != null
          && !(Math.abs(projection.determinant()) < 1.0E-8F)
@@ -230,13 +230,13 @@ public final class VolumetricCloudRenderer implements AutoCloseable {
             stack.close();
          }
 
-         RenderPass volumePass = encoder.createRenderPass(() -> VOLUME_PASS_LABEL, this.volumeTarget.getColorTextureView(), Optional.empty());
+         RenderPass volumePass = encoder.createRenderPass(() -> VOLUME_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(this.volumeTarget), Optional.empty());
 
          try {
             volumePass.setPipeline(this.volumePipeline);
             volumePass.setUniform(BOUND_VOLUME_UNIFORM, this.uniformBuffer);
             this.noiseTexture.bind(volumePass);
-            volumePass.bindTexture(BOUND_VOLUME_DEPTH_SAMPLER, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            volumePass.bindTexture(BOUND_VOLUME_DEPTH_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             volumePass.draw(3, 1, 0, 0);
          } catch (Throwable var38) {
             if (volumePass != null) {
@@ -254,16 +254,16 @@ public final class VolumetricCloudRenderer implements AutoCloseable {
             volumePass.close();
          }
 
-         RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, target.getColorTextureView(), Optional.empty());
+         RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
          try {
             compositePass.setPipeline(this.compositePipeline);
             compositePass.setUniform(BOUND_COMPOSITE_UNIFORM, this.uniformBuffer);
             compositePass.bindTexture(
-               BOUND_COMPOSITE_DEPTH_SAMPLER, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               BOUND_COMPOSITE_DEPTH_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             compositePass.bindTexture(
-               BOUND_CLOUD_SAMPLER, this.volumeTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               BOUND_CLOUD_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.volumeTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             compositePass.draw(3, 1, 0, 0);
          } catch (Throwable var37) {

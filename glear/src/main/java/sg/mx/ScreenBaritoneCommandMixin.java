@@ -15,7 +15,6 @@ import baritone.utils.accessor.IGuiScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,10 +28,8 @@ public abstract class ScreenBaritoneCommandMixin implements IGuiScreen {
       cancellable = true
    )
    private static void handleCustomClickEvent(ClickEvent event, Minecraft client, Screen screen, CallbackInfo callback) {
-      if (event != null && event instanceof RunCommand var4) {
-         RunCommand var10000 = var4;
-
-         String baritone = var4.command();
+      if (event != null && event.getAction() == ClickEvent.Action.RUN_COMMAND) {
+         String baritone = event.getValue();
          if (baritone.startsWith(IBaritoneChatControl.FORCE_COMMAND_PREFIX)) {
             IBaritone baritonex = BaritoneAPI.getProvider().getPrimaryBaritone();
             if (baritonex != null) {

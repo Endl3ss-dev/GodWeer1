@@ -7,9 +7,9 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.FluidRenderer;
-import net.minecraft.client.renderer.block.FluidRenderer.Output;
+import net.minecraft.world.level.BlockAndTintGetter;
+import sg.ec.compat.FluidRenderer;
+import sg.ec.compat.FluidRenderer$Output;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.BlockState;

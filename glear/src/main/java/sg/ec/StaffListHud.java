@@ -62,7 +62,7 @@ public class StaffListHud extends AnimatedHudList<StaffListTracker.StaffEntry> {
          this.О(0.0F);
       } else {
          List var2 = this.п();
-         boolean var3 = MC.gui.screen() instanceof ChatScreen || !var2.isEmpty();
+         boolean var3 = MC.screen instanceof ChatScreen || !var2.isEmpty();
          this.о.update(var3 ? 1.0F : 0.0F);
          if (!var3 && this.о.getValue() <= 0.001F) {
             this.method_31_41c();

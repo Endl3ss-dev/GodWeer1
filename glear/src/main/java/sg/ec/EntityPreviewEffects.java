@@ -7,26 +7,26 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState;
+import sg.ec.compat.GuiEntityRenderState;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
@@ -74,7 +74,7 @@ public final class EntityPreviewEffects {
             ByteBuffer uniforms = Std140Builder.onStack(stack, 16).putVec4(alpha, preserveColor, 0.0F, 0.0F).get();
             uniformBuffer = RenderSystem.getDevice().createBuffer(() -> а1й, 128, uniforms);
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-            RenderPass pass = encoder.createRenderPass(() -> а1Ъ, fadeTarget.getColorTextureView(), Optional.of(new Vector4f(0.0F)));
+            RenderPass pass = encoder.createRenderPass(() -> а1Ъ, sg.ec.compat.RenderSystem.getColorTextureView(fadeTarget), Optional.of(new Vector4f(0.0F)));
 
             try {
                pass.setPipeline(fadePipeline);
@@ -97,7 +97,7 @@ public final class EntityPreviewEffects {
                pass.close();
             }
 
-            var23 = fadeTarget.getColorTextureView();
+            var23 = sg.ec.compat.RenderSystem.getColorTextureView(fadeTarget);
          } catch (Throwable var21) {
             if (stack != null) {
                try {

@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class TabCompleteHelper {
    private Stream<String> stream;
@@ -46,7 +46,7 @@ public class TabCompleteHelper {
    }
 
    public TabCompleteHelper filterPrefixNamespaced(String var1) {
-      Identifier var2 = Identifier.tryParse(var1);
+      ResourceLocation var2 = ResourceLocation.tryParse(var1);
       if (var2 == null) {
          this.stream = Stream.empty();
          return this;

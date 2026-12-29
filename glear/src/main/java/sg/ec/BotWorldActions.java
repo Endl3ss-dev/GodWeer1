@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 public final class BotWorldActions {
@@ -90,11 +90,11 @@ public final class BotWorldActions {
             break;
          case "click":
             this.validateSlot(first);
-            this.world.gameMode.handleContainerInput(this.world.player.containerMenu.containerId, first, 0, ContainerInput.PICKUP, this.world.player);
+            this.world.gameMode.handleInventoryMouseClick(this.world.player.containerMenu.containerId, first, 0, ClickType.PICKUP, this.world.player);
             break;
          case "quickmove":
             this.validateSlot(first);
-            this.world.gameMode.handleContainerInput(this.world.player.containerMenu.containerId, first, 0, ContainerInput.QUICK_MOVE, this.world.player);
+            this.world.gameMode.handleInventoryMouseClick(this.world.player.containerMenu.containerId, first, 0, ClickType.QUICK_MOVE, this.world.player);
             break;
          case "move":
             this.validateSlot(first);
@@ -111,10 +111,10 @@ public final class BotWorldActions {
                throw new IllegalArgumentException(SOURCE_EMPTY_MESSAGE);
             }
 
-            this.world.gameMode.handleContainerInput(this.world.player.containerMenu.containerId, first, 0, ContainerInput.PICKUP, this.world.player);
-            this.world.gameMode.handleContainerInput(this.world.player.containerMenu.containerId, second, 0, ContainerInput.PICKUP, this.world.player);
+            this.world.gameMode.handleInventoryMouseClick(this.world.player.containerMenu.containerId, first, 0, ClickType.PICKUP, this.world.player);
+            this.world.gameMode.handleInventoryMouseClick(this.world.player.containerMenu.containerId, second, 0, ClickType.PICKUP, this.world.player);
             if (!this.world.player.containerMenu.getCarried().isEmpty()) {
-               this.world.gameMode.handleContainerInput(this.world.player.containerMenu.containerId, first, 0, ContainerInput.PICKUP, this.world.player);
+               this.world.gameMode.handleInventoryMouseClick(this.world.player.containerMenu.containerId, first, 0, ClickType.PICKUP, this.world.player);
             }
             break;
          case "interact":

@@ -7,28 +7,28 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.GpuDevice;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuSampler;
+import sg.ec.compat.GpuTextureView;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -38,9 +38,9 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.DynamicUniformStorage;
-import net.minecraft.client.renderer.DynamicUniformStorage.DynamicUniform;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.DynamicUniformStorage;
+import sg.ec.compat.DynamicUniformStorage$DynamicUniform;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -206,7 +206,7 @@ public final class LightningTargetRenderer {
          .withDepthWrite(false)
          .withCull(false)
          .withVertexFormat(DefaultVertexFormat.POSITION, PrimitiveTopology.TRIANGLE_STRIP)
-         .withLocation(Identifier.fromNamespaceAndPath(ЩЗO, ЩЗТ))
+         .withLocation(ResourceLocation.fromNamespaceAndPath(ЩЗO, ЩЗТ))
          .build()
    );
    private static final RenderPipeline Е8 = RenderPipelinesAccessor.register(
@@ -220,7 +220,7 @@ public final class LightningTargetRenderer {
          .withDepthWrite(false)
          .withCull(false)
          .withVertexFormat(DefaultVertexFormat.POSITION, PrimitiveTopology.TRIANGLE_STRIP)
-         .withLocation(Identifier.fromNamespaceAndPath(ЩЗ7, ЩЗl))
+         .withLocation(ResourceLocation.fromNamespaceAndPath(ЩЗ7, ЩЗl))
          .build()
    );
    private static final DynamicUniformStorage<LightningTargetRenderer.ProjectionContext> field_417__DynamicUniformStorage_ih8j0q = new DynamicUniformStorage(
@@ -246,7 +246,7 @@ public final class LightningTargetRenderer {
 
    private static void 弟(CommandEncoder var0, GpuTextureView var1, TextureTarget var2, float var3, String var4) {
       GpuBufferSlice var5 = field_41d__DynamicUniformStorage_ih8j0q.writeUniform(new LightningTargetRenderer.FloatValue(var3));
-      RenderPass var6 = var0.createRenderPass(() -> var4, var2.getColorTextureView(), Optional.of(new Vector4f(0.0F)), null, OptionalDouble.empty());
+      RenderPass var6 = var0.createRenderPass(() -> var4, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.of(new Vector4f(0.0F)), null, OptionalDouble.empty());
 
       try {
          var6.setPipeline(Е6);
@@ -357,14 +357,14 @@ public final class LightningTargetRenderer {
             float var26 = 弟(0.085F, var24, var32, var9.height);
             MeshData var27 = 弟(var14, var15, var16, var17, var18, var19, var3, 10.0F, 1.0F);
             if (var27 != null) {
-               弟(var27, var31, var32, var9.width, var9.height, ж.getColorTextureView(), var9.useDepth ? var9.getDepthTextureView() : null, true);
+               弟(var27, var31, var32, var9.width, var9.height, sg.ec.compat.RenderSystem.getColorTextureView(ж), var9.useDepth ? sg.ec.compat.RenderSystem.getDepthTextureView(var9) : null, true);
                弟(var9, var26, var3, var7, var8);
             }
 
             MeshData var28 = 弟(var14, var15, var16, var17, var18, var19, var3, 22.0F, 0.4F);
-            弟(var28, var31, var32, var9.width, var9.height, var9.getColorTextureView(), var9.useDepth ? var9.getDepthTextureView() : null, false);
+            弟(var28, var31, var32, var9.width, var9.height, sg.ec.compat.RenderSystem.getColorTextureView(var9), var9.useDepth ? sg.ec.compat.RenderSystem.getDepthTextureView(var9) : null, false);
             MeshData var29 = 弟(var14, var15, var16, var17, var18, var19, var3, 9.0F, 1.0F);
-            弟(var29, var31, var32, var9.width, var9.height, var9.getColorTextureView(), var9.useDepth ? var9.getDepthTextureView() : null, false);
+            弟(var29, var31, var32, var9.width, var9.height, sg.ec.compat.RenderSystem.getColorTextureView(var9), var9.useDepth ? sg.ec.compat.RenderSystem.getDepthTextureView(var9) : null, false);
          }
       }
    }
@@ -526,19 +526,19 @@ public final class LightningTargetRenderer {
    private static void 弟(RenderTarget var0, float var1, float var2, boolean var3, float var4) {
       if (ж != null && щ != null && field_37 != null && Я != null) {
          CommandEncoder var5 = RenderSystem.getDevice().createCommandEncoder();
-         弟(var5, ж.getColorTextureView(), field_37, var1, ЩЕ_);
-         弟(var5, field_37.getColorTextureView(), щ, -var1 * 0.5F, ЩЕу);
+         弟(var5, sg.ec.compat.RenderSystem.getColorTextureView(ж), field_37, var1, ЩЕ_);
+         弟(var5, sg.ec.compat.RenderSystem.getColorTextureView(field_37), щ, -var1 * 0.5F, ЩЕу);
          if (var3) {
             GlowDistortionRenderer.З.У(щ, var4);
          }
 
          GpuBufferSlice var6 = field_429__DynamicUniformStorage_ih8j0q.writeUniform(new LightningTargetRenderer.FloatValue(var2));
-         RenderPass var7 = var5.createRenderPass(() -> ЩЗА, var0.getColorTextureView(), Optional.empty(), null, OptionalDouble.empty());
+         RenderPass var7 = var5.createRenderPass(() -> ЩЗА, sg.ec.compat.RenderSystem.getColorTextureView(var0), Optional.empty(), null, OptionalDouble.empty());
 
          try {
             var7.setPipeline(Е8);
             var7.setUniform(ЩЕI, var6);
-            var7.bindTexture(ЩЕы, щ.getColorTextureView(), method_5f1f__GpuSampler_f3n2eg());
+            var7.bindTexture(ЩЕы, sg.ec.compat.RenderSystem.getColorTextureView(щ), method_5f1f__GpuSampler_f3n2eg());
             var7.setVertexBuffer(0, Я.slice());
             var7.draw(4, 1, 0, 0);
          } catch (Throwable var11) {
@@ -668,7 +668,7 @@ public final class LightningTargetRenderer {
             .withDepthWrite(false)
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, PrimitiveTopology.LINES)
-            .withLocation(Identifier.fromNamespaceAndPath(ЩЕф, "pipeline/" + var0))
+            .withLocation(ResourceLocation.fromNamespaceAndPath(ЩЕф, "pipeline/" + var0))
             .build()
       );
    }

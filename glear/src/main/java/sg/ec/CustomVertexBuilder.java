@@ -7,10 +7,10 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.ByteBufferBuilder;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder.Result;
@@ -164,7 +164,7 @@ public class CustomVertexBuilder {
    @org.jspecify.annotations.NonNull
    public CustomVertexBuilder addVertex(float x, float y, float z) {
       VertexFormatElement var4 = this.elements[0];
-      long var5 = this.beginVertex() + (long)var4.offset();
+      long var5 = this.beginVertex() + (long)this.format.getOffset(var4);
       this.remainingElements = this.requiredElements;
       putPosition(var5, x, y, z);
       return this;
@@ -172,7 +172,13 @@ public class CustomVertexBuilder {
 
    public CustomVertexBuilder(ByteBufferBuilder buffer, PrimitiveTopology topology, VertexFormat format) {
       this.elements = new VertexFormatElement[ELEMENT_NAMES.length];
-      if (!format.contains(Нзи)) {
+      // Порт 1.21.4: VertexFormat не имеет contains(String)/getElement(String) — имя -> элемент через getElements/getElementName.
+      java.util.Map<String, VertexFormatElement> byName = new java.util.HashMap<>();
+      for (VertexFormatElement element : format.getElements()) {
+         byName.put(format.getElementName(element), element);
+      }
+
+      if (!byName.containsKey(Нзи)) {
          throw new IllegalArgumentException(Нзе);
       } else {
          this.buffer = buffer;
@@ -183,7 +189,7 @@ public class CustomVertexBuilder {
 
          for (int var5 = 0; var5 < ELEMENT_NAMES.length; var5++) {
             String var6 = ELEMENT_NAMES[var5];
-            VertexFormatElement var7 = format.getElement(var6);
+            VertexFormatElement var7 = byName.get(var6);
             if (var7 != null) {
                var4 |= 1 << var5;
             }
@@ -294,7 +300,7 @@ public class CustomVertexBuilder {
          if (var5 == -1L) {
             throw new IllegalArgumentException(НзБ);
          } else {
-            return var5 + (long)var4.offset();
+            return var5 + (long)this.format.getOffset(var4);
          }
       } else {
          return -1L;

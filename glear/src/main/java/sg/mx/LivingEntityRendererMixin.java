@@ -16,13 +16,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import sg.ec.compat.CrumblingOverlay;
+import sg.ec.compat.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -93,7 +93,7 @@ public class LivingEntityRendererMixin {
       )}
    )
    private RenderType useCleanGhostLayer(RenderType var1, @Local(ordinal = 0,argsOnly = true) LivingEntityRenderState var2) {
-      if (var2 instanceof AvatarRenderState var3 && GhostHitModule.З(var3)) {
+      if (var2 instanceof PlayerRenderState var3 && GhostHitModule.З(var3)) {
          return GhostHitModule.Ф(var3.skin.body().texturePath());
       }
 
@@ -147,7 +147,7 @@ public class LivingEntityRendererMixin {
    @Unique
    private boolean submitChams(Model var1, Object var2, PoseStack var3, int var4, int var5, int var6) {
       if (var2 instanceof LivingEntityRenderState var7) {
-         if (var7 instanceof AvatarRenderState var8 && GhostHitModule.З(var8)) {
+         if (var7 instanceof PlayerRenderState var8 && GhostHitModule.З(var8)) {
             return false;
          }
 

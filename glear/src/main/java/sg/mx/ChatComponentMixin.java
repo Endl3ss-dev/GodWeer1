@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.ChatComponent.DisplayMode;
 import net.minecraft.network.chat.Component;
@@ -33,10 +33,10 @@ public class ChatComponentMixin {
    }
 
    @Inject(
-      method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"},
+      method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"},
       at = {@At("HEAD")}
    )
-   private void dimasik$clearChatHover(GuiGraphicsExtractor var1, Font var2, int var3, int var4, int var5, DisplayMode var6, boolean var7, CallbackInfo var8) {
+   private void dimasik$clearChatHover(GuiGraphics var1, Font var2, int var3, int var4, int var5, DisplayMode var6, boolean var7, CallbackInfo var8) {
       ChatMessageCopier.clearHoveredSequence();
    }
 }

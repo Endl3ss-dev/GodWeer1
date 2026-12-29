@@ -46,8 +46,8 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.LoggerFactory;
 
@@ -493,7 +493,7 @@ public final class BotSessionManager {
       }
    }
 
-   public Identifier method_418__Identifier_1cexznr(String var1) {
+   public ResourceLocation method_418__Identifier_1cexznr(String var1) {
       return this.method_41a__PlayerSkin_xxhz81(var1).body().texturePath();
    }
 

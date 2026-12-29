@@ -90,7 +90,7 @@ public class AiTesterModule extends Module {
    }
 
    public void 衣(InputKeyEvent var1) {
-      if (MC.gui.screen() == null && var1.getAction() == 1 && var1.getKeyCode() == this.recordKeybindSetting.getValue()) {
+      if (MC.screen == null && var1.getAction() == 1 && var1.getKeyCode() == this.recordKeybindSetting.getValue()) {
          if (this.Нц) {
             this.method_35_435();
          } else {
@@ -171,7 +171,7 @@ public class AiTesterModule extends Module {
    }
 
    private void method_35_5f() {
-      if (MC.player != null && MC.level != null && MC.gui.screen() == null && !MC.player.isSpectator()) {
+      if (MC.player != null && MC.level != null && MC.screen == null && !MC.player.isSpectator()) {
          double var1 = (double)MC.player.getYRot();
          double var3 = (double)MC.player.getXRot();
          double var5 = this.Зц == this.Зш - 1L ? AngleStatisticsMath.wrapDegrees(var1 - this.З_) : Double.NaN;

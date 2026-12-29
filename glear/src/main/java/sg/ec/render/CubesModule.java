@@ -9,20 +9,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -204,7 +204,7 @@ public class CubesModule extends Module {
    private static final float ЩДВ = 0.06F;
    private static final float ЩДЬ = 0.14F;
    private static final float ЩДУ = 0.25F;
-   private static final Identifier field_42f__Identifier_1cexznr = Identifier.fromNamespaceAndPath(ЩДБ, ЩД西);
+   private static final ResourceLocation field_42f__Identifier_1cexznr = ResourceLocation.fromNamespaceAndPath(ЩДБ, ЩД西);
    private static final byte[][] field_41d__byteArray2 = new byte[][]{
       {-1, -1, -1, 1, -1, -1},
       {1, -1, -1, 1, -1, 1},
@@ -311,7 +311,7 @@ public class CubesModule extends Module {
       this.ру();
    }
 
-   private void method_5f(BufferBuilder var1, Identifier var2, int var3, RenderPipeline var4, String var5, CommandEncoder var6) {
+   private void method_5f(BufferBuilder var1, ResourceLocation var2, int var3, RenderPipeline var4, String var5, CommandEncoder var6) {
       MeshData var7 = var1.build();
       if (var7 != null) {
          if (var3 == 0) {
@@ -329,7 +329,7 @@ public class CubesModule extends Module {
                RenderTarget var15 = MC.gameRenderer.mainRenderTarget();
                AbstractTexture var16 = MC.getTextureManager().getTexture(var2);
                RenderPass var17 = var6.createRenderPass(
-                  () -> var5, var15.getColorTextureView(), Optional.empty(), var15.getDepthTextureView(), OptionalDouble.empty()
+                  () -> var5, sg.ec.compat.RenderSystem.getColorTextureView(var15), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var15), OptionalDouble.empty()
                );
 
                try {
@@ -869,7 +869,7 @@ public class CubesModule extends Module {
                var5.writeToBuffer(var14.slice(0L, (long)var13), var6.vertexBuffer());
                RenderTarget var15 = MC.gameRenderer.mainRenderTarget();
                RenderPass var16 = var5.createRenderPass(
-                  () -> var4, var15.getColorTextureView(), Optional.empty(), var15.getDepthTextureView(), OptionalDouble.empty()
+                  () -> var4, sg.ec.compat.RenderSystem.getColorTextureView(var15), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var15), OptionalDouble.empty()
                );
 
                try {

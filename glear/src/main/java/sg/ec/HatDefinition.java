@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
-public record HatDefinition(String key, String displayName, Identifier texture, CosmeticModel model) {
+public record HatDefinition(String key, String displayName, ResourceLocation texture, CosmeticModel model) {
 }

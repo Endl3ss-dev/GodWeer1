@@ -13,24 +13,23 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.security.GeneralSecurityException;
 import java.util.Optional;
-import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 public final class AssetTexture extends ReloadableTexture {
-   private static final TextureMetadataSection BUNDLED_METADATA = new TextureMetadataSection(true, true, MipmapStrategy.AUTO, 0.0F);
+   private static final TextureMetadataSection BUNDLED_METADATA = new TextureMetadataSection(true, true);
    private final boolean forceClasspath;
 
-   public AssetTexture(Identifier id, boolean forceClasspath) {
+   public AssetTexture(ResourceLocation id, boolean forceClasspath) {
       super(id);
       this.forceClasspath = forceClasspath;
    }
 
-   public AssetTexture(Identifier id) {
+   public AssetTexture(ResourceLocation id) {
       this(id, false);
    }
 

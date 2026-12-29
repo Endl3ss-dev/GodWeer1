@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
@@ -44,16 +44,16 @@ public class HoldMyItemsClient implements ModInitializer {
    public void onInitialize() {
       ClassLoader classLoader = this.getClass().getClassLoader();
       System.out.println("HMI ClassLoader: " + classLoader);
-      HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(DEBUG_HUD_NAMESPACE, DEBUG_HUD_PATH), (graphics, ignoredTickCounter) -> {
+      HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(DEBUG_HUD_NAMESPACE, DEBUG_HUD_PATH), (graphics, ignoredTickCounter) -> {
          AtomicInteger lineY = new AtomicInteger(10);
          ItemScriptRegistry.debugger.getLines().forEach(line -> {
-            graphics.text(Minecraft.getInstance().font, line, 10, lineY.get(), -1);
+            graphics.drawString(Minecraft.getInstance().font, line, 10, lineY.get(), -1);
             lineY.addAndGet(10);
          });
          ItemScriptRegistry.debugger.clear();
       });
       ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new ItemLuaResourceLoader());
-      Identifier packId = Identifier.fromNamespaceAndPath(PACK_NAMESPACE, PACK_PATH);
+      ResourceLocation packId = ResourceLocation.fromNamespaceAndPath(PACK_NAMESPACE, PACK_PATH);
       FabricLoader.getInstance().getModContainer(OWNER_MOD_ID).ifPresent(container -> {
          ResourceLoader.registerBuiltinPack(packId, container, Component.literal(PACK_DISPLAY_NAME), PackActivationType.NORMAL);
          LOGGER.info(PACK_REGISTERED_LOG_FORMAT, packId);

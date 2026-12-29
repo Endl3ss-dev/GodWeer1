@@ -431,7 +431,7 @@ class ScaffoldModule : Module("Scaffold", "Строительство мосто
     }
 
     private fun ready(): Boolean = mc.player != null && mc.level != null && mc.gameMode != null && player.isAlive &&
-        !player.isSpectator && (!considerInventory.getValue() || mc.gui.screen() == null)
+        !player.isSpectator && (!considerInventory.getValue() || mc.screen == null)
 
     /**
      * glear PlayerMixin seam (plan §7 phase 4): LB's PlayerSafeWalkEvent handlers collapse

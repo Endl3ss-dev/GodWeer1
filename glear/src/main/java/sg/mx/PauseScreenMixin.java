@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +25,7 @@ public class PauseScreenMixin {
       method = {"extractRenderState"},
       at = {@At("HEAD")}
    )
-   private void disableExit(GuiGraphicsExtractor var1, int var2, int var3, float var4, CallbackInfo var5) {
+   private void disableExit(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       if (this.disconnectButton != null) {
          this.disconnectButton.active = true;
       }

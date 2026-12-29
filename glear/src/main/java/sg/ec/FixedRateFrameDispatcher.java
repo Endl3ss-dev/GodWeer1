@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 public class FixedRateFrameDispatcher {
    private long lastFrameNanos;

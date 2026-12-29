@@ -15,7 +15,7 @@ import java.util.Objects;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -192,7 +192,7 @@ public final class AimbotModule extends Module {
                   ThemeEditor.Я(ThemeColorRole.MAIN_TWO),
                   ThemeEditor.Я(ThemeColorRole.MAIN_TWO)
                ),
-               Identifier.fromNamespaceAndPath(ул, уД)
+               ResourceLocation.fromNamespaceAndPath(ул, уД)
             );
          }
       }

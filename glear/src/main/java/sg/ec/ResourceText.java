@@ -17,7 +17,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 public final class ResourceText {
@@ -25,10 +25,10 @@ public final class ResourceText {
    private static final String аOХ = new String("This is a utility class and cannot be instantiated");
    private static final String аO1 = new String("dimasik");
    private static final String аOн = new String("fonts/icons.json");
-   private static final Identifier ICONS_JSON = Identifier.fromNamespaceAndPath(аO1, аOн);
+   private static final ResourceLocation ICONS_JSON = ResourceLocation.fromNamespaceAndPath(аO1, аOн);
    private static final Gson GSON = new Gson();
 
-   private static InputStream openBundled(Identifier id) throws IOException {
+   private static InputStream openBundled(ResourceLocation id) throws IOException {
       String var1 = "/assets/" + id.getNamespace() + "/" + id.getPath();
       InputStream sx = ResourceText.class.getResourceAsStream(var1);
       if (sx == null) {
@@ -38,7 +38,7 @@ public final class ResourceText {
       }
    }
 
-   private static InputStream open(Identifier id) throws IOException {
+   private static InputStream open(ResourceLocation id) throws IOException {
       if (id.equals(ICONS_JSON)) {
          return openBundled(id);
       } else {
@@ -47,11 +47,11 @@ public final class ResourceText {
       }
    }
 
-   public static String readString(Identifier id) {
+   public static String readString(ResourceLocation id) {
       return readString(id, аO衣);
    }
 
-   public static String readString(Identifier id, String separator) {
+   public static String readString(ResourceLocation id, String separator) {
       try {
          String var4;
          try (
@@ -67,7 +67,7 @@ public final class ResourceText {
       }
    }
 
-   public static JsonObject readJson(Identifier id) {
+   public static JsonObject readJson(ResourceLocation id) {
       return JsonParser.parseString(readString(id)).getAsJsonObject();
    }
 
@@ -75,7 +75,7 @@ public final class ResourceText {
       throw new UnsupportedOperationException(аOХ);
    }
 
-   public static <T> T readJson(Identifier id, Class<T> type) {
+   public static <T> T readJson(ResourceLocation id, Class<T> type) {
       return (T)GSON.fromJson(readString(id), type);
    }
 }

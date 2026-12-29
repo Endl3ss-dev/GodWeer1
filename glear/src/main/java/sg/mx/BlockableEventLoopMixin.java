@@ -32,7 +32,7 @@ public abstract class BlockableEventLoopMixin {
       cancellable = true
    )
    private void dimasik$sliceReload(CallbackInfo var1) {
-      if (depth <= 0 && !UnhookState.诶Б() && (Object)this instanceof Minecraft var2 && var2.isGameLoadFinished() && var2.gui.overlay() instanceof LoadingOverlay) {
+      if (depth <= 0 && !UnhookState.诶Б() && (Object)this instanceof Minecraft var2 && var2.isGameLoadFinished() && var2.getOverlay() instanceof LoadingOverlay) {
          depth++;
 
          try {

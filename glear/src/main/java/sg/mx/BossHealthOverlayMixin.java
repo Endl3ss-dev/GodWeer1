@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,7 +30,7 @@ public class BossHealthOverlayMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void render(GuiGraphicsExtractor var1, CallbackInfo var2) {
+   private void render(GuiGraphics var1, CallbackInfo var2) {
       if (VisualEffectQueries.isSuppressed(VisualEffectEvent.Type.BOSSBAR)) {
          var2.cancel();
       }
@@ -52,7 +52,7 @@ public class BossHealthOverlayMixin {
       method = {"extractRenderState"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I"
+         target = "Lnet/minecraft/client/gui/GuiGraphics;guiHeight()I"
       )}
    )
    private int dimas$allowBossBarBelowTab(int var1) {

@@ -26,7 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,7 +60,7 @@ public final class LocalFontResources {
    private static final Logger LOGGER = LoggerFactory.getLogger(LocalFontResources.class);
    private static volatile Map<String, LocalFontResources.LocalFont> localFonts = Map.of();
 
-   public static Map<Identifier, List<Resource>> addFontDefinitions(Map<Identifier, List<Resource>> resources) {
+   public static Map<ResourceLocation, List<Resource>> addFontDefinitions(Map<ResourceLocation, List<Resource>> resources) {
       try {
          scan(getFontsDirectory());
       } catch (IOException var7) {
@@ -84,7 +84,7 @@ public final class LocalFontResources {
 
             for (LocalFontResources.LocalFont localFont : localFonts.values()) {
                byte[] definition = createFontDefinition(localFont.font());
-               Identifier definitionId = Identifier.fromNamespaceAndPath(DEFINITION_NAMESPACE, "font/" + localFont.font().getPath() + ".json");
+               ResourceLocation definitionId = ResourceLocation.fromNamespaceAndPath(DEFINITION_NAMESPACE, "font/" + localFont.font().getPath() + ".json");
                overlaidResources.put(definitionId, List.of(new Resource(packResource.source(), () -> new ByteArrayInputStream(definition))));
             }
 
@@ -124,7 +124,7 @@ public final class LocalFontResources {
          String fileHash = hashFileName(fileName);
          discoveredFonts.put(
             "Свой: " + fileName,
-            new LocalFontResources.LocalFont(file.toAbsolutePath(), Identifier.fromNamespaceAndPath(LOCAL_FONT_NAMESPACE, "custom/user/" + fileHash))
+            new LocalFontResources.LocalFont(file.toAbsolutePath(), ResourceLocation.fromNamespaceAndPath(LOCAL_FONT_NAMESPACE, "custom/user/" + fileHash))
          );
       }
 
@@ -144,7 +144,7 @@ public final class LocalFontResources {
       return localFonts;
    }
 
-   public static Path findFontFile(Identifier resourceId) {
+   public static Path findFontFile(ResourceLocation resourceId) {
       if (!FILE_LOOKUP_NAMESPACE.equals(resourceId.getNamespace())) {
          return null;
       } else {
@@ -165,7 +165,7 @@ public final class LocalFontResources {
    private LocalFontResources() {
    }
 
-   public static byte[] createFontDefinition(Identifier fontId) {
+   public static byte[] createFontDefinition(ResourceLocation fontId) {
       JsonObject trueTypeProvider = new JsonObject();
       trueTypeProvider.addProperty(PROVIDER_TYPE_KEY, TRUETYPE_PROVIDER_TYPE);
       trueTypeProvider.addProperty(PROVIDER_FILE_KEY, fontId + ".ttf");
@@ -186,6 +186,6 @@ public final class LocalFontResources {
       return definition.toString().getBytes(StandardCharsets.UTF_8);
    }
 
-   public static record LocalFont(Path file, Identifier font) {
+   public static record LocalFont(Path file, ResourceLocation font) {
    }
 }

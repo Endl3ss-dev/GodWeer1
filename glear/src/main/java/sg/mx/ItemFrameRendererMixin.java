@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MapRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.state.MapRenderState;
 import org.spongepowered.asm.mixin.Mixin;

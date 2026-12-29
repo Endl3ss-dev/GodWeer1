@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.ArrayList;
@@ -31,11 +31,11 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.object.crystal.EndCrystalModel;
+import net.minecraft.client.model.EndCrystalModel;
 import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.phys.AABB;
@@ -98,7 +98,7 @@ public final class CrystalGhostRenderer {
    private static final double POSITION_MATCH_X = 0.3;
    private static final double POSITION_MATCH_Z = 0.3;
    private static final double POSITION_MATCH_Y = 0.5;
-   private static final Identifier CRYSTAL_TEXTURE = Identifier.withDefaultNamespace(CRYSTAL_TEXTURE_PATH);
+   private static final ResourceLocation CRYSTAL_TEXTURE = ResourceLocation.withDefaultNamespace(CRYSTAL_TEXTURE_PATH);
 
    public void render(WorldRenderEvent event) {
       long nowMillis = System.currentTimeMillis();
@@ -141,7 +141,7 @@ public final class CrystalGhostRenderer {
    private void renderGhost(WorldRenderEvent event, CrystalGhostRenderer.GhostState ghost, long nowMillis) {
       Minecraft minecraft = Minecraft.getInstance();
       RenderTarget mainTarget = minecraft.gameRenderer.mainRenderTarget();
-      if (mainTarget != null && mainTarget.getColorTextureView() != null) {
+      if (mainTarget != null && sg.ec.compat.RenderSystem.getColorTextureView(mainTarget) != null) {
          EndCrystalModel crystalModel = this.getModel(minecraft);
          if (crystalModel != null) {
             float appearProgress = Mth.clamp((float)(nowMillis - ghost.createdMillis) / 180.0F, 0.0F, 1.0F);
@@ -182,7 +182,7 @@ public final class CrystalGhostRenderer {
                   AbstractTexture texture = minecraft.getTextureManager().getTexture(CRYSTAL_TEXTURE);
                   this.ensureMaskTarget(mainTarget.width, mainTarget.height);
                   CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-                  encoder.clearColorAndDepthTextures(this.maskTarget.getColorTexture(), new Vector4f(0.0F), this.maskTarget.getDepthTexture(), 0.0);
+                  encoder.clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(this.maskTarget), new Vector4f(0.0F), sg.ec.compat.RenderSystem.getDepthTexture(this.maskTarget), 0.0);
                   this.drawModel(encoder, this.maskTarget, this.modelPipeline, vertexBuffer, indexBuffer, indexType, indexCount, texture);
                   float distance = (float)Math.max(1.5, position.distanceTo(camera));
                   float glowRadius = Mth.clamp((float)mainTarget.height * 0.08F / distance, 5.0F, 24.0F);
@@ -286,7 +286,7 @@ public final class CrystalGhostRenderer {
       AbstractTexture texture
    ) {
       RenderPass pass = encoder.createRenderPass(
-         () -> PASS_NAME, target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty()
+         () -> PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(target), OptionalDouble.empty()
       );
 
       try {

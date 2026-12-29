@@ -9,9 +9,9 @@ import sg.ec.autobuy.*;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.WingsLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,7 +32,7 @@ public class WingsLayerMixin {
       ChamsModule var8 = ChamsModule.method_42d__ChamsModule_gg2rer();
       if (var8 != null && var8.method_42d__boolean(var4)) {
          var7.cancel();
-      } else if (var4 instanceof AvatarRenderState var9) {
+      } else if (var4 instanceof PlayerRenderState var9) {
          Minecraft var10 = Minecraft.getInstance();
          if (var10.level != null && var10.level.getEntity(var9.id) instanceof Player var11 && CosmeticSettings.shouldRenderWings(var11, var10)) {
             var7.cancel();

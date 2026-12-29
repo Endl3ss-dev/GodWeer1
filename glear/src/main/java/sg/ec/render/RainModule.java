@@ -9,25 +9,25 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
+import sg.ec.compat.CompareOp;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.ScissorState;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -42,8 +42,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import sg.ec.compat.ProjectionMatrixBuffer;
+import sg.ec.compat.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction.Axis;
@@ -311,10 +311,10 @@ public final class RainModule extends Module {
       if (this.гК() && this.必й && var1 != null && var2 != null && var3 != null) {
          RenderTarget var4 = MC.gameRenderer.mainRenderTarget();
          if (var4 != null
-            && var4.getColorTexture() != null
-            && var4.getDepthTexture() != null
-            && var4.getColorTextureView() != null
-            && var4.getDepthTextureView() != null) {
+            && sg.ec.compat.RenderSystem.getColorTexture(var4) != null
+            && sg.ec.compat.RenderSystem.getDepthTexture(var4) != null
+            && sg.ec.compat.RenderSystem.getColorTextureView(var4) != null
+            && sg.ec.compat.RenderSystem.getDepthTextureView(var4) != null) {
             Throwable var5 = null;
 
             try {
@@ -350,16 +350,16 @@ public final class RainModule extends Module {
                   CommandEncoder var24 = RenderSystem.getDevice().createCommandEncoder();
                   this.field_435__GpuBuffer_wss5np = this.method_438__GpuBuffer_wss5np();
                   var24.writeToBuffer(this.field_435__GpuBuffer_wss5np.slice(), var23);
-                  RenderPass var25 = var24.createRenderPass(() -> аO8, var4.getColorTextureView(), Optional.empty());
+                  RenderPass var25 = var24.createRenderPass(() -> аO8, sg.ec.compat.RenderSystem.getColorTextureView(var4), Optional.empty());
 
                   try {
                      var25.setPipeline(this.ЗЙ);
-                     var25.bindTexture(аЛщ, this.诶.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-                     var25.bindTexture(аЛ7, var4.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                     var25.bindTexture(аЛщ, sg.ec.compat.RenderSystem.getColorTextureView(this.诶), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                     var25.bindTexture(аЛ7, sg.ec.compat.RenderSystem.getDepthTextureView(var4), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 
                      for (int var15 = 0; var15 < 3; var15++) {
                         var25.bindTexture(
-                           "ReflectionSampler" + var15, this.Щ[var15].getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                           "ReflectionSampler" + var15, sg.ec.compat.RenderSystem.getColorTextureView(this.Щ[var15]), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                         );
                      }
 
@@ -495,7 +495,7 @@ public final class RainModule extends Module {
    }
 
    private static void И(RenderTarget var0, RenderTarget var1) {
-      if (var0.getDepthTexture() != null && var1.getDepthTexture() != null) {
+      if (sg.ec.compat.RenderSystem.getDepthTexture(var0) != null && sg.ec.compat.RenderSystem.getDepthTexture(var1) != null) {
          var1.copyDepthFrom(var0);
       }
    }
@@ -721,7 +721,7 @@ public final class RainModule extends Module {
             }
 
             var11 = MC.gameRenderer.mainRenderTarget();
-            if (var11 == null || var11.getColorTexture() == null || var11.getDepthTexture() == null) {
+            if (var11 == null || sg.ec.compat.RenderSystem.getColorTexture(var11) == null || sg.ec.compat.RenderSystem.getDepthTexture(var11) == null) {
                return;
             }
 
@@ -783,13 +783,12 @@ public final class RainModule extends Module {
                   try {
                      И(var20);
                      л = var20;
-                     RenderSystem.outputColorTextureOverride = var20.getColorTextureView();
-                     RenderSystem.outputDepthTextureOverride = var20.getDepthTextureView();
+                     RenderSystem.outputColorTextureOverride = sg.ec.compat.RenderSystem.getColorTextureView(var20);
+                     RenderSystem.outputDepthTextureOverride = sg.ec.compat.RenderSystem.getDepthTextureView(var20);
                      RenderSystem.setProjectionMatrix(
                         this.field_417__ProjectionMatrixBuffer_2bmuvgArray1[var18].getBuffer(var27), RenderSystem.getProjectionType()
                      );
-                     MC.levelExtractor.extract(var3, var4, var3.getGameTimeDeltaPartialTick(false));
-                     CameraRenderState var31 = MC.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+                     CameraRenderState var31 = new CameraRenderState();
                      var31.viewRotationMatrix.set(var26);
                      var31.projectionMatrix.set(var27);
                      var1.render(var2, var3, false, var31, var26, var8, var9 == null ? new Vector4f() : new Vector4f(var9), var10);
@@ -830,7 +829,7 @@ public final class RainModule extends Module {
             必Ц = false;
             field_35 = null;
             э = null;
-            var17 = ш(var17, () -> MC.levelExtractor.extract(var3, var4, var3.getGameTimeDeltaPartialTick(false)));
+            var17 = ш(var17, () -> {});
          }
 
          if (this.必Я) {
@@ -866,7 +865,7 @@ public final class RainModule extends Module {
    }
 
    private static void И(TextureTarget var0) {
-      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(var0.getColorTexture(), new Vector4f(0.0F), var0.getDepthTexture(), 0.0);
+      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(var0), new Vector4f(0.0F), sg.ec.compat.RenderSystem.getDepthTexture(var0), 0.0);
    }
 
    private static void ш(String var0, Throwable var1) {
@@ -1221,7 +1220,7 @@ public final class RainModule extends Module {
    private static void п(RenderTarget var0, RenderTarget var1) {
       int var2 = Math.min(var0.width, var1.width);
       int var3 = Math.min(var0.height, var1.height);
-      RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(var0.getColorTexture(), var1.getColorTexture(), 0, 0, 0, 0, 0, var2, var3);
+      RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(var0), sg.ec.compat.RenderSystem.getColorTexture(var1), 0, 0, 0, 0, 0, var2, var3);
    }
 
    private static boolean п(Throwable var0) {
@@ -1293,7 +1292,7 @@ public final class RainModule extends Module {
          var1 = RainModule.ш(var1, () -> RenderSystem.setShaderLights(this.field_430__GpuBufferSlice_1aasmwd));
          var1 = RainModule.ш(var1, () -> RenderSystem.setGlobalSettingsUniform(this.Ц));
          var1 = RainModule.ш(var1, () -> RenderSystem.getModelViewStack().set(this.А));
-         CameraRenderState var2 = MinecraftAccess.MC.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+         CameraRenderState var2 = new CameraRenderState();
          var1 = RainModule.ш(var1, () -> var2.viewRotationMatrix.set(this.г));
          var1 = RainModule.ш(var1, () -> var2.projectionMatrix.set(this.Ж));
          var1 = RainModule.ш(var1, () -> RenderSystem.enableScissorForRenderTypeDraws(this.хМ, this.хч, this.хп, this.хЫ));
@@ -1309,7 +1308,7 @@ public final class RainModule extends Module {
       }
 
       private RenderInputs() {
-         CameraRenderState var1 = MinecraftAccess.MC.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+         CameraRenderState var1 = new CameraRenderState();
          this.г = new Matrix4f(var1.viewRotationMatrix);
          this.Ж = new Matrix4f(var1.projectionMatrix);
          ScissorState var2 = RenderSystem.getScissorStateForRenderTypeDraws();

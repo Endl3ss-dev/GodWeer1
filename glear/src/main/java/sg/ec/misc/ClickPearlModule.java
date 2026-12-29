@@ -52,7 +52,7 @@ public class ClickPearlModule extends Module {
    }
 
    public void о(InputKeyEvent var1) {
-      if (MC.gui.screen() == null && var1.getAction() == 1 && var1.getKeyCode() == this.throwKeybindSetting.getValue()) {
+      if (MC.screen == null && var1.getAction() == 1 && var1.getKeyCode() == this.throwKeybindSetting.getValue()) {
          this.л4 = true;
       }
    }

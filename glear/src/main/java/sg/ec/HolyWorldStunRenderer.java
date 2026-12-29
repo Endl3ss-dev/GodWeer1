@@ -7,22 +7,22 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -31,7 +31,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -80,7 +80,7 @@ public final class HolyWorldStunRenderer {
    private static final String НзД = new String("dimasik");
    private static final String НзШ = new String("images/fireflies/bloom.png");
    private static final double Нзл = 0.01;
-   private static final Identifier е = Identifier.fromNamespaceAndPath(НзД, НзШ);
+   private static final ResourceLocation е = ResourceLocation.fromNamespaceAndPath(НзД, НзШ);
    private static final float[][] х = new float[][]{
       {15.0F, -15.0F, 15.0F, 0.0F, 1.0F, 0.0F},
       {-15.0F, -15.0F, 15.0F, 0.0F, 1.0F, 0.0F},
@@ -150,7 +150,7 @@ public final class HolyWorldStunRenderer {
                RenderTarget sxxxxxxx = Minecraft.getInstance().gameRenderer.mainRenderTarget();
                this.т(sxxxxxxx.width, sxxxxxxx.height);
                CommandEncoder sxxxxxxxx = RenderSystem.getDevice().createCommandEncoder();
-               sxxxxxxxx.clearColorTexture(this.ю.getColorTexture(), new Vector4f(0.0F));
+               sxxxxxxxx.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.ю), new Vector4f(0.0F));
                this.ю.copyDepthFrom(sxxxxxxx);
                AbstractTexture sxxxxxxxxx = Minecraft.getInstance().getTextureManager().getTexture(е);
                this.б(sxxxxxxxx, this.ю, sx, sxxxxx, sxxxxxx, sxxx, sxxxxxxxxx);
@@ -205,7 +205,7 @@ public final class HolyWorldStunRenderer {
    }
 
    private void б(CommandEncoder var1, RenderTarget var2, GpuBuffer var3, GpuBuffer var4, IndexType var5, int var6, AbstractTexture var7) {
-      RenderPass var8 = var1.createRenderPass(() -> НзП, var2.getColorTextureView(), Optional.empty(), var2.getDepthTextureView(), OptionalDouble.empty());
+      RenderPass var8 = var1.createRenderPass(() -> НзП, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var2), OptionalDouble.empty());
 
       try {
          RenderSystem.bindDefaultUniforms(var8);

@@ -9,16 +9,16 @@ import sg.ec.autobuy.*;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.player.Player;
 
-public final class PlayerHeadCosmeticRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public final class PlayerHeadCosmeticRenderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
    private static final float MIN_HAT_VISIBILITY = 0.01F;
    private static final float MIN_MASK_VISIBILITY = 0.01F;
    private static final float MIN_MASK_RENDER_PROGRESS = 0.01F;
@@ -30,11 +30,11 @@ public final class PlayerHeadCosmeticRenderLayer extends RenderLayer<AvatarRende
    private static final float HAT_SCALE_Z = 1.005F;
    private static final double HAT_INVERSE_PIVOT_Y = -0.25;
 
-   public PlayerHeadCosmeticRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
+   public PlayerHeadCosmeticRenderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> parent) {
       super(parent);
    }
 
-   public void submit(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, AvatarRenderState state, float limbSwing, float limbSwingAmount) {
+   public void submit(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, PlayerRenderState state, float limbSwing, float limbSwingAmount) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.level != null
          && !state.isInvisible

@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.platform.cursor.CursorType;
-import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import sg.ec.compat.CursorType;
+import sg.ec.compat.CursorTypes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -20,11 +20,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
@@ -108,7 +108,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
    private long Й;
    private long field_424__long;
    private long field_42e__long = System.nanoTime();
-   private GuiGraphicsExtractor field_417__GuiGraphicsExtractor_1o51b5u;
+   private GuiGraphics field_417__GuiGraphicsExtractor_1o51b5u;
    private String т = "";
    private String А;
    private String г = "";
@@ -1065,7 +1065,12 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       }
    }
 
-   public boolean mouseReleased(MouseButtonEvent var1) {
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+   }
+
+   public boolean mouseReleasedOriginalCompat(MouseButtonEvent var1) {
       if (this.field_4f__int != 0 && var1.button() == 0) {
          this.dragResize(var1.x(), var1.y());
          this.finishResize();
@@ -1189,7 +1194,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
    public void openCosmetics(Screen var1) {
       if (var1 != this) {
          this.field_417__Screen_1tyywuw = var1;
-         MC.gui.setScreen(this);
+         MC.setScreen(this);
          this.profilePanel.reset();
          this.entityEspEditor.close();
          this.closeSettingPopups();
@@ -1212,7 +1217,12 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       this.б = Math.clamp(this.б + var1 * 42.0F, this.getMinScroll(), 0.0F);
    }
 
-   public boolean keyPressed(KeyEvent var1) {
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent var1) {
       if (this.field_4f__int != 0) {
          if (var1.key() == 256) {
             this.finishResize();
@@ -1230,7 +1240,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       } else if (this.entityEspEditor.isOpen()) {
          return this.entityEspEditor.keyPressed(var1.key());
       } else if (this.isCosmeticsView()) {
-         return this.cosmeticsPanel.keyPressed(var1.key(), var1.modifiers()) ? true : super.keyPressed(var1);
+         return this.cosmeticsPanel.keyPressed(var1.key(), var1.modifiers()) ? true : super.keyPressed(var1.key(), var1.scancode(), var1.modifiers());
       } else if (!this.щ && this.moduleCategory == ModuleCategory.SCRIPTS && this.field_417__EQgzB6CLiyd1tEIV_rzlgjx.ш(var1.key(), var1.modifiers())) {
          return true;
       } else if (this.moduleCategory == ModuleCategory.AUTOBUY && this.field_417__rwythvCZ5QWeZTuL_1e63swm.з(var1.key(), var1.modifiers())) {
@@ -1295,7 +1305,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
             var6.keyPressed(var1.key());
          }
 
-         return super.keyPressed(var1);
+         return super.keyPressed(this.field_417__EQgzB6CLiyd1tEIV_rzlgjx.ш(var1.key(.key(), this.field_417__EQgzB6CLiyd1tEIV_rzlgjx.ш(var1.key(.scancode(), this.field_417__EQgzB6CLiyd1tEIV_rzlgjx.ш(var1.key(.modifiers());
       }
    }
 
@@ -1333,7 +1343,12 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       this.resetGuiScroll();
    }
 
-   public boolean keyReleased(KeyEvent var1) {
+   @Override
+   public boolean keyReleased(int keyCode, int scancode, int modifiers) {
+      return this.keyReleasedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 0, modifiers));
+   }
+
+   public boolean keyReleasedOriginalCompat(KeyEvent var1) {
       if (!this.щ && this.moduleCategory == ModuleCategory.SCRIPTS) {
          this.field_417__EQgzB6CLiyd1tEIV_rzlgjx.ЦЮ(var1.key());
       }
@@ -1726,7 +1741,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
    }
 
    @Override
-   public GuiGraphicsExtractor getFrameContext() {
+   public GuiGraphics getFrameContext() {
       return this.field_417__GuiGraphicsExtractor_1o51b5u;
    }
 
@@ -1772,14 +1787,14 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
          Screen var4 = this.field_417__Screen_1tyywuw;
          this.field_417__Screen_1tyywuw = null;
          if (var4 != null) {
-            MC.gui.setScreen(var4);
+            MC.setScreen(var4);
          } else {
             super.onClose();
          }
       }
    }
 
-   protected void extractPanorama(GuiGraphicsExtractor var1, float var2) {
+   protected void extractPanorama(GuiGraphics var1, float var2) {
    }
 
    private float visualButtonX() {
@@ -1851,7 +1866,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       }
    }
 
-   protected void extractBlurredBackground(GuiGraphicsExtractor var1) {
+   protected void extractBlurredBackground(GuiGraphics var1) {
    }
 
    private float getSearchExpandedWidth() {
@@ -2095,7 +2110,12 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       );
    }
 
-   public boolean mouseDragged(MouseButtonEvent var1, double var2, double var4) {
+   @Override
+   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+      return this.mouseDraggedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), dragX, dragY);
+   }
+
+   public boolean mouseDraggedOriginalCompat(MouseButtonEvent var1, double var2, double var4) {
       if (this.field_4f__int != 0) {
          if (var1.button() == 0) {
             this.dragResize(var1.x(), var1.y());
@@ -2118,7 +2138,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
             }
          }
 
-         return super.mouseDragged(var1, var2, var4);
+         return super.mouseDragged(var1.x(), var1.y(), var1.button(), var2, var4);
       }
    }
 
@@ -2391,7 +2411,12 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       }
    }
 
-   public boolean charTyped(CharacterEvent var1) {
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent var1) {
       if (this.profilePanel.isOpen()) {
          return true;
       } else if (ColorSettingWidget.ю(var1.codepointAsString(), var1.codepoint(), KeyboardModifiers.getMask())) {
@@ -2431,10 +2456,10 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
                }
             }
 
-            return super.charTyped(var1);
+            return super.charTyped((char) var1.codepoint(), var1.modifiers());
          }
       } else {
-         return this.cosmeticsPanel.charTyped(var1.codepointAsString()) || super.charTyped(var1);
+         return this.cosmeticsPanel.charTyped(var1.codepointAsString()) || super.charTyped((char) this.cosmeticsPanel.charTyped(var1.codepointAsString(.codepoint(), this.cosmeticsPanel.charTyped(var1.codepointAsString(.modifiers());
       }
    }
 
@@ -2682,7 +2707,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       }
    }
 
-   public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
       this.field_417__GuiGraphicsExtractor_1o51b5u = var1;
       this.updateCoordinates();
       this.smoothAnimation
@@ -2964,7 +2989,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
    }
 
    public CursorType getResizeCursor() {
-      if (MC.gui.screen() != this) {
+      if (MC.screen != this) {
          return null;
       } else {
          int var1 = this.field_4f__int != 0 ? this.field_4f__int : this.resizeEdgesAt(this.В, this.Ь);
@@ -3109,7 +3134,12 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       }
    }
 
-   public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent var1, boolean var2) {
       Vector2f var3 = this.toGuiPosition(var1.x(), var1.y());
       if (this.moduleCategory == ModuleCategory.COSMETICS
          && var1.button() == 0
@@ -3268,7 +3298,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
 
             return this.entityEspEditor.mouseClicked((double)var3.x, (double)var3.y, var1.button());
          } else if (this.isCosmeticsView()) {
-            return this.cosmeticsPanel.mouseClicked(var3.x, var3.y, var1.button()) ? true : super.mouseClicked(var1, var2);
+            return this.cosmeticsPanel.mouseClicked(var3.x, var3.y, var1.button()) ? true : super.mouseClicked(var1.x(), var1.y(), var1.button());
          } else {
             boolean var4 = this.moduleCategory == ModuleCategory.THEMES && this.themeEditor.Ук();
             if (!var4 && this.isSearchDropdownVisible()) {
@@ -3948,7 +3978,7 @@ public class ModuleBrowserScreen extends Screen implements ModuleLayoutContext, 
       return 269.0F;
    }
 
-   protected void extractMenuBackground(GuiGraphicsExtractor var1, int var2, int var3, int var4, int var5) {
+   protected void extractMenuBackground(GuiGraphics var1, int var2, int var3, int var4, int var5) {
    }
 
    private static final class ResizeCursors {

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import net.minecraft.server.packs.OverlayMetadataSection;
 import net.minecraft.server.packs.OverlayMetadataSection.OverlayEntry;
-import net.minecraft.server.packs.metadata.pack.PackFormat;
+import sg.ec.compat.PackFormat;
 import net.minecraft.util.InclusiveRange;
 
 public final class OverlayMetadataParser {

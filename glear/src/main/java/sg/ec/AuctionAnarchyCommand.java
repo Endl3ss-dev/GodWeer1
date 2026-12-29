@@ -129,7 +129,7 @@ public final class AuctionAnarchyCommand extends ClientCommand implements Minecr
 
    private void рЯ(PlayerTickEvent var1) {
       if (this.сг != null && MC.player != null) {
-         if (MC.gui.screen() != null) {
+         if (MC.screen != null) {
             MC.player.closeContainer();
          } else {
             MC.player.connection.sendCommand(this.сг);

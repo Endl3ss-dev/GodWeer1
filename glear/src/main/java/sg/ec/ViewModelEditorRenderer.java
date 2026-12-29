@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.GpuBufferSlice$MappedView;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -88,19 +88,19 @@ public final class ViewModelEditorRenderer {
    public RenderTarget method_8bf6__RenderTarget_rwzmmh() {
       RenderSystem.getDevice()
          .createCommandEncoder()
-         .clearColorAndDepthTextures(this.field_33.getColorTexture(), new Vector4f(0.0F), this.field_33.getDepthTexture(), 0.0);
+         .clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(this.field_33), new Vector4f(0.0F), sg.ec.compat.RenderSystem.getDepthTexture(this.field_33), 0.0);
       return this.field_33;
    }
 
    private GpuBuffer method_32(TextureTarget var1, GpuBuffer var2, int var3, int var4, Consumer<Boolean> var5, Runnable var6) {
-      if (var1 != null && var1.getColorTexture() != null) {
+      if (var1 != null && sg.ec.compat.RenderSystem.getColorTexture(var1) != null) {
          int var7 = var1.width;
          int var8 = var1.height;
          int var9 = Math.clamp((long)(var3 - 2), 0, Math.max(0, var7 - 1));
          int var10 = Math.clamp((long)(var4 - 2), 0, Math.max(0, var8 - 1));
          int var11 = Math.min(5, var7 - var9);
          int var12 = Math.min(5, var8 - var10);
-         int var13 = var1.getColorTexture().getFormat().blockSize();
+         int var13 = sg.ec.compat.RenderSystem.getColorTexture(var1).getFormat().blockSize();
          long var14 = (long)var7 * (long)var8 * (long)var13;
          if (var2 == null || var2.size() < var14) {
             if (var2 != null) {
@@ -112,7 +112,7 @@ public final class ViewModelEditorRenderer {
 
          GpuBuffer var16 = var2;
          CommandEncoder var17 = RenderSystem.getDevice().createCommandEncoder();
-         RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(var1.getColorTexture(), var16, 0L, () -> {
+         RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(sg.ec.compat.RenderSystem.getColorTexture(var1), var16, 0L, () -> {
             boolean var6x = false;
 
             try {
@@ -182,7 +182,7 @@ public final class ViewModelEditorRenderer {
    }
 
    public RenderTarget method_41a__RenderTarget_rwzmmh() {
-      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.к.getColorTexture(), new Vector4f(0.0F), this.к.getDepthTexture(), 0.0);
+      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(this.к), new Vector4f(0.0F), sg.ec.compat.RenderSystem.getDepthTexture(this.к), 0.0);
       return this.к;
    }
 
@@ -190,11 +190,11 @@ public final class ViewModelEditorRenderer {
       if (this.к != null
          && this.field_33 != null
          && var1 != null
-         && this.к.getColorTextureView() != null
-         && this.field_33.getColorTextureView() != null
-         && this.к.getDepthTextureView() != null
-         && this.field_33.getDepthTextureView() != null
-         && var1.getColorTextureView() != null) {
+         && sg.ec.compat.RenderSystem.getColorTextureView(this.к) != null
+         && sg.ec.compat.RenderSystem.getColorTextureView(this.field_33) != null
+         && sg.ec.compat.RenderSystem.getDepthTextureView(this.к) != null
+         && sg.ec.compat.RenderSystem.getDepthTextureView(this.field_33) != null
+         && sg.ec.compat.RenderSystem.getColorTextureView(var1) != null) {
          CommandEncoder var9 = RenderSystem.getDevice().createCommandEncoder();
          MemoryStack var10 = MemoryStack.stackPush();
 
@@ -212,14 +212,14 @@ public final class ViewModelEditorRenderer {
             GpuBuffer var12 = RenderSystem.getDevice().createBuffer(() -> ЗУв, 128, var11);
 
             try {
-               RenderPass var13 = var9.createRenderPass(() -> ЗУЧ, var1.getColorTextureView(), Optional.empty());
+               RenderPass var13 = var9.createRenderPass(() -> ЗУЧ, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty());
 
                try {
                   var13.setPipeline(З8);
-                  var13.bindTexture(ЗУФ, this.к.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-                  var13.bindTexture(ЗУЮ, this.field_33.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-                  var13.bindTexture(ЗУъ, this.к.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-                  var13.bindTexture(ЗУЛ, this.field_33.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                  var13.bindTexture(ЗУФ, sg.ec.compat.RenderSystem.getColorTextureView(this.к), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                  var13.bindTexture(ЗУЮ, sg.ec.compat.RenderSystem.getColorTextureView(this.field_33), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                  var13.bindTexture(ЗУъ, sg.ec.compat.RenderSystem.getDepthTextureView(this.к), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                  var13.bindTexture(ЗУЛ, sg.ec.compat.RenderSystem.getDepthTextureView(this.field_33), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                   var13.setUniform(ЗУO, var12);
                   var13.draw(3, 1, 0, 0);
                } catch (Throwable var19) {

@@ -15,8 +15,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.animal.chicken.ChickenSoundVariant;
-import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants.SoundSet;
 public final class ScriptGuiSoundPlayer implements AutoCloseable {
    private final List<SimpleSoundInstance> trackedSounds = new ArrayList<>();
    private long lastRefillNanos = System.nanoTime();
@@ -147,15 +145,15 @@ public final class ScriptGuiSoundPlayer implements AutoCloseable {
                   pitch = 1.5F;
                   break;
                case "chicken":
-                  event = (SoundEvent)((ChickenSoundVariant)SoundEvents.CHICKEN_SOUNDS.get(SoundSet.CLASSIC)).adultSounds().ambientSound().value();
+                  event = SoundEvents.CHICKEN_AMBIENT;
                   gain = 0.25F;
                   break;
                case "chicken_hurt":
-                  event = (SoundEvent)((ChickenSoundVariant)SoundEvents.CHICKEN_SOUNDS.get(SoundSet.CLASSIC)).adultSounds().hurtSound().value();
+                  event = SoundEvents.CHICKEN_HURT;
                   gain = 0.35F;
                   break;
                case "chicken_death":
-                  event = (SoundEvent)((ChickenSoundVariant)SoundEvents.CHICKEN_SOUNDS.get(SoundSet.CLASSIC)).adultSounds().deathSound().value();
+                  event = SoundEvents.CHICKEN_DEATH;
                   gain = 0.4F;
                   break;
                case "hurt":

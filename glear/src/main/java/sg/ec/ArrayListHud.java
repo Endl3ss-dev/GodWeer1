@@ -93,7 +93,7 @@ public class ArrayListHud extends HudElement {
 
       boolean hasVisibleRows = !this.sortedRows.isEmpty();
       boolean previewOnly = this.rowList.isEmpty();
-      boolean shouldShow = hasVisibleRows || MC.gui.screen() instanceof ChatScreen;
+      boolean shouldShow = hasVisibleRows || MC.screen instanceof ChatScreen;
       this.visibilityAnim.update(shouldShow ? 1.0F : 0.0F);
       float visibility = this.visibilityAnim.getValue();
       if (!shouldShow && visibility <= 0.001F) {

@@ -14,8 +14,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -49,7 +47,7 @@ public class WaypointBehavior extends Behavior {
          sx.setStyle(
             sx.getStyle()
                .withColor(ChatFormatting.WHITE)
-               .withHoverEvent(new ShowText(Component.literal("Click to goto death")))
+               .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Click to goto death")))
                .withClickEvent(
                   new RunCommand(
                      String.format("%s%s goto %s @ %d", IBaritoneChatControl.FORCE_COMMAND_PREFIX, "wp", var1.getTag().getName(), var1.getCreationTimestamp())

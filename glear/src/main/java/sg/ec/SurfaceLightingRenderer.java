@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import java.util.Optional;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -192,7 +192,7 @@ public final class SurfaceLightingRenderer implements MinecraftAccess {
          captured = false;
          RenderTarget target = MC.gameRenderer.mainRenderTarget();
          if (target != null
-            && target.getColorTextureView() != null
+            && sg.ec.compat.RenderSystem.getColorTextureView(target) != null
             && depthTexture != null
             && !depthTexture.isClosed()
             && depthView != null
@@ -277,7 +277,7 @@ public final class SurfaceLightingRenderer implements MinecraftAccess {
                      GpuBufferSlice uniformSlice = GpuStaging.uploadUniforms(uniforms.get());
                      RenderPass pass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> ЕоЙ, target.getColorTextureView(), Optional.empty());
+                        .createRenderPass(() -> ЕоЙ, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
                      try {
                         pass.setPipeline(pipeline);
@@ -326,8 +326,8 @@ public final class SurfaceLightingRenderer implements MinecraftAccess {
       if (!captured && MC.level != null) {
          RenderTarget target = MC.gameRenderer.mainRenderTarget();
          if (target != null) {
-            GpuTexture sourceDepth = target.getDepthTexture();
-            GpuTexture sourceColor = target.getColorTexture();
+            GpuTexture sourceDepth = sg.ec.compat.RenderSystem.getDepthTexture(target);
+            GpuTexture sourceColor = sg.ec.compat.RenderSystem.getColorTexture(target);
             if (sourceDepth != null && !sourceDepth.isClosed() && sourceColor != null && !sourceColor.isClosed()) {
                int width = sourceDepth.getWidth(0);
                int height = sourceDepth.getHeight(0);

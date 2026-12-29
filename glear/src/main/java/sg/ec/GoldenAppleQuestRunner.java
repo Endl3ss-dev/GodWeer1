@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -394,7 +394,7 @@ public class GoldenAppleQuestRunner implements MinecraftAccess {
 
       for (int var2 = 1; var2 <= 9; var2++) {
          if (!var1.getSlot(var2).getItem().isEmpty()) {
-            this.l(var2, 0, ContainerInput.QUICK_MOVE);
+            this.l(var2, 0, ClickType.QUICK_MOVE);
          }
       }
 
@@ -509,7 +509,7 @@ public class GoldenAppleQuestRunner implements MinecraftAccess {
       return InventoryItemReplenisher.з(Items.APPLE, 1);
    }
 
-   private void l(int var1, int var2, ContainerInput var3) {
+   private void l(int var1, int var2, ClickType var3) {
       if (MC.player != null && MC.player.containerMenu != null) {
          InventoryMenuActions.clickSlot(MC.player.containerMenu, var1, var2, var3);
       }
@@ -1164,7 +1164,7 @@ public class GoldenAppleQuestRunner implements MinecraftAccess {
 
                   int var8 = this.Н(Items.GOLDEN_APPLE);
                   if (var8 != -1) {
-                     this.l(var8, 1, ContainerInput.THROW);
+                     this.l(var8, 1, ClickType.THROW);
                      this.ШO = 1;
                      return;
                   }
@@ -1218,7 +1218,7 @@ public class GoldenAppleQuestRunner implements MinecraftAccess {
                      }
 
                      for (int var9 = 0; var9 < 12; var9++) {
-                        this.l(0, 1, ContainerInput.QUICK_MOVE);
+                        this.l(0, 1, ClickType.QUICK_MOVE);
                      }
 
                      this.ШO = 1;
@@ -1271,7 +1271,7 @@ public class GoldenAppleQuestRunner implements MinecraftAccess {
    }
 
    private void у(int var1, int var2) {
-      this.l(var1, var2, ContainerInput.PICKUP);
+      this.l(var1, var2, ClickType.PICKUP);
    }
 
    private boolean еП() {

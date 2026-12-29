@@ -72,7 +72,7 @@ public class RemovalsModule extends Module {
 
    private void rebuildWorldGeometry() {
       if (MC.level != null) {
-         MC.levelExtractor.allChanged();
+         MC.levelRenderer.allChanged();
       }
    }
 

@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.RenderSystem;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,17 +20,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 public final class AsyncDynamicTextureAtlas {
    private static final int PADDING = 1;
-   private final Identifier identifier;
+   private final ResourceLocation identifier;
    private final int size;
    private final DynamicTexture texture;
-   private final Map<Identifier, AsyncDynamicTextureAtlas.Region> regions = new HashMap<>();
-   private final Set<Identifier> pendingIds = ConcurrentHashMap.newKeySet();
-   private final Set<Identifier> failedIds = ConcurrentHashMap.newKeySet();
+   private final Map<ResourceLocation, AsyncDynamicTextureAtlas.Region> regions = new HashMap<>();
+   private final Set<ResourceLocation> pendingIds = ConcurrentHashMap.newKeySet();
+   private final Set<ResourceLocation> failedIds = ConcurrentHashMap.newKeySet();
    private final Queue<AsyncDynamicTextureAtlas.PendingUpload> pendingUploads = new ConcurrentLinkedQueue<>();
    private final ExecutorService loader = Executors.newSingleThreadExecutor(var0 -> {
       Thread var1x = new Thread(var0, алщ);
@@ -43,7 +43,7 @@ public final class AsyncDynamicTextureAtlas {
    private static final String алж = new String("Atlas full");
    private static final String алщ = new String("Atlas-Loader");
 
-   public AsyncDynamicTextureAtlas.Region getOrRequest(Identifier id) {
+   public AsyncDynamicTextureAtlas.Region getOrRequest(ResourceLocation id) {
       AsyncDynamicTextureAtlas.Region var2 = this.regions.get(id);
       if (var2 != null || this.failedIds.contains(id)) {
          return var2;
@@ -98,7 +98,7 @@ public final class AsyncDynamicTextureAtlas {
       Minecraft.getInstance().getTextureManager().release(this.identifier);
    }
 
-   public AsyncDynamicTextureAtlas(Identifier identifier, int size) {
+   public AsyncDynamicTextureAtlas(ResourceLocation identifier, int size) {
       this.identifier = identifier;
       this.size = size;
       this.texture = new DynamicTexture(identifier.toString(), size, size, false);
@@ -163,14 +163,14 @@ public final class AsyncDynamicTextureAtlas {
       }
    }
 
-   public Identifier getIdentifier() {
+   public ResourceLocation getIdentifier() {
       return this.identifier;
    }
 
    private static record Allocation(int x, int y) {
    }
 
-   private static record PendingUpload(Identifier id, NativeImage image) {
+   private static record PendingUpload(ResourceLocation id, NativeImage image) {
    }
 
    public static record Region(float u0, float v0, float u1, float v1, int width, int height) {

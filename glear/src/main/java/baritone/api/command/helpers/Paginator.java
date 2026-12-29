@@ -10,8 +10,6 @@ import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
 
 public class Paginator<E> implements Helper {
    public final List<E> entries;
@@ -43,8 +41,8 @@ public class Paginator<E> implements Helper {
       if (sxx) {
          sxxxx.setStyle(
             sxxxx.getStyle()
-               .withClickEvent(new RunCommand(String.format("%s %d", var2, this.page - 1)))
-               .withHoverEvent(new ShowText(Component.literal("Click to view previous page")))
+               .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, String.format("%s %d", var2, this.page - 1)))
+               .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Click to view previous page")))
          );
       } else {
          sxxxx.setStyle(sxxxx.getStyle().withColor(ChatFormatting.DARK_GRAY));
@@ -54,8 +52,8 @@ public class Paginator<E> implements Helper {
       if (sxxx) {
          sxxxxx.setStyle(
             sxxxxx.getStyle()
-               .withClickEvent(new RunCommand(String.format("%s %d", var2, this.page + 1)))
-               .withHoverEvent(new ShowText(Component.literal("Click to view next page")))
+               .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, String.format("%s %d", var2, this.page + 1)))
+               .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Click to view next page")))
          );
       } else {
          sxxxxx.setStyle(sxxxxx.getStyle().withColor(ChatFormatting.DARK_GRAY));

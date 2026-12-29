@@ -49,9 +49,9 @@ public class AutoSprintModule extends Module {
       boolean var6 = var5.method_34_447()
          || var5.isEnabled()
             && var5.method_41d__ModeSetting_auoqtu().is(Е6Ю)
-            && MC.gui.screen() != null
-            && !(MC.gui.screen() instanceof ModuleBrowserScreen)
-            && !(MC.gui.screen() instanceof DropdownGuiScreen);
+            && MC.screen != null
+            && !(MC.screen instanceof ModuleBrowserScreen)
+            && !(MC.screen instanceof DropdownGuiScreen);
       boolean var7 = !MC.player.isPassenger() || MC.player.getVehicle().canSprint() && MC.player.getVehicle().isLocalInstanceAuthoritative();
       boolean var8 = !MC.player.hasEffect(MobEffects.BLINDNESS)
          && var7

@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.player.Player;
 
@@ -226,7 +226,7 @@ public class ChamsModule extends Module {
       return this.intensitySetting.getValue();
    }
 
-   private boolean с(AvatarRenderState var1) {
+   private boolean с(PlayerRenderState var1) {
       int var2 = method_42d__int(var1);
       LocalPlayer var3 = MC.player;
       if (var3 != null && var2 == var3.getId()) {
@@ -259,7 +259,7 @@ public class ChamsModule extends Module {
    }
 
    public static int method_42d__int(LivingEntityRenderState var0) {
-      return var0 instanceof AvatarRenderState var1 ? var1.id : ((RenderStateEntityId)var0).dimasik$getEntityId();
+      return var0 instanceof PlayerRenderState var1 ? var1.id : ((RenderStateEntityId)var0).dimasik$getEntityId();
    }
 
    @Override
@@ -292,7 +292,7 @@ public class ChamsModule extends Module {
          if (var1.distanceToCameraSq > (double)(var2 * var2)) {
             return false;
          } else {
-            return var1 instanceof AvatarRenderState var3 ? this.с(var3) : this.targetsSetting.isSelected(ахч);
+            return var1 instanceof PlayerRenderState var3 ? this.с(var3) : this.targetsSetting.isSelected(ахч);
          }
       }
    }

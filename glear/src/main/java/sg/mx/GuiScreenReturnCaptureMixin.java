@@ -25,7 +25,7 @@ public class GuiScreenReturnCaptureMixin {
    )
    private void dimasik$rememberScreen(Screen screen, CallbackInfo callback) {
       if (!BotWorldContexts.isBackgroundContext()) {
-         ScreenReturnModule.rememberScreen(Minecraft.getInstance().gui.screen());
+         ScreenReturnModule.rememberScreen(Minecraft.getInstance().screen);
       }
    }
 }

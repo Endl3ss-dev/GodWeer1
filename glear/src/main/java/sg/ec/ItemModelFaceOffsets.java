@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Set;
-import net.minecraft.client.resources.model.cuboid.CuboidModelElement;
+import sg.ec.compat.CuboidModelElement;
 import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;

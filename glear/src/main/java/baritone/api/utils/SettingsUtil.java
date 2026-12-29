@@ -25,7 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -187,7 +187,7 @@ public class SettingsUtil {
       BLOCK(Block.class, var0 -> BlockUtils.stringToBlockRequired(var0.trim()), BlockUtils::blockToString),
       ITEM(
          Item.class,
-         var0 -> BuiltInRegistries.ITEM.get(Identifier.parse(var0.trim())).<Item>map(Reference::value).orElse(null),
+         var0 -> BuiltInRegistries.ITEM.get(ResourceLocation.parse(var0.trim())).<Item>map(Reference::value).orElse(null),
          var0 -> BuiltInRegistries.ITEM.getKey(var0).toString()
       ),
       LIST {

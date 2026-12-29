@@ -9,20 +9,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.math.Axis;
@@ -36,7 +36,7 @@ import java.util.OptionalDouble;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -92,7 +92,7 @@ public class KillSprayModule extends Module {
    private static final String Е2о = new String("killspray");
    private static final String Е2Ъ = new String("killSprayVertices");
    private static final String Е2й = new String("killspray/logo");
-   private static final Identifier field_35 = ResourceIdentifiers.image(Е2й);
+   private static final ResourceLocation field_35 = ResourceIdentifiers.image(Е2й);
 
    private boolean М(LivingEntity var1) {
       if (var1 != null && var1 != MC.player) {
@@ -149,7 +149,7 @@ public class KillSprayModule extends Module {
             AbstractTexture var10 = MC.getTextureManager().getTexture(field_35);
             CommandEncoder var11 = RenderSystem.getDevice().createCommandEncoder();
             RenderPass var12 = var11.createRenderPass(
-               () -> Е2о, var9.getColorTextureView(), Optional.empty(), var9.getDepthTextureView(), OptionalDouble.empty()
+               () -> Е2о, sg.ec.compat.RenderSystem.getColorTextureView(var9), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var9), OptionalDouble.empty()
             );
 
             try {

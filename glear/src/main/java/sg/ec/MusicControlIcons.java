@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -22,12 +22,12 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector4f;
 public final class MusicControlIcons {
    private static final int РЮ = 256;
    private static int atlasCellSize;
-   private static Identifier textureId;
+   private static ResourceLocation textureId;
    private static final float REFERENCE_CELL_SIZE = 25.0F;
    private static final float REFERENCE_SCREEN_WIDTH = 1280.0F;
    private static final float REFERENCE_SCREEN_HEIGHT = 720.0F;
@@ -124,7 +124,7 @@ public final class MusicControlIcons {
          ByteArrayOutputStream png = new ByteArrayOutputStream();
          ImageIO.write(image, IMAGE_FORMAT, png);
          NativeImage nativeImage = NativeImage.read(png.toByteArray());
-         textureId = Identifier.fromNamespaceAndPath(TEXTURE_NAMESPACE, TEXTURE_PATH);
+         textureId = ResourceLocation.fromNamespaceAndPath(TEXTURE_NAMESPACE, TEXTURE_PATH);
          Minecraft.getInstance().getTextureManager().register(textureId, new DynamicTexture(() -> TEXTURE_LABEL, nativeImage));
          atlasCellSize = cellSize;
       } catch (IOException var13) {

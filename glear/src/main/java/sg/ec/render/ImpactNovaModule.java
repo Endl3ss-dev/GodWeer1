@@ -9,18 +9,18 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -442,11 +442,11 @@ public final class ImpactNovaModule extends Module {
 
             ByteBuffer var27 = var8.get();
             var5 = RenderSystem.getDevice().createBuffer(() -> акI, 128, var27);
-            RenderPass var31 = var4.createRenderPass(() -> аку, var2.getColorTextureView(), Optional.empty());
+            RenderPass var31 = var4.createRenderPass(() -> аку, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty());
 
             try {
                var31.setPipeline(this.Зю);
-               var31.bindTexture(ак3, var1.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+               var31.bindTexture(ак3, sg.ec.compat.RenderSystem.getColorTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                var31.setUniform(ак衣, var5);
                var31.draw(3, 1, 0, 0);
             } catch (Throwable var21) {

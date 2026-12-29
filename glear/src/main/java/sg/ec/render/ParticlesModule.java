@@ -9,18 +9,18 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.awt.Color;
 import java.util.ArrayList;
@@ -37,20 +37,20 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import offline.safety.Disabled;
 
 public class ParticlesModule extends Module {
-   private final Map<Identifier, List<ParticlesModule.Particle>> field_415_442__Map_i9eozg = new LinkedHashMap<>();
-   private final List<Identifier> у = new ArrayList<>();
+   private final Map<ResourceLocation, List<ParticlesModule.Particle>> field_415_442__Map_i9eozg = new LinkedHashMap<>();
+   private final List<ResourceLocation> у = new ArrayList<>();
    private final List<AbstractTexture> I = new ArrayList<>();
    private final List<ParticlesModule.Particle> ы = new ArrayList<>();
    private final BillboardParticleBuffer billboardParticleBuffer = new BillboardParticleBuffer();
@@ -90,7 +90,7 @@ public class ParticlesModule extends Module {
    private final BooleanSetting onKillOrTotemSetting;
    private final ModeSetting killColorSetting;
    private final List<ParticlesModule.Particle> ш;
-   private final Identifier[] field_417__Identifier_1cexznrArray1;
+   private final ResourceLocation[] field_417__Identifier_1cexznrArray1;
    private final List<ParticlesModule.EntityEmitter> ц;
    private final List<ParticlesModule.TargetState> ЕЕ;
    private final Map<Integer, Long> field_415_433__Map_i9eozg;
@@ -748,8 +748,8 @@ public class ParticlesModule extends Module {
       return !(var2 > var0) ? var0 : ThreadLocalRandom.current().nextDouble(var0, var2);
    }
 
-   private Identifier п() {
-      List<Identifier> var1 = CustomParticleTextures.method_41c__List_1wvunsu();
+   private ResourceLocation п() {
+      List<ResourceLocation> var1 = CustomParticleTextures.method_41c__List_1wvunsu();
       int var2 = ParticlesModule.Shape.З.length + var1.size();
       if (var2 == 0) {
          return ParticlesModule.Shape.STAR.х;
@@ -904,7 +904,7 @@ public class ParticlesModule extends Module {
                .begin(var1.getPoseStack().last().pose(), MC.gameRenderer.mainCamera().yRot(), MC.gameRenderer.mainCamera().xRot(), this.ш.size() * 2);
             int var31 = 0;
 
-            for (Identifier var33 : this.у) {
+            for (ResourceLocation var33 : this.у) {
                List<ParticlesModule.Particle> var13 = this.field_415_442__Map_i9eozg.get(var33);
                this.Ч(var13, false);
                var31 += var13.size();
@@ -926,7 +926,7 @@ public class ParticlesModule extends Module {
    }
 
    private void Ч(
-      Vec3 var1, Vec3 var2, int var3, float var4, float var5, float var6, ParticlesModule.MotionStyle var7, float var8, Identifier var9, boolean var10
+      Vec3 var1, Vec3 var2, int var3, float var4, float var5, float var6, ParticlesModule.MotionStyle var7, float var8, ResourceLocation var9, boolean var10
    ) {
       if (this.щЗ() && OptimizationModule.isWithinParticleRange(var1.x, var1.y, var1.z)) {
          this.ш.add(new ParticlesModule.Particle(var1, var2, var3, var4, (long)(var5 * 1000.0F), var6, var9, var7, var8, var10, Е0Ь));
@@ -960,7 +960,7 @@ public class ParticlesModule extends Module {
          : ThemeEditor.Я(ThemeColorRole.MAIN);
    }
 
-   private Identifier method_41a__Identifier_1cexznr() {
+   private ResourceLocation method_41a__Identifier_1cexznr() {
       int var1 = 0;
       if (this.elementsSetting.isSelected(Еуе)) {
          this.field_417__Identifier_1cexznrArray1[var1++] = ParticlesModule.Shape.ORB.х;
@@ -1049,7 +1049,7 @@ public class ParticlesModule extends Module {
       }
    }
 
-   private Identifier method_42b__Identifier_1cexznr() {
+   private ResourceLocation method_42b__Identifier_1cexznr() {
       SettingOption var1 = this.shapeSetting.getSelectedOption();
       if (var1 == null) {
          return ParticlesModule.Shape.STAR.х;
@@ -1058,7 +1058,7 @@ public class ParticlesModule extends Module {
          if (ЕуВ.equals(var2)) {
             return this.п();
          } else {
-            Identifier var3 = CustomParticleTextures.method_413__Identifier_1cexznr(var2);
+            ResourceLocation var3 = CustomParticleTextures.method_413__Identifier_1cexznr(var2);
             if (var3 != null) {
                return var3;
             } else {
@@ -1193,7 +1193,7 @@ public class ParticlesModule extends Module {
       this.onKillOrTotemSetting = new BooleanSetting(Ен弟, true);
       this.killColorSetting = new ModeSetting(ЕнО, new SettingOption(ЕнВ), new SettingOption(ЕнЬ)).visibleWhen(this.onKillOrTotemSetting::getValue);
       this.ш = new ArrayList<>();
-      this.field_417__Identifier_1cexznrArray1 = new Identifier[11];
+      this.field_417__Identifier_1cexznrArray1 = new ResourceLocation[11];
       this.ц = new ArrayList<>();
       this.ЕЕ = new ArrayList<>();
       this.field_415_433__Map_i9eozg = new HashMap<>();
@@ -1271,7 +1271,7 @@ public class ParticlesModule extends Module {
    }
 
    private void Й(int var1) {
-      for (Identifier var3 : this.у) {
+      for (ResourceLocation var3 : this.у) {
          this.I.add(MC.getTextureManager().getTexture(var3));
       }
 
@@ -1286,7 +1286,7 @@ public class ParticlesModule extends Module {
       GpuBufferSlice var6 = GpuStaging.uploadVertices(this.billboardParticleBuffer.vertices(), 24);
       RenderTarget var7 = MC.gameRenderer.mainRenderTarget();
       CommandEncoder var8 = RenderSystem.getDevice().createCommandEncoder();
-      RenderPass var9 = var8.createRenderPass(() -> ЕIа, var7.getColorTextureView(), Optional.empty(), var7.getDepthTextureView(), OptionalDouble.empty());
+      RenderPass var9 = var8.createRenderPass(() -> ЕIа, sg.ec.compat.RenderSystem.getColorTextureView(var7), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var7), OptionalDouble.empty());
 
       try {
          RenderSystem.bindDefaultUniforms(var9);
@@ -1639,7 +1639,7 @@ public class ParticlesModule extends Module {
       private final long ас = System.currentTimeMillis();
       private final long ах;
       private final float Дт;
-      private final Identifier С;
+      private final ResourceLocation С;
       private final ParticlesModule.MotionStyle З;
       private final float ДА;
       private final boolean с_;
@@ -1988,7 +1988,7 @@ public class ParticlesModule extends Module {
          float var4,
          long var5,
          float var7,
-         Identifier var8,
+         ResourceLocation var8,
          ParticlesModule.MotionStyle var9,
          float var10,
          boolean var11,
@@ -2100,11 +2100,11 @@ public class ParticlesModule extends Module {
       private static final ParticlesModule.Shape[] З = new ParticlesModule.Shape[]{
          CROWN, CUBE_BLAST, DOLLAR, HEART, LIGHTNING, LINE, RHOMBUS, SNOWFLAKE, STAR, STAR_ALT, TRIANGLE
       };
-      private static final Identifier с = Identifier.fromNamespaceAndPath("dimasik", "textures/world/dashbloomsample.png");
-      private final Identifier х;
+      private static final ResourceLocation с = ResourceLocation.fromNamespaceAndPath("dimasik", "textures/world/dashbloomsample.png");
+      private final ResourceLocation х;
 
       private Shape(String var3) {
-         this.х = Identifier.fromNamespaceAndPath("dimasik", "textures/world/" + var3);
+         this.х = ResourceLocation.fromNamespaceAndPath("dimasik", "textures/world/" + var3);
       }
    }
 

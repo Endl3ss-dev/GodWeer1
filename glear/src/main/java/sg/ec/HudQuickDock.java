@@ -1,8 +1,8 @@
 package sg.ec;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.GpuTextureView;
 import java.util.List;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
@@ -14,7 +14,7 @@ import sg.ec.render.HudModule;
  * as WatermarkHud, KeybindsHud, and ArrayListHud. Remembers expanded state across chat toggles.
  */
 final class HudQuickDock implements MinecraftAccess {
-   private static final Identifier ICON_ATLAS = ResourceIdentifiers.image("hud/dock_icons");
+   private static final ResourceLocation ICON_ATLAS = ResourceIdentifiers.image("hud/dock_icons");
    private static final int ICON_COUNT = 10;
    private static final float ICON_UV_WIDTH = 1.0F / ICON_COUNT;
 

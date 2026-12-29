@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import java.util.List;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import sg.ec.compat.PictureInPictureRenderState;
 import org.jspecify.annotations.Nullable;
 
 public record WingPreviewState(

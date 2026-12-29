@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.RenderSystem;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 

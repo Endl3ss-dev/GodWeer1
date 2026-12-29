@@ -104,7 +104,7 @@ public final class ClickTpModule extends Module {
    }
 
    private void onInputKey(InputKeyEvent event) {
-      if (MC.gui.screen() == null && event.getAction() == 1 && event.getKeyCode() == this.teleportKey.getValue()) {
+      if (MC.screen == null && event.getAction() == 1 && event.getKeyCode() == this.teleportKey.getValue()) {
          this.clicked = true;
       }
    }

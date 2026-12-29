@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public final class HatPreviewBatch {
    private final List<HatPreviewBatch.Entry> entries = new ArrayList<>();
@@ -50,7 +50,7 @@ public final class HatPreviewBatch {
          );
    }
 
-   public void extract(GuiGraphicsExtractor graphics, float clipX, float clipY, float clipWidth, float clipHeight) {
+   public void extract(GuiGraphics graphics, float clipX, float clipY, float clipWidth, float clipHeight) {
       if (!this.entries.isEmpty()) {
          GuiPreviewViewport var6 = GuiPreviewViewport.of(clipX, clipY, clipWidth, clipHeight);
 

@@ -14,9 +14,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.AttackRange;
-import net.minecraft.world.item.component.KineticWeapon;
-import net.minecraft.world.item.component.KineticWeapon.Condition;
+import sg.ec.compat.AttackRange;
+import sg.ec.compat.KineticWeapon;
+import sg.ec.compat.KineticWeapon$Condition;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
@@ -120,7 +120,7 @@ public final class SpearApproachPlanner {
    }
 
    public static AttackRange К(LivingEntity var0, ItemStack var1) {
-      AttackRange var2 = (AttackRange)var1.get(DataComponents.ATTACK_RANGE);
+      AttackRange var2 = null;
       return var2 != null ? var2 : AttackRange.defaultFor(var0);
    }
 

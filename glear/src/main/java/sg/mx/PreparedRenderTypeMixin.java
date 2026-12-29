@@ -7,9 +7,9 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.PreparedRenderType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

@@ -9,10 +9,10 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
+import sg.ec.compat.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.RenderSystem;
 import org.joml.Vector4f;
 
 public class HandsModule extends Module {
@@ -393,7 +393,7 @@ public class HandsModule extends Module {
 
          RenderSystem.getDevice()
             .createCommandEncoder()
-            .clearColorAndDepthTextures(this.captureFramebuffer.getColorTexture(), new Vector4f(0.0F), this.captureFramebuffer.getDepthTexture(), 0.0);
+            .clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(this.captureFramebuffer), new Vector4f(0.0F), sg.ec.compat.RenderSystem.getDepthTexture(this.captureFramebuffer), 0.0);
          captureTarget = this.captureFramebuffer;
          captureActive = true;
          this.capturing = true;

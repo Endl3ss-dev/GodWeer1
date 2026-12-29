@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.LightCoordsUtil;
+import sg.ec.compat.LightCoordsUtil;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -87,7 +87,7 @@ public class FullBrightModule extends Module {
       if (current != null && level > 0 && MC.levelRenderer != null) {
          int radius = level + 2;
          Vec3 start = previous == null ? current : previous;
-         MC.levelExtractor
+         MC.levelRenderer
             .setBlocksDirty(
                (int)Math.floor(Math.min(start.x, current.x)) - radius,
                (int)Math.floor(Math.min(start.y, current.y)) - radius,

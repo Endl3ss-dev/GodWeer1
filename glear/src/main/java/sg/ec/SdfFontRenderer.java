@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector4f;
 
 public final class SdfFontRenderer implements MinecraftAccess {
@@ -313,8 +313,8 @@ public final class SdfFontRenderer implements MinecraftAccess {
 
    public static class Builder {
       private String name;
-      private Identifier metadataId;
-      private Identifier textureId;
+      private ResourceLocation metadataId;
+      private ResourceLocation textureId;
       private static final String ИА = new String("?");
       private static final String Иг = new String("medium");
       private static final float ИЖ = -0.085F;

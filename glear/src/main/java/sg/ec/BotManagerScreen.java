@@ -7,11 +7,11 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.joml.Vector2f;
 
@@ -210,7 +210,12 @@ public final class BotManagerScreen extends Screen {
       return false;
    }
 
-   public boolean keyPressed(KeyEvent event) {
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent event) {
       int key = event.key();
       boolean controlDown = (event.modifiers() & 2) != 0;
       if (this.controller.Жч()) {
@@ -227,7 +232,7 @@ public final class BotManagerScreen extends Screen {
             this.onClose();
             return true;
          } else {
-            return super.keyPressed(event);
+            return super.keyPressed(event.key(), event.scancode(), event.modifiers());
          }
       } else {
          if (key == 256 || key == 257 || key == 335) {
@@ -247,11 +252,11 @@ public final class BotManagerScreen extends Screen {
       }
    }
 
-   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       this.minecraft.gui.hud.extractDeferredSubtitles();
    }
 
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       long nowNanos = System.nanoTime();
       float deltaSeconds = this.lastFrameNanos == 0L ? 0.016666668F : Math.clamp((float)(nowNanos - this.lastFrameNanos) / 1.0E9F, 0.0F, 0.1F);
       this.lastFrameNanos = nowNanos;
@@ -288,7 +293,12 @@ public final class BotManagerScreen extends Screen {
       return this.controller.й(mouse.x, mouse.y, vertical);
    }
 
-   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent event, boolean doubleClick) {
       this.layout();
       Vector2f mouse = this.mouse(event.x(), event.y());
       if (this.controller.Жч()) {
@@ -317,7 +327,12 @@ public final class BotManagerScreen extends Screen {
       this.layout();
    }
 
-   public boolean charTyped(CharacterEvent event) {
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent event) {
       if (this.controller.Жч()) {
          return this.controller.х(event.codepointAsString());
       } else if (this.searchFocused) {
@@ -333,7 +348,7 @@ public final class BotManagerScreen extends Screen {
    }
 
    public void onClose() {
-      this.minecraft.gui.setScreen(this.previousScreen);
+      this.minecraft.setScreen(this.previousScreen);
    }
 
    private void renderHeader(Vector2f mouse) {

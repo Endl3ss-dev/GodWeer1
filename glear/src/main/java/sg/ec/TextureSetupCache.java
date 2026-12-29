@@ -7,10 +7,10 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.GpuSampler;
+import sg.ec.compat.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.render.TextureSetup;
+import sg.ec.compat.TextureSetup;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 public final class TextureSetupCache {

@@ -14,7 +14,7 @@ import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -148,15 +148,15 @@ public final class InventoryActions implements MinecraftAccess {
    public static void swapViaHotbar(int firstSlot, int secondSlot) {
       if (firstSlot != secondSlot) {
          firstSlot = firstSlot < 9 ? firstSlot + 36 : firstSlot;
-         MC.gameMode.handleContainerInput(0, firstSlot, 0, ContainerInput.SWAP, MC.player);
-         MC.gameMode.handleContainerInput(0, secondSlot, 0, ContainerInput.SWAP, MC.player);
-         MC.gameMode.handleContainerInput(0, firstSlot, 0, ContainerInput.SWAP, MC.player);
+         MC.gameMode.handleInventoryMouseClick(0, firstSlot, 0, ClickType.SWAP, MC.player);
+         MC.gameMode.handleInventoryMouseClick(0, secondSlot, 0, ClickType.SWAP, MC.player);
+         MC.gameMode.handleInventoryMouseClick(0, firstSlot, 0, ClickType.SWAP, MC.player);
       }
    }
 
    public static void swapInventorySlotWithHotbar(int slot, int hotbarSlot) {
       if (slot != -1 && hotbarSlot != -1) {
-         MC.gameMode.handleContainerInput(MC.player.inventoryMenu.containerId, slot, hotbarSlot, ContainerInput.SWAP, MC.player);
+         MC.gameMode.handleInventoryMouseClick(MC.player.inventoryMenu.containerId, slot, hotbarSlot, ClickType.SWAP, MC.player);
          MC.getConnection().send(new ServerboundContainerClosePacket(0));
       }
    }
@@ -184,12 +184,12 @@ public final class InventoryActions implements MinecraftAccess {
       if (firstSlot != -1 && secondSlot != -1) {
          switch (mode) {
             case Pickup:
-               MC.gameMode.handleContainerInput(MC.player.containerMenu.containerId, toMenuSlot(firstSlot), 0, ContainerInput.PICKUP, MC.player);
-               MC.gameMode.handleContainerInput(MC.player.containerMenu.containerId, toMenuSlot(secondSlot), 0, ContainerInput.PICKUP, MC.player);
-               MC.gameMode.handleContainerInput(MC.player.containerMenu.containerId, toMenuSlot(firstSlot), 0, ContainerInput.PICKUP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(MC.player.containerMenu.containerId, toMenuSlot(firstSlot), 0, ClickType.PICKUP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(MC.player.containerMenu.containerId, toMenuSlot(secondSlot), 0, ClickType.PICKUP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(MC.player.containerMenu.containerId, toMenuSlot(firstSlot), 0, ClickType.PICKUP, MC.player);
                break;
             case Swap:
-               MC.gameMode.handleContainerInput(MC.player.containerMenu.containerId, firstSlot, secondSlot, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(MC.player.containerMenu.containerId, firstSlot, secondSlot, ClickType.SWAP, MC.player);
          }
       }
    }
@@ -226,9 +226,9 @@ public final class InventoryActions implements MinecraftAccess {
                useHotbarItemAndRestore(slot, selectedSlot);
             } else {
                int temporarySlot = selectedSlot % 8 + 1;
-               MC.gameMode.handleContainerInput(0, slot, temporarySlot, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(0, slot, temporarySlot, ClickType.SWAP, MC.player);
                useHotbarItemAndRestore(temporarySlot, selectedSlot);
-               MC.gameMode.handleContainerInput(0, slot, temporarySlot, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(0, slot, temporarySlot, ClickType.SWAP, MC.player);
             }
          }
       }

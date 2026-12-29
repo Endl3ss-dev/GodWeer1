@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -37,7 +37,7 @@ import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector4f;
 public final class MediaArtworkTextures {
    private static final int ра = 4194304;
@@ -84,7 +84,7 @@ public final class MediaArtworkTextures {
          return null;
       } else {
          NativeImage var1 = NativeImage.read(var0);
-         Identifier sx = Identifier.fromNamespaceAndPath(ан6, "music/pezda_artwork_" + ++рх);
+         ResourceLocation sx = ResourceLocation.fromNamespaceAndPath(ан6, "music/pezda_artwork_" + ++рх);
          MediaArtworkTextures.Texture sxx = new MediaArtworkTextures.Texture(sx, var1.getWidth(), var1.getHeight());
          Minecraft.getInstance().getTextureManager().register(sx, new DynamicTexture(() -> анК, var1));
          return sxx;
@@ -395,6 +395,6 @@ public final class MediaArtworkTextures {
       private static final MediaArtworkTextures.Images EMPTY = new MediaArtworkTextures.Images(new byte[0], new byte[0], null);
    }
 
-   private static record Texture(Identifier id, int width, int height) {
+   private static record Texture(ResourceLocation id, int width, int height) {
    }
 }

@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface BlockModelSubmitter {

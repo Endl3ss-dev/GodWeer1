@@ -7,26 +7,26 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.math.Axis;
@@ -40,7 +40,7 @@ import java.util.OptionalDouble;
 import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -1486,16 +1486,16 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
    private static final String Н3ф = new String("private/glow");
    private static final String Н3л = new String("dimasik/target_esp_private_depth");
    private static final String Н3Д = new String("dimasik/target_esp_private_no_depth");
-   private static final Identifier ъ = Identifier.fromNamespaceAndPath(Н9西, Н9К);
-   private static final Identifier Л = Identifier.fromNamespaceAndPath(Н9弟, Н9О);
-   private static final Identifier field_4f__Identifier_1cexznr = Identifier.fromNamespaceAndPath(Н9В, Н9Ь);
-   private static final Identifier field_422__Identifier_1cexznr = Identifier.fromNamespaceAndPath(Н9У, Н9б);
-   private static final Identifier Ч = Identifier.fromNamespaceAndPath(Н9С, Н9д);
-   private static final Identifier в = Identifier.fromNamespaceAndPath(Н9И, Н99);
-   private static final Identifier ж = Identifier.fromNamespaceAndPath(Н9к, Н93);
-   private static final Identifier щ = Identifier.fromNamespaceAndPath(Н9衣, Н9Х);
-   private static final Identifier field_37 = Identifier.fromNamespaceAndPath(Н91, Н9н);
-   private static final Identifier l = Identifier.fromNamespaceAndPath(Н9_, Н90);
+   private static final ResourceLocation ъ = ResourceLocation.fromNamespaceAndPath(Н9西, Н9К);
+   private static final ResourceLocation Л = ResourceLocation.fromNamespaceAndPath(Н9弟, Н9О);
+   private static final ResourceLocation field_4f__Identifier_1cexznr = ResourceLocation.fromNamespaceAndPath(Н9В, Н9Ь);
+   private static final ResourceLocation field_422__Identifier_1cexznr = ResourceLocation.fromNamespaceAndPath(Н9У, Н9б);
+   private static final ResourceLocation Ч = ResourceLocation.fromNamespaceAndPath(Н9С, Н9д);
+   private static final ResourceLocation в = ResourceLocation.fromNamespaceAndPath(Н9И, Н99);
+   private static final ResourceLocation ж = ResourceLocation.fromNamespaceAndPath(Н9к, Н93);
+   private static final ResourceLocation щ = ResourceLocation.fromNamespaceAndPath(Н9衣, Н9Х);
+   private static final ResourceLocation field_37 = ResourceLocation.fromNamespaceAndPath(Н91, Н9н);
+   private static final ResourceLocation l = ResourceLocation.fromNamespaceAndPath(Н9_, Н90);
    private static final RenderPipeline field_415_429__RenderPipeline_1e5847u = RenderPipelineBuilder.create(RenderPipelineBuilder.PROJECTION_SNIPPET)
       .withLocation(Н9у)
       .withVertexShader(ResourceIdentifiers.core(Н9I))
@@ -1779,7 +1779,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
    private static final int Нкы = -11486721;
    private static final float Нкш = 1.2F;
    private static float field_441_429__float = 1.0F;
-   private static final Identifier field_43e__Identifier_1cexznr = ResourceIdentifiers.image(Н3ф);
+   private static final ResourceLocation field_43e__Identifier_1cexznr = ResourceIdentifiers.image(Н3ф);
    private static final int Н3З = Integer.MIN_VALUE;
    private static final RenderPipeline ЕЮ = GlowBillboardGeometry.createPipeline(Н3л, CompareOp.GREATER_THAN_OR_EQUAL);
    private static final RenderPipeline Еъ = GlowBillboardGeometry.createPipeline(Н3Д, CompareOp.ALWAYS_PASS);
@@ -1980,7 +1980,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
       }
    }
 
-   private static void ч(BufferBuilder var0, Identifier var1) {
+   private static void ч(BufferBuilder var0, ResourceLocation var1) {
       в(var0, var1, false, НЬ ? field_415_430__RenderPipeline_1e5847u : field_415_441__RenderPipeline_1e5847u);
    }
 
@@ -2812,18 +2812,18 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
 
    private static void в(BufferBuilder var0, BufferBuilder var1, RenderPipeline var2, int var3) {
       RenderTarget var4 = MC.gameRenderer.mainRenderTarget();
-      if (var4 != null && var4.getColorTextureView() != null && var4.getDepthTextureView() != null) {
+      if (var4 != null && sg.ec.compat.RenderSystem.getColorTextureView(var4) != null && sg.ec.compat.RenderSystem.getDepthTextureView(var4) != null) {
          TextureTarget var5 = Э(var4.width, var4.height);
          var5.copyDepthFrom(var4);
          в(var1, var2, var5, true);
          EntityEspGlowRenderer.method_30(var5, var4, var3, 4.0F, 1.25F, 1.0F);
          ч(var0, var2);
          CommandEncoder var6 = RenderSystem.getDevice().createCommandEncoder();
-         RenderPass var7 = var6.createRenderPass(() -> Н9诶, var4.getColorTextureView(), Optional.empty());
+         RenderPass var7 = var6.createRenderPass(() -> Н9诶, sg.ec.compat.RenderSystem.getColorTextureView(var4), Optional.empty());
 
          try {
             var7.setPipeline(ЕЭ);
-            var7.bindTexture(НЬЖ, var5.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            var7.bindTexture(НЬЖ, sg.ec.compat.RenderSystem.getColorTextureView(var5), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             var7.draw(3, 1, 0, 0);
          } catch (Throwable var11) {
             if (var7 != null) {
@@ -2945,7 +2945,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
             RenderTarget var9 = MC.gameRenderer.mainRenderTarget();
             CommandEncoder var10 = RenderSystem.getDevice().createCommandEncoder();
             RenderPass var11 = var10.createRenderPass(
-               () -> Н9п, var9.getColorTextureView(), Optional.empty(), var9.getDepthTextureView(), OptionalDouble.empty()
+               () -> Н9п, sg.ec.compat.RenderSystem.getColorTextureView(var9), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var9), OptionalDouble.empty()
             );
 
             try {
@@ -3326,7 +3326,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
             RenderTarget var10 = MC.gameRenderer.mainRenderTarget();
             CommandEncoder var11 = RenderSystem.getDevice().createCommandEncoder();
             RenderPass var12 = var11.createRenderPass(
-               () -> Н9ь, var10.getColorTextureView(), Optional.empty(), var10.getDepthTextureView(), OptionalDouble.empty()
+               () -> Н9ь, sg.ec.compat.RenderSystem.getColorTextureView(var10), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var10), OptionalDouble.empty()
             );
 
             try {
@@ -3639,14 +3639,14 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
       if (НУ && field_422__TextureTarget_1m9mgy2 != null) {
          НУ = false;
          RenderTarget var0 = MC.gameRenderer.mainRenderTarget();
-         if (var0 != null && var0.getColorTextureView() != null) {
+         if (var0 != null && sg.ec.compat.RenderSystem.getColorTextureView(var0) != null) {
             EntityEspGlowRenderer.method_30(field_422__TextureTarget_1m9mgy2, var0, сД, 5.5F, field_441_429__float, 1.0F);
             CommandEncoder var1 = RenderSystem.getDevice().createCommandEncoder();
-            RenderPass var2 = var1.createRenderPass(() -> Н9Б, var0.getColorTextureView(), Optional.empty());
+            RenderPass var2 = var1.createRenderPass(() -> Н9Б, sg.ec.compat.RenderSystem.getColorTextureView(var0), Optional.empty());
 
             try {
                var2.setPipeline(Ет);
-               var2.bindTexture(НпБ, field_422__TextureTarget_1m9mgy2.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+               var2.bindTexture(НпБ, sg.ec.compat.RenderSystem.getColorTextureView(field_422__TextureTarget_1m9mgy2), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                var2.draw(3, 1, 0, 0);
             } catch (Throwable var6) {
                if (var2 != null) {
@@ -3766,9 +3766,9 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
             CommandEncoder var11 = RenderSystem.getDevice().createCommandEncoder();
             RenderPass var12 = var11.createRenderPass(
                () -> Н9ю,
-               var2.getColorTextureView(),
+               sg.ec.compat.RenderSystem.getColorTextureView(var2),
                var3 ? Optional.of(new Vector4f(0.0F)) : Optional.empty(),
-               var2.getDepthTextureView(),
+               sg.ec.compat.RenderSystem.getDepthTextureView(var2),
                OptionalDouble.empty()
             );
 
@@ -4696,7 +4696,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
       }
    }
 
-   private static void в(BufferBuilder var0, Identifier var1, boolean var2, RenderPipeline var3) {
+   private static void в(BufferBuilder var0, ResourceLocation var1, boolean var2, RenderPipeline var3) {
       MeshData var4 = var0.build();
       if (var4 != null) {
          GpuBuffer var5 = null;
@@ -4716,7 +4716,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
             CommandEncoder var12 = RenderSystem.getDevice().createCommandEncoder();
             AbstractTexture var13 = MC.getTextureManager().getTexture(var1);
             RenderPass var14 = var12.createRenderPass(
-               () -> Н9е, var11.getColorTextureView(), Optional.empty(), var11.getDepthTextureView(), OptionalDouble.empty()
+               () -> Н9е, sg.ec.compat.RenderSystem.getColorTextureView(var11), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var11), OptionalDouble.empty()
             );
 
             try {
@@ -4901,7 +4901,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
       return Н西 ? Ел : Еф;
    }
 
-   private static void в(BufferBuilder var0, Identifier var1, boolean var2) {
+   private static void в(BufferBuilder var0, ResourceLocation var1, boolean var2) {
       в(var0, var1, var2, field_415_429__RenderPipeline_1e5847u);
    }
 
@@ -5457,7 +5457,7 @@ public final class TargetHighlightRenderer implements MinecraftAccess {
       НУ = true;
    }
 
-   private static void в(BufferBuilder var0, Identifier var1) {
+   private static void в(BufferBuilder var0, ResourceLocation var1) {
       в(var0, var1, false);
    }
 

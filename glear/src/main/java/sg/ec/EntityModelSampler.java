@@ -20,7 +20,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Cube;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
@@ -28,7 +28,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -435,7 +435,7 @@ public final class EntityModelSampler {
       р(var0, new PoseStack(), var1, var2);
    }
 
-   public static void р(AvatarRenderState var0, HumanoidModel<?> var1) {
+   public static void р(PlayerRenderState var0, HumanoidModel<?> var1) {
       if (Е1() && var0 != null && var1 != null && !GhostHitModule.З(var0)) {
          Minecraft var2 = Minecraft.getInstance();
          if ((var2.player == null || var0.id != var2.player.getId()) && Ф(var0.id)) {

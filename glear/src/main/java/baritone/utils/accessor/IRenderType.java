@@ -1,7 +1,7 @@
 package baritone.utils.accessor;
 
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
 
 public interface IRenderType {
    RenderType createRenderType(String var1, RenderSetup var2);

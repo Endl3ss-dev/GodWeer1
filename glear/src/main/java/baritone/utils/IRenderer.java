@@ -5,33 +5,33 @@ import baritone.api.Settings;
 import baritone.utils.accessor.IEntityRenderManager;
 import baritone.utils.accessor.IRenderPipelines;
 import baritone.utils.accessor.IRenderType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.ColorTargetState;
+import sg.ec.compat.DepthStencilState;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.RenderPipeline$Snippet;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import java.awt.Color;
 import java.util.function.BiFunction;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.StagedVertexBuffer;
-import net.minecraft.client.renderer.StagedVertexBuffer.Draw;
-import net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo;
+import sg.ec.compat.BindGroupLayouts;
+import sg.ec.compat.RenderPipelinesCompat;
+import sg.ec.compat.StagedVertexBuffer;
+import sg.ec.compat.StagedVertexBuffer$Draw;
+import sg.ec.compat.StagedVertexBuffer$ExecuteInfo;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -91,7 +91,7 @@ public interface IRenderer {
             )
             .createRenderSetup()
       );
-   BiFunction<Identifier, Boolean, RenderType> BEACON_BEAM = Util.memoize(
+   BiFunction<ResourceLocation, Boolean, RenderType> BEACON_BEAM = Util.memoize(
       (var0, var1) -> ((IRenderType)RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, var1))
             .createRenderType(
                var1 ? "renderType/baritone_beacon_beam_translucent" : "renderType/baritone_beacon_beam_opaque",
@@ -254,7 +254,7 @@ public interface IRenderer {
       return (BufferBuilder)stagedVertexBuffer.getVertexBuilder(draw[0]);
    }
 
-   static RenderType beaconBeam(Identifier var0, boolean var1) {
+   static RenderType beaconBeam(ResourceLocation var0, boolean var1) {
       return BEACON_BEAM.apply(var0, var1);
    }
 
@@ -266,7 +266,7 @@ public interface IRenderer {
       color[3] = var1;
    }
 
-   static RenderType beaconBeam(Identifier var0, boolean var1, boolean var2) {
+   static RenderType beaconBeam(ResourceLocation var0, boolean var1, boolean var2) {
       return var2 ? beaconBeam(var0, var1) : RenderTypes.beaconBeam(var0, var1);
    }
 

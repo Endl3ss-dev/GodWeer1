@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class DropdownBooleanWidget extends DropdownComponent {
    private final BooleanSetting setting;
@@ -104,7 +104,7 @@ public class DropdownBooleanWidget extends DropdownComponent {
          8.0F,
          0.0F,
          checkColor,
-         Identifier.fromNamespaceAndPath(хнЮ, хнъ)
+         ResourceLocation.fromNamespaceAndPath(хнЮ, хнъ)
       );
       GuiRenderContext.drawMarqueeText(
          SdfFonts.suisseIntl(),

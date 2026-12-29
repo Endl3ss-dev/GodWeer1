@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 
 public final class CosmeticCatalog {
@@ -56,8 +56,8 @@ public final class CosmeticCatalog {
       String sx = json.get(жЦ).getAsString();
       CosmeticCategory sxx = CosmeticCategory.parse(json.get(ж4).getAsString());
       String sxxx = "cosmetics/" + sxx.getId() + "/" + var1 + "/";
-      Identifier sxxxx = Identifier.fromNamespaceAndPath(жя, sxxx + "model.geo.json");
-      Identifier sxxxxx = Identifier.fromNamespaceAndPath(ж5, sxxx + "texture.png");
+      ResourceLocation sxxxx = ResourceLocation.fromNamespaceAndPath(жя, sxxx + "model.geo.json");
+      ResourceLocation sxxxxx = ResourceLocation.fromNamespaceAndPath(ж5, sxxx + "texture.png");
       Optional<Resource> sxxxxxx = Minecraft.getInstance().getResourceManager().getResource(sxxxx);
       if (!sxxxxxx.isEmpty()) {
          try (InputStream sxxxxxxx = sxxxxxx.get().open()) {
@@ -66,7 +66,7 @@ public final class CosmeticCatalog {
             if (json.has(жэ) && json.get(ж2).getAsBoolean()) {
                Optional<Resource> sxxxxxxxxxx = Minecraft.getInstance()
                   .getResourceManager()
-                  .getResource(Identifier.fromNamespaceAndPath(ж6, sxxx + "animation.json"));
+                  .getResource(ResourceLocation.fromNamespaceAndPath(ж6, sxxx + "animation.json"));
                if (sxxxxxxxxxx.isPresent()) {
                   try (InputStream sxxxxxxxxxxx = sxxxxxxxxxx.get().open()) {
                      sxxxxxxxxx = Map.copyOf(CosmeticAnimationClip.loadAll(sxxxxxxxxxxx));
@@ -89,7 +89,7 @@ public final class CosmeticCatalog {
                   String sxxxxxxxxxxxxxx = sxxxxxxxxxxxx.getAsJsonObject().get(жч).getAsString();
                   Optional<Resource> sxxxxxxxxxxxxxxx = Minecraft.getInstance()
                      .getResourceManager()
-                     .getResource(Identifier.fromNamespaceAndPath(жп, sxxx + sxxxxxxxxxxxxxx));
+                     .getResource(ResourceLocation.fromNamespaceAndPath(жп, sxxx + sxxxxxxxxxxxxxx));
                   if (sxxxxxxxxxxxxxxx.isPresent()) {
                      try (InputStream sxxxxxxxxxxxxxxxx = sxxxxxxxxxxxxxxx.get().open()) {
                         sxxxxxxxxxxx.put(sxxxxxxxxxxxxx, CosmeticModel.loadAbsolute(sxxxxxxxxxxxxxxxx));
@@ -137,7 +137,7 @@ public final class CosmeticCatalog {
    private static void ensureLoaded() {
       if (!loaded) {
          loaded = true;
-         Identifier var0 = Identifier.fromNamespaceAndPath(RESOURCE_NAMESPACE, CATALOG_PATH);
+         ResourceLocation var0 = ResourceLocation.fromNamespaceAndPath(RESOURCE_NAMESPACE, CATALOG_PATH);
          Optional<Resource> var1 = Minecraft.getInstance().getResourceManager().getResource(var0);
          if (!var1.isEmpty()) {
             try (InputStream var2 = var1.get().open()) {

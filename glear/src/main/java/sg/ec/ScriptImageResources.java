@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.joml.Vector4f;
@@ -26,7 +26,7 @@ import org.joml.Vector4i;
 public final class ScriptImageResources implements AutoCloseable {
    private static long nextTextureId;
    private final Map<String, byte[]> resources;
-   private final Map<String, Identifier> textures = new HashMap<>();
+   private final Map<String, ResourceLocation> textures = new HashMap<>();
    private static final String HUD_WIDTH_PREFIX = new String("builtin:hud-width:");
    private static final int MAX_TEXT_BYTES = 65536;
    private static final String TEXT_LIMIT_MESSAGE = new String("Text resource exceeds 64 KiB");
@@ -126,15 +126,15 @@ public final class ScriptImageResources implements AutoCloseable {
             height,
             radius,
             color,
-            Identifier.fromNamespaceAndPath(BUILTIN_NAMESPACE, "images/rogalik/" + (name.endsWith(LOGO_SUFFIX) ? LOGO_IMAGE : TARGET_IMAGE))
+            ResourceLocation.fromNamespaceAndPath(BUILTIN_NAMESPACE, "images/rogalik/" + (name.endsWith(LOGO_SUFFIX) ? LOGO_IMAGE : TARGET_IMAGE))
          );
       } else if (HUD_GLOW_TOKEN.equals(name)) {
          GuiRenderContext.drawShadow(x, y, width, height, radius, color);
       } else if (name.startsWith(HUD_EFFECT_PREFIX)) {
-         Identifier effect = Identifier.tryParse(name.substring(HUD_EFFECT_ID_PREFIX.length()));
+         ResourceLocation effect = ResourceLocation.tryParse(name.substring(HUD_EFFECT_ID_PREFIX.length()));
          if (effect != null && ScriptImageResources.EffectRegistry.contains(effect)) {
             GuiRenderContext.drawTexture(
-               x, y, width, height, radius, color, Identifier.fromNamespaceAndPath(effect.getNamespace(), "textures/mob_effect/" + effect.getPath() + ".png")
+               x, y, width, height, radius, color, ResourceLocation.fromNamespaceAndPath(effect.getNamespace(), "textures/mob_effect/" + effect.getPath() + ".png")
             );
          }
       } else if (name.startsWith(HUD_SLOT_PREFIX)) {
@@ -175,7 +175,7 @@ public final class ScriptImageResources implements AutoCloseable {
             }
 
             if (headClient.level.getEntity(entityId) instanceof AbstractClientPlayer player) {
-               Identifier skin = player.getSkin().body().texturePath();
+               ResourceLocation skin = player.getSkin().body().texturePath();
                Vector4f radii = new Vector4f(radius);
                Vector4i colors = new Vector4i(color);
                GuiRenderContext.drawTexture(x, y, width, height, radii, new Vector4f(0.125F), colors, skin, FilterMode.NEAREST);
@@ -183,7 +183,7 @@ public final class ScriptImageResources implements AutoCloseable {
             }
          }
       } else if (!GUI_BLUR_TOKEN.equals(name) && !GUI_STRONG_BLUR_TOKEN.equals(name)) {
-         Identifier texture = this.textures.get(name);
+         ResourceLocation texture = this.textures.get(name);
          if (texture != null) {
             GuiRenderContext.drawTexture(x, y, width, height, radius, color, texture);
          } else {
@@ -196,7 +196,7 @@ public final class ScriptImageResources implements AutoCloseable {
 
             try {
                NativeImage image = NativeImage.read(bytes);
-               texture = Identifier.fromNamespaceAndPath(TEXTURE_NAMESPACE, "script/" + ++nextTextureId);
+               texture = ResourceLocation.fromNamespaceAndPath(TEXTURE_NAMESPACE, "script/" + ++nextTextureId);
                DynamicTexture dynamicTexture = new DynamicTexture(() -> TEXTURE_LABEL, image);
 
                try {
@@ -227,7 +227,7 @@ public final class ScriptImageResources implements AutoCloseable {
    }
 
    private static final class EffectRegistry {
-      static boolean contains(Identifier id) {
+      static boolean contains(ResourceLocation id) {
          return BuiltInRegistries.MOB_EFFECT.containsKey(id);
       }
    }

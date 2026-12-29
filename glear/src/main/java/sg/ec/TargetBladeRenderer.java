@@ -7,22 +7,22 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -31,7 +31,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.UUID;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -257,7 +257,7 @@ public final class TargetBladeRenderer implements MinecraftAccess {
    private static final double Еим = 0.79;
    private static final RenderPipeline Зl = ч(Еиь, true);
    private static final RenderPipeline Зо = ч(Еии, false);
-   private static final Identifier н = Identifier.fromNamespaceAndPath(Еие, ЕиМ);
+   private static final ResourceLocation н = ResourceLocation.fromNamespaceAndPath(Еие, ЕиМ);
    private static final RenderPipeline ЗЪ = Г(Еич, CompareOp.GREATER_THAN_OR_EQUAL);
    private static final RenderPipeline Зй = Г(Еип, CompareOp.ALWAYS_PASS);
    private static final RenderPipeline ЗЯ = RenderPipelineBuilder.create()
@@ -499,9 +499,9 @@ public final class TargetBladeRenderer implements MinecraftAccess {
                .createCommandEncoder()
                .createRenderPass(
                   () -> ЕиЧ,
-                  var2.getColorTextureView(),
+                  sg.ec.compat.RenderSystem.getColorTextureView(var2),
                   var3 ? Optional.of(new Vector4f(0.0F)) : Optional.empty(),
-                  var2.getDepthTextureView(),
+                  sg.ec.compat.RenderSystem.getDepthTextureView(var2),
                   var3 && 必н ? OptionalDouble.of(0.0) : OptionalDouble.empty()
                );
 
@@ -594,7 +594,7 @@ public final class TargetBladeRenderer implements MinecraftAccess {
    public static void ч(WorldRenderEvent var0, LivingEntity var1, Vec3 var2, int var3, int var4, float var5) {
       if (MC.level != null && var0 != null && var1 != null && !(var5 <= 0.01F)) {
          RenderTarget var6 = MC.gameRenderer.mainRenderTarget();
-         if (var6 != null && var6.getDepthTexture() != null && var6.width > 0 && var6.height > 0) {
+         if (var6 != null && sg.ec.compat.RenderSystem.getDepthTexture(var6) != null && var6.width > 0 && var6.height > 0) {
             long var7 = System.nanoTime();
             float var9 = хР == 0L ? 0.0F : Math.clamp((float)(var7 - хР) / 1.0E9F, 0.0F, 0.05F);
             хР = var7;
@@ -737,11 +737,11 @@ public final class TargetBladeRenderer implements MinecraftAccess {
             }
 
             ч(var37, 必н ? Зй : ЗЪ, var6, false, true);
-            RenderPass var41 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> Еив, var6.getColorTextureView(), Optional.empty());
+            RenderPass var41 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> Еив, sg.ec.compat.RenderSystem.getColorTextureView(var6), Optional.empty());
 
             try {
                var41.setPipeline(ЗЯ);
-               var41.bindTexture(ЕьФ, 弟.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+               var41.bindTexture(ЕьФ, sg.ec.compat.RenderSystem.getColorTextureView(弟), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                var41.draw(3, 1, 0, 0);
             } catch (Throwable var28) {
                if (var41 != null) {

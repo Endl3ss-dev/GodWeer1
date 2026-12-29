@@ -7,26 +7,26 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.nio.ByteBuffer;
 import java.util.Optional;
@@ -94,7 +94,7 @@ public final class GlowDistortionRenderer implements MinecraftAccess {
    public void У(RenderTarget var1, float var2) {
       if (!(var2 <= 0.0F)) {
          RenderTarget var3 = MC.gameRenderer.mainRenderTarget();
-         if (var3 != null && var3.getColorTextureView() != null && var1 != null && var1.getColorTextureView() != null) {
+         if (var3 != null && sg.ec.compat.RenderSystem.getColorTextureView(var3) != null && var1 != null && sg.ec.compat.RenderSystem.getColorTextureView(var1) != null) {
             this.У(var3.width, var3.height, false);
             this.У(var1, var3, var2, RenderSystem.getDevice().createCommandEncoder());
          }
@@ -116,10 +116,10 @@ public final class GlowDistortionRenderer implements MinecraftAccess {
 
    private void У(GpuBufferSlice var1, GpuBuffer var2, IndexType var3, int var4, float var5, PrimitiveTopology var6) {
       RenderTarget var7 = MC.gameRenderer.mainRenderTarget();
-      if (var7 != null && var7.getColorTextureView() != null && var4 > 0 && !(var5 <= 0.0F)) {
+      if (var7 != null && sg.ec.compat.RenderSystem.getColorTextureView(var7) != null && var4 > 0 && !(var5 <= 0.0F)) {
          this.У(var7.width, var7.height, true);
          CommandEncoder var8 = RenderSystem.getDevice().createCommandEncoder();
-         RenderPass var9 = var8.createRenderPass(() -> field_32_30, this.ь.getColorTextureView(), Optional.of(new Vector4f(0.0F)));
+         RenderPass var9 = var8.createRenderPass(() -> field_32_30, sg.ec.compat.RenderSystem.getColorTextureView(this.ь), Optional.of(new Vector4f(0.0F)));
 
          try {
             RenderSystem.bindDefaultUniforms(var9);
@@ -156,18 +156,18 @@ public final class GlowDistortionRenderer implements MinecraftAccess {
    }
 
    private void У(RenderTarget var1, RenderTarget var2, float var3, CommandEncoder var4) {
-      var4.copyTextureToTexture(var2.getColorTexture(), this.и.getColorTexture(), 0, 0, 0, 0, 0, var2.width, var2.height);
+      var4.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(var2), sg.ec.compat.RenderSystem.getColorTexture(this.и), 0, 0, 0, 0, 0, var2.width, var2.height);
       MemoryStack var5 = MemoryStack.stackPush();
 
       try {
          ByteBuffer var6 = Std140Builder.onStack(var5, 16).putFloat(var3).align(16).get();
          GpuBufferSlice var7 = GpuStaging.uploadUniforms(var6);
-         RenderPass var8 = var4.createRenderPass(() -> field_32_5f, var2.getColorTextureView(), Optional.empty());
+         RenderPass var8 = var4.createRenderPass(() -> field_32_5f, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty());
 
          try {
             var8.setPipeline(ЗЗ);
-            var8.bindTexture(field_32_33, this.и.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-            var8.bindTexture(field_32_8863, var1.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            var8.bindTexture(field_32_33, sg.ec.compat.RenderSystem.getColorTextureView(this.и), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            var8.bindTexture(field_32_8863, sg.ec.compat.RenderSystem.getColorTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             var8.setUniform(field_32_425, var7);
             var8.draw(3, 1, 0, 0);
          } catch (Throwable var13) {

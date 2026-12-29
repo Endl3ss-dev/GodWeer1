@@ -7,22 +7,22 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import net.minecraft.client.renderer.rendertype.OutputTarget;
-import net.minecraft.client.renderer.rendertype.PreparedRenderType;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.rendertype.RenderSetup.OutlineProperty;
-import net.minecraft.client.renderer.rendertype.RenderSetup.TextureBinding;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import sg.ec.compat.RenderSetup$OutputTarget;
+import sg.ec.compat.PreparedRenderType;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
+import sg.ec.compat.RenderTypes;
+import sg.ec.compat.RenderSetup$OutlineProperty;
+import sg.ec.compat.RenderSetup$TextureBinding;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
 import sg.mx.RenderPipelinesAccessor;
 import sg.mx.RenderSetupAccessor;
 import sg.mx.RenderTypeAccessor;
@@ -36,13 +36,13 @@ public final class EntityEspOutlineTypes {
    private static final String хХэ = new String("pipeline/entity_esp1_outline_complete");
    private static final RenderPipeline outlinePipeline = RenderPipelinesAccessor.register(
       RenderPipelineBuilder.create(RenderPipelinesAccessor.getOutlineSnippet())
-         .withLocation(Identifier.fromNamespaceAndPath(хХ5, хХэ))
+         .withLocation(ResourceLocation.fromNamespaceAndPath(хХ5, хХэ))
          .withDepthTest(CompareOp.ALWAYS_PASS)
          .withDepthWrite(false)
          .withCull(false)
          .build()
    );
-   private static final Function<Identifier, RenderType> outlinesByTexture = Util.memoize(EntityEspOutlineTypes::createOutline);
+   private static final Function<ResourceLocation, RenderType> outlinesByTexture = Util.memoize(EntityEspOutlineTypes::createOutline);
    private static final Map<RenderType, RenderType> outlineReplacements = new ConcurrentHashMap<>();
    private static final Map<RenderType, RenderType> maskTypes = new ConcurrentHashMap<>();
 
@@ -65,7 +65,7 @@ public final class EntityEspOutlineTypes {
          if (cached != null) {
             return cached;
          } else {
-            Identifier texture = getTexture(renderType);
+            ResourceLocation texture = getTexture(renderType);
             RenderType replacement = texture == null ? renderType : getOutline(texture);
             if (outlineReplacements.size() >= 1024) {
                outlineReplacements.clear();
@@ -85,7 +85,7 @@ public final class EntityEspOutlineTypes {
       maskTypes.clear();
    }
 
-   public static Identifier getTexture(RenderType renderType) {
+   public static ResourceLocation getTexture(RenderType renderType) {
       RenderSetup setup = ((RenderTypeAccessor)renderType).getRenderSetup();
       if (setup == null) {
          return null;
@@ -120,7 +120,7 @@ public final class EntityEspOutlineTypes {
             && pipeline != RenderTypes.entityGlint().pipeline()
             && pipeline != RenderTypes.glint().pipeline()
             && pipeline != RenderTypes.glintTranslucent().pipeline()) {
-            Identifier texture = getTexture(renderType);
+            ResourceLocation texture = getTexture(renderType);
             return texture != null && texture.getPath().startsWith(хХЯ);
          } else {
             return true;
@@ -131,11 +131,11 @@ public final class EntityEspOutlineTypes {
    private EntityEspOutlineTypes() {
    }
 
-   public static RenderType getOutline(Identifier texture) {
+   public static RenderType getOutline(ResourceLocation texture) {
       return outlinesByTexture.apply(texture);
    }
 
-   private static RenderType createOutline(Identifier texture) {
+   private static RenderType createOutline(ResourceLocation texture) {
       return RenderTypeAccessor.create(
          хХЦ,
          RenderSetup.builder(outlinePipeline)
@@ -156,7 +156,7 @@ public final class EntityEspOutlineTypes {
          if (cached != null) {
             return cached;
          } else {
-            Identifier texture = getTexture(renderType);
+            ResourceLocation texture = getTexture(renderType);
             if (texture == null) {
                return null;
             } else {

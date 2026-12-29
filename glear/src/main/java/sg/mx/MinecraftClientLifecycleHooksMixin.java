@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.GameLoadCookie;
+import net.minecraft.client.Minecraft$GameLoadCookie;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
@@ -156,7 +156,7 @@ public class MinecraftClientLifecycleHooksMixin {
          client.options.narrator().set(NarratorStatus.OFF);
       }
 
-      if (this.gui.overlay() instanceof LoadingOverlay overlay && !UnhookState.诶Б()) {
+      if (this.getOverlay() instanceof LoadingOverlay overlay && !UnhookState.诶Б()) {
          overlay.tick();
          callback.cancel();
          return;

@@ -12,10 +12,9 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.FontDescription.Resource;
 import net.minecraft.world.scores.Objective;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
@@ -143,7 +142,7 @@ public final class ScoreboardPanelRenderer {
       this.active = !UnhookState.诶Б() && hud.isEnabled() && hud.getCustomScoreboardSetting().getValue();
    }
 
-   public boolean drawText(GuiGraphicsExtractor graphics, Component component, int x, int y, int color) {
+   public boolean drawText(GuiGraphics graphics, Component component, int x, int y, int color) {
       if (!this.active) {
          return false;
       } else {
@@ -163,7 +162,7 @@ public final class ScoreboardPanelRenderer {
 
                   try {
                      graphics.pose().translate((float)x + offsetX, (float)y);
-                     graphics.text(Minecraft.getInstance().font, run.value(), 0, 0, color, false);
+                     graphics.drawString(Minecraft.getInstance().font, run.value(), 0, 0, color, false);
                   } finally {
                      graphics.pose().popMatrix();
                   }
@@ -191,7 +190,7 @@ public final class ScoreboardPanelRenderer {
       }
    }
 
-   public void end(GuiGraphicsExtractor graphics) {
+   public void end(GuiGraphics graphics) {
       try {
          if (this.active && this.maxX > this.minX && this.maxY > this.minY) {
             GuiIntermediatePass.render();

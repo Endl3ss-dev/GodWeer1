@@ -11,9 +11,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.world.entity.player.Player;
 
 public final class PlayerCosmeticRenderer {
@@ -37,7 +37,7 @@ public final class PlayerCosmeticRenderer {
       if (cosmetic == null) {
          return false;
       } else {
-         AvatarRenderState avatarState = (AvatarRenderState)renderState;
+         PlayerRenderState avatarState = (PlayerRenderState)renderState;
          Player player = (Player)Minecraft.getInstance().level.getEntity(avatarState.id);
          String requestedClip = selectClip(player);
          String fallbackClip = cosmetic.clips().containsKey(requestedClip)
@@ -102,7 +102,7 @@ public final class PlayerCosmeticRenderer {
 
    public static CosmeticDefinition getCosmetic(Object renderState) {
       Minecraft client = Minecraft.getInstance();
-      if (!(renderState instanceof AvatarRenderState avatarState) || client.level == null || avatarState.isInvisible || GhostHitModule.З(avatarState)) {
+      if (!(renderState instanceof PlayerRenderState avatarState) || client.level == null || avatarState.isInvisible || GhostHitModule.З(avatarState)) {
          return null;
       }
 

@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -69,7 +69,7 @@ public class PlayerTabOverlayDisplayMixin {
       method = {"extractRenderState"},
       at = {@At("HEAD")}
    )
-   private void dimas$beginTabCapture(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback) {
+   private void dimas$beginTabCapture(GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback) {
       this.dimas$originalFooter = this.footer;
       this.dimas$originalHeader = this.header;
       Minecraft client = Minecraft.getInstance();
@@ -152,10 +152,10 @@ public class PlayerTabOverlayDisplayMixin {
       method = {"extractRenderState"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"
+         target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"
       )}
    )
-   private void dimas$captureTabFill(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color, Operation<Void> original) {
+   private void dimas$captureTabFill(GuiGraphics graphics, int left, int top, int right, int bottom, int color, Operation<Void> original) {
       HudObstacleAvoidance.capturePlayerListFill(left, top, right, bottom);
       original.call(new Object[]{graphics, left, top, right, bottom, color});
    }
@@ -164,7 +164,7 @@ public class PlayerTabOverlayDisplayMixin {
       method = {"extractRenderState"},
       at = {@At("RETURN")}
    )
-   private void dimas$endTabCapture(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback) {
+   private void dimas$endTabCapture(GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback) {
       try {
          HudObstacleAvoidance.endPlayerListCapture();
       } finally {

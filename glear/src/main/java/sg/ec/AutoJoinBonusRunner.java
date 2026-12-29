@@ -17,7 +17,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -104,7 +104,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
                break;
             case BONUS_WAIT:
                if (this.тК >= 40) {
-                  if (MC.gui.screen() instanceof AbstractContainerScreen) {
+                  if (MC.screen instanceof AbstractContainerScreen) {
                      MC.player.closeContainer();
                   }
 
@@ -153,7 +153,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
                this.ФР("Не нашёл гриф №" + this.field_417__IntSupplier_c4z8ec.getAsInt() + " в меню.");
             }
          } else {
-            MC.gameMode.handleContainerInput(var1.containerId, var2, 0, ContainerInput.PICKUP, MC.player);
+            MC.gameMode.handleInventoryMouseClick(var1.containerId, var2, 0, ClickType.PICKUP, MC.player);
             this.Ф(AutoJoinBonusRunner.JoinPhase.WAIT_GRIEF);
          }
       }
@@ -187,7 +187,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
          )
          && var1.contains(аЫу)) {
          this.Щ.accept(аЫI, false);
-         if (MC.player != null && MC.gui.screen() instanceof AbstractContainerScreen) {
+         if (MC.player != null && MC.screen instanceof AbstractContainerScreen) {
             MC.player.closeContainer();
          }
 
@@ -196,7 +196,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
    }
 
    private void Н1() {
-      if (MC.gui.screen() instanceof AbstractContainerScreen && MC.player.containerMenu != MC.player.inventoryMenu) {
+      if (MC.screen instanceof AbstractContainerScreen && MC.player.containerMenu != MC.player.inventoryMenu) {
          if (this.тК >= 15) {
             AbstractContainerMenu var1 = MC.player.containerMenu;
             int var2 = var1.slots.size() - 36;
@@ -213,7 +213,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
                   if (var5.contains(а诶р)) {
                      this.Щ.accept(а诶Г, true);
                   } else {
-                     MC.gameMode.handleContainerInput(var1.containerId, var3, 0, ContainerInput.PICKUP, MC.player);
+                     MC.gameMode.handleInventoryMouseClick(var1.containerId, var3, 0, ClickType.PICKUP, MC.player);
                      this.Щ.accept(а诶т, false);
                   }
 
@@ -232,7 +232,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
    }
 
    private boolean о弟(String var1) {
-      if (MC.gui.screen() instanceof AbstractContainerScreen var2 && var2.getTitle().getString().toLowerCase(Locale.ROOT).contains(var1)) {
+      if (MC.screen instanceof AbstractContainerScreen var2 && var2.getTitle().getString().toLowerCase(Locale.ROOT).contains(var1)) {
          return true;
       }
 
@@ -241,7 +241,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
 
    private void Не() {
       if (this.тК == 1) {
-         if (MC.gui.screen() instanceof AbstractContainerScreen) {
+         if (MC.screen instanceof AbstractContainerScreen) {
             MC.player.closeContainer();
          }
 
@@ -260,7 +260,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
          for (int var2 = 0; var2 < 4 && !this.П.isEmpty(); var2++) {
             int var3 = this.П.removeFirst();
             if (var1.getSlot(var3).hasItem()) {
-               MC.gameMode.handleContainerInput(var1.containerId, var3, 1, ContainerInput.THROW, MC.player);
+               MC.gameMode.handleInventoryMouseClick(var1.containerId, var3, 1, ClickType.THROW, MC.player);
             }
          }
 
@@ -279,7 +279,7 @@ public final class AutoJoinBonusRunner implements MinecraftAccess {
          } else if (++this.т弟 > 5) {
             this.ФР(а诶ф);
          } else {
-            if (MC.gui.screen() instanceof AbstractContainerScreen) {
+            if (MC.screen instanceof AbstractContainerScreen) {
                MC.player.closeContainer();
             }
 

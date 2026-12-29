@@ -29,7 +29,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -106,7 +106,7 @@ public final class ReallyWorldItemCatalog {
    }
 
    public static ItemStack ж(JsonObject var0, Provider var1) {
-      Item var2 = (Item)BuiltInRegistries.ITEM.getValue(Identifier.parse(var0.get(ЩъЛ).getAsString()));
+      Item var2 = (Item)BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(var0.get(ЩъЛ).getAsString()));
       ItemStack var3 = new ItemStack(var2 != null && var2 != Items.AIR ? var2 : Items.BARRIER);
       if (!var0.has(ЩъO)) {
          return var3;
@@ -115,7 +115,7 @@ public final class ReallyWorldItemCatalog {
          JsonObject var5 = var0.getAsJsonObject(ЩъТ);
 
          for (Entry var7 : var5.entrySet()) {
-            DataComponentType var8 = (DataComponentType)BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.parse((String)var7.getKey()));
+            DataComponentType var8 = (DataComponentType)BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(ResourceLocation.parse((String)var7.getKey()));
             if (var8 != null && var8.codec() != null) {
                ж(var3, var8, var4, (JsonElement)var7.getValue());
             }

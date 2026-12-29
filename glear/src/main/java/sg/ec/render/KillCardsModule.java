@@ -9,13 +9,13 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +48,7 @@ public class KillCardsModule extends Module {
    private static final String Ны必 = new String("hud/killcards/skull");
    private static final String НыП = new String("hud/killcards/glow");
    private static final String Ныф = new String("hud/killcards/beam");
-   private static final Identifier field_38 = ResourceIdentifiers.image(Ных);
+   private static final ResourceLocation field_38 = ResourceIdentifiers.image(Ных);
    private static final float Ную = 12.0F;
    private static final long Нум = 300L;
    private static final float Нуь = 0.26F;
@@ -174,9 +174,9 @@ public class KillCardsModule extends Module {
    private static final int НыЩ = -16777216;
    private static final long Ныа = 300000L;
    private static final float Ныс = 0.02F;
-   private static final Identifier ю = ResourceIdentifiers.image(Ны必);
-   private static final Identifier м = ResourceIdentifiers.image(НыП);
-   private static final Identifier ь = ResourceIdentifiers.image(Ныф);
+   private static final ResourceLocation ю = ResourceIdentifiers.image(Ны必);
+   private static final ResourceLocation м = ResourceIdentifiers.image(НыП);
+   private static final ResourceLocation ь = ResourceIdentifiers.image(Ныф);
    private static final Vector4f 必 = new Vector4f(0.0F, 0.0F, 1.0F, 1.0F);
 
    private boolean щ(LivingEntity var1) {
@@ -284,7 +284,7 @@ public class KillCardsModule extends Module {
             var6 *= var9;
             var7 *= var9;
             var8 *= var9;
-            boolean var10 = MC.gui.screen() instanceof ChatScreen;
+            boolean var10 = MC.screen instanceof ChatScreen;
             boolean var11 = var10 && this.Е5.isEmpty();
             boolean var12 = !this.Е5.isEmpty() || var11;
             this.timedAnimation.update(var12 ? 1.0F : 0.0F);

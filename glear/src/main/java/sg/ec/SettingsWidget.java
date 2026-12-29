@@ -57,7 +57,7 @@ public abstract class SettingsWidget<T extends Setting<?>> {
    }
 
    protected float clampPopupX(float desiredX, float popupWidth) {
-      if (Minecraft.getInstance().gui.screen() instanceof GuiViewportContext viewport) {
+      if (Minecraft.getInstance().screen instanceof GuiViewportContext viewport) {
          float margin = 8.0F;
          float minX = viewport.getModuleViewportX() + margin;
          float maxX = viewport.getModuleViewportX() + viewport.getModuleViewportWidth() - popupWidth - margin;
@@ -109,7 +109,7 @@ public abstract class SettingsWidget<T extends Setting<?>> {
    }
 
    protected float clampPopupY(float desiredY, float popupHeight) {
-      if (Minecraft.getInstance().gui.screen() instanceof GuiViewportContext viewport) {
+      if (Minecraft.getInstance().screen instanceof GuiViewportContext viewport) {
          float margin = 8.0F;
          float minY = viewport.getModuleViewportY() + margin;
          float maxY = viewport.getModuleViewportY() + viewport.getModuleViewportHeight() - popupHeight - margin;

@@ -27,7 +27,7 @@ public final class CosmeticModule extends Module {
    }
 
    private void openCosmetics() {
-      Screen screen = MC.gui.screen();
+      Screen screen = MC.screen;
       if (!(screen instanceof ModuleBrowserScreen)) {
          DimasikClient.getInstance().getGuiScreens().getModuleBrowser().openCosmetics(screen);
       }

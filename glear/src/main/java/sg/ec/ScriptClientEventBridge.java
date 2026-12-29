@@ -154,7 +154,7 @@ public final class ScriptClientEventBridge implements AutoCloseable {
    private final EventListener<InputKeyEvent> inputKeyListener = lowPriorityListener(
       var1x -> this.dispatchReadOnly(
             INPUT_HOOK,
-            () -> Map.of(INPUT_KEY, var1x.getKeyCode(), INPUT_ACTION, var1x.getAction(), INPUT_SCREEN_OPEN, Minecraft.getInstance().gui.screen() != null)
+            () -> Map.of(INPUT_KEY, var1x.getKeyCode(), INPUT_ACTION, var1x.getAction(), INPUT_SCREEN_OPEN, Minecraft.getInstance().screen != null)
          )
    );
    private final EventListener<CameraRotationEvent> cameraRotationListener = lowPriorityListener(

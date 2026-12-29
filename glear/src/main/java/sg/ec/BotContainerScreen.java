@@ -11,31 +11,36 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.PreeditEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
+import sg.ec.compat.PreeditEvent;
 public final class BotContainerScreen extends Screen {
    private final BotClientWorld world;
    private final AbstractContainerScreen<?> container;
    private boolean releasedForControl;
    private boolean removed;
 
-   public boolean mouseReleased(MouseButtonEvent event) {
-      return this.valid() && this.call(() -> this.container.mouseReleased(event));
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+   }
+
+   public boolean mouseReleasedOriginalCompat(MouseButtonEvent event) {
+      return this.valid() && this.call(() -> this.container.mouseReleased(event.x(), event.y(), event.button()));
    }
 
    private void run(Runnable action) {
       BotWorldContexts.runWithIsolatedScreen(this.world, action);
    }
 
-   public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphics extractor, int mouseX, int mouseY, float partialTick) {
       if (this.valid()) {
-         this.run(() -> this.container.extractBackground(extractor, mouseX, mouseY, partialTick));
+         this.run(() -> this.container.renderBackground(extractor, mouseX, mouseY, partialTick));
       }
    }
 
@@ -82,19 +87,24 @@ public final class BotContainerScreen extends Screen {
       return this.removed;
    }
 
-   public boolean keyPressed(KeyEvent event) {
-      return this.valid() && this.call(() -> this.container.keyPressed(event));
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
    }
 
-   public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+   public boolean keyPressedOriginalCompat(KeyEvent event) {
+      return this.valid() && this.call(() -> this.container.keyPressed(event.key(), event.scancode(), event.modifiers()));
+   }
+
+   public void render(GuiGraphics extractor, int mouseX, int mouseY, float partialTick) {
       if (this.valid()) {
-         this.run(() -> this.container.extractRenderState(extractor, mouseX, mouseY, partialTick));
+         this.run(() -> this.container.render(extractor, mouseX, mouseY, partialTick));
       }
    }
 
    public void onClose() {
       BotContainerPresentation.onContainerClosed(this.world);
-      this.minecraft.gui.setScreen(null);
+      this.minecraft.setScreen(null);
    }
 
    public boolean isInGameUi() {
@@ -110,15 +120,20 @@ public final class BotContainerScreen extends Screen {
    }
 
    public boolean preeditUpdated(PreeditEvent event) {
-      return this.valid() && this.call(() -> this.container.preeditUpdated(event));
+      return false; // Порт 1.21.4: Screen.preeditUpdated отсутствует (IME поддержан позже)
    }
 
    boolean belongsTo(Set<BotSession> sessions) {
       return sessions.contains(this.world.session);
    }
 
-   public boolean charTyped(CharacterEvent event) {
-      return this.valid() && this.call(() -> this.container.charTyped(event));
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent event) {
+      return this.valid() && this.call(() -> this.container.charTyped((char) event.codepoint(), event.modifiers()));
    }
 
    protected void init() {
@@ -131,13 +146,18 @@ public final class BotContainerScreen extends Screen {
       }
    }
 
-   public boolean keyReleased(KeyEvent event) {
-      return this.valid() && this.call(() -> this.container.keyReleased(event));
+   @Override
+   public boolean keyReleased(int keyCode, int scancode, int modifiers) {
+      return this.keyReleasedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 0, modifiers));
+   }
+
+   public boolean keyReleasedOriginalCompat(KeyEvent event) {
+      return this.valid() && this.call(() -> this.container.keyReleased(event.key(), event.scancode(), event.modifiers()));
    }
 
    public void tick() {
       if (!this.valid()) {
-         this.minecraft.gui.setScreen(null);
+         this.minecraft.setScreen(null);
       } else {
          this.run(this.container::tick);
       }
@@ -147,8 +167,13 @@ public final class BotContainerScreen extends Screen {
       return this.owns(world) && this.container == container;
    }
 
-   public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-      return this.valid() && this.call(() -> this.container.mouseDragged(event, deltaX, deltaY));
+   @Override
+   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+      return this.mouseDraggedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), dragX, dragY);
+   }
+
+   public boolean mouseDraggedOriginalCompat(MouseButtonEvent event, double deltaX, double deltaY) {
+      return this.valid() && this.call(() -> this.container.mouseDragged(event.x(), event.y(), event.button(), deltaX, deltaY));
    }
 
    public boolean isPauseScreen() {
@@ -186,7 +211,12 @@ public final class BotContainerScreen extends Screen {
       }
    }
 
-   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-      return this.valid() && this.call(() -> this.container.mouseClicked(event, doubleClick));
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent event, boolean doubleClick) {
+      return this.valid() && this.call(() -> this.container.mouseClicked(event.x(), event.y(), event.button()));
    }
 }

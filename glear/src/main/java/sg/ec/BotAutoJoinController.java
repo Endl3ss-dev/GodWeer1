@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -564,9 +564,9 @@ public final class BotAutoJoinController {
       BotWorldContexts.run(var0, () -> {
          AbstractContainerMenu var2 = var0.player.containerMenu;
          if (var2 != var0.player.inventoryMenu && var1 >= 0 && var1 < var2.slots.size()) {
-            var0.gameMode.handleContainerInput(var2.containerId, var1, 0, ContainerInput.PICKUP, var0.player);
+            var0.gameMode.handleInventoryMouseClick(var2.containerId, var1, 0, ClickType.PICKUP, var0.player);
             if (!var2.getCarried().isEmpty()) {
-               var0.gameMode.handleContainerInput(var2.containerId, var1, 0, ContainerInput.PICKUP, var0.player);
+               var0.gameMode.handleInventoryMouseClick(var2.containerId, var1, 0, ClickType.PICKUP, var0.player);
             }
          }
       });

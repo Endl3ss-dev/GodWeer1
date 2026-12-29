@@ -19,8 +19,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
 
 public class ElytraCommand extends Command {
    private static final long OLD_2B2T_SEED = -4100785268875389365L;
@@ -35,7 +33,7 @@ public class ElytraCommand extends Command {
       MutableComponent sx = Component.literal(
          "If you want Baritone to attempt to take off from the ground for you, you can enable the elytraAutoJump setting (not advisable on laggy servers!). "
       );
-      sx.setStyle(sx.getStyle().withHoverEvent(new ShowText(Component.literal(Baritone.settings().prefix.value + "set elytraAutoJump true"))));
+      sx.setStyle(sx.getStyle().withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(Baritone.settings().prefix.value + "set elytraAutoJump true"))));
       var1.append(sx);
       MutableComponent sxx = Component.literal(
          "If you want Baritone to go slower, enable the elytraConserveFireworks setting and/or decrease the elytraFireworkSpeed setting. "
@@ -43,7 +41,7 @@ public class ElytraCommand extends Command {
       sxx.setStyle(
          sxx.getStyle()
             .withHoverEvent(
-               new ShowText(
+               new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, 
                   Component.literal(
                      Baritone.settings().prefix.value
                         + "set elytraConserveFireworks true\n"
@@ -127,8 +125,8 @@ public class ElytraCommand extends Command {
          sx.getStyle()
             .withUnderlined(true)
             .withBold(true)
-            .withHoverEvent(new ShowText(Component.literal(Baritone.settings().prefix.value + "set elytraNetherSeed -4100785268875389365")))
-            .withClickEvent(new RunCommand(IBaritoneChatControl.FORCE_COMMAND_PREFIX + "set elytraNetherSeed -4100785268875389365"))
+            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(Baritone.settings().prefix.value + "set elytraNetherSeed -4100785268875389365")))
+            .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, IBaritoneChatControl.FORCE_COMMAND_PREFIX + "set elytraNetherSeed -4100785268875389365"))
       );
       var1.append(sx);
       var1.append(". Once you're further out into newer terrain generation (this includes everything up through 1.12), you should try ");
@@ -137,8 +135,8 @@ public class ElytraCommand extends Command {
          sxx.getStyle()
             .withUnderlined(true)
             .withBold(true)
-            .withHoverEvent(new ShowText(Component.literal(Baritone.settings().prefix.value + "set elytraNetherSeed 146008555100680")))
-            .withClickEvent(new RunCommand(IBaritoneChatControl.FORCE_COMMAND_PREFIX + "set elytraNetherSeed 146008555100680"))
+            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(Baritone.settings().prefix.value + "set elytraNetherSeed 146008555100680")))
+            .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, IBaritoneChatControl.FORCE_COMMAND_PREFIX + "set elytraNetherSeed 146008555100680"))
       );
       var1.append(sxx);
       var1.append(

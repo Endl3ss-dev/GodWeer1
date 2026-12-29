@@ -232,10 +232,10 @@ public class FreeCamModule extends Module {
       if (this.freezePositionSetting.getValue()) {
          var1.setCancelled(true);
       } else {
-         boolean var2 = MC.gui.screen() == null && InputConstants.isKeyDown(MC.getWindow(), 265);
-         boolean var3 = MC.gui.screen() == null && InputConstants.isKeyDown(MC.getWindow(), 264);
-         boolean var4 = MC.gui.screen() == null && InputConstants.isKeyDown(MC.getWindow(), 263);
-         boolean var5 = MC.gui.screen() == null && InputConstants.isKeyDown(MC.getWindow(), 262);
+         boolean var2 = MC.screen == null && InputConstants.isKeyDown(MC.getWindow(), 265);
+         boolean var3 = MC.screen == null && InputConstants.isKeyDown(MC.getWindow(), 264);
+         boolean var4 = MC.screen == null && InputConstants.isKeyDown(MC.getWindow(), 263);
+         boolean var5 = MC.screen == null && InputConstants.isKeyDown(MC.getWindow(), 262);
          var1.setForwardImpulse((var2 ? 1.0F : 0.0F) - (var3 ? 1.0F : 0.0F));
          var1.setLeftImpulse((var4 ? 1.0F : 0.0F) - (var5 ? 1.0F : 0.0F));
          var1.setForwardPressed(var2);

@@ -26,9 +26,9 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.SplashPotionItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.KineticWeapon;
+import sg.ec.compat.KineticWeapon;
 import net.minecraft.world.item.component.ItemAttributeModifiers.Entry;
-import net.minecraft.world.item.component.KineticWeapon.Condition;
+import sg.ec.compat.KineticWeapon$Condition;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -196,12 +196,12 @@ public class ScriptItemQueries {
    @ScriptMemberName("getSpearData")
    public ScriptHitCapabilities getSpearData(ItemStack stack) {
       LocalPlayer var2 = Minecraft.getInstance().player;
-      KineticWeapon var3 = (KineticWeapon)stack.get(DataComponents.KINETIC_WEAPON);
+      KineticWeapon var3 = null;
       int var4 = stack.getUseDuration(var2) - (var2.getUseItemRemainingTicks() + 1);
-      int var5 = var3.delayTicks();
-      boolean var6 = var4 < var3.dismountConditions().<Integer>map(Condition::maxDurationTicks).orElse(0) + var5;
-      boolean var7 = var4 < var3.knockbackConditions().<Integer>map(Condition::maxDurationTicks).orElse(0) + var5;
-      boolean var8 = var4 < var3.damageConditions().<Integer>map(Condition::maxDurationTicks).orElse(0) + var5;
+      int var5 = var3 != null ? var3.delayTicks() : 0;
+      boolean var6 = var3 != null && var4 < var3.dismountConditions().<Integer>map(Condition::maxDurationTicks).orElse(0) + var5;
+      boolean var7 = var3 != null && var4 < var3.knockbackConditions().<Integer>map(Condition::maxDurationTicks).orElse(0) + var5;
+      boolean var8 = var3 != null && var4 < var3.damageConditions().<Integer>map(Condition::maxDurationTicks).orElse(0) + var5;
       boolean var9 = var2.getTicksSinceLastKineticHitFeedback(0.0F) == 1.0F;
       return new ScriptHitCapabilities(var8, var7, var6, var9);
    }

@@ -58,8 +58,8 @@ public final class BotWorldContexts {
          boolean wasLoading = loadingWorld != null;
          loadingWorld = null;
          if (primarySnapshot == null) {
-            if (wasLoading && client.gui.screen() instanceof BotWorldContexts.LoadingWorldScreen) {
-               client.gui.setScreen(null);
+            if (wasLoading && client.screen instanceof BotWorldContexts.LoadingWorldScreen) {
+               client.setScreen(null);
             }
 
             if (visibleWorld == null
@@ -82,7 +82,7 @@ public final class BotWorldContexts {
             primarySnapshot = null;
             installVisible(snapshot.level, snapshot.player, snapshot.gameMode, snapshot.camera);
             snapshot.hud.restore();
-            client.gui.setScreen(null);
+            client.setScreen(null);
          }
       }
    }
@@ -91,7 +91,7 @@ public final class BotWorldContexts {
       if (isVisible(world)) {
          restorePrimary();
          loadingWorld = world;
-         Minecraft.getInstance().gui.setScreen(new BotWorldContexts.LoadingWorldScreen());
+         Minecraft.getInstance().setScreen(new BotWorldContexts.LoadingWorldScreen());
       }
    }
 
@@ -119,9 +119,8 @@ public final class BotWorldContexts {
             }
 
             if (level != null) {
-               client.levelExtractor.setLevel(level);
-               client.levelExtractor.allChanged();
-               client.levelExtractor.resetSampler();
+               client.levelRenderer.setLevel(level);
+               client.levelRenderer.allChanged();
                int replayedChunks = player == null
                   ? 0
                   : ChunkVisibilityResynchronizer.replayLoadedChunks(
@@ -172,8 +171,8 @@ public final class BotWorldContexts {
          backgroundContext.set(wasBackground);
          if (visibleWorld != null) {
             snapshot.install();
-            if (Minecraft.getInstance().gui.screen() != snapshot.screen) {
-               Minecraft.getInstance().gui.setScreen(snapshot.screen);
+            if (Minecraft.getInstance().screen != snapshot.screen) {
+               Minecraft.getInstance().setScreen(snapshot.screen);
             }
          }
       }
@@ -251,7 +250,7 @@ public final class BotWorldContexts {
          world.player.input = new KeyboardInput(client.options);
          installVisible(world.level, world.player, world.gameMode, world.player);
          world.hud.restore();
-         client.gui.setScreen(world.screen);
+         client.setScreen(world.screen);
       }
    }
 
@@ -316,8 +315,8 @@ public final class BotWorldContexts {
             world.capture();
          }
 
-         if (!isolateScreen && !wasVisible && Minecraft.getInstance().gui.screen() != snapshot.screen) {
-            world.screen = Minecraft.getInstance().gui.screen();
+         if (!isolateScreen && !wasVisible && Minecraft.getInstance().screen != snapshot.screen) {
+            world.screen = Minecraft.getInstance().screen;
          }
       } finally {
          backgroundContext.set(wasBackground);
@@ -338,8 +337,8 @@ public final class BotWorldContexts {
             world.install();
          } else if (!wasVisible) {
             snapshot.install();
-            if (!isolateScreen && Minecraft.getInstance().gui.screen() != snapshot.screen) {
-               Minecraft.getInstance().gui.setScreen(snapshot.screen);
+            if (!isolateScreen && Minecraft.getInstance().screen != snapshot.screen) {
+               Minecraft.getInstance().setScreen(snapshot.screen);
             }
          }
 
@@ -372,7 +371,7 @@ public final class BotWorldContexts {
          }
 
          return new BotWorldContexts.ClientStateSnapshot(
-            client.level, client.player, client.gameMode, camera, client.gui.screen(), HudStateSnapshot.captureCurrent()
+            client.level, client.player, client.gameMode, camera, client.screen, HudStateSnapshot.captureCurrent()
          );
       }
 

@@ -13,7 +13,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.world.phys.AABB;
@@ -159,7 +158,7 @@ public class FakeLagModule extends Module {
    }
 
    private boolean Ы(Packet<?> var1) {
-      return !(var1 instanceof ServerboundAttackPacket) && this.resetConditionsSetting.isSelected(field_33_44e);
+      return !((var1 instanceof net.minecraft.network.protocol.game.ServerboundInteractPacket atk) && atk.action == net.minecraft.network.protocol.game.ServerboundInteractPacket.ActionType.ATTACK) && this.resetConditionsSetting.isSelected(field_33_44e);
    }
 
    public static record DelayedPacket(Packet<?> packet, long delay) {

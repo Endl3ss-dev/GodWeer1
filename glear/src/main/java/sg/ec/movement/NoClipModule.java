@@ -545,7 +545,7 @@ public class NoClipModule extends Module {
    }
 
    private void Х(InputKeyEvent var1) {
-      if (this.isEnabled() && this.modeSetting.is(ЩдТ) && this.фО && MC.gui.screen() == null && var1.getAction() == 1 && var1.getKeyCode() == 75) {
+      if (this.isEnabled() && this.modeSetting.is(ЩдТ) && this.фО && MC.screen == null && var1.getAction() == 1 && var1.getKeyCode() == 75) {
          this.l2();
       }
    }

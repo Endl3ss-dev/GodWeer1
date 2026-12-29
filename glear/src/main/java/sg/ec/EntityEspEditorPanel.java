@@ -12,20 +12,20 @@ import com.mojang.blaze3d.platform.Window;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.UUID;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import sg.ec.compat.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -240,7 +240,7 @@ public final class EntityEspEditorPanel implements MinecraftAccess {
    private static final int Щ衣п = 16777215;
 
    private void extractEntity(
-      GuiGraphicsExtractor graphics, Entity entity, EntityEspCategorySettings settings, int left, int top, int right, int bottom, int size, float alpha
+      GuiGraphics graphics, Entity entity, EntityEspCategorySettings settings, int left, int top, int right, int bottom, int size, float alpha
    ) {
       Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI + (float)Math.toRadians(0.0));
       Quaternionf yawRotation = new Quaternionf().rotateY((float)Math.toRadians((double)this.previewYaw));
@@ -518,7 +518,7 @@ public final class EntityEspEditorPanel implements MinecraftAccess {
       }
    }
 
-   public void render(GuiGraphicsExtractor graphics, float mouseX, float mouseY, float delta) {
+   public void render(GuiGraphics graphics, float mouseX, float mouseY, float delta) {
       if (this.isOpen()) {
          this.pollWidgetRelease(mouseX, mouseY);
          if (MC.level == null) {
@@ -590,7 +590,7 @@ public final class EntityEspEditorPanel implements MinecraftAccess {
       }
    }
 
-   private void renderTabPreview(GuiGraphicsExtractor graphics, EntityEspEditorPanel.EntityTab tab, float centerX, float centerY, float scale, float alpha) {
+   private void renderTabPreview(GuiGraphics graphics, EntityEspEditorPanel.EntityTab tab, float centerX, float centerY, float scale, float alpha) {
       if (!(alpha <= 0.001F)) {
          Entity entity = this.getPreviewEntity(tab);
          EntityEspCategorySettings settings = this.getSettingsFor(tab);
@@ -605,7 +605,7 @@ public final class EntityEspEditorPanel implements MinecraftAccess {
       }
    }
 
-   public void renderEmbeddedPreview(GuiGraphicsExtractor graphics, float x, float y, float width, float height, float mouseX, float alpha) {
+   public void renderEmbeddedPreview(GuiGraphics graphics, float x, float y, float width, float height, float mouseX, float alpha) {
       this.renderEmbeddedPreview(graphics, x, y, width, height, mouseX, alpha, true);
    }
 
@@ -709,7 +709,7 @@ public final class EntityEspEditorPanel implements MinecraftAccess {
       return wrapped;
    }
 
-   public void renderAnimatedPreview(GuiGraphicsExtractor graphics, float x, float y, float width, float height, float mouseX, float alpha) {
+   public void renderAnimatedPreview(GuiGraphics graphics, float x, float y, float width, float height, float mouseX, float alpha) {
       if (this.isOpen() && MC.level != null) {
          if (GLFW.glfwGetMouseButton(MC.getWindow().handle(), 1) != 1) {
             this.draggingPreview = false;
@@ -848,7 +848,7 @@ public final class EntityEspEditorPanel implements MinecraftAccess {
    }
 
    private void renderEntity(
-      GuiGraphicsExtractor graphics, Entity entity, EntityEspCategorySettings settings, float centerX, float centerY, int size, float scale, float alpha
+      GuiGraphics graphics, Entity entity, EntityEspCategorySettings settings, float centerX, float centerY, int size, float scale, float alpha
    ) {
       Window window = MC.getWindow();
       if (!window.isIconified() && window.getScreenWidth() > 0 && window.getScreenHeight() > 0) {
@@ -953,7 +953,7 @@ public final class EntityEspEditorPanel implements MinecraftAccess {
       return this.context.getGuiX() + (this.isDocked() ? this.context.getSidebarWidth() + 10.0F : 170.0F);
    }
 
-   public void renderEmbeddedPreview(GuiGraphicsExtractor graphics, float x, float y, float width, float height, float mouseX, float alpha, boolean drawLabels) {
+   public void renderEmbeddedPreview(GuiGraphics graphics, float x, float y, float width, float height, float mouseX, float alpha, boolean drawLabels) {
       if (this.isOpen() && MC.level != null && graphics != null && !(width < 40.0F) && !(height < 60.0F)) {
          this.updatePreviewRotation(mouseX);
          this.previousTab = null;

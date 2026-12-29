@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.PrimedTnt;
-import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
+import net.minecraft.world.entity.vehicle.MinecartTNT;
 
 public class TotemTntCondition extends TotemCondition {
    private static final String TNT_OPTION = new String("Динамит");

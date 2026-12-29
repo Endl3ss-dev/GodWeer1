@@ -10,19 +10,19 @@ import sg.ec.autobuy.*;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.textures.GpuTexture;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.GpuTexture;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.state.level.SkyRenderState;
+import sg.ec.compat.CameraRenderState;
+import sg.ec.compat.SkyRenderState;
 import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -146,7 +146,7 @@ public class LevelRendererEffectsMixin {
       method = {"render"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/ShaderManager;getPostChain(Lnet/minecraft/resources/Identifier;Ljava/util/Set;)Lnet/minecraft/client/renderer/PostChain;"
+         target = "Lnet/minecraft/client/renderer/ShaderManager;getPostChain(Lnet/minecraft/resources/ResourceLocation;Ljava/util/Set;)Lnet/minecraft/client/renderer/PostChain;"
       )}
    )
    private PostChain keepRawEntityEspMask(PostChain postChain) {
@@ -182,7 +182,7 @@ public class LevelRendererEffectsMixin {
          boolean impactActive = impactNova != null && impactNova.Iр();
          if (hasFrameEntities || impactActive) {
             RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-            if (mainTarget != null && mainTarget.getColorTextureView() != null && this.entityOutlineTarget.getColorTextureView() != null) {
+            if (mainTarget != null && sg.ec.compat.RenderSystem.getColorTextureView(mainTarget) != null && sg.ec.compat.RenderSystem.getColorTextureView(this.entityOutlineTarget) != null) {
                callback.cancel();
                if (hasFrameEntities) {
                   effectsRenderer.renderFrame(this.entityOutlineTarget, mainTarget);
@@ -212,9 +212,9 @@ public class LevelRendererEffectsMixin {
       }
 
       RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-      if (mainTarget != null && mainTarget.getDepthTexture() == depthTexture && !depthTexture.isClosed()) {
+      if (mainTarget != null && sg.ec.compat.RenderSystem.getDepthTexture(mainTarget) == depthTexture && !depthTexture.isClosed()) {
          this.ensureGizmoDepthBackup(mainTarget);
-         if (this.gizmoDepthBackup != null && this.gizmoDepthBackup.getDepthTexture() != null && !this.gizmoDepthBackup.getDepthTexture().isClosed()) {
+         if (this.gizmoDepthBackup != null && sg.ec.compat.RenderSystem.getDepthTexture(this.gizmoDepthBackup) != null && !sg.ec.compat.RenderSystem.getDepthTexture(this.gizmoDepthBackup).isClosed()) {
             this.gizmoDepthBackup.copyDepthFrom(mainTarget);
             this.restoreGizmoDepth = true;
          }
@@ -231,7 +231,7 @@ public class LevelRendererEffectsMixin {
       if (this.restoreGizmoDepth && this.gizmoDepthBackup != null) {
          this.restoreGizmoDepth = false;
          RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-         if (mainTarget != null && mainTarget.getDepthTexture() != null && !mainTarget.getDepthTexture().isClosed()) {
+         if (mainTarget != null && sg.ec.compat.RenderSystem.getDepthTexture(mainTarget) != null && !sg.ec.compat.RenderSystem.getDepthTexture(mainTarget).isClosed()) {
             mainTarget.copyDepthFrom(this.gizmoDepthBackup);
          }
       }

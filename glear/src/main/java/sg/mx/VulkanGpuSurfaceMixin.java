@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vulkan.VulkanGpuSurface;
+import sg.ec.compat.VulkanGpuSurface;
 import java.nio.IntBuffer;
 import org.lwjgl.vulkan.VkDevice;
 import org.spongepowered.asm.mixin.Mixin;

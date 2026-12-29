@@ -15,7 +15,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -79,30 +79,30 @@ public class ClientSoundsModule extends Module {
    private static final String KEYBOARD_NAMESPACE = new String("dimasik");
    private static final String KEYBOARD_PATH = new String("keyboard_typing");
    private static final SoundEvent FIRST_ENABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(FIRST_ENABLE_NAMESPACE, FIRST_ENABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(FIRST_ENABLE_NAMESPACE, FIRST_ENABLE_PATH)
    );
    private static final SoundEvent FIRST_DISABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(FIRST_DISABLE_NAMESPACE, FIRST_DISABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(FIRST_DISABLE_NAMESPACE, FIRST_DISABLE_PATH)
    );
    private static final SoundEvent SECOND_ENABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(SECOND_ENABLE_NAMESPACE, SECOND_ENABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(SECOND_ENABLE_NAMESPACE, SECOND_ENABLE_PATH)
    );
    private static final SoundEvent SECOND_DISABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(SECOND_DISABLE_NAMESPACE, SECOND_DISABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(SECOND_DISABLE_NAMESPACE, SECOND_DISABLE_PATH)
    );
    private static final SoundEvent THIRD_ENABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(THIRD_ENABLE_NAMESPACE, THIRD_ENABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(THIRD_ENABLE_NAMESPACE, THIRD_ENABLE_PATH)
    );
    private static final SoundEvent THIRD_DISABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(THIRD_DISABLE_NAMESPACE, THIRD_DISABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(THIRD_DISABLE_NAMESPACE, THIRD_DISABLE_PATH)
    );
    private static final SoundEvent FOURTH_ENABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(FOURTH_ENABLE_NAMESPACE, FOURTH_ENABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(FOURTH_ENABLE_NAMESPACE, FOURTH_ENABLE_PATH)
    );
    private static final SoundEvent FOURTH_DISABLE_SOUND = SoundEvent.createVariableRangeEvent(
-      Identifier.fromNamespaceAndPath(FOURTH_DISABLE_NAMESPACE, FOURTH_DISABLE_PATH)
+      ResourceLocation.fromNamespaceAndPath(FOURTH_DISABLE_NAMESPACE, FOURTH_DISABLE_PATH)
    );
-   private static final SoundEvent KEYBOARD_SOUND = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(KEYBOARD_NAMESPACE, KEYBOARD_PATH));
+   private static final SoundEvent KEYBOARD_SOUND = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(KEYBOARD_NAMESPACE, KEYBOARD_PATH));
 
    @Override
    public void onDisable() {
@@ -171,7 +171,7 @@ public class ClientSoundsModule extends Module {
             && module.isEnabled()
             && module.clickGuiSoundsSetting.getValue()
             && !(module.clickGuiVolumeSetting.getValue() <= 0.0F)
-            && (MC.gui.screen() instanceof GuiViewportContext || event == ClientSoundsModule.UiSound.OPEN)) {
+            && (MC.screen instanceof GuiViewportContext || event == ClientSoundsModule.UiSound.OPEN)) {
             long nowNanos = System.nanoTime();
             if (event.cooldownNanos > 0L) {
                if (nowNanos - module.lastThrottledUiSoundNanos < event.cooldownNanos) {
@@ -271,7 +271,7 @@ public class ClientSoundsModule extends Module {
       BIND_RESET("gui_clear", 0.4F),
       SCROLL("gui_scroll", 0.35F, 55);
 
-      private final Identifier soundId;
+      private final ResourceLocation soundId;
       private final float baseVolume;
       private final long cooldownNanos;
 
@@ -280,7 +280,7 @@ public class ClientSoundsModule extends Module {
       }
 
       private UiSound(String path, float baseVolume, int cooldownMillis) {
-         this.soundId = Identifier.fromNamespaceAndPath("dimasik", "clickgui." + path);
+         this.soundId = ResourceLocation.fromNamespaceAndPath("dimasik", "clickgui." + path);
          this.baseVolume = baseVolume;
          this.cooldownNanos = (long)cooldownMillis * 1000000L;
       }

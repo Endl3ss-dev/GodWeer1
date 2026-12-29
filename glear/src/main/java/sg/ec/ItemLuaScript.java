@@ -144,7 +144,7 @@ public class ItemLuaScript {
          } catch (Exception var21) {
             System.err.println("HMI Lua Runtime error! " + var21.getMessage());
             SystemToast.addOrUpdate(
-               Minecraft.getInstance().gui.toastManager(), SystemToastId.PACK_LOAD_FAILURE, Component.literal(ЩбТ), Component.literal(var21.getMessage())
+               Minecraft.getInstance().getToastManager(), SystemToastId.PACK_LOAD_FAILURE, Component.literal(ЩбТ), Component.literal(var21.getMessage())
             );
             this.enabled = false;
          }

@@ -8,11 +8,11 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import sg.ec.compat.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -74,7 +74,7 @@ public class EntityRendererMixin {
          var2.nameTag = NameProtectText.protectComponent(var2.nameTag);
       }
 
-      if (var2 instanceof AvatarRenderState var5 && var5.scoreText != null) {
+      if (var2 instanceof PlayerRenderState var5 && var5.scoreText != null) {
          var5.scoreText = NameProtectText.protectComponent(var5.scoreText);
       }
 

@@ -10,16 +10,16 @@ import sg.ec.autobuy.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.player.Player;
 
-public final class BackpackRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public final class BackpackRenderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
    private static final float MIN_PROGRESS = 0.01F;
    private static final double BACK_OFFSET = 0.18;
    private static final float Y_ROTATION_DEGREES = 180.0F;
@@ -27,7 +27,7 @@ public final class BackpackRenderLayer extends RenderLayer<AvatarRenderState, Pl
    private static final float Y_SCALE = 0.8F;
    private static final float Z_SCALE = 0.8F;
 
-   public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float var5, float var6) {
+   public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, PlayerRenderState state, float var5, float var6) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.level != null && !state.isInvisible && minecraft.level.getEntity(state.id) instanceof Player player && this.visibleFor(player, minecraft)) {
          String remoteVariant = CosmeticSettings.getRemoteBuiltinVariant(player, CosmeticCategory.BACKPACKS);
@@ -74,7 +74,7 @@ public final class BackpackRenderLayer extends RenderLayer<AvatarRenderState, Pl
       return CosmeticSettings.shouldRenderForPlayer(player, minecraft);
    }
 
-   public BackpackRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
+   public BackpackRenderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> parent) {
       super(parent);
    }
 }

@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.metadata.pack.PackFormat;
+import sg.ec.compat.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.util.InclusiveRange;
 import org.slf4j.LoggerFactory;

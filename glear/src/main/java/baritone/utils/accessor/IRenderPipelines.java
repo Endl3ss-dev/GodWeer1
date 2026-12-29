@@ -1,7 +1,7 @@
 package baritone.utils.accessor;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.RenderPipeline$Snippet;
 
 public interface IRenderPipelines {
    Snippet getMatricesFogSnippet();

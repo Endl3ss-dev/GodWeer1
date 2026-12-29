@@ -7,19 +7,19 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import org.lwjgl.system.MemoryStack;
@@ -69,7 +69,7 @@ public final class GuiRevealRenderer implements MinecraftAccess {
          float maxU = (x + width) / screenWidth;
          float maxV = 1.0F - y / screenHeight;
          CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-         encoder.copyTextureToTexture(mainTarget.getColorTexture(), this.interfaceTarget.getColorTexture(), 0, 0, 0, 0, 0, mainTarget.width, mainTarget.height);
+         encoder.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(mainTarget), sg.ec.compat.RenderSystem.getColorTexture(this.interfaceTarget), 0, 0, 0, 0, 0, mainTarget.width, mainTarget.height);
          MemoryStack stack = MemoryStack.stackPush();
 
          try {
@@ -85,16 +85,16 @@ public final class GuiRevealRenderer implements MinecraftAccess {
                )
                .get();
             GpuBufferSlice uniformSlice = GpuStaging.uploadUniforms(uniformData);
-            RenderPass pass = encoder.createRenderPass(() -> PASS_NAME, mainTarget.getColorTextureView(), Optional.empty());
+            RenderPass pass = encoder.createRenderPass(() -> PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(mainTarget), Optional.empty());
 
             try {
                RenderSystem.bindDefaultUniforms(pass);
                pass.setPipeline(this.pipeline);
                pass.bindTexture(
-                  UI_SAMPLER_BINDING, this.interfaceTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                  UI_SAMPLER_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.interfaceTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                );
                pass.bindTexture(
-                  BASE_SAMPLER_BINDING, this.backgroundTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                  BASE_SAMPLER_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.backgroundTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                );
                pass.setUniform(UNIFORM_BINDING, uniformSlice);
                pass.draw(3, 1, 0, 0);
@@ -149,7 +149,7 @@ public final class GuiRevealRenderer implements MinecraftAccess {
 
          RenderSystem.getDevice()
             .createCommandEncoder()
-            .copyTextureToTexture(mainTarget.getColorTexture(), this.backgroundTarget.getColorTexture(), 0, 0, 0, 0, 0, mainTarget.width, mainTarget.height);
+            .copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(mainTarget), sg.ec.compat.RenderSystem.getColorTexture(this.backgroundTarget), 0, 0, 0, 0, 0, mainTarget.width, mainTarget.height);
          this.backgroundCaptured = true;
       }
    }

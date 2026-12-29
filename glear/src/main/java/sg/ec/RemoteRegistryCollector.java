@@ -25,7 +25,7 @@ import net.minecraft.resources.RegistryDataLoader.NetworkedRegistryData;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.tags.TagNetworkSerialization.NetworkPayload;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 public final class RemoteRegistryCollector {
    private final Map<ResourceKey<? extends Registry<?>>, NetworkedRegistryData> registryData = new HashMap<>();
    private final Map<ResourceKey<? extends Registry<?>>, NetworkPayload> tagPayloads = new HashMap<>();

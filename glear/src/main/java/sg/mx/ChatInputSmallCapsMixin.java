@@ -13,7 +13,7 @@ public abstract class ChatInputSmallCapsMixin {
    @ModifyVariable(method = "insertText(Ljava/lang/String;)V", at = @At("HEAD"), argsOnly = true)
    private String dimasik$styleChatInput(String text) {
       EditBox box = (EditBox)(Object)this;
-      if (!(Minecraft.getInstance().gui.screen() instanceof ChatScreen chat) || chat.getFocused() != box) {
+      if (!(Minecraft.getInstance().screen instanceof ChatScreen chat) || chat.getFocused() != box) {
          return text;
       }
       DimasikClient client = DimasikClient.getInstance();

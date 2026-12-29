@@ -1,7 +1,7 @@
 package sg.ec;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.GpuTextureView;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
 
@@ -14,9 +14,9 @@ final class WatermarkSprites implements MinecraftAccess {
    static final int PIN = 4;
    static final int SERVER = 5;
    static final int SEPARATOR = 6;
-   private static final Identifier SHEET = ResourceIdentifiers.image("hud/watermark/smooth");
-   private static final Identifier LOGO_GLOW = ResourceIdentifiers.image("hud/watermark/logo_l_glow");
-   private static final Identifier LOGO_FLAT = ResourceIdentifiers.image("hud/watermark/logo_l_flat");
+   private static final ResourceLocation SHEET = ResourceIdentifiers.image("hud/watermark/smooth");
+   private static final ResourceLocation LOGO_GLOW = ResourceIdentifiers.image("hud/watermark/logo_l_glow");
+   private static final ResourceLocation LOGO_FLAT = ResourceIdentifiers.image("hud/watermark/logo_l_flat");
    private static final Vector4f NO_RADIUS = new Vector4f();
    private static final float LOGO_BAND = 1.0F / 6.0F;
    private final Vector4f logoUv = new Vector4f();

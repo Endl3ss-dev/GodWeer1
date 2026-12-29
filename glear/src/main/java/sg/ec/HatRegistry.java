@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 
 public final class HatRegistry {
@@ -130,8 +130,8 @@ public final class HatRegistry {
    }
 
    private static HatDefinition loadHat(String key, String displayName) {
-      Identifier var2 = Identifier.fromNamespaceAndPath(Щя诶, "hats/" + key + "/model.geo.json");
-      Identifier var3 = Identifier.fromNamespaceAndPath(ЩяБ, "hats/" + key + "/texture.png");
+      ResourceLocation var2 = ResourceLocation.fromNamespaceAndPath(Щя诶, "hats/" + key + "/model.geo.json");
+      ResourceLocation var3 = ResourceLocation.fromNamespaceAndPath(ЩяБ, "hats/" + key + "/texture.png");
       Optional var4 = Minecraft.getInstance().getResourceManager().getResource(var2);
       if (var4.isEmpty()) {
          return null;

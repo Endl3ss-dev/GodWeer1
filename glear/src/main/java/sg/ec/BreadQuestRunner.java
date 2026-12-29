@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -241,7 +241,7 @@ public class BreadQuestRunner implements MinecraftAccess {
       return -1;
    }
 
-   private void Ъ(int var1, int var2, ContainerInput var3) {
+   private void Ъ(int var1, int var2, ClickType var3) {
       if (MC.player != null && MC.player.containerMenu != null) {
          InventoryMenuActions.clickSlot(MC.player.containerMenu, var1, var2, var3);
       }
@@ -384,7 +384,7 @@ public class BreadQuestRunner implements MinecraftAccess {
 
       for (int var2 = 1; var2 <= 9; var2++) {
          if (!var1.getSlot(var2).getItem().isEmpty()) {
-            this.Ъ(var2, 0, ContainerInput.QUICK_MOVE);
+            this.Ъ(var2, 0, ClickType.QUICK_MOVE);
          }
       }
 
@@ -418,7 +418,7 @@ public class BreadQuestRunner implements MinecraftAccess {
    }
 
    private void х(int var1, int var2) {
-      this.Ъ(var1, var2, ContainerInput.PICKUP);
+      this.Ъ(var1, var2, ClickType.PICKUP);
    }
 
    private boolean иЮ(ItemStack var1) {
@@ -840,7 +840,7 @@ public class BreadQuestRunner implements MinecraftAccess {
                      }
 
                      for (int var4 = 0; var4 < 12; var4++) {
-                        this.Ъ(0, 1, ContainerInput.QUICK_MOVE);
+                        this.Ъ(0, 1, ClickType.QUICK_MOVE);
                      }
 
                      this.Рэ = 1;

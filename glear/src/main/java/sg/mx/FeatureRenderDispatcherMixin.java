@@ -7,9 +7,9 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher.PreparedFrame;
+import sg.ec.compat.SubmitNodeStorage;
+import sg.ec.compat.FeatureRenderDispatcher;
+import sg.ec.compat.FeatureRenderDispatcher$PreparedFrame;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

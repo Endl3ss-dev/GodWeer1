@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.GuiGraphics;
+import sg.ec.compat.Hud;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,7 +25,7 @@ public abstract class HudBackgroundVisibilityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void bot$boss(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void bot$boss(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (BotWorldContexts.hasVisibleWorld() && BotSessionManager.method_418__C_0zMj2RMMYqjeJIkH_iwmmks().getOptions().hideBossbar) {
          callback.cancel();
       }
@@ -36,7 +36,7 @@ public abstract class HudBackgroundVisibilityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void bot$scoreboard(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void bot$scoreboard(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (BotWorldContexts.hasVisibleWorld() && BotSessionManager.method_418__C_0zMj2RMMYqjeJIkH_iwmmks().getOptions().hideScoreboard) {
          ScoreboardHud scoreboard = ScoreboardHud.method_425__ScoreboardHud_h6vkhz();
          if (scoreboard != null) {
@@ -52,7 +52,7 @@ public abstract class HudBackgroundVisibilityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void bot$title(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void bot$title(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (BotWorldContexts.hasVisibleWorld() && BotSessionManager.method_418__C_0zMj2RMMYqjeJIkH_iwmmks().getOptions().hideTitles) {
          callback.cancel();
       }
@@ -63,7 +63,7 @@ public abstract class HudBackgroundVisibilityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void bot$actionbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void bot$actionbar(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (BotWorldContexts.hasVisibleWorld() && BotSessionManager.method_418__C_0zMj2RMMYqjeJIkH_iwmmks().getOptions().hideActionbar) {
          callback.cancel();
       }
@@ -74,7 +74,7 @@ public abstract class HudBackgroundVisibilityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void bot$tab(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
+   private void bot$tab(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
       if (BotWorldContexts.hasVisibleWorld() && BotSessionManager.method_418__C_0zMj2RMMYqjeJIkH_iwmmks().getOptions().hideTab) {
          callback.cancel();
       }

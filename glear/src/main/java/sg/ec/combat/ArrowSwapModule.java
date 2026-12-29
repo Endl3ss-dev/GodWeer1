@@ -14,7 +14,7 @@ import java.util.List;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.NonNullList;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -169,10 +169,10 @@ public class ArrowSwapModule extends Module {
 
    public void onKey(InputKeyEvent event) {
       if (event.getKeyCode() == this.activationKey.getValue() && this.activationKey.getValue() >= 0) {
-         if (event.getAction() == 1 && MC.gui.screen() == null) {
+         if (event.getAction() == 1 && MC.screen == null) {
             this.ensureEntries();
-            MC.gui.setScreen(new ArrowWheelScreen(this, this.activationKey.getValue()));
-         } else if (event.getAction() == 0 && MC.gui.screen() instanceof ArrowWheelScreen wheel) {
+            MC.setScreen(new ArrowWheelScreen(this, this.activationKey.getValue()));
+         } else if (event.getAction() == 0 && MC.screen instanceof ArrowWheelScreen wheel) {
             wheel.finish(true);
          }
       }
@@ -204,9 +204,9 @@ public class ArrowSwapModule extends Module {
       MultiPlayerGameMode gameMode = MC.gameMode;
       LocalPlayer player = MC.player;
       int containerId = player.inventoryMenu.containerId;
-      gameMode.handleContainerInput(containerId, sourceSlot, 0, ContainerInput.PICKUP, player);
-      gameMode.handleContainerInput(containerId, destinationSlot, 0, ContainerInput.PICKUP, player);
-      gameMode.handleContainerInput(containerId, sourceSlot, 0, ContainerInput.PICKUP, player);
+      gameMode.handleInventoryMouseClick(containerId, sourceSlot, 0, ClickType.PICKUP, player);
+      gameMode.handleInventoryMouseClick(containerId, destinationSlot, 0, ClickType.PICKUP, player);
+      gameMode.handleInventoryMouseClick(containerId, sourceSlot, 0, ClickType.PICKUP, player);
    }
 
    public int getEntryCount() {
@@ -218,7 +218,7 @@ public class ArrowSwapModule extends Module {
    }
 
    public void onTick(PlayerTickEvent event) {
-      if (MC.gui.screen() == null && this.pendingSlot != -1) {
+      if (MC.screen == null && this.pendingSlot != -1) {
          if (DimasikClient.getInstance().getManagers().getModules().getGuiMove().getSwapModeSetting().is(х_ф)) {
             this.runManagedSwap();
          } else if (DimasikClient.getInstance().getManagers().getModules().getGuiMove().getSwapModeSetting().is(х_л)) {
@@ -246,7 +246,7 @@ public class ArrowSwapModule extends Module {
 
    @Override
    public void onDisable() {
-      if (MC.gui.screen() instanceof ArrowWheelScreen wheel) {
+      if (MC.screen instanceof ArrowWheelScreen wheel) {
          wheel.finish(false);
       }
 

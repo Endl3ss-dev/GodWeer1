@@ -8,10 +8,10 @@ import sg.ec.autobuy.*;
 
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.ClientClockManager;
+import sg.ec.compat.ClientClockManager;
 import net.minecraft.core.Holder;
-import net.minecraft.world.clock.WorldClock;
-import net.minecraft.world.clock.WorldClocks;
+import sg.ec.compat.WorldClock;
+import sg.ec.compat.WorldClocks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import sg.ec.render.AmbienceModule;

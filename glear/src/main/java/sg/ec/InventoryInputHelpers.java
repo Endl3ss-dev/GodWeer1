@@ -13,7 +13,7 @@ import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +68,7 @@ public final class InventoryInputHelpers implements MinecraftAccess {
       } else {
          int var4 = Чч();
          if (var4 >= 0 && MC.player.containerMenu == MC.player.inventoryMenu) {
-            MC.gameMode.handleContainerInput(0, var0, var4, ContainerInput.SWAP, MC.player);
+            MC.gameMode.handleInventoryMouseClick(0, var0, var4, ClickType.SWAP, MC.player);
             пТ(var4);
             return true;
          } else {
@@ -96,7 +96,7 @@ public final class InventoryInputHelpers implements MinecraftAccess {
       int var4 = var1 ? method_30(var0) : 必(var0);
       int var5 = Чч();
       if (var4 >= 0 && var5 >= 0 && MC.player.containerMenu == MC.player.inventoryMenu) {
-         MC.gameMode.handleContainerInput(0, var4, var5, ContainerInput.SWAP, MC.player);
+         MC.gameMode.handleInventoryMouseClick(0, var4, var5, ClickType.SWAP, MC.player);
          return -2;
       } else {
          return -1;

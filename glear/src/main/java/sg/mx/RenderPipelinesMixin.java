@@ -8,9 +8,9 @@ import sg.ec.autobuy.*;
 
 
 import baritone.utils.accessor.IRenderPipelines;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
-import net.minecraft.client.renderer.RenderPipelines;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.RenderPipeline$Snippet;
+import sg.ec.compat.RenderPipelinesCompat;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

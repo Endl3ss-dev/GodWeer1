@@ -7,9 +7,9 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.GpuDevice;
+import sg.ec.compat.RenderSystem;
 import java.nio.ByteBuffer;
 
 public final class GpuStaging {

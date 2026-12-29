@@ -7,13 +7,13 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.platform.Lighting.Entry;
+import sg.ec.compat.LightingEntry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.SubmitNodeCollector;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
 public final class WingPreviewRenderer extends CachedPreviewRenderer<WingPreviewState> {
@@ -77,7 +77,7 @@ public final class WingPreviewRenderer extends CachedPreviewRenderer<WingPreview
    }
 
    protected void renderToTexture(WingPreviewState state, PoseStack matrices, SubmitNodeCollector collector) {
-      Minecraft.getInstance().gameRenderer.lighting().setupFor(Entry.ENTITY_IN_UI);
+      Minecraft.getInstance().gameRenderer.lighting().setupForEntityInInventory();
       float var4 = (float)(state.x1() - state.x0()) * 0.5F;
 
       for (WingPreviewState.Entry var6 : state.wings()) {

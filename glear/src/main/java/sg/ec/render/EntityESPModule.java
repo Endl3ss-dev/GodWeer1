@@ -16,7 +16,7 @@ import java.util.Objects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 
 public class EntityESPModule extends Module {
@@ -108,9 +108,9 @@ public class EntityESPModule extends Module {
 
    private void openEditor() {
       if (MC.player != null && MC.level != null) {
-         if (MC.gui.screen() instanceof ModuleBrowserScreen moduleBrowser) {
+         if (MC.screen instanceof ModuleBrowserScreen moduleBrowser) {
             moduleBrowser.openEntityEsp1Editor(this);
-         } else if (MC.gui.screen() instanceof DropdownGuiScreen dropdown) {
+         } else if (MC.screen instanceof DropdownGuiScreen dropdown) {
             dropdown.openEntityEsp1Editor(this);
          }
       }

@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class CustomPictureRegistry implements MinecraftAccess {
    private static final String НМ_ = new String("README.txt");
@@ -57,12 +57,12 @@ public final class CustomPictureRegistry implements MinecraftAccess {
    public static final File DIRECTORY = new File(System.getenv(НчР) + "\\Dimas\\", Нчз);
    private static final Set<String> RESERVED_NAMES = Set.of(Нчр, НчГ);
    private static final Map<String, CustomPictureRegistry.Picture> pictures = new LinkedHashMap<>();
-   private static final List<Identifier> registeredTextures = new ArrayList<>();
+   private static final List<ResourceLocation> registeredTextures = new ArrayList<>();
    private static final AtomicInteger textureSequence = new AtomicInteger();
 
    private static void releaseTextures() {
       if (MC != null && MC.getTextureManager() != null) {
-         for (Identifier var1 : registeredTextures) {
+         for (ResourceLocation var1 : registeredTextures) {
             MC.getTextureManager().release(var1);
          }
 
@@ -163,7 +163,7 @@ public final class CustomPictureRegistry implements MinecraftAccess {
                         try {
                            NativeImage var9 = readImage(var5);
                            float var13 = (float)var9.getWidth() / (float)var9.getHeight();
-                           Identifier var11 = Identifier.fromNamespaceAndPath(НМц, "custom_picture/" + textureSequence.incrementAndGet());
+                           ResourceLocation var11 = ResourceLocation.fromNamespaceAndPath(НМц, "custom_picture/" + textureSequence.incrementAndGet());
                            MC.getTextureManager().register(var11, new DynamicTexture(() -> НчШ, var9));
                            registeredTextures.add(var11);
                            pictures.put(var8, new CustomPictureRegistry.Picture(var11, var13));
@@ -207,6 +207,6 @@ public final class CustomPictureRegistry implements MinecraftAccess {
       private final List<String> errors = new ArrayList<>();
    }
 
-   public static record Picture(Identifier texture, float aspectRatio) {
+   public static record Picture(ResourceLocation texture, float aspectRatio) {
    }
 }

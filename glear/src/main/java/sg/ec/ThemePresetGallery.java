@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Vector4i;
 
 public class ThemePresetGallery {
@@ -131,7 +131,7 @@ public class ThemePresetGallery {
    private static final float х1У = 42.0F;
    private static final float х1б = 14.0F;
 
-   public void о(GuiGraphicsExtractor var1, float var2, float var3, float var4) {
+   public void о(GuiGraphics var1, float var2, float var3, float var4) {
       float var5 = this.themeEditor.method_43c__y0jn4J3pB7TdG2OE_nhabnu().getGuiX();
       float sx = this.themeEditor.method_43c__y0jn4J3pB7TdG2OE_nhabnu().getGuiY();
       float sxx = var5 + this.themeEditor.method_43c__y0jn4J3pB7TdG2OE_nhabnu().getGuiWidth() / 2.0F - 210.0F;

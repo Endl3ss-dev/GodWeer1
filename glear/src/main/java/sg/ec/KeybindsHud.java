@@ -118,7 +118,7 @@ public class KeybindsHud extends HudElement implements HudInteractionHandler {
       }
 
       List<DisplayBinding> bindings = this.collectActiveBindings();
-      boolean shouldShow = MC.gui.screen() instanceof ChatScreen || !bindings.isEmpty();
+      boolean shouldShow = MC.screen instanceof ChatScreen || !bindings.isEmpty();
       this.visibilityAnim.update(shouldShow ? 1.0F : 0.0F);
       float visibility = this.visibilityAnim.getValue();
       if (!shouldShow && visibility <= 0.001F) {
@@ -163,7 +163,7 @@ public class KeybindsHud extends HudElement implements HudInteractionHandler {
       float screenY = this.method_41c__float();
       float hudScale = this.method_419__float();
       float renderScale = hudScale * HUD_SCALE;
-      boolean allowInteract = MC.gui.screen() == null || MC.gui.screen() instanceof ChatScreen;
+      boolean allowInteract = MC.screen == null || MC.screen instanceof ChatScreen;
       boolean hovered = allowInteract && ScreenProjection.containsPoint(
          event.getMouseX(), event.getMouseY(), screenX, screenY, this.уе(), this.у诶()
       );

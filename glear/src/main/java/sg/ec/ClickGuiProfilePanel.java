@@ -7,8 +7,8 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.FilterMode;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.FilterMode;
+import net.minecraft.resources.ResourceLocation;
 import offline.safety.LocalIdentity;
 import offline.safety.OptionalProfile;
 import org.joml.Matrix4f;
@@ -579,7 +579,7 @@ public final class ClickGuiProfilePanel implements MinecraftAccess {
    }
 
    private static void drawAvatar(float x, float y, float size) {
-      Identifier texture = DiscordAvatarTexture.getAvatarTexture();
+      ResourceLocation texture = DiscordAvatarTexture.getAvatarTexture();
       if (texture == null) {
          GuiRenderContext.drawRoundedRect(x, y, size, size, size * 0.5F, WindowThemePalette.getInactiveStateColor());
          drawText(

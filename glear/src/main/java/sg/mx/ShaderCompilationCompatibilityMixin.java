@@ -7,8 +7,8 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.shaders.ShaderType;
-import net.minecraft.resources.Identifier;
+import sg.ec.compat.ShaderType;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,7 +26,7 @@ public class ShaderCompilationCompatibilityMixin {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void prepareDepthConvention(Identifier shaderId, ShaderType shaderType, CallbackInfoReturnable<String> result) {
+   private void prepareDepthConvention(ResourceLocation shaderId, ShaderType shaderType, CallbackInfoReturnable<String> result) {
       result.setReturnValue(
          CrystalWallRenderer.У(
             shaderId,

@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
 
 public final class BackpackModel {
@@ -176,8 +176,8 @@ public final class BackpackModel {
    private static final float ам5 = -1.0F;
    private static final String ам6 = new String("dimasik");
    private static final String ам8 = new String("textures/cosmetics/backpacks/backpack_overlay.png");
-   public static final Identifier BASE_TEXTURE = Identifier.fromNamespaceAndPath(амэ, ам2);
-   public static final Identifier OVERLAY_TEXTURE = Identifier.fromNamespaceAndPath(ам6, ам8);
+   public static final ResourceLocation BASE_TEXTURE = ResourceLocation.fromNamespaceAndPath(амэ, ам2);
+   public static final ResourceLocation OVERLAY_TEXTURE = ResourceLocation.fromNamespaceAndPath(ам6, ам8);
 
    private static void С(
       PoseStack var0,

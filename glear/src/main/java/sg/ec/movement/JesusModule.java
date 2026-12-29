@@ -340,7 +340,7 @@ public class JesusModule extends Module {
          }
       };
       this.movementInputEventListener = var1 -> {
-         if (this.modeSetting.is(ЕЖА) && MC.player != null && MC.gui.screen() == null && var1.getForwardImpulse() > 0.0F && !var1.isSneaking()) {
+         if (this.modeSetting.is(ЕЖА) && MC.player != null && MC.screen == null && var1.getForwardImpulse() > 0.0F && !var1.isSneaking()) {
             var1.setSprinting(true);
          }
       };

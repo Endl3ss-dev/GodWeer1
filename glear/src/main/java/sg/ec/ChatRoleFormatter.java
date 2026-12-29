@@ -10,11 +10,9 @@ import sg.ec.autobuy.*;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.FontDescription.Resource;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import offline.safety.LocalIdentity;
 import offline.safety.OptionalProfile;
 
@@ -71,7 +69,7 @@ public final class ChatRoleFormatter {
    private static final int ЕЖб = 16777215;
    private static final int ЕЖС = 13158600;
    private static final Set<String> WIRE_ROLES = Set.of(ЕЖК, ЕЖ弟, ЕЖО, ЕЖВ);
-   private static final FontDescription ROLE_FONT = new Resource(Identifier.fromNamespaceAndPath(ЕЖЬ, ЕЖУ));
+   private static final ResourceLocation ROLE_FONT = ResourceLocation.fromNamespaceAndPath(ЕЖЬ, ЕЖУ);
    private static final Style ROLE_STYLE = Style.EMPTY.withFont(ROLE_FONT).withColor(16777215).withBold(false);
    private static final Style MESSAGE_STYLE = Style.EMPTY.withColor(13158600).withBold(false);
 

@@ -14,12 +14,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.joml.Vector4f;
 
 public final class MaskPreviewRenderer {
-   private static final Map<Identifier, MaskPreviewRenderer.TextureRegion> regionsByTexture = new HashMap<>();
+   private static final Map<ResourceLocation, MaskPreviewRenderer.TextureRegion> regionsByTexture = new HashMap<>();
    private static final MaskPreviewRenderer.TextureRegion DEFAULT_REGION = new MaskPreviewRenderer.TextureRegion(0.15625F, 0.15625F, 0.15625F, 0.15625F, 1.0F);
    private static final float HORIZONTAL_CENTER_FACTOR = 0.5F;
    private static final float VERTICAL_CENTER_FACTOR = 0.5F;
@@ -32,7 +32,7 @@ public final class MaskPreviewRenderer {
    private MaskPreviewRenderer() {
    }
 
-   private static MaskPreviewRenderer.TextureRegion findOpaqueRegion(Identifier texture) {
+   private static MaskPreviewRenderer.TextureRegion findOpaqueRegion(ResourceLocation texture) {
       Optional resource = Minecraft.getInstance().getResourceManager().getResource(texture);
       if (resource.isEmpty()) {
          return DEFAULT_REGION;

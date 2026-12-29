@@ -214,7 +214,7 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
    private float number(SdfFont font, int value, float x, float y, int alpha) {
       long number = value;
       if (number < 0) {
-         this.text(font, "-", x, y, alpha);
+         this.drawString(font, "-", x, y, alpha);
          x += this.minusWidth;
          number = -number;
       }
@@ -224,7 +224,7 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
       }
       do {
          String digit = DIGITS[(int)(number / divisor % 10)];
-         this.text(font, digit, x + (this.digitWidth - font.getRenderer().getWidth(digit, FONT_SIZE, 0)) * 0.5F, y, alpha);
+         this.drawString(font, digit, x + (this.digitWidth - font.getRenderer().getWidth(digit, FONT_SIZE, 0)) * 0.5F, y, alpha);
          x += this.digitWidth;
          divisor /= 10;
       } while (divisor > 0);
@@ -232,8 +232,8 @@ public class WatermarkHud extends HudElement implements HudInteractionHandler {
    }
 
    private float twoDigits(SdfFont font, int value, float x, float y, int alpha) {
-      this.text(font, DIGITS[value / 10], x, y, alpha);
-      this.text(font, DIGITS[value % 10], x + this.digitWidth, y, alpha);
+      this.drawString(font, DIGITS[value / 10], x, y, alpha);
+      this.drawString(font, DIGITS[value % 10], x + this.digitWidth, y, alpha);
       return x + 2 * this.digitWidth;
    }
 

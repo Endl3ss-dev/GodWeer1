@@ -32,7 +32,7 @@ public final class DamageHeadSwapHelper implements MinecraftAccess {
          && MC.player != null
          && MC.level != null
          && MC.gameMode != null
-         && MC.gui.screen() == null
+         && MC.screen == null
          && MC.player.containerMenu == MC.player.inventoryMenu
          && MC.player.inventoryMenu.getCarried().isEmpty()
          && !OffhandItemSession.аЧ()) {

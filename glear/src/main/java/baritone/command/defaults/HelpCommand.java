@@ -16,8 +16,6 @@ import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
 
 public class HelpCommand extends Command {
    @Override
@@ -35,7 +33,7 @@ public class HelpCommand extends Command {
          var4.getLongDesc().forEach(this::logDirect);
          this.logDirect("");
          MutableComponent var5 = Component.literal("Click to return to the help menu");
-         var5.setStyle(var5.getStyle().withClickEvent(new RunCommand(IBaritoneChatControl.FORCE_COMMAND_PREFIX + var1)));
+         var5.setStyle(var5.getStyle().withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, IBaritoneChatControl.FORCE_COMMAND_PREFIX + var1)));
          this.logDirect(new Component[]{var5});
       } else {
          Paginator.paginate(
@@ -60,7 +58,7 @@ public class HelpCommand extends Command {
                MutableComponent var8 = Component.literal(var3x);
                var8.setStyle(var8.getStyle().withColor(ChatFormatting.GRAY));
                var8.append(var4x);
-               var8.setStyle(var8.getStyle().withHoverEvent(new ShowText(var6)).withClickEvent(new RunCommand(var7)));
+               var8.setStyle(var8.getStyle().withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, var6)).withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, var7)));
                return var8;
             },
             IBaritoneChatControl.FORCE_COMMAND_PREFIX + var1

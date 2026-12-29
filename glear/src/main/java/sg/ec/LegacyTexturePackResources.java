@@ -25,7 +25,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -39,7 +39,7 @@ public final class LegacyTexturePackResources implements PackResources {
    private static final int Нд = 0;
    private final PackResources З;
    private final Map<String, Map<String, byte[]>> Ц = new ConcurrentHashMap<>();
-   private final Map<Identifier, Boolean> field_34 = new ConcurrentHashMap<>();
+   private final Map<ResourceLocation, Boolean> field_34 = new ConcurrentHashMap<>();
    private static final String ЕХ = null;
    private static final String Е1 = null;
    private static final String Ен = null;
@@ -134,7 +134,7 @@ public final class LegacyTexturePackResources implements PackResources {
       return var1 == null ? соЪ : var1.id();
    }
 
-   private void acceptDirect(PackType var1, Identifier var2, IoSupplier<InputStream> var3, Set<Identifier> var4, ResourceOutput var5) {
+   private void acceptDirect(PackType var1, ResourceLocation var2, IoSupplier<InputStream> var3, Set<ResourceLocation> var4, ResourceOutput var5) {
       if (var4.add(var2)) {
          IoSupplier var6 = this.wrapPatchedJsonIfNeeded(var1, var2, var3);
          if (var6 != null && (var1 != PackType.CLIENT_RESOURCES || this.hasVanillaShape(var2, var2, var6))) {
@@ -143,7 +143,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   public IoSupplier<InputStream> getResource(PackType var1, Identifier var2) {
+   public IoSupplier<InputStream> getResource(PackType var1, ResourceLocation var2) {
       try {
          return this.resolveResource(var1, var2);
       } catch (Throwable var4) {
@@ -153,7 +153,7 @@ public final class LegacyTexturePackResources implements PackResources {
 
    private Map<String, byte[]> sliceSheet(String var1, String var2) {
       HashMap var3 = new HashMap();
-      Identifier var4 = this.identifierOrNull(var1, var2);
+      ResourceLocation var4 = this.identifierOrNull(var1, var2);
       IoSupplier var5 = var4 == null ? null : this.getDelegateResource(PackType.CLIENT_RESOURCES, var4);
       if (var5 == null) {
          return var3;
@@ -168,7 +168,7 @@ public final class LegacyTexturePackResources implements PackResources {
                      if (var7 != null) {
                         for (String var9 : LegacyGuiSpriteAtlas.О) {
                            for (String var11 : LegacyGuiSpriteAtlas.method_5fc5__List_1wvunsu(var9)) {
-                              Identifier var12 = this.identifierOrNull(var1, var11);
+                              ResourceLocation var12 = this.identifierOrNull(var1, var11);
                               LegacyGuiSpriteAtlas.SpriteRegion var13 = var12 == null ? null : LegacyGuiSpriteAtlas.е(var12);
                               if (var13 != null && var13.ЖК().equals(var2)) {
                                  byte[] var14 = LegacyGuiSpriteAtlas.е(var7, var13);
@@ -216,7 +216,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private IoSupplier<InputStream> sliceLegacySprite(Identifier var1) {
+   private IoSupplier<InputStream> sliceLegacySprite(ResourceLocation var1) {
       LegacyGuiSpriteAtlas.SpriteRegion var2 = LegacyGuiSpriteAtlas.е(var1);
       if (var2 == null) {
          return null;
@@ -240,7 +240,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private boolean readCffHeader(Identifier var1) {
+   private boolean readCffHeader(ResourceLocation var1) {
       IoSupplier var2 = this.getDelegateResource(PackType.CLIENT_RESOURCES, var1);
       if (var2 == null) {
          return false;
@@ -267,7 +267,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private IoSupplier<InputStream> synthesizeLegacyAnimationMcmeta(Identifier var1) {
+   private IoSupplier<InputStream> synthesizeLegacyAnimationMcmeta(ResourceLocation var1) {
       String var2 = var1.getPath();
       if (!var2.endsWith(сож)) {
          return null;
@@ -275,13 +275,13 @@ public final class LegacyTexturePackResources implements PackResources {
          return null;
       } else {
          String var3 = var2.substring(0, var2.length() - соl.length());
-         Identifier var4 = this.identifierOrNull(var1.getNamespace(), var3);
+         ResourceLocation var4 = this.identifierOrNull(var1.getNamespace(), var3);
          if (var4 == null) {
             return null;
          } else {
             IoSupplier var5 = this.getDelegateResource(PackType.CLIENT_RESOURCES, var4);
             if (var5 == null) {
-               for (Identifier var7 : TexturePathCompatibility.aliasesFor(var4)) {
+               for (ResourceLocation var7 : TexturePathCompatibility.aliasesFor(var4)) {
                   var5 = this.getDelegateResource(PackType.CLIENT_RESOURCES, var7);
                   if (var5 != null) {
                      break;
@@ -325,14 +325,14 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private boolean isModelJson(Identifier var1) {
+   private boolean isModelJson(ResourceLocation var1) {
       String var2 = var1.getPath();
       return var2.startsWith(со2) && var2.endsWith(со6);
    }
 
-   private void listSlicedSprites(String var1, String var2, Set<Identifier> var3, ResourceOutput var4) {
+   private void listSlicedSprites(String var1, String var2, Set<ResourceLocation> var3, ResourceOutput var4) {
       for (String var6 : LegacyGuiSpriteAtlas.method_5fc5__List_1wvunsu(var2)) {
-         Identifier var7 = this.identifierOrNull(var1, var6);
+         ResourceLocation var7 = this.identifierOrNull(var1, var6);
          if (var7 != null && var3.add(var7)) {
             IoSupplier var8 = this.sliceLegacySprite(var7);
             if (var8 != null) {
@@ -342,16 +342,16 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private boolean isDefaultMinecraftFont(Identifier var1) {
+   private boolean isDefaultMinecraftFont(ResourceLocation var1) {
       return сос.equals(var1.getNamespace()) && сох.equals(var1.getPath());
    }
 
-   private boolean isFontJson(Identifier var1) {
+   private boolean isFontJson(ResourceLocation var1) {
       String var2 = var1.getPath();
       return var2.startsWith(соя) && var2.endsWith(со5);
    }
 
-   private IoSupplier<InputStream> getDelegateResource(PackType var1, Identifier var2) {
+   private IoSupplier<InputStream> getDelegateResource(PackType var1, ResourceLocation var2) {
       try {
          return this.З.getResource(var1, var2);
       } catch (Throwable var4) {
@@ -359,9 +359,9 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private Identifier identifierOrNull(String var1, String var2) {
+   private ResourceLocation identifierOrNull(String var1, String var2) {
       try {
-         return Identifier.fromNamespaceAndPath(var1, var2);
+         return ResourceLocation.fromNamespaceAndPath(var1, var2);
       } catch (Exception var4) {
          return null;
       }
@@ -391,11 +391,11 @@ public final class LegacyTexturePackResources implements PackResources {
       return var3;
    }
 
-   private IoSupplier<InputStream> convertLegacyLanguage(Identifier var1) {
+   private IoSupplier<InputStream> convertLegacyLanguage(ResourceLocation var1) {
       if (!LegacyLanguageConverter.isLanguageJson(var1)) {
          return null;
       } else {
-         for (Identifier var3 : LegacyLanguageConverter.legacyCandidates(var1)) {
+         for (ResourceLocation var3 : LegacyLanguageConverter.legacyCandidates(var1)) {
             IoSupplier var4 = this.getDelegateResource(PackType.CLIENT_RESOURCES, var3);
             if (var4 != null) {
                try (InputStream var5 = (InputStream)var4.get()) {
@@ -455,12 +455,12 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private boolean isLegacyPostShaderJson(Identifier var1) {
+   private boolean isLegacyPostShaderJson(ResourceLocation var1) {
       String var2 = var1.getPath();
       return var2.startsWith(соз) && var2.endsWith(сор);
    }
 
-   private IoSupplier<InputStream> wrapItemDefinition(Identifier var1, IoSupplier<InputStream> var2) {
+   private IoSupplier<InputStream> wrapItemDefinition(ResourceLocation var1, IoSupplier<InputStream> var2) {
       try {
          IoSupplier var8;
          try (InputStream var3 = (InputStream)var2.get()) {
@@ -485,11 +485,11 @@ public final class LegacyTexturePackResources implements PackResources {
       this.З = var1;
    }
 
-   private boolean hasVanillaShape(Identifier var1, Identifier var2, IoSupplier<InputStream> var3) {
+   private boolean hasVanillaShape(ResourceLocation var1, ResourceLocation var2, IoSupplier<InputStream> var3) {
       if (!var1.getPath().startsWith(со4)) {
          return true;
       } else {
-         Identifier var4 = this.identifierOrNull(var2.getNamespace(), var2.getPath() + ".mcmeta");
+         ResourceLocation var4 = this.identifierOrNull(var2.getNamespace(), var2.getPath() + ".mcmeta");
          if (var4 != null && this.getDelegateResource(PackType.CLIENT_RESOURCES, var4) != null) {
             return true;
          } else {
@@ -510,7 +510,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private boolean isUniformMinecraftFont(Identifier var1) {
+   private boolean isUniformMinecraftFont(ResourceLocation var1) {
       return сой.equals(var1.getNamespace()) && соЯ.equals(var1.getPath());
    }
 
@@ -524,14 +524,14 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private void emit(ResourceOutput var1, Identifier var2, IoSupplier<InputStream> var3) {
+   private void emit(ResourceOutput var1, ResourceLocation var2, IoSupplier<InputStream> var3) {
       try {
          var1.accept(var2, var3);
       } catch (Throwable var5) {
       }
    }
 
-   private IoSupplier<InputStream> patchJson(PackType var1, Identifier var2, IoSupplier<InputStream> var3) {
+   private IoSupplier<InputStream> patchJson(PackType var1, ResourceLocation var2, IoSupplier<InputStream> var3) {
       if (var3 == null || var1 != PackType.CLIENT_RESOURCES) {
          return var3;
       } else if (CustomModelDataCompatibility.Н(var2)) {
@@ -570,14 +570,14 @@ public final class LegacyTexturePackResources implements PackResources {
       return this.З.location();
    }
 
-   private IoSupplier<InputStream> resolveResource(PackType var1, Identifier var2) {
+   private IoSupplier<InputStream> resolveResource(PackType var1, ResourceLocation var2) {
       IoSupplier var3 = this.wrapPatchedJsonIfNeeded(var1, var2, this.getDelegateResource(var1, var2));
       if (var1 != PackType.CLIENT_RESOURCES) {
          return var3;
       } else if (var3 != null) {
          return this.hasVanillaShape(var2, var2, var3) ? var3 : null;
       } else {
-         for (Identifier var5 : TexturePathCompatibility.aliasesFor(var2)) {
+         for (ResourceLocation var5 : TexturePathCompatibility.aliasesFor(var2)) {
             IoSupplier var6 = this.wrapPatchedJsonIfNeeded(var1, var2, this.getDelegateResource(var1, var5));
             if (var6 != null && this.hasVanillaShape(var2, var5, var6)) {
                return var6;
@@ -598,7 +598,7 @@ public final class LegacyTexturePackResources implements PackResources {
                } else if (!CustomModelDataCompatibility.Н(var2)) {
                   return null;
                } else {
-                  Identifier var7 = CustomModelDataCompatibility.method_31(var2);
+                  ResourceLocation var7 = CustomModelDataCompatibility.method_31(var2);
                   return this.migrateItemDefinition(var7, this.getDelegateResource(var1, var7));
                }
             }
@@ -606,7 +606,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private IoSupplier<InputStream> migrateItemDefinition(Identifier var1, IoSupplier<InputStream> var2) {
+   private IoSupplier<InputStream> migrateItemDefinition(ResourceLocation var1, IoSupplier<InputStream> var2) {
       if (var2 == null) {
          return null;
       } else {
@@ -627,22 +627,22 @@ public final class LegacyTexturePackResources implements PackResources {
    }
 
    private boolean isCffFontProvider(String var1) {
-      Identifier var2;
+      ResourceLocation var2;
       try {
-         var2 = Identifier.parse(var1);
+         var2 = ResourceLocation.parse(var1);
       } catch (Exception var6) {
          return false;
       }
 
-      LinkedHashSet<Identifier> var3 = new LinkedHashSet<>();
+      LinkedHashSet<ResourceLocation> var3 = new LinkedHashSet<>();
       if (var2.getPath().startsWith(соП)) {
          var3.add(var2);
       } else {
-         var3.add(Identifier.fromNamespaceAndPath(var2.getNamespace(), "font/" + var2.getPath()));
+         var3.add(ResourceLocation.fromNamespaceAndPath(var2.getNamespace(), "font/" + var2.getPath()));
          var3.add(var2);
       }
 
-      for (Identifier var5 : var3) {
+      for (ResourceLocation var5 : var3) {
          if (this.isCffFont(var5)) {
             return true;
          }
@@ -651,9 +651,9 @@ public final class LegacyTexturePackResources implements PackResources {
       return false;
    }
 
-   private void listMigratedItemDefinitions(PackType var1, String var2, Set<Identifier> var3, ResourceOutput var4) {
+   private void listMigratedItemDefinitions(PackType var1, String var2, Set<ResourceLocation> var3, ResourceOutput var4) {
       this.З.listResources(var1, var2, соЦ, (var3xx, var4xx) -> {
-         Identifier var5 = CustomModelDataCompatibility.Т(var3xx);
+         ResourceLocation var5 = CustomModelDataCompatibility.Т(var3xx);
          if (var5 != null && var3.add(var5)) {
             IoSupplier var6 = this.migrateItemDefinition(var3xx, var4xx);
             if (var6 != null) {
@@ -663,11 +663,11 @@ public final class LegacyTexturePackResources implements PackResources {
       });
    }
 
-   private boolean isCffFont(Identifier var1) {
+   private boolean isCffFont(ResourceLocation var1) {
       return this.field_34.computeIfAbsent(var1, this::readCffHeader);
    }
 
-   private String patchLegacyFontJson(Identifier var1, String var2) {
+   private String patchLegacyFontJson(ResourceLocation var1, String var2) {
       JsonElement var3;
       try {
          var3 = JsonParser.parseString(var2);
@@ -753,7 +753,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private IoSupplier<InputStream> wrapFontJson(Identifier var1, IoSupplier<InputStream> var2) {
+   private IoSupplier<InputStream> wrapFontJson(ResourceLocation var1, IoSupplier<InputStream> var2) {
       try {
          IoSupplier var8;
          try (InputStream var3 = (InputStream)var2.get()) {
@@ -770,7 +770,7 @@ public final class LegacyTexturePackResources implements PackResources {
       }
    }
 
-   private IoSupplier<InputStream> wrapPatchedJsonIfNeeded(PackType var1, Identifier var2, IoSupplier<InputStream> var3) {
+   private IoSupplier<InputStream> wrapPatchedJsonIfNeeded(PackType var1, ResourceLocation var2, IoSupplier<InputStream> var3) {
       try {
          return this.patchJson(var1, var2, var3);
       } catch (Throwable var5) {
@@ -782,8 +782,8 @@ public final class LegacyTexturePackResources implements PackResources {
       return (T)this.З.getMetadataSection(var1);
    }
 
-   private void acceptLegacy(String var1, Identifier var2, IoSupplier<InputStream> var3, Set<Identifier> var4, ResourceOutput var5) {
-      Identifier var6;
+   private void acceptLegacy(String var1, ResourceLocation var2, IoSupplier<InputStream> var3, Set<ResourceLocation> var4, ResourceOutput var5) {
+      ResourceLocation var6;
       try {
          var6 = TexturePathCompatibility.upgradeLegacyPath(var2);
       } catch (Throwable var8) {

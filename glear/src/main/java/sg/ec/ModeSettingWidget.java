@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -155,8 +155,8 @@ public class ModeSettingWidget extends SettingsWidget<ModeSetting> {
       if (var7 != 0) {
          int var8 = var7 << 24 | 16777215;
          Minecraft var9 = Minecraft.getInstance();
-         if (var9.gui.screen() instanceof GuiViewportContext var10) {
-            GuiGraphicsExtractor var29 = var10.getFrameContext();
+         if (var9.screen instanceof GuiViewportContext var10) {
+            GuiGraphics var29 = var10.getFrameContext();
             if (var29 != null) {
                float var12 = (float)var9.getWindow().getGuiScale();
                Vector4f var13 = this.Ж(var2, var3 - var4 / 2.0F, var4, var4);
@@ -184,7 +184,7 @@ public class ModeSettingWidget extends SettingsWidget<ModeSetting> {
                   NameProtectText.beginTabList();
 
                   try {
-                     var29.text(var9.font, String.valueOf(var6), 0, 0, var8, false);
+                     var29.drawString(var9.font, String.valueOf(var6), 0, 0, var8, false);
                   } finally {
                      NameProtectText.endTabList();
                   }

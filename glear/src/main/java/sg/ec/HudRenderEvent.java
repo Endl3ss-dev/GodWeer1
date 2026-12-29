@@ -7,14 +7,14 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public class HudRenderEvent extends CancellableEvent implements Event {
    private final float mouseX;
    private final float mouseY;
-   private final GuiGraphicsExtractor graphics;
+   private final GuiGraphics graphics;
 
-   public GuiGraphicsExtractor getGraphics() {
+   public GuiGraphics getGraphics() {
       return this.graphics;
    }
 
@@ -26,7 +26,7 @@ public class HudRenderEvent extends CancellableEvent implements Event {
       return this.mouseY;
    }
 
-   public HudRenderEvent(float mouseX, float mouseY, GuiGraphicsExtractor graphics) {
+   public HudRenderEvent(float mouseX, float mouseY, GuiGraphics graphics) {
       this.mouseX = mouseX;
       this.mouseY = mouseY;
       this.graphics = graphics;
@@ -39,13 +39,13 @@ public class HudRenderEvent extends CancellableEvent implements Event {
    }
 
    public static class Crosshair extends HudRenderEvent {
-      public Crosshair(float mouseX, float mouseY, GuiGraphicsExtractor graphics) {
+      public Crosshair(float mouseX, float mouseY, GuiGraphics graphics) {
          super(mouseX, mouseY, graphics);
       }
    }
 
    public static class Hotbar extends HudRenderEvent {
-      public Hotbar(float mouseX, float mouseY, GuiGraphicsExtractor graphics) {
+      public Hotbar(float mouseX, float mouseY, GuiGraphics graphics) {
          super(mouseX, mouseY, graphics);
       }
    }

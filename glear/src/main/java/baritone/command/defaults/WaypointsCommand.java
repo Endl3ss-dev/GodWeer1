@@ -33,9 +33,6 @@ import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.ClickEvent.SuggestCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
 
 public class WaypointsCommand extends Command {
    private Map<IWorldData, List<IWaypoint>> deletedWaypoints = new HashMap<>();
@@ -95,7 +92,7 @@ public class WaypointsCommand extends Command {
             var3x.append(var7x);
             var3x.setStyle(
                var3x.getStyle()
-                  .withHoverEvent(new ShowText(Component.literal("Click to select")))
+                  .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Click to select")))
                   .withClickEvent(
                      new RunCommand(
                         String.format(
@@ -285,7 +282,7 @@ public class WaypointsCommand extends Command {
                      )
                );
                MutableComponent var40 = Component.literal("Click to return to the waypoints list");
-               var40.setStyle(var40.getStyle().withClickEvent(new RunCommand(String.format("%s%s list", IBaritoneChatControl.FORCE_COMMAND_PREFIX, var1))));
+               var40.setStyle(var40.getStyle().withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, String.format("%s%s list", IBaritoneChatControl.FORCE_COMMAND_PREFIX, var1))));
                this.logDirect(new Component[]{var26});
                this.logDirect(new Component[]{var33});
                this.logDirect(new Component[]{var37});

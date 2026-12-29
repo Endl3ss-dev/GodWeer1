@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import org.apache.commons.lang3.SystemUtils;
@@ -24,7 +24,7 @@ public class WorldProvider implements IWorldProvider {
    private Level mcWorld;
 
    private Path getWorldDataDirectory(Path var1, Level var2) {
-      Identifier var3 = var2.dimension().identifier();
+      ResourceLocation var3 = var2.dimension().identifier();
       int sx = var2.dimensionType().logicalHeight();
       return var1.resolve(var3.getNamespace()).resolve(var3.getPath() + "_" + sx);
    }

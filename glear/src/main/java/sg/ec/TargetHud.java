@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.GpuTextureView;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
@@ -17,14 +17,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -428,8 +428,8 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
    private static final float ЗДй = 10.0F;
    private static final float ЗДЯ = 31.0F;
    private static final int з3 = ColorUtils.opaqueRgb(255, 243, 0);
-   private static final Identifier у = ResourceIdentifiers.image(ЗДЦ);
-   private static final Identifier I = ResourceIdentifiers.image(ЗД4);
+   private static final ResourceLocation у = ResourceIdentifiers.image(ЗДЦ);
+   private static final ResourceLocation I = ResourceIdentifiers.image(ЗД4);
    private static final Map<EntityRenderState, float[]> Нл = new IdentityHashMap<>();
 
    private void в(float var1, float var2, boolean var3, float var4) {
@@ -475,7 +475,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
       }
    }
 
-   private void в(LivingEntity var1, ItemStack var2, float var3, float var4, GuiGraphicsExtractor var5, float var6) {
+   private void в(LivingEntity var1, ItemStack var2, float var3, float var4, GuiGraphics var5, float var6) {
       float var7 = var3 + 8.0F;
       float var8 = var4 + 8.0F;
       float var9 = 60.0F;
@@ -553,10 +553,10 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
       this.в(var1, var2, 76.0F, 38.0F, 38.0F);
    }
 
-   private void в(Entity var1, float var2, float var3, int var4, float var5, GuiGraphicsExtractor var6) {
+   private void в(Entity var1, float var2, float var3, int var4, float var5, GuiGraphics var6) {
       if (!(var1 instanceof Player var7) || !this.в(var6, var7, var2 + 8.0F, var3 + 8.0F, 58.0F, 58.0F)) {
          if (this.replaceSkinSetting.getValue()) {
-            Identifier var8 = у;
+            ResourceLocation var8 = у;
             if (var1 instanceof LivingEntity var9 && var9.hurtTime > 0) {
                var8 = I;
             }
@@ -599,7 +599,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
       GuiDrawing.drawTextFaded(SdfFonts.medium(), Component.literal(var12), var11, var3 + 31.0F, 13, var6, var9, var10);
    }
 
-   private void в(LivingEntity var1, float var2, float var3, GuiGraphicsExtractor var4, float var5) {
+   private void в(LivingEntity var1, float var2, float var3, GuiGraphics var4, float var5) {
       ArrayList var6 = new ArrayList();
 
       for (EquipmentSlot var8 : EquipmentSlotGroup.ARMOR) {
@@ -636,7 +636,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
       }
    }
 
-   private void в(Entity var1, float var2, float var3, GuiGraphicsExtractor var4) {
+   private void в(Entity var1, float var2, float var3, GuiGraphics var4) {
       if (!(var1 instanceof Player var5) || !this.в(var4, var5, var2 + 10.0F, var3 + 10.0F, 43.0F, 43.0F)) {
          if (!this.replaceSkinSetting.getValue()) {
             if (var1 instanceof LivingEntity var8) {
@@ -648,7 +648,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
                }
             }
          } else {
-            Identifier var10000;
+            ResourceLocation var10000;
             label22: {
                if (var1 instanceof LivingEntity var6 && var6.hurtTime > 0) {
                   var10000 = I;
@@ -658,7 +658,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
                var10000 = у;
             }
 
-            Identifier var7 = var10000;
+            ResourceLocation var7 = var10000;
             GuiDrawing.flush(SdfFonts.medium(), SdfFonts.icons());
             GuiDrawing.drawTexture(var2 + 10.0F, var3 + 10.0F, 43.0F, 43.0F, new Vector4f(11.0F), new Vector4f(0.0F, 0.0F, 1.0F, 1.0F), new Vector4i(-1), var7);
          }
@@ -810,7 +810,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
       }
    }
 
-   private boolean в(GuiGraphicsExtractor var1, Player var2, float var3, float var4, float var5, float var6) {
+   private boolean в(GuiGraphics var1, Player var2, float var3, float var4, float var5, float var6) {
       if (this.model3dSetting.getValue() && var1 != null && var2 != null) {
          Window var7 = MC.getWindow();
          if (!var7.isIconified() && var7.getScreenWidth() > 0 && var7.getScreenHeight() > 0) {
@@ -841,7 +841,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
                         var19.scale = 1.0F;
                         var19.boundingBoxWidth = 0.6F;
                         var19.boundingBoxHeight = 1.8F;
-                        if (var19 instanceof AvatarRenderState var20) {
+                        if (var19 instanceof PlayerRenderState var20) {
                            var20.walkAnimationSpeed = 0.0F;
                            var20.walkAnimationPos = 0.0F;
                            var20.attackTime = 0.0F;
@@ -1001,7 +1001,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
       }
    }
 
-   private void в(Entity var1, LivingEntity var2, float var3, float var4, GuiGraphicsExtractor var5) {
+   private void в(Entity var1, LivingEntity var2, float var3, float var4, GuiGraphics var5) {
       float var6 = this.Е西.getValue();
       float var7 = 0.96F + 0.04F * var6;
       float var8 = this.ЕВ.getValue();
@@ -1081,7 +1081,7 @@ public class TargetHud extends HudElement implements HudInteractionHandler {
    }
 
    private Entity method_432__Entity_vffyji(LivingEntity var1) {
-      return (Entity)(var1 == null && MC.gui.screen() instanceof ChatScreen ? MC.player : var1);
+      return (Entity)(var1 == null && MC.screen instanceof ChatScreen ? MC.player : var1);
    }
 
    private void method_38(float var1, float var2, float var3) {

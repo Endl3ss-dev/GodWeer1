@@ -410,7 +410,7 @@ public final class HudSettingsPopup implements MinecraftAccess {
 
    private void render(HudRenderEvent event) {
       if (MC.player != null && MC.level != null) {
-         if (!(MC.gui.screen() instanceof ChatScreen)) {
+         if (!(MC.screen instanceof ChatScreen)) {
             this.close();
          }
 

@@ -7,14 +7,14 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
-import net.minecraft.client.renderer.RenderPipelines;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.RenderPipeline$Snippet;
+import sg.ec.compat.RenderPipelinesCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin({RenderPipelines.class})
+@Mixin({RenderPipelinesCompat.class})
 public interface RenderPipelinesAccessor {
    @Accessor("DEBUG_FILLED_SNIPPET")
    static Snippet getPositionColorSnippet() {

@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.QuadInstance;
+import sg.ec.compat.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.ArrayDeque;
@@ -16,17 +16,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockTintSource;
+import sg.ec.compat.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.BlockStateModel;
+import sg.ec.compat.BlockStateModelPart;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import sg.ec.compat.MaterialInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.LightCoordsUtil;
+import sg.ec.compat.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -211,7 +211,7 @@ public final class BlockChangeAnimationRenderer {
    private static void Е(BlockPos var0) {
       Minecraft var1 = Minecraft.getInstance();
       if (var1.level != null) {
-         var1.levelExtractor.setBlocksDirty(var0.getX(), var0.getY(), var0.getZ(), var0.getX(), var0.getY(), var0.getZ());
+         var1.levelRenderer.setBlocksDirty(var0.getX(), var0.getY(), var0.getZ(), var0.getX(), var0.getY(), var0.getZ());
       }
    }
 
@@ -303,17 +303,13 @@ public final class BlockChangeAnimationRenderer {
    }
 
    private static List<BakedQuad> method_32(BlockState var0, BlockPos var1) {
-      BlockStateModel var2 = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(var0);
-      ArrayList<BlockStateModelPart> var3 = new ArrayList<>();
-      var2.collectParts(RandomSource.create(var0.getSeed(var1)), var3);
-      ArrayList var4 = new ArrayList();
+      net.minecraft.client.resources.model.BakedModel var2 = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(var0);
+      ArrayList<BakedQuad> var4 = new ArrayList<>();
+      long seed = var0.getSeed(var1);
+      var4.addAll(var2.getQuads(var0, null, RandomSource.create(seed)));
 
-      for (BlockStateModelPart var6 : var3) {
-         var4.addAll(var6.getQuads(null));
-
-         for (Direction var10 : Direction.values()) {
-            var4.addAll(var6.getQuads(var10));
-         }
+      for (Direction var10 : Direction.values()) {
+         var4.addAll(var2.getQuads(var0, var10, RandomSource.create(seed)));
       }
 
       return List.copyOf(var4);
@@ -392,17 +388,13 @@ public final class BlockChangeAnimationRenderer {
             var10.setOverlayCoords(OverlayTexture.NO_OVERLAY);
 
             for (BakedQuad var12 : var2.quads) {
-               MaterialInfo var13 = var12.materialInfo();
                int var14 = 16777215;
-               if (var13.isTinted()) {
-                  BlockTintSource var15 = var23.getBlockColors().getTintSource(var2.state, var13.tintIndex());
-                  if (var15 != null) {
-                     var14 = var15.colorInWorld(var2.state, this.Б, var2.pos);
-                  }
+               if (var12.isTinted()) {
+                  var14 = var23.getBlockColors().getColor(var2.state, this.Б, var2.pos, var12.getTintIndex());
                }
 
                float var10000;
-               if (!var13.shade()) {
+               if (false) {
                   var10000 = 1.0F;
                } else {
                   switch (var12.direction()) {
@@ -430,8 +422,8 @@ public final class BlockChangeAnimationRenderer {
                int var18 = Math.round((float)(var14 & 0xFF) * var10000);
                var10.setColor(Math.round(var7 * 255.0F) << 24 | var16 << 16 | var17 << 8 | var18);
                VertexConsumer var19 = var1.getBuffers()
-                  .getBuffer(var2.breaking ? RenderTypes.entityTranslucent(var13.sprite().atlasLocation()) : var13.itemRenderType());
-               var19.putBakedQuad(var4.last(), var12, var10);
+                  .getBuffer(var2.breaking ? RenderTypes.entityTranslucent(var12.getSprite().getAtlasLocation()) : RenderTypes.entityCutoutNoCull(var12.getSprite().getAtlasLocation()));
+               var19.putBulkData(var4.last(), var12, (float)(var10.getColor() >> 16 & 0xFF) / 255.0F, (float)(var10.getColor() >> 8 & 0xFF) / 255.0F, (float)(var10.getColor() & 0xFF) / 255.0F, (float)(var10.getColor() >>> 24 & 0xFF) / 255.0F);
             }
          } finally {
             var4.popPose();

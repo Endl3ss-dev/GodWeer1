@@ -32,14 +32,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import sg.ec.compat.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -150,7 +150,7 @@ public class PvPHelperModule extends Module {
    }
 
    private void Щ(InputKeyEvent var1) {
-      if (MC.gui.screen() == null && var1.getAction() == 1) {
+      if (MC.screen == null && var1.getAction() == 1) {
          if (this.Х(var1, this.spearBoostKeybindSetting)) {
             this.field_417__PvPHelperModule_g0fL74xVgg5lMhy6_dj7b6l._т();
          } else if (this.Х(var1, this.windPearlKeybindSetting)) {
@@ -596,7 +596,7 @@ public class PvPHelperModule extends Module {
       private boolean Э(LivingEntity var1) {
          return PvPHelperModule.this.autoMaceSetting.getValue()
             && PvPHelperModule.this.useChestSetting.getValue()
-            && MinecraftAccess.MC.gui.screen() == null
+            && MinecraftAccess.MC.screen == null
             && this.рШ == 0
             && !PvPHelperModule.this.field_417__PvPHelperModule_burPSrM33yq5oOvQ_1tmcjdr.сЦ()
             && !PvPHelperModule.this.field_417__PvPHelperModule_g0fL74xVgg5lMhy6_dj7b6l.СН()
@@ -707,7 +707,7 @@ public class PvPHelperModule extends Module {
          if (this.ПМ && PvPHelperModule.this.Щ.method_43a__eYvdMTnTPHFgdfN5_LMMClTTsSU8iSWKn_1p8axv9() == InventoryActionPause.PauseState.WAIT) {
             PvPHelperModule.this.Щ.必O();
             DimasikClient.getInstance().getManagers().getModules().getGuiMove().з(false);
-            if (PvPHelperModule.this.诶Л() && MinecraftAccess.MC.gui.screen() == null) {
+            if (PvPHelperModule.this.诶Л() && MinecraftAccess.MC.screen == null) {
                KeyMapping.setAll();
             }
          }
@@ -1785,7 +1785,7 @@ public class PvPHelperModule extends Module {
             this.аЫ();
          } else if (!PvPHelperModule.this.诶Л()) {
             this.аЫ();
-         } else if (MinecraftAccess.MC.gui.screen() != null || MinecraftAccess.MC.player.isSpectator() || !MinecraftAccess.MC.player.isAlive()) {
+         } else if (MinecraftAccess.MC.screen != null || MinecraftAccess.MC.player.isSpectator() || !MinecraftAccess.MC.player.isAlive()) {
             this.аЫ();
          } else if (!this.Рк() && !PvPHelperModule.this.诶O()) {
             long var1 = System.currentTimeMillis();
@@ -2140,7 +2140,7 @@ public class PvPHelperModule extends Module {
                && MinecraftAccess.MC.getConnection() != null
                && !this.хК
                && !MinecraftAccess.MC.player.isPassenger()
-               && MinecraftAccess.MC.gui.screen() == null
+               && MinecraftAccess.MC.screen == null
                && !MinecraftAccess.MC.player.isSpectator()
                && !MinecraftAccess.MC.player.isUsingItem()) {
                if (DimasikClient.getInstance().getManagers().getRotationRequests().getActiveStrategy() != this.rateLimitedRotationStrategy) {
@@ -2266,7 +2266,7 @@ public class PvPHelperModule extends Module {
 
       private void СЛ() {
          if (PvPHelperModule.this.诶Л() && PvPHelperModule.this.antiMaceKeybindSetting.getValue() != -1) {
-            if (!this.х西 || MinecraftAccess.MC.gui.screen() == null && MinecraftAccess.MC.player.tickCount - this.Д诶 <= 4) {
+            if (!this.х西 || MinecraftAccess.MC.screen == null && MinecraftAccess.MC.player.tickCount - this.Д诶 <= 4) {
                if (this.ДБ >= 0 && MinecraftAccess.MC.player.tickCount >= this.ДБ) {
                   DimasikClient.getInstance().getManagers().getRotationRequests().complete(this.rateLimitedRotationStrategy);
                   this.ДБ = -1;

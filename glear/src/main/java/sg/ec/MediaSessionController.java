@@ -20,7 +20,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,8 +44,8 @@ public final class MediaSessionController implements MinecraftAccess {
    private volatile MediaSessionController.PlaybackSnapshot playbackSnapshot = MediaSessionController.PlaybackSnapshot.EMPTY;
    private volatile String лб = "";
    private volatile String лС = "";
-   private volatile Identifier ш;
-   private volatile Identifier ц;
+   private volatile ResourceLocation ш;
+   private volatile ResourceLocation ц;
    private volatile String лд = "";
    private volatile String лИ = "";
    private volatile int рЩ;
@@ -230,8 +230,8 @@ public final class MediaSessionController implements MinecraftAccess {
    }
 
    private void э5() {
-      Identifier var1 = this.ш;
-      Identifier var2 = this.ц;
+      ResourceLocation var1 = this.ш;
+      ResourceLocation var2 = this.ц;
       this.ш = null;
       this.лд = "";
       this.ц = null;
@@ -387,7 +387,7 @@ public final class MediaSessionController implements MinecraftAccess {
       this.э5();
    }
 
-   public Identifier method_429__Identifier_1cexznr() {
+   public ResourceLocation method_429__Identifier_1cexznr() {
       return this.ш;
    }
 
@@ -422,9 +422,9 @@ public final class MediaSessionController implements MinecraftAccess {
 
    private void Е(String var1, NativeImage var2, String var3) {
       if (this.Пе && var1.equals(this.лС)) {
-         Identifier var4 = this.ш;
-         Identifier var5 = this.ц;
-         Identifier var6 = Identifier.fromNamespaceAndPath(Щрц, "music/artwork_" + this.х.incrementAndGet());
+         ResourceLocation var4 = this.ш;
+         ResourceLocation var5 = this.ц;
+         ResourceLocation var6 = ResourceLocation.fromNamespaceAndPath(Щрц, "music/artwork_" + this.х.incrementAndGet());
          MC.getTextureManager().register(var6, new DynamicTexture(() -> ЩГф, var2));
          this.ш = var6;
          this.лд = var3;
@@ -503,7 +503,7 @@ public final class MediaSessionController implements MinecraftAccess {
       }
    }
 
-   public Identifier method_412__Identifier_1cexznr() {
+   public ResourceLocation method_412__Identifier_1cexznr() {
       return this.ц;
    }
 

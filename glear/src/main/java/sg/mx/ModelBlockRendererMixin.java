@@ -7,12 +7,12 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.BlockQuadOutput;
+import net.minecraft.world.level.BlockAndTintGetter;
+import sg.ec.compat.BlockQuadOutput;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import sg.ec.compat.BlockStateModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.VegetationBlock;
+import sg.ec.compat.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import com.google.gson.JsonObject;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -57,7 +57,7 @@ public final class ScoreboardValueEditor {
       return false;
    }
 
-   public static void renderHighlights(GuiGraphicsExtractor graphics, Font font, Component component, int x, int y) {
+   public static void renderHighlights(GuiGraphics graphics, Font font, Component component, int x, int y) {
    }
 
    public static void loadValues(JsonObject json) {

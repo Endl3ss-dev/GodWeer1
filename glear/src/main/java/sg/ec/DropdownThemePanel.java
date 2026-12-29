@@ -607,7 +607,7 @@ public final class DropdownThemePanel extends DropdownCategoryPanel implements M
                                  this.getThemes().select(row.theme);
                               }
 
-                              if (MC.gui.screen() instanceof DropdownGuiScreen screen) {
+                              if (MC.screen instanceof DropdownGuiScreen screen) {
                                  Vector2f screenPosition = screen.toScreenPosition(mouseX, mouseY);
                                  ThemeWaveRenderer.INSTANCE.start(screenPosition.x, screenPosition.y, previousColors, this.getThemes().getColors());
                               }

@@ -46,14 +46,14 @@ public class ContainerScreenReturnMixin {
 
       ItemSaverModule itemSaver = DimasikClient.getInstance().getManagers().getModules().getItemSaver();
       if (itemSaver != null && itemSaver.keepMenuOnClose((AbstractContainerScreen<?>)(Object)this)) {
-         Minecraft.getInstance().gui.setScreen(null);
+         Minecraft.getInstance().setScreen(null);
          callback.cancel();
          return;
       }
 
       ScreenReturnModule screenReturn = DimasikClient.getInstance().getManagers().getModules().getScreenReturn();
       if (screenReturn != null && screenReturn.captureContainerClose((AbstractContainerScreen<?>)(Object)this)) {
-         Minecraft.getInstance().gui.setScreen(null);
+         Minecraft.getInstance().setScreen(null);
          callback.cancel();
       }
    }

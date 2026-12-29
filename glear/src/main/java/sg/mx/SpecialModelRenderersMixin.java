@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,6 +25,6 @@ public final class SpecialModelRenderersMixin {
       at = {@At("TAIL")}
    )
    private static void registerMelee(CallbackInfo var0) {
-      SpecialModelRenderers.ID_MAPPER.put(Identifier.fromNamespaceAndPath(З诶衣, З诶Х), MeleeSpecialModelRenderer.Unbaked.MAP_CODEC);
+      SpecialModelRenderers.ID_MAPPER.put(ResourceLocation.fromNamespaceAndPath(З诶衣, З诶Х), MeleeSpecialModelRenderer.Unbaked.MAP_CODEC);
    }
 }

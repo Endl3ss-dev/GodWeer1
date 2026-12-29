@@ -7,9 +7,9 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.BufferBuilder;
+import sg.ec.compat.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 public final class ManagedVertexBuffer implements AutoCloseable {

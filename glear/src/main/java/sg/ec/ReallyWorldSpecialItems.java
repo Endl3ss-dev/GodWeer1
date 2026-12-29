@@ -31,7 +31,7 @@ public final class ReallyWorldSpecialItems implements MinecraftAccess {
    private static final String хТЦ = new String(" ");
 
    public void эк() {
-      if (this.В1() && MC.player != null && MC.gui.screen() == null) {
+      if (this.В1() && MC.player != null && MC.screen == null) {
          ReallyWorldSpecialItems.ProductKind var1 = 必(MC.player.getMainHandItem(), ReallyWorldSpecialItems.UseMode.USE);
          if (var1 == null) {
             var1 = 必(MC.player.getOffhandItem(), ReallyWorldSpecialItems.UseMode.USE);
@@ -101,7 +101,7 @@ public final class ReallyWorldSpecialItems implements MinecraftAccess {
    public void э_() {
       if (this.В1() && MC.player != null) {
          boolean var1 = MC.player.isShiftKeyDown() || MC.options.keyShift.isDown();
-         if (var1 && !this.Щд && MC.gui.screen() == null) {
+         if (var1 && !this.Щд && MC.screen == null) {
             ReallyWorldSpecialItems.ProductKind var2 = 必(MC.player.getOffhandItem(), ReallyWorldSpecialItems.UseMode.SNEAK_OFFHAND);
             if (var2 != null) {
                this.method_5fc5__void(var2);

@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -303,7 +303,7 @@ public final class BuildSchematic {
    public static BlockState И(String var0, Map<String, String> var1) {
       if (var0 != null && !var0.isBlank()) {
          String var2 = var0.contains(ЩсИ) ? var0 : "minecraft:" + var0;
-         Identifier var3 = Identifier.tryParse(var2);
+         ResourceLocation var3 = ResourceLocation.tryParse(var2);
          if (var3 == null) {
             throw new IllegalArgumentException("Некорректный ID блока: " + var0);
          } else {

@@ -32,7 +32,7 @@ public class KeybindInputHandler extends ClientService {
          if (var2 == 1 || var2 == 0) {
             if (var2 == 0) {
                this.releaseHeldModules(var1.getKeyCode());
-            } else if (MC.gui.screen() == null) {
+            } else if (MC.screen == null) {
                for (Module var4 : DimasikClient.getInstance().getManagers().getModules()) {
                   if (var4.getKeyBinding().getKeyCode() == var1.getKeyCode()) {
                      if (var4.getKeyBinding().getMode() == KeyBindMode.HOLD) {
@@ -82,7 +82,7 @@ public class KeybindInputHandler extends ClientService {
                   }
                }
 
-               if (var1.getKeyCode() == 344 && MC.gui.screen() == null) {
+               if (var1.getKeyCode() == 344 && MC.screen == null) {
                   DimasikClient.getInstance().getManagers().getModules().getClickGui().toggle();
                }
             }
@@ -115,7 +115,7 @@ public class KeybindInputHandler extends ClientService {
             ChatMessages.sendText(this.pendingMacroCommand);
             this.pendingMacroCommand = null;
             DimasikClient.getInstance().getManagers().getModules().getGuiMove().з(false);
-            if (MC.gui.screen() == null) {
+            if (MC.screen == null) {
                for (KeyMapping var10 : var2) {
                   var10.setDown(InputConstants.isKeyDown(MC.getWindow(), var10.key.getValue()));
                }

@@ -7,8 +7,8 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.gui.GuiGraphics;
+import sg.ec.compat.KeyEvent;
 
 public class ThemePresetCreateDialog {
    private final ThemeEditor themeEditor;
@@ -81,7 +81,7 @@ public class ThemePresetCreateDialog {
    private static final double ЩЦю = 40.0;
    private static final double ЩЦм = 40.0;
 
-   public void Й(GuiGraphicsExtractor var1, float var2, float var3, float var4, float var5, float var6) {
+   public void Й(GuiGraphics var1, float var2, float var3, float var4, float var5, float var6) {
       GuiRenderContext.drawBlur(
          this.themeEditor.method_43c__y0jn4J3pB7TdG2OE_nhabnu().getGuiX(),
          this.themeEditor.method_43c__y0jn4J3pB7TdG2OE_nhabnu().getGuiY(),

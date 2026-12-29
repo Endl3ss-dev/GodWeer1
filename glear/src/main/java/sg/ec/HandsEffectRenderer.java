@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.GpuDevice;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -302,11 +302,11 @@ public final class HandsEffectRenderer {
          ByteBuffer data = uniforms.get();
          this.flameUniforms = this.ensureUniformBuffer(this.flameUniforms, 48, FLAME_UNIFORMS_HANDS_TRAIL_FLAME_DATA_BUFFER_LABEL);
          encoder.writeToBuffer(this.flameUniforms.slice(), data);
-         RenderPass pass = encoder.createRenderPass(() -> FLAME_TRAIL_HANDS_TRAIL_FLAME_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+         RenderPass pass = encoder.createRenderPass(() -> FLAME_TRAIL_HANDS_TRAIL_FLAME_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
          try {
             pass.setPipeline(this.flameTrailPipeline);
-            pass.bindTexture(FLAME_TRAIL_BLOOM_SAMPLER_SAMPLER, bloom.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            pass.bindTexture(FLAME_TRAIL_BLOOM_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(bloom), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setUniform(FLAME_TRAIL_TRAIL_FLAME_UNIFORM, this.flameUniforms);
             pass.draw(3, 1, 0, 0);
          } catch (Throwable var14) {
@@ -452,7 +452,7 @@ public final class HandsEffectRenderer {
             this.handSupport, HAND_SUPPORT_HANDS_SUPPORT_TARGET_LABEL, Math.max(2, (capture.width + 1) / 2), Math.max(2, (capture.height + 1) / 2), true
          );
          if (fastMode) {
-            encoder.clearColorTexture(this.handSupport.getColorTexture(), new Vector4f(0.0F));
+            encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.handSupport), new Vector4f(0.0F));
          } else {
             this.renderBlurPass(this.handMask, this.handSupport, this.supportPipeline, null, encoder);
          }
@@ -559,34 +559,34 @@ public final class HandsEffectRenderer {
          pipeline = this.styleCompositePipelines[style];
       }
 
-      RenderPass pass = encoder.createRenderPass(() -> COMPOSITE_HANDS_COMPOSITE_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> COMPOSITE_HANDS_COMPOSITE_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
       try {
          RenderSystem.bindDefaultUniforms(pass);
-         pass.bindTexture(COMPOSITE_HAND_SAMPLER_SAMPLER, capture.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         pass.bindTexture(COMPOSITE_HAND_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(capture), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
          if (nothingMode) {
             pass.bindTexture(
-               COMPOSITE_NOTHING_HAND_MASK_SAMPLER, this.handMask.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               COMPOSITE_NOTHING_HAND_MASK_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.handMask), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
          }
 
          pass.bindTexture(
             COMPOSITE_BLOOM_SAMPLER_SAMPLER,
-            (bloom != null ? bloom : this.handMask).getColorTextureView(),
+            sg.ec.compat.RenderSystem.getColorTextureView((bloom != null ? bloom : this.handMask)),
             RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
          );
          if (!nothingMode) {
             pass.bindTexture(
-               COMPOSITE_HAND_SUPPORT_SAMPLER_SAMPLER, this.handSupport.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               COMPOSITE_HAND_SUPPORT_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.handSupport), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             pass.bindTexture(
-               COMPOSITE_HAND_DEPTH_SAMPLER_SAMPLER, capture.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               COMPOSITE_HAND_DEPTH_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(capture), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             pass.bindTexture(
-               COMPOSITE_EFFECT_HAND_MASK_SAMPLER, this.handMask.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               COMPOSITE_EFFECT_HAND_MASK_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.handMask), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
             pass.bindTexture(
-               COMPOSITE_BLURRED_SCENE_SAMPLER_SAMPLER, mirrorScene.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               COMPOSITE_BLURRED_SCENE_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(mirrorScene), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
          }
 
@@ -622,11 +622,11 @@ public final class HandsEffectRenderer {
          ByteBuffer data = uniforms.get();
          this.energyUniforms = this.ensureUniformBuffer(this.energyUniforms, 64, ENERGY_UNIFORMS_HANDS_TRAIL_ENERGY_DATA_BUFFER_LABEL);
          encoder.writeToBuffer(this.energyUniforms.slice(), data);
-         RenderPass pass = encoder.createRenderPass(() -> ENERGY_TRAIL_HANDS_TRAIL_ENERGY_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+         RenderPass pass = encoder.createRenderPass(() -> ENERGY_TRAIL_HANDS_TRAIL_ENERGY_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
          try {
             pass.setPipeline(this.energyTrailPipeline);
-            pass.bindTexture(ENERGY_TRAIL_BLOOM_SAMPLER_SAMPLER, bloom.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            pass.bindTexture(ENERGY_TRAIL_BLOOM_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(bloom), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setUniform(ENERGY_TRAIL_TRAIL_ENERGY_UNIFORM, this.energyUniforms);
             pass.draw(3, 1, 0, 0);
          } catch (Throwable var15) {
@@ -674,12 +674,12 @@ public final class HandsEffectRenderer {
             putColor(uniforms, settings.getSecondaryGlowColor());
             this.ribbonUniforms = this.ensureUniformBuffer(this.ribbonUniforms, 64, RIBBON_UNIFORMS_HANDS_TRAIL_RIBBON_DATA_BUFFER_LABEL);
             encoder.writeToBuffer(this.ribbonUniforms.slice(), uniforms.get());
-            RenderPass pass = encoder.createRenderPass(() -> RIBBON_TRAIL_HANDS_TRAIL_RIBBON_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+            RenderPass pass = encoder.createRenderPass(() -> RIBBON_TRAIL_HANDS_TRAIL_RIBBON_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
             try {
                pass.setPipeline(this.ribbonTrailPipeline);
                pass.bindTexture(
-                  RIBBON_TRAIL_BLOOM_SAMPLER_SAMPLER, bloom.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                  RIBBON_TRAIL_BLOOM_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(bloom), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                );
                pass.setUniform(RIBBON_TRAIL_TRAIL_RIBBON_UNIFORM, this.ribbonUniforms);
                pass.draw(3, 1, 0, 0);
@@ -717,16 +717,16 @@ public final class HandsEffectRenderer {
    }
 
    private void extractItemColor(RenderTarget capture, RenderTarget output, CommandEncoder encoder) {
-      RenderPass pass = encoder.createRenderPass(() -> EXTRACT_ITEM_COLOR_HANDS_ITEM_COLOR_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> EXTRACT_ITEM_COLOR_HANDS_ITEM_COLOR_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
       try {
          pass.setPipeline(this.itemColorPipeline);
          pass.bindTexture(
-            EXTRACT_ITEM_COLOR_HAND_SAMPLER_SAMPLER, capture.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+            EXTRACT_ITEM_COLOR_HAND_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(capture), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
          );
          pass.bindTexture(
             EXTRACT_ITEM_COLOR_HAND_MASK_SAMPLER_SAMPLER,
-            this.handMask.getColorTextureView(),
+            sg.ec.compat.RenderSystem.getColorTextureView(this.handMask),
             RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
          );
          pass.draw(3, 1, 0, 0);
@@ -828,13 +828,13 @@ public final class HandsEffectRenderer {
          this.displacementUniforms = this.ensureUniformBuffer(this.displacementUniforms, 48, DISPLACEMENT_UNIFORMS_HANDS_TRAIL_DISPLACE_DATA_BUFFER_LABEL);
          encoder.writeToBuffer(this.displacementUniforms.slice(), data);
          RenderPass displacePass = encoder.createRenderPass(
-            () -> TRAIL_HANDS_TRAIL_DISPLACE_PASS_LABEL, this.trailWriteTarget.getColorTextureView(), Optional.of(new Vector4f(0.0F))
+            () -> TRAIL_HANDS_TRAIL_DISPLACE_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(this.trailWriteTarget), Optional.of(new Vector4f(0.0F))
          );
 
          try {
             displacePass.setPipeline(ribbonMode ? this.ribbonDisplacePipeline : (energyMode ? this.energyDisplacePipeline : this.trailDisplacePipeline));
             displacePass.bindTexture(
-               TRAIL_HISTORY_SAMPLER, this.trailReadTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               TRAIL_HISTORY_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.trailReadTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             displacePass.setUniform(TRAIL_TRAIL_DISPLACE_UNIFORM, this.displacementUniforms);
             displacePass.draw(3, 1, 0, 0);
@@ -873,11 +873,11 @@ public final class HandsEffectRenderer {
          this.renderTrailSource(encoder, bloom, this.trailWriteTarget, settings, frameDelta, timeSeconds);
       }
 
-      RenderPass blitPass = encoder.createRenderPass(() -> TRAIL_HANDS_TRAIL_BLIT_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+      RenderPass blitPass = encoder.createRenderPass(() -> TRAIL_HANDS_TRAIL_BLIT_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
       try {
          blitPass.setPipeline(this.trailBlitPipeline);
-         blitPass.bindTexture(TRAIL_BLIT_SAMPLER, this.trailWriteTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         blitPass.bindTexture(TRAIL_BLIT_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.trailWriteTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          blitPass.draw(3, 1, 0, 0);
       } catch (Throwable var37) {
          if (blitPass != null) {
@@ -896,14 +896,14 @@ public final class HandsEffectRenderer {
       }
 
       if (!emitTrail) {
-         encoder.clearColorTexture(this.attachedTrailTarget.getColorTexture(), new Vector4f(0.0F));
+         encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.attachedTrailTarget), new Vector4f(0.0F));
          this.renderTrailSource(encoder, bloom, this.attachedTrailTarget, settings, 0.016666668F, timeSeconds);
-         RenderPass attachedPass = encoder.createRenderPass(() -> TRAIL_HANDS_ATTACHED_TRAIL_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+         RenderPass attachedPass = encoder.createRenderPass(() -> TRAIL_HANDS_ATTACHED_TRAIL_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
          try {
             attachedPass.setPipeline(this.trailBlitPipeline);
             attachedPass.bindTexture(
-               ATTACHED_TRAIL_BLIT_SAMPLER, this.attachedTrailTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               ATTACHED_TRAIL_BLIT_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.attachedTrailTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             attachedPass.draw(3, 1, 0, 0);
          } catch (Throwable var36) {
@@ -989,17 +989,17 @@ public final class HandsEffectRenderer {
          () -> glow && outline
                ? GLOW_OUTLINE_HANDS_GLOW_OUTLINE_PASS_LABEL
                : (outline ? GLOW_OUTLINE_HANDS_OUTLINE_PASS_LABEL : GLOW_OUTLINE_HANDS_OUTER_GLOW_PASS_LABEL),
-         output.getColorTextureView(),
+         sg.ec.compat.RenderSystem.getColorTextureView(output),
          Optional.empty()
       );
 
       try {
          pass.setPipeline(pipeline);
-         pass.bindTexture(GLOW_OUTLINE_BLOOM_SAMPLER_SAMPLER, bloom.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-         pass.bindTexture(GLOW_OUTLINE_HAND_MASK_SAMPLER_SAMPLER, mask.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         pass.bindTexture(GLOW_OUTLINE_BLOOM_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(bloom), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         pass.bindTexture(GLOW_OUTLINE_HAND_MASK_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(mask), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
          if (outline) {
             pass.bindTexture(
-               GLOW_OUTLINE_HAND_SAMPLER_SAMPLER, capture.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+               GLOW_OUTLINE_HAND_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(capture), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
             );
          }
 
@@ -1220,14 +1220,14 @@ public final class HandsEffectRenderer {
          this.trailReadTarget = new TextureTarget(TRAIL_READ_TARGET_HANDS_TRAIL_A_LABEL, width, height, false, GpuFormat.RGBA8_UNORM);
          this.trailWriteTarget = new TextureTarget(TRAIL_WRITE_TARGET_HANDS_TRAIL_B_LABEL, width, height, false, GpuFormat.RGBA8_UNORM);
          this.attachedTrailTarget = new TextureTarget(ATTACHED_TRAIL_TARGET_HANDS_ATTACHED_TRAIL_LABEL, width, height, false, GpuFormat.RGBA8_UNORM);
-         encoder.clearColorTexture(this.trailReadTarget.getColorTexture(), new Vector4f(0.0F));
-         encoder.clearColorTexture(this.trailWriteTarget.getColorTexture(), new Vector4f(0.0F));
+         encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.trailReadTarget), new Vector4f(0.0F));
+         encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.trailWriteTarget), new Vector4f(0.0F));
       } else if (this.trailReadTarget.width != width || this.trailReadTarget.height != height) {
          this.trailReadTarget.resize(width, height);
          this.trailWriteTarget.resize(width, height);
          this.attachedTrailTarget.resize(width, height);
-         encoder.clearColorTexture(this.trailReadTarget.getColorTexture(), new Vector4f(0.0F));
-         encoder.clearColorTexture(this.trailWriteTarget.getColorTexture(), new Vector4f(0.0F));
+         encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.trailReadTarget), new Vector4f(0.0F));
+         encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.trailWriteTarget), new Vector4f(0.0F));
       }
    }
 
@@ -1310,8 +1310,8 @@ public final class HandsEffectRenderer {
 
    private void clearTrailHistory(CommandEncoder encoder) {
       if (this.trailReadTarget != null && this.trailWriteTarget != null) {
-         encoder.clearColorTexture(this.trailReadTarget.getColorTexture(), new Vector4f(0.0F));
-         encoder.clearColorTexture(this.trailWriteTarget.getColorTexture(), new Vector4f(0.0F));
+         encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.trailReadTarget), new Vector4f(0.0F));
+         encoder.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.trailWriteTarget), new Vector4f(0.0F));
       }
    }
 
@@ -1363,12 +1363,12 @@ public final class HandsEffectRenderer {
    }
 
    private void renderMask(RenderTarget capture, CommandEncoder encoder) {
-      RenderPass pass = encoder.createRenderPass(() -> MASK_HANDS_MASK_PASS_LABEL, this.handMask.getColorTextureView(), Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> MASK_HANDS_MASK_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(this.handMask), Optional.empty());
 
       try {
          pass.setPipeline(this.maskPipeline);
-         pass.bindTexture(MASK_HAND_SAMPLER_SAMPLER, capture.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-         pass.bindTexture(MASK_HAND_DEPTH_SAMPLER_SAMPLER, capture.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         pass.bindTexture(MASK_HAND_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(capture), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         pass.bindTexture(MASK_HAND_DEPTH_SAMPLER_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(capture), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
          pass.draw(3, 1, 0, 0);
       } catch (Throwable var7) {
          if (pass != null) {
@@ -1511,11 +1511,11 @@ public final class HandsEffectRenderer {
    }
 
    private void renderBlurPass(RenderTarget input, RenderTarget output, RenderPipeline pipeline, GpuBuffer uniforms, CommandEncoder encoder) {
-      RenderPass pass = encoder.createRenderPass(() -> BLUR_PASS_HANDS_BLUR_PASS_LABEL, output.getColorTextureView(), Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> BLUR_PASS_HANDS_BLUR_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(output), Optional.empty());
 
       try {
          pass.setPipeline(pipeline);
-         pass.bindTexture(BLUR_PASS_SAMPLER0_SAMPLER, input.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         pass.bindTexture(BLUR_PASS_SAMPLER0_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(input), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          if (uniforms != null) {
             pass.setUniform(BLUR_PASS_HANDS_BLUR_UNIFORM, uniforms);
          }

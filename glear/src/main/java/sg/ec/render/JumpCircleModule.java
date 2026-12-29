@@ -9,25 +9,25 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.awt.Color;
 import java.nio.ByteBuffer;
@@ -43,7 +43,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -679,9 +679,9 @@ public class JumpCircleModule extends Module {
    private static final String ЗАП = new String("icons/world_render/circle2.png");
    private static final String ЗАф = new String("dimasik");
    private static final String ЗАл = new String("textures/jumpcircles/zenith_circle.png");
-   private static final Identifier ЕН = Identifier.fromNamespaceAndPath(ЗА必, ЗАП);
-   private static final Identifier ЕЩ = Identifier.fromNamespaceAndPath(ЗАф, ЗАл);
-   private static final Identifier[] field_41d__Identifier_1cexznrArray1 = method_4f__Identifier_1cexznrArray1();
+   private static final ResourceLocation ЕН = ResourceLocation.fromNamespaceAndPath(ЗА必, ЗАП);
+   private static final ResourceLocation ЕЩ = ResourceLocation.fromNamespaceAndPath(ЗАф, ЗАл);
+   private static final ResourceLocation[] field_41d__Identifier_1cexznrArray1 = method_4f__Identifier_1cexznrArray1();
    private static final Direction[] х = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
    private static float А(double var0, double var2, double var4, float var6) {
@@ -910,14 +910,14 @@ public class JumpCircleModule extends Module {
                AbstractTexture var12 = this.Щ != null ? this.Щ : MC.getTextureManager().getTexture(ЕЩ);
                if (this.glassSetting.getValue()) {
                   TextureTarget var13 = this.А(var10);
-                  var11.copyTextureToTexture(var10.getColorTexture(), var13.getColorTexture(), 0, 0, 0, 0, 0, var10.width, var10.height);
+                  var11.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(var10), sg.ec.compat.RenderSystem.getColorTexture(var13), 0, 0, 0, 0, 0, var10.width, var10.height);
                   RenderPass var14 = var11.createRenderPass(
-                     () -> Зтl, var10.getColorTextureView(), Optional.empty(), var10.getDepthTextureView(), OptionalDouble.empty()
+                     () -> Зтl, sg.ec.compat.RenderSystem.getColorTextureView(var10), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var10), OptionalDouble.empty()
                   );
 
                   try {
                      RenderSystem.bindDefaultUniforms(var14);
-                     var14.bindTexture(ЗГС, var13.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                     var14.bindTexture(ЗГС, sg.ec.compat.RenderSystem.getColorTextureView(var13), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                      var14.setPipeline(this.Зп);
                      var14.setVertexBuffer(0, var4.slice());
                      var14.setIndexBuffer(var8, var9);
@@ -940,7 +940,7 @@ public class JumpCircleModule extends Module {
                }
 
                RenderPass var28 = var11.createRenderPass(
-                  () -> Зт7, var10.getColorTextureView(), Optional.empty(), var10.getDepthTextureView(), OptionalDouble.empty()
+                  () -> Зт7, sg.ec.compat.RenderSystem.getColorTextureView(var10), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var10), OptionalDouble.empty()
                );
 
                try {
@@ -1188,7 +1188,7 @@ public class JumpCircleModule extends Module {
                      var12 = RenderSystem.getDevice().createBuffer(() -> Зт5, 32, var44.vertexBuffer());
                      if (var6) {
                         TextureTarget var58 = this.А(var47);
-                        var48.copyTextureToTexture(var47.getColorTexture(), var58.getColorTexture(), 0, 0, 0, 0, 0, var47.width, var47.height);
+                        var48.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(var47), sg.ec.compat.RenderSystem.getColorTexture(var58), 0, 0, 0, 0, 0, var47.width, var47.height);
                         MemoryStack var59 = MemoryStack.stackPush();
 
                         try {
@@ -1217,12 +1217,12 @@ public class JumpCircleModule extends Module {
                         }
 
                         RenderPass var60 = var48.createRenderPass(
-                           () -> Зт4, var47.getColorTextureView(), Optional.empty(), var47.getDepthTextureView(), OptionalDouble.empty()
+                           () -> Зт4, sg.ec.compat.RenderSystem.getColorTextureView(var47), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var47), OptionalDouble.empty()
                         );
 
                         try {
                            RenderSystem.bindDefaultUniforms(var60);
-                           var60.bindTexture(ЗзВ, var58.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                           var60.bindTexture(ЗзВ, sg.ec.compat.RenderSystem.getColorTextureView(var58), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                            var60.setUniform(ЗзЬ, var46);
                            var60.setPipeline(this.ЗЫ);
                            var60.setVertexBuffer(0, var12.slice());
@@ -1245,7 +1245,7 @@ public class JumpCircleModule extends Module {
                         }
 
                         RenderPass var61 = var48.createRenderPass(
-                           () -> ЗтЦ, var47.getColorTextureView(), Optional.empty(), var47.getDepthTextureView(), OptionalDouble.empty()
+                           () -> ЗтЦ, sg.ec.compat.RenderSystem.getColorTextureView(var47), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var47), OptionalDouble.empty()
                         );
 
                         try {
@@ -1273,7 +1273,7 @@ public class JumpCircleModule extends Module {
 
                      if (!var6) {
                         var45 = var48.createRenderPass(
-                           () -> ЗтЯ, var47.getColorTextureView(), Optional.empty(), var47.getDepthTextureView(), OptionalDouble.empty()
+                           () -> ЗтЯ, sg.ec.compat.RenderSystem.getColorTextureView(var47), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var47), OptionalDouble.empty()
                         );
                         RenderSystem.bindDefaultUniforms(var45);
                         var45.bindTexture(ЗзУ, this.field_41d__AbstractTexture_1jlv3d.getTextureView(), this.field_41d__AbstractTexture_1jlv3d.getSampler());
@@ -1380,11 +1380,11 @@ public class JumpCircleModule extends Module {
       }
    }
 
-   private static Identifier[] method_4f__Identifier_1cexznrArray1() {
-      Identifier[] var0 = new Identifier[200];
+   private static ResourceLocation[] method_4f__Identifier_1cexznrArray1() {
+      ResourceLocation[] var0 = new ResourceLocation[200];
 
       for (int var1 = 0; var1 < 200; var1++) {
-         var0[var1] = Identifier.fromNamespaceAndPath(ЗДя, "images/jumpcircles/leeches/frames/circleframe_" + (var1 + 1) + ".png");
+         var0[var1] = ResourceLocation.fromNamespaceAndPath(ЗДя, "images/jumpcircles/leeches/frames/circleframe_" + (var1 + 1) + ".png");
       }
 
       return var0;
@@ -1637,7 +1637,7 @@ public class JumpCircleModule extends Module {
       return ColorUtils.lerpRgbaVector(var3, ColorUtils.withOpacity(-1, (float)ColorUtils.alpha(var3) / 255.0F), 0.125F);
    }
 
-   private void Ч(BufferBuilder var1, Identifier var2, int var3) {
+   private void Ч(BufferBuilder var1, ResourceLocation var2, int var3) {
       MeshData var4 = var1.build();
       if (var4 != null) {
          if (var3 == 0) {
@@ -1656,7 +1656,7 @@ public class JumpCircleModule extends Module {
                CommandEncoder var12 = RenderSystem.getDevice().createCommandEncoder();
                AbstractTexture var13 = MC.getTextureManager().getTexture(var2);
                RenderPass var14 = var12.createRenderPass(
-                  () -> Зтэ, var11.getColorTextureView(), Optional.empty(), var11.getDepthTextureView(), OptionalDouble.empty()
+                  () -> Зтэ, sg.ec.compat.RenderSystem.getColorTextureView(var11), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var11), OptionalDouble.empty()
                );
 
                try {
@@ -2108,9 +2108,9 @@ public class JumpCircleModule extends Module {
    private void б(WorldRenderEvent var1, float var2) {
       RenderTarget var3 = MC.gameRenderer.mainRenderTarget();
       if (var3 != null
-         && var3.getColorTexture() != null
-         && var3.getDepthTexture() != null
-         && !var3.getDepthTexture().isClosed()
+         && sg.ec.compat.RenderSystem.getColorTexture(var3) != null
+         && sg.ec.compat.RenderSystem.getDepthTexture(var3) != null
+         && !sg.ec.compat.RenderSystem.getDepthTexture(var3).isClosed()
          && var3.width > 0
          && var3.height > 0) {
          Vec3 var4 = var1.getCameraPosition();
@@ -2123,7 +2123,7 @@ public class JumpCircleModule extends Module {
          int var11 = var10 ? this.л(0) : 0;
          this.Ш(var3.width, var3.height);
          CommandEncoder var12 = RenderSystem.getDevice().createCommandEncoder();
-         var12.copyTextureToTexture(var3.getColorTexture(), this.field_5f.getColorTexture(), 0, 0, 0, 0, 0, var3.width, var3.height);
+         var12.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(var3), sg.ec.compat.RenderSystem.getColorTexture(this.field_5f), 0, 0, 0, 0, 0, var3.width, var3.height);
          MemoryStack var13 = MemoryStack.stackPush();
 
          label175: {
@@ -2213,12 +2213,12 @@ public class JumpCircleModule extends Module {
                GpuBuffer var42 = RenderSystem.getDevice().createBuffer(() -> Зтщ, 128, var39);
 
                try {
-                  RenderPass var43 = var12.createRenderPass(() -> Зтж, var3.getColorTextureView(), Optional.empty());
+                  RenderPass var43 = var12.createRenderPass(() -> Зтж, sg.ec.compat.RenderSystem.getColorTextureView(var3), Optional.empty());
 
                   try {
                      var43.setPipeline(this.ЗО);
-                     var43.bindTexture(ЗтП, this.field_5f.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-                     var43.bindTexture(Зтф, var3.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                     var43.bindTexture(ЗтП, sg.ec.compat.RenderSystem.getColorTextureView(this.field_5f), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                     var43.bindTexture(Зтф, sg.ec.compat.RenderSystem.getDepthTextureView(var3), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                      var43.setUniform(Зтл, var42);
                      var43.draw(3, 1, 0, 0);
                   } catch (Throwable var34) {
@@ -2306,7 +2306,7 @@ public class JumpCircleModule extends Module {
                RenderTarget var12 = MC.gameRenderer.mainRenderTarget();
                CommandEncoder var13 = RenderSystem.getDevice().createCommandEncoder();
                RenderPass var14 = var13.createRenderPass(
-                  () -> ЗтЪ, var12.getColorTextureView(), Optional.empty(), var12.getDepthTextureView(), OptionalDouble.empty()
+                  () -> ЗтЪ, sg.ec.compat.RenderSystem.getColorTextureView(var12), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var12), OptionalDouble.empty()
                );
 
                try {

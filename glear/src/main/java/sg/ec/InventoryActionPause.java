@@ -66,7 +66,7 @@ public class InventoryActionPause implements MinecraftAccess {
 
             if (var2 <= 0 || this.playerTickTimer.hasElapsed(var2 - 1)) {
                DimasikClient.getInstance().getManagers().getModules().getGuiMove().з(false);
-               if (MC.gui.screen() == null) {
+               if (MC.screen == null) {
                   MC.player.connection.send(new ServerboundContainerClosePacket(0));
 
                   for (KeyMapping var12 : var3) {

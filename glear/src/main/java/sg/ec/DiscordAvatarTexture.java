@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class DiscordAvatarTexture {
    private static volatile boolean ЗГ;
@@ -47,7 +47,7 @@ public final class DiscordAvatarTexture {
    private static final String ЗьН = new String("Discord profile avatar");
    private static final String ЗьЩ = new String("dimasik");
    private static final String Зьа = new String("profile/discord_avatar");
-   private static final Identifier Г = Identifier.fromNamespaceAndPath(ЗьЩ, Зьа);
+   private static final ResourceLocation Г = ResourceLocation.fromNamespaceAndPath(ЗьЩ, Зьа);
    private static String Зя = "";
    private static String З5 = "";
 
@@ -92,7 +92,7 @@ public final class DiscordAvatarTexture {
    private DiscordAvatarTexture() {
    }
 
-   public static Identifier getAvatarTexture() {
+   public static ResourceLocation getAvatarTexture() {
       DiscordUser var0 = DiscordRichPresence.getUser();
       long var1 = System.currentTimeMillis();
       if (var0 == null) {

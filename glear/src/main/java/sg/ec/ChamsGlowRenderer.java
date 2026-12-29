@@ -7,22 +7,22 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuSampler;
 import java.util.Optional;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
@@ -101,12 +101,12 @@ public final class ChamsGlowRenderer implements AutoCloseable {
          var7.close();
       }
 
-      RenderPass var14 = var1.createRenderPass(() -> field_34_44c, var4.getColorTextureView(), Optional.empty());
+      RenderPass var14 = var1.createRenderPass(() -> field_34_44c, sg.ec.compat.RenderSystem.getColorTextureView(var4), Optional.empty());
 
       try {
          var14.setPipeline(this.Зр);
          var14.setUniform(field_34_44e, this.с[var2]);
-         var14.bindTexture(field_34_43c, var3.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         var14.bindTexture(field_34_43c, sg.ec.compat.RenderSystem.getColorTextureView(var3), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          var14.draw(3, 1, 0, 0);
       } catch (Throwable var12) {
          if (var14 != null) {
@@ -160,7 +160,7 @@ public final class ChamsGlowRenderer implements AutoCloseable {
          this.Ы.resize(var1.width, var1.height);
       }
 
-      RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.Ы.getColorTexture(), new Vector4f());
+      RenderSystem.getDevice().createCommandEncoder().clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.Ы), new Vector4f());
 
       for (int var2 = 0; var2 < this.Н.length; var2++) {
          int var3 = var2 < 2 ? 2 : 4;
@@ -241,15 +241,15 @@ public final class ChamsGlowRenderer implements AutoCloseable {
             var5.close();
          }
 
-         RenderPass var12 = var4.createRenderPass(() -> field_34_435, var1.getColorTextureView(), Optional.empty());
+         RenderPass var12 = var4.createRenderPass(() -> field_34_435, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty());
 
          try {
             var12.setPipeline(this.ЗГ);
             var12.setUniform(field_34_43e, this.м);
             GpuSampler var6 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-            var12.bindTexture(field_34_42a, this.Ы.getColorTextureView(), var6);
-            var12.bindTexture(field_34_439, this.Н[1].getColorTextureView(), var6);
-            var12.bindTexture(field_34_42f, this.Н[3].getColorTextureView(), var6);
+            var12.bindTexture(field_34_42a, sg.ec.compat.RenderSystem.getColorTextureView(this.Ы), var6);
+            var12.bindTexture(field_34_439, sg.ec.compat.RenderSystem.getColorTextureView(this.Н[1]), var6);
+            var12.bindTexture(field_34_42f, sg.ec.compat.RenderSystem.getColorTextureView(this.Н[3]), var6);
             var12.draw(3, 1, 0, 0);
          } catch (Throwable var10) {
             if (var12 != null) {

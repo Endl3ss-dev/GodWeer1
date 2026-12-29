@@ -10,26 +10,26 @@ import sg.ec.autobuy.*;
 
 
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -42,14 +42,14 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.state.level.SkyRenderState;
+import sg.ec.compat.SkyRenderState;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.attribute.EnvironmentAttributes;
+import sg.ec.compat.EnvironmentAttributes;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
@@ -908,7 +908,7 @@ public class AmbienceModule extends Module {
 
    private void а(RenderTarget var1, GpuBuffer var2, GpuBufferSlice var3, CommandEncoder var4) {
       TextureTarget var5 = this.Т(Math.max(1, (var1.width + 2 - 1) / 2), Math.max(1, (var1.height + 2 - 1) / 2));
-      RenderPass var6 = var4.createRenderPass(() -> хЩэ, var5.getColorTextureView(), Optional.of(new Vector4f(0.0F)));
+      RenderPass var6 = var4.createRenderPass(() -> хЩэ, sg.ec.compat.RenderSystem.getColorTextureView(var5), Optional.of(new Vector4f(0.0F)));
 
       try {
          boolean var7 = this.weatherSetting.is(хНш);
@@ -917,7 +917,7 @@ public class AmbienceModule extends Module {
             this.rainRoofHeightmap.bind(var6);
          }
 
-         var6.bindTexture(хНц, var1.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         var6.bindTexture(хНц, sg.ec.compat.RenderSystem.getDepthTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
          var6.setUniform(хЩЕ, var2);
          var6.setUniform(хЩЗ, var3);
          this.а(var6, 1);
@@ -937,11 +937,11 @@ public class AmbienceModule extends Module {
          var6.close();
       }
 
-      var6 = var4.createRenderPass(() -> хЩ5, var1.getColorTextureView(), Optional.empty());
+      var6 = var4.createRenderPass(() -> хЩ5, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty());
 
       try {
          var6.setPipeline(this.field_410__RenderPipeline_1e5847u);
-         var6.bindTexture(хЩН, var5.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         var6.bindTexture(хЩН, sg.ec.compat.RenderSystem.getColorTextureView(var5), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          this.а(var6);
       } catch (Throwable var11) {
          if (var6 != null) {
@@ -985,11 +985,11 @@ public class AmbienceModule extends Module {
             .putVec4(0.0F, 0.999999F, 1.0F, 0.0F)
             .get();
          var2.writeToBuffer(this.field_429__GpuBuffer_wss5np.slice(), var13);
-         RenderPass var14 = var2.createRenderPass(() -> хЩ弟, this.field_429__TextureTarget_1m9mgy2.getColorTextureView(), Optional.empty());
+         RenderPass var14 = var2.createRenderPass(() -> хЩ弟, sg.ec.compat.RenderSystem.getColorTextureView(this.field_429__TextureTarget_1m9mgy2), Optional.empty());
 
          try {
             var14.setPipeline(var6);
-            var14.bindTexture(хЕи, var1.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            var14.bindTexture(хЕи, sg.ec.compat.RenderSystem.getDepthTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             var14.setUniform(хЕе, this.field_429__GpuBuffer_wss5np);
             var14.draw(3, 1, 0, 0);
          } catch (Throwable var19) {
@@ -1482,11 +1482,11 @@ public class AmbienceModule extends Module {
    }
 
    private void а(CommandEncoder var1, RenderTarget var2, RenderTarget var3, GpuBuffer var4) {
-      RenderPass var5 = var1.createRenderPass(() -> хЩь, var3.getColorTextureView(), Optional.empty());
+      RenderPass var5 = var1.createRenderPass(() -> хЩь, sg.ec.compat.RenderSystem.getColorTextureView(var3), Optional.empty());
 
       try {
          var5.setPipeline(this.field_416__RenderPipeline_1e5847u);
-         var5.bindTexture(хЗ7, var2.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         var5.bindTexture(хЗ7, sg.ec.compat.RenderSystem.getColorTextureView(var2), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          var5.setUniform(хЗl, var4);
          var5.draw(3, 1, 0, 0);
       } catch (Throwable var9) {
@@ -1559,7 +1559,7 @@ public class AmbienceModule extends Module {
    }
 
    private void а(RenderTarget var1, GpuBuffer var2, GpuBufferSlice var3, CommandEncoder var4, int var5) {
-      RenderPass var6 = var4.createRenderPass(() -> хЩ2, var1.getColorTextureView(), Optional.empty(), var1.getDepthTextureView(), OptionalDouble.empty());
+      RenderPass var6 = var4.createRenderPass(() -> хЩ2, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var1), OptionalDouble.empty());
 
       try {
          boolean var7 = this.weatherSetting.is(хНу);
@@ -1634,7 +1634,7 @@ public class AmbienceModule extends Module {
    private void Т(Matrix4f var1, Matrix4f var2) {
       if (this.method_41b_43e__boolean() && this.weatherSetting.is(хЕ衣) && var1 != null && var2 != null) {
          RenderTarget var3 = MC.gameRenderer.mainRenderTarget();
-         if (var3 != null && var3.getColorTexture() != null && var3.getDepthTexture() != null && !var3.getDepthTexture().isClosed()) {
+         if (var3 != null && sg.ec.compat.RenderSystem.getColorTexture(var3) != null && sg.ec.compat.RenderSystem.getDepthTexture(var3) != null && !sg.ec.compat.RenderSystem.getDepthTexture(var3).isClosed()) {
             Vec3 var4 = MC.gameRenderer.mainCamera().position();
             Matrix4f var5 = this.field_441__Matrix4f_1s5ad83.set(var1).invert();
             Matrix4f var6 = this.field_445__Matrix4f_1s5ad83.set(var2).invert();
@@ -1663,11 +1663,11 @@ public class AmbienceModule extends Module {
                GpuBuffer var17 = RenderSystem.getDevice().createBuffer(() -> хЩЫ, 128, var16);
 
                try {
-                  RenderPass var18 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> хЩп, var3.getColorTextureView(), Optional.empty());
+                  RenderPass var18 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> хЩп, sg.ec.compat.RenderSystem.getColorTextureView(var3), Optional.empty());
 
                   try {
                      var18.setPipeline(this.field_43b__RenderPipeline_1e5847u);
-                     var18.bindTexture(хЗх, var3.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                     var18.bindTexture(хЗх, sg.ec.compat.RenderSystem.getDepthTextureView(var3), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                      var18.setUniform(хЗ必, var17);
                      var18.draw(3, 1, 0, 0);
                   } catch (Throwable var24) {
@@ -1880,7 +1880,7 @@ public class AmbienceModule extends Module {
    public void а(Matrix4f var1, Matrix4f var2, DeltaTracker var3, GpuBufferSlice var4) {
       if (this.method_41b_37__boolean() && var1 != null && var2 != null && var3 != null && var4 != null) {
          RenderTarget var5 = MC.gameRenderer.mainRenderTarget();
-         if (var5 != null && var5.getColorTexture() != null && var5.getDepthTexture() != null && !var5.getDepthTexture().isClosed()) {
+         if (var5 != null && sg.ec.compat.RenderSystem.getColorTexture(var5) != null && sg.ec.compat.RenderSystem.getDepthTexture(var5) != null && !sg.ec.compat.RenderSystem.getDepthTexture(var5).isClosed()) {
             if (this.field_41e__long < 0L) {
                this.field_41e__long = System.currentTimeMillis();
             }
@@ -1891,7 +1891,7 @@ public class AmbienceModule extends Module {
             this.method_35(var7, var8);
             this.ЛO();
             CommandEncoder var9 = RenderSystem.getDevice().createCommandEncoder();
-            var9.clearColorTexture(this.field_429__TextureTarget_1m9mgy2.getColorTexture(), new Vector4f(0.0F));
+            var9.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.field_429__TextureTarget_1m9mgy2), new Vector4f(0.0F));
             this.field_429__Matrix4f_1s5ad83.set(var1).invert();
             this.field_430__Matrix4f_1s5ad83.set(var2).invert();
             MemoryStack var10 = MemoryStack.stackPush();
@@ -1962,16 +1962,16 @@ public class AmbienceModule extends Module {
                this.а(var5, var9, var1, var2, var3, var7, var8, var18);
             }
 
-            RenderPass var21 = var9.createRenderPass(() -> хЩО, var5.getColorTextureView(), Optional.empty());
+            RenderPass var21 = var9.createRenderPass(() -> хЩО, sg.ec.compat.RenderSystem.getColorTextureView(var5), Optional.empty());
 
             try {
                var21.setPipeline(this.field_420__RenderPipeline_1e5847u);
                var21.setUniform(хЕ2, var4);
                var21.setUniform(хЕ6, this.field_430__GpuBuffer_wss5np);
                var21.bindTexture(
-                  хЕ8, this.field_429__TextureTarget_1m9mgy2.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                  хЕ8, sg.ec.compat.RenderSystem.getColorTextureView(this.field_429__TextureTarget_1m9mgy2), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                );
-               var21.bindTexture(хЕю, var5.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+               var21.bindTexture(хЕю, sg.ec.compat.RenderSystem.getDepthTextureView(var5), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                var21.draw(3, 1, 0, 0);
             } catch (Throwable var16) {
                if (var21 != null) {
@@ -1999,18 +1999,18 @@ public class AmbienceModule extends Module {
    }
 
    private void а(RenderTarget var1, RenderTarget var2, int var3, int var4, float var5, float var6) {
-      if (var1 != null && var2 != null && var1.getColorTextureView() != null && var2.getColorTextureView() != null && !(Math.max(var5, var6) <= 0.001F)) {
+      if (var1 != null && var2 != null && sg.ec.compat.RenderSystem.getColorTextureView(var1) != null && sg.ec.compat.RenderSystem.getColorTextureView(var2) != null && !(Math.max(var5, var6) <= 0.001F)) {
          int var7 = Math.max(1, var1.width / 2);
          int var8 = Math.max(1, var1.height / 2);
          this.弟(var7, var8);
          this.Л_();
          CommandEncoder var9 = RenderSystem.getDevice().createCommandEncoder();
          this.а(var9, var7, var8, var3, var4, var5, var6);
-         RenderPass var10 = var9.createRenderPass(() -> хЩе, this.field_445__TextureTarget_1m9mgy2.getColorTextureView(), Optional.empty());
+         RenderPass var10 = var9.createRenderPass(() -> хЩе, sg.ec.compat.RenderSystem.getColorTextureView(this.field_445__TextureTarget_1m9mgy2), Optional.empty());
 
          try {
             var10.setPipeline(this.field_433__RenderPipeline_1e5847u);
-            var10.bindTexture(хЗв, var1.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            var10.bindTexture(хЗв, sg.ec.compat.RenderSystem.getColorTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             var10.draw(3, 1, 0, 0);
          } catch (Throwable var16) {
             if (var10 != null) {
@@ -2030,12 +2030,12 @@ public class AmbienceModule extends Module {
 
          this.а(var9, this.field_445__TextureTarget_1m9mgy2, this.field_5fc5__TextureTarget_1m9mgy2, this.field_5fc5__GpuBuffer_wss5np);
          this.а(var9, this.field_5fc5__TextureTarget_1m9mgy2, this.field_445__TextureTarget_1m9mgy2, this.field_41f__GpuBuffer_wss5np);
-         var10 = var9.createRenderPass(() -> хЩи, var2.getColorTextureView(), Optional.empty());
+         var10 = var9.createRenderPass(() -> хЩи, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty());
 
          try {
             var10.setPipeline(this.field_42d__RenderPipeline_1e5847u);
             var10.bindTexture(
-               хЗж, this.field_445__TextureTarget_1m9mgy2.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               хЗж, sg.ec.compat.RenderSystem.getColorTextureView(this.field_445__TextureTarget_1m9mgy2), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             var10.setUniform(хЗщ, this.field_444__GpuBuffer_wss5np);
             var10.draw(3, 1, 0, 0);
@@ -2189,10 +2189,10 @@ public class AmbienceModule extends Module {
          float var4 = this.fogBlurDistanceSetting.getValue();
          Camera var5 = MC.gameRenderer.mainCamera();
          float var6 = var3.getGameTimeDeltaPartialTick(false);
-         int var7 = this.method_41b_42e__boolean() ? this.method_445__int() : (Integer)var5.attributeProbe().getValue(EnvironmentAttributes.FOG_COLOR, var6);
+         int var7 = this.method_41b_42e__boolean() ? this.method_445__int() : 0;
          float var8 = this.method_41b_42e__boolean()
             ? this.method_423__float()
-            : (Float)var5.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, var6);
+            : 1.0F;
          float var9 = Mth.lerp(Math.clamp(var8, 0.0F, 1.0F), 0.18F, 1.0F);
          boolean var10 = this.method_437__boolean() && this.а(var5);
          if (var10) {
@@ -2226,7 +2226,7 @@ public class AmbienceModule extends Module {
    private void Т(Matrix4f var1, Matrix4f var2, GpuBufferSlice var3) {
       if (this.method_41b_43e__boolean() && var1 != null && var2 != null && var3 != null) {
          RenderTarget var4 = MC.gameRenderer.mainRenderTarget();
-         if (var4 != null && var4.getColorTexture() != null && var4.getDepthTexture() != null && !var4.getDepthTexture().isClosed()) {
+         if (var4 != null && sg.ec.compat.RenderSystem.getColorTexture(var4) != null && sg.ec.compat.RenderSystem.getDepthTexture(var4) != null && !sg.ec.compat.RenderSystem.getDepthTexture(var4).isClosed()) {
             Camera var5 = MC.gameRenderer.mainCamera();
             Vec3 var6 = var5.position();
             Matrix4f var7 = this.field_441__Matrix4f_1s5ad83.set(var1).invert();
@@ -2266,7 +2266,7 @@ public class AmbienceModule extends Module {
             float var29 = (float)Math.sqrt((double)(var18 * var18 + var19 * var19));
             Vector4f var30 = ColorUtils.normalizedArgb(this.Ю(var9 == 1 ? this.rainColorSetting.getValue() : this.snowColorSetting.getValue()));
             if (var9 == 1) {
-               float var31 = (Float)var5.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, 0.0F) * (float) (Math.PI / 180.0);
+               float var31 = 0.0F * (float) (Math.PI / 180.0);
                float var32 = Math.clamp(((float)Math.cos((double)var31) + 0.12F) / 0.34F, 0.0F, 1.0F);
                float var33 = 0.24F + 0.68F * var32;
                var30.x *= var33;
@@ -2375,7 +2375,7 @@ public class AmbienceModule extends Module {
          this.ЛФ();
       } else {
          RenderTarget var1 = MC.gameRenderer.mainRenderTarget();
-         if (var1 != null && var1.getColorTexture() != null && var1.getColorTextureView() != null) {
+         if (var1 != null && sg.ec.compat.RenderSystem.getColorTexture(var1) != null && sg.ec.compat.RenderSystem.getColorTextureView(var1) != null) {
             this.ЛС();
             CommandEncoder var2 = RenderSystem.getDevice().createCommandEncoder();
             int var3 = this.worldColorSetting.is(хЕъ) ? ThemeEditor.Я(ThemeColorRole.MAIN) : this.worldTintSetting.getValue();
@@ -2413,7 +2413,7 @@ public class AmbienceModule extends Module {
                this.ЕС = var4;
             }
 
-            RenderPass var17 = var2.createRenderPass(() -> хЩЬ, var1.getColorTextureView(), Optional.empty());
+            RenderPass var17 = var2.createRenderPass(() -> хЩЬ, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty());
 
             try {
                var17.setPipeline(this.field_437__RenderPipeline_1e5847u);
@@ -2721,11 +2721,11 @@ public class AmbienceModule extends Module {
 
                CommandEncoder var11 = RenderSystem.getDevice().createCommandEncoder();
                var11.writeToBuffer(this.field_43b__GpuBuffer_wss5np.slice(), var10);
-               RenderPass var12 = var11.createRenderPass(() -> хЩМ, var1.getColorTextureView(), Optional.empty());
+               RenderPass var12 = var11.createRenderPass(() -> хЩМ, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty());
 
                try {
                   var12.setPipeline(this.field_442__RenderPipeline_1e5847u);
-                  var12.bindTexture(хЗЭ, var1.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                  var12.bindTexture(хЗЭ, sg.ec.compat.RenderSystem.getDepthTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                   var12.setUniform(хЗЙ, this.field_43b__GpuBuffer_wss5np);
                   var12.draw(3, 1, 0, 0);
                } catch (Throwable var17) {
@@ -2794,11 +2794,11 @@ public class AmbienceModule extends Module {
             .putVec4(var19, var20, var21, 0.5222222F)
             .get();
          var2.writeToBuffer(this.field_41d__GpuBuffer_wss5np.slice(), var24);
-         RenderPass var25 = var2.createRenderPass(() -> хЩ诶, this.field_429__TextureTarget_1m9mgy2.getColorTextureView(), Optional.empty());
+         RenderPass var25 = var2.createRenderPass(() -> хЩ诶, sg.ec.compat.RenderSystem.getColorTextureView(this.field_429__TextureTarget_1m9mgy2), Optional.empty());
 
          try {
             var25.setPipeline(this.field_414__RenderPipeline_1e5847u);
-            var25.bindTexture(хЕк, var1.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            var25.bindTexture(хЕк, sg.ec.compat.RenderSystem.getDepthTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             var25.setUniform(хЕ3, this.field_41d__GpuBuffer_wss5np);
             var25.draw(3, 1, 0, 0);
          } catch (Throwable var30) {
@@ -2868,7 +2868,7 @@ public class AmbienceModule extends Module {
                float var6 = е(var5);
                if (!(var6 <= 0.001F)) {
                   RenderTarget var7 = MC.gameRenderer.mainRenderTarget();
-                  if (var7 != null && var7.getColorTexture() != null && var7.getDepthTexture() != null && !var7.getDepthTexture().isClosed()) {
+                  if (var7 != null && sg.ec.compat.RenderSystem.getColorTexture(var7) != null && sg.ec.compat.RenderSystem.getDepthTexture(var7) != null && !sg.ec.compat.RenderSystem.getDepthTexture(var7).isClosed()) {
                      Vec3 var8 = MC.gameRenderer.mainCamera().position();
                      int var9 = ThemeEditor.Я(ThemeColorRole.MAIN) | 0xFF000000;
                      int var10 = ColorUtils.lerpRgba(var9, ColorUtils.opaqueRgb(255, 255, 255), 0.28F);
@@ -2880,7 +2880,7 @@ public class AmbienceModule extends Module {
                      TextureTarget var15 = this.method_430__TextureTarget_1m9mgy2(var7.width, var7.height);
                      CommandEncoder var16 = RenderSystem.getDevice().createCommandEncoder();
                      float var17 = Ъ(var6);
-                     var16.clearColorTexture(var15.getColorTexture(), new Vector4f(0.0F));
+                     var16.clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(var15), new Vector4f(0.0F));
                      var15.copyDepthFrom(var7);
                      this.а(var15, var1, var2, var8, 0.34F, new Vector4f(var12.x, var12.y, var12.z, 1.0F), 0);
                      this.а(var15, var7, var9, var10, 3.8F * var17, 4.6F * var17);
@@ -2940,7 +2940,7 @@ public class AmbienceModule extends Module {
          Camera var4 = MC.gameRenderer.mainCamera();
          if (var4 != null && var4.getFluidInCamera() == FogType.NONE) {
             float var5 = var3.getGameTimeDeltaPartialTick(false);
-            float var6 = (Float)var4.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, var5) * (float) (Math.PI / 180.0);
+            float var6 = 0.0F * (float) (Math.PI / 180.0);
             float var7 = this.weatherSetting.is(хЕл)
                ? 0.0F
                : (this.method_41b_422__boolean() ? this.weatherIntensitySetting.getValue() : MC.level.getRainLevel(var5));
@@ -3023,7 +3023,7 @@ public class AmbienceModule extends Module {
             var43.writeToBuffer(var41.slice(0L, (long)var40), var38);
             var43.writeToBuffer(var42.slice(), var37);
             RenderPass var44 = var43.createRenderPass(
-               () -> хЩ6, var1.getColorTextureView(), Optional.empty(), var1.getDepthTextureView(), OptionalDouble.empty()
+               () -> хЩ6, sg.ec.compat.RenderSystem.getColorTextureView(var1), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var1), OptionalDouble.empty()
             );
 
             try {

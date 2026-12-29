@@ -14,11 +14,11 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -62,7 +62,7 @@ public final class FirstPersonMeleeRenderer {
    public static void onInput(int code, int action) {
       Minecraft client = Minecraft.getInstance();
       if (action == 1
-         && client.gui.screen() == null
+         && client.screen == null
          && !client.isPaused()
          && CosmeticSettings.getMeleeInspectKey() != -1
          && code == CosmeticSettings.getMeleeInspectKey()) {
@@ -111,7 +111,7 @@ public final class FirstPersonMeleeRenderer {
    ) {
       Matrix4f transform = findBoneTransform(model.rootBones, boneName, pose, new Matrix4f());
       if (transform != null) {
-         AvatarRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
+         PlayerRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
          if (renderer != null) {
             poses.pushPose();
             poses.mulPose(transform.translate(rightArm ? -0.0625F : 0.0625F, 0.5F, 0.0F));
@@ -119,7 +119,7 @@ public final class FirstPersonMeleeRenderer {
                poses.scale(-1.0F, 1.0F, 1.0F);
             }
 
-            Identifier skin = player.getSkin().body().texturePath();
+            ResourceLocation skin = player.getSkin().body().texturePath();
             if (rightArm != mirrored) {
                renderer.renderRightHand(poses, collector, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
             } else {
@@ -218,7 +218,7 @@ public final class FirstPersonMeleeRenderer {
 
    public static void onAttack(boolean primary) {
       Minecraft client = Minecraft.getInstance();
-      if (client.player != null && client.gui.screen() == null) {
+      if (client.player != null && client.screen == null) {
          for (InteractionHand hand : InteractionHand.values()) {
             MeleeSpecialModelRenderer model = resolveModel(client.player, hand);
             if (model != null) {

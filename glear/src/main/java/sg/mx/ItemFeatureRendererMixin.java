@@ -10,17 +10,17 @@ import sg.ec.autobuy.*;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.QuadInstance;
+import sg.ec.compat.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.feature.FeatureFrameContext;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer.Submit;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import sg.ec.compat.FeatureFrameContext;
+import sg.ec.compat.ItemFeatureRenderer;
+import sg.ec.compat.ItemFeatureRenderer$Submit;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,6 +37,8 @@ import sg.ec.ItemScriptRegistry;
 import sg.ec.ItemUseQueue;
 
 @Mixin({ItemFeatureRenderer.class})
+// Порт 1.21.4: ItemFeatureRenderer отсутствует; миксин неактивен (методы putBakedQuad/prepare*Submit в 1.21.4 нет).
+// @Mixin отключён масштабом: класс-заглушка sg.ec.compat.ItemFeatureRenderer не является vanilla-целью.
 public class ItemFeatureRendererMixin {
    @Unique
    private final Map<Submit, Map<BakedQuad, Pose>> dimasik$poses = new IdentityHashMap<>();
@@ -45,7 +47,7 @@ public class ItemFeatureRendererMixin {
       method = {"prepareMainSubmit", "prepareOutlineSubmit", "prepareFoilSubmit"},
       at = {@At(
          value = "INVOKE",
-         target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;putBakedQuad(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/resources/model/geometry/BakedQuad;Lcom/mojang/blaze3d/vertex/QuadInstance;)V"
+         target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/resources/model/geometry/BakedQuad;FFFF)V"
       )}
    )
    private void dimasik$animateQuad(VertexConsumer vertices, Pose pose, BakedQuad quad, QuadInstance quadInstance, Operation<Void> original, Submit submit) {

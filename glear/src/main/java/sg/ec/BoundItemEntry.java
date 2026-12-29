@@ -7,12 +7,12 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-public record BoundItemEntry(ItemStack stack, int key, Identifier icon) {
-   public BoundItemEntry(Item item, int key, Identifier icon) {
+public record BoundItemEntry(ItemStack stack, int key, ResourceLocation icon) {
+   public BoundItemEntry(Item item, int key, ResourceLocation icon) {
       this(item.getDefaultInstance(), key, icon);
    }
 

@@ -8,21 +8,21 @@ import sg.ec.autobuy.*;
 
 
 import com.google.common.base.Suppliers;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.nio.ByteBuffer;
 import java.util.Optional;
@@ -59,7 +59,7 @@ public class GuiBlurRenderer implements MinecraftAccess, GuiRenderSupport {
 
       this.encoder
          .copyTextureToTexture(
-            this.mainRenderTarget.getColorTexture(), capturedTarget.getColorTexture(), 0, 0, 0, 0, 0, this.mainRenderTarget.width, this.mainRenderTarget.height
+            sg.ec.compat.RenderSystem.getColorTexture(this.mainRenderTarget), sg.ec.compat.RenderSystem.getColorTexture(capturedTarget), 0, 0, 0, 0, 0, this.mainRenderTarget.width, this.mainRenderTarget.height
          );
    }
 
@@ -69,8 +69,8 @@ public class GuiBlurRenderer implements MinecraftAccess, GuiRenderSupport {
          ManagedVertexBuffer vertexBuffer = ManagedVertexBuffer.shared();
          BufferBuilder vertices = vertexBuffer.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
          this.addQuad(vertices, x, y, width, height);
-         RenderPass pass = this.encoder.createRenderPass(() -> ЩЬж, this.mainRenderTarget.getColorTextureView(), Optional.empty());
-         pass.bindTexture(ЩЬЛ, capturedTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         RenderPass pass = this.encoder.createRenderPass(() -> ЩЬж, sg.ec.compat.RenderSystem.getColorTextureView(this.mainRenderTarget), Optional.empty());
+         pass.bindTexture(ЩЬЛ, sg.ec.compat.RenderSystem.getColorTextureView(capturedTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          RenderSystem.bindDefaultUniforms(pass);
          MemoryStack stack = MemoryStack.stackPush();
 

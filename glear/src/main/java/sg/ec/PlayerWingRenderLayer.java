@@ -12,23 +12,23 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 
-public final class PlayerWingRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public final class PlayerWingRenderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
    private final Map<UUID, WingAnimationController> controllers = new HashMap<>();
    private static final float MIN_VISIBLE_PROGRESS = 0.01F;
    private static final double BODY_Y_OFFSET = -0.0625;
    private static final double CHEST_ARMOR_Z_OFFSET = 0.0625;
 
-   public void submit(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, AvatarRenderState state, float limbSwing, float limbSwingAmount) {
+   public void submit(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, PlayerRenderState state, float limbSwing, float limbSwingAmount) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.level != null && minecraft.level.getEntity(state.id) instanceof Player player) {
          String remoteVariant = CosmeticSettings.getRemoteBuiltinVariant(player, CosmeticCategory.WINGS);
@@ -97,7 +97,7 @@ public final class PlayerWingRenderLayer extends RenderLayer<AvatarRenderState, 
       }
    }
 
-   public PlayerWingRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
+   public PlayerWingRenderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> parent) {
       super(parent);
    }
 }

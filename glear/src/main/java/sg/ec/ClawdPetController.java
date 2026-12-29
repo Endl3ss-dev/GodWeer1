@@ -16,12 +16,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.RenderType;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.LightCoordsUtil;
+import sg.ec.compat.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -183,7 +183,7 @@ public final class ClawdPetController {
    public boolean шк() {
       if (this.фТ && this.ш1() && this.ГЦ <= 0 && this.фЧ) {
          Minecraft var1 = Minecraft.getInstance();
-         if (var1.gui != null && var1.gui.screen() != null) {
+         if (var1.gui != null && var1.screen != null) {
             return false;
          } else {
             LocalPlayer var2 = var1.player;
@@ -274,7 +274,7 @@ public final class ClawdPetController {
    private void е(Player var1) {
       double var2 = Math.hypot(var1.getDeltaMovement().x, var1.getDeltaMovement().z);
       double var4 = Math.hypot(var1.getX() - this.сЪ, var1.getZ() - this.сЯ);
-      boolean var6 = var2 > 0.035 || var4 > 3.0 || var1.swinging || var1.isUsingItem() || var1.hurtTime > 0 || Minecraft.getInstance().gui.screen() != null;
+      boolean var6 = var2 > 0.035 || var4 > 3.0 || var1.swinging || var1.isUsingItem() || var1.hurtTime > 0 || Minecraft.getInstance().screen != null;
       if (var6) {
          this.Гя = 0;
          if (this.фж) {
@@ -384,9 +384,9 @@ public final class ClawdPetController {
          var3 = ClawdPetController.AnimationState.ERROR;
       } else if (!this.фЧ) {
          var3 = this.сэ > 0.03 ? ClawdPetController.AnimationState.JUMP : ClawdPetController.AnimationState.FALL;
-      } else if (var2 == var1.player && var1.gui.screen() instanceof ChatScreen) {
+      } else if (var2 == var1.player && var1.screen instanceof ChatScreen) {
          var3 = ClawdPetController.AnimationState.TYPING;
-      } else if (var2 == var1.player && var1.gui.screen() != null) {
+      } else if (var2 == var1.player && var1.screen != null) {
          var3 = ClawdPetController.AnimationState.WAITING;
       } else if (var2.swinging || var2.isUsingItem()) {
          var3 = ClawdPetController.AnimationState.USING_TOOL;

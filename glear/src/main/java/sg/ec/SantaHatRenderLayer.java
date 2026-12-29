@@ -19,19 +19,19 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import sg.ec.compat.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import sg.ec.compat.RenderType;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
-public final class SantaHatRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public final class SantaHatRenderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
    private static final String ЕО9 = new String("brim");
    private static final String ЕОк = new String("lower");
    private static final float А4 = -0.2892F;
@@ -109,7 +109,7 @@ public final class SantaHatRenderLayer extends RenderLayer<AvatarRenderState, Pl
    private static final float ЕВМ = -0.2892F;
    private static final float ЕВч = -8.72718F;
    private static final float ЕВп = -15.0F;
-   private static final Identifier Ет = Identifier.fromNamespaceAndPath(ЕВ诶, ЕВБ);
+   private static final ResourceLocation Ет = ResourceLocation.fromNamespaceAndPath(ЕВ诶, ЕВБ);
    private static final ModelPart З = bakeHat();
    private static final Map<Player, SantaHatRenderLayer.HatMotionState> НI = new WeakHashMap<>();
 
@@ -160,11 +160,11 @@ public final class SantaHatRenderLayer extends RenderLayer<AvatarRenderState, Pl
       return (float)Math.toRadians((double)var0);
    }
 
-   public SantaHatRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> var1) {
+   public SantaHatRenderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> var1) {
       super(var1);
    }
 
-   public void submit(PoseStack var1, SubmitNodeCollector var2, int var3, AvatarRenderState var4, float var5, float var6) {
+   public void submit(PoseStack var1, SubmitNodeCollector var2, int var3, PlayerRenderState var4, float var5, float var6) {
       Minecraft var7 = Minecraft.getInstance();
       if (var7.player != null
          && var7.level != null

@@ -285,7 +285,7 @@ public class AutoTrapModule extends Module {
          || !MC.player.isAlive()
          || MC.player.isSpectator()
          || MC.player.isUsingItem()
-         || MC.gui.screen() != null
+         || MC.screen != null
          || DimasikClient.getInstance().getManagers().getModules().getAimbot().Ив();
    }
 

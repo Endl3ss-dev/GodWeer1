@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
-import net.minecraft.world.entity.ItemOwner;
+import sg.ec.compat.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

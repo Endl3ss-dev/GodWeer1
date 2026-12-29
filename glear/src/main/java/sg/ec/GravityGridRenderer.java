@@ -7,17 +7,17 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import org.joml.Vector4f;
@@ -39,7 +39,7 @@ public final class GravityGridRenderer implements MinecraftAccess {
    public void draw(float width, float height, float opacity) {
       if (!(opacity <= 0.01F) && !(width <= 0.0F) && !(height <= 0.0F)) {
          RenderTarget target = MC.gameRenderer.mainRenderTarget();
-         if (target != null && target.getColorTextureView() != null) {
+         if (target != null && sg.ec.compat.RenderSystem.getColorTextureView(target) != null) {
             Vector4f firstColor = ColorUtils.normalizedArgb(ThemeEditor.Я(ThemeColorRole.MAIN));
             Vector4f secondColor = ColorUtils.normalizedArgb(ThemeEditor.Я(ThemeColorRole.MAIN_TWO));
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
@@ -54,7 +54,7 @@ public final class GravityGridRenderer implements MinecraftAccess {
                GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> BUFFER_LABEL, 128, bytes);
 
                try {
-                  RenderPass pass = encoder.createRenderPass(() -> PASS_LABEL, target.getColorTextureView(), Optional.empty());
+                  RenderPass pass = encoder.createRenderPass(() -> PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
                   try {
                      RenderSystem.bindDefaultUniforms(pass);

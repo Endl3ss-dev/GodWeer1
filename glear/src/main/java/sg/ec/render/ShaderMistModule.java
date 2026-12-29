@@ -9,19 +9,19 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
@@ -133,7 +133,7 @@ public class ShaderMistModule extends Module {
    public void renderMist(Matrix4f projection, Matrix4f view, DeltaTracker deltaTracker) {
       if (this.isEnabled() && MC.player != null && MC.level != null && projection != null && view != null) {
          RenderTarget mainTarget = MC.gameRenderer.mainRenderTarget();
-         if (mainTarget != null && mainTarget.getColorTexture() != null && mainTarget.getDepthTexture() != null && !mainTarget.getDepthTexture().isClosed()) {
+         if (mainTarget != null && sg.ec.compat.RenderSystem.getColorTexture(mainTarget) != null && sg.ec.compat.RenderSystem.getDepthTexture(mainTarget) != null && !sg.ec.compat.RenderSystem.getDepthTexture(mainTarget).isClosed()) {
             if (this.startedAtMillis < 0L) {
                this.startedAtMillis = System.currentTimeMillis();
             }
@@ -142,7 +142,7 @@ public class ShaderMistModule extends Module {
             int height = Math.max(1, mainTarget.height);
             this.ensureSceneTarget(width, height);
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-            encoder.copyTextureToTexture(mainTarget.getColorTexture(), this.sceneTarget.getColorTexture(), 0, 0, 0, 0, 0, width, height);
+            encoder.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(mainTarget), sg.ec.compat.RenderSystem.getColorTexture(this.sceneTarget), 0, 0, 0, 0, 0, width, height);
             float elapsedSeconds = (float)(System.currentTimeMillis() - this.startedAtMillis) / 1000.0F;
             Vector4f color = ColorUtils.normalizedArgb(this.useThemeColorSetting.getValue() ? ThemeEditor.Я(ThemeColorRole.MAIN) : this.colorSetting.getValue());
             float yawRadians = (float)Math.toRadians((double)(-MC.gameRenderer.mainCamera().yRot()));
@@ -166,15 +166,15 @@ public class ShaderMistModule extends Module {
                GpuBuffer uniformBuffer = RenderSystem.getDevice().createBuffer(() -> UNIFORM_BUFFER_NAME, 128, uniformData);
 
                try {
-                  RenderPass pass = encoder.createRenderPass(() -> PASS_NAME, mainTarget.getColorTextureView(), Optional.empty());
+                  RenderPass pass = encoder.createRenderPass(() -> PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(mainTarget), Optional.empty());
 
                   try {
                      pass.setPipeline(this.pipeline);
                      pass.bindTexture(
-                        SCENE_SAMPLER_BINDING, this.sceneTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                        SCENE_SAMPLER_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.sceneTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                      );
                      pass.bindTexture(
-                        DEPTH_SAMPLER_BINDING, mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+                        DEPTH_SAMPLER_BINDING, sg.ec.compat.RenderSystem.getDepthTextureView(mainTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
                      );
                      pass.setUniform(UNIFORM_BINDING, uniformBuffer);
                      pass.draw(3, 1, 0, 0);

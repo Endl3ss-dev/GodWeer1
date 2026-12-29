@@ -30,7 +30,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -167,7 +167,7 @@ public final class ScriptGameAccess {
 
    static boolean useItem(boolean offHand) {
       Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player != null && minecraft.gameMode != null && minecraft.gui.screen() == null) {
+      if (minecraft.player != null && minecraft.gameMode != null && minecraft.screen == null) {
          minecraft.gameMode.useItem(minecraft.player, offHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
          return true;
       } else {
@@ -243,7 +243,7 @@ public final class ScriptGameAccess {
 
    static boolean attack(int entityId) {
       Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player != null && minecraft.level != null && minecraft.gameMode != null && minecraft.gui.screen() == null) {
+      if (minecraft.player != null && minecraft.level != null && minecraft.gameMode != null && minecraft.screen == null) {
          net.minecraft.world.entity.Entity target = minecraft.level.getEntity(entityId);
          if (target != null && target != minecraft.player && target.isAlive() && !(minecraft.player.distanceToSqr(target) > 36.0)) {
             minecraft.gameMode.attack(minecraft.player, target);
@@ -356,7 +356,7 @@ public final class ScriptGameAccess {
    static ItemCooldown itemCooldown(String itemType) {
       if (itemType != null && !itemType.isBlank()) {
          String namespacedId = itemType.indexOf(58) < 0 ? "minecraft:" + itemType : itemType;
-         Identifier identifier = Identifier.tryParse(namespacedId.toLowerCase(Locale.ROOT));
+         ResourceLocation identifier = ResourceLocation.tryParse(namespacedId.toLowerCase(Locale.ROOT));
          if (identifier != null && BuiltInRegistries.ITEM.containsKey(identifier)) {
             LocalPlayer player = Minecraft.getInstance().player;
             if (player == null) {

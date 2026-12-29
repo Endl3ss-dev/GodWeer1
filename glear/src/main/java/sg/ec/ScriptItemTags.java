@@ -9,14 +9,14 @@ import sg.ec.autobuy.*;
 
 import net.fabricmc.fabric.impl.tag.convention.v2.TagRegistration;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 public class ScriptItemTags {
    @ScriptMemberName("getVanillaTag")
    public TagKey<Item> getVanillaTag(String path) {
-      return TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace(path));
+      return TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace(path));
    }
 
    @ScriptMemberName("getFabricTag")

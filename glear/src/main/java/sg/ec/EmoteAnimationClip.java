@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -89,7 +89,7 @@ public final class EmoteAnimationClip {
    private static final String Ч6 = new String("easing");
 
    private static JsonObject readOverlay(EmoteDefinition definition, String animationName, String suffix) {
-      Identifier var3 = Identifier.fromNamespaceAndPath(ЧЭ, "player_animation/" + definition.file() + suffix + ".json");
+      ResourceLocation var3 = ResourceLocation.fromNamespaceAndPath(ЧЭ, "player_animation/" + definition.file() + suffix + ".json");
 
       try {
          Reader sx = ((Resource)Minecraft.getInstance().getResourceManager().getResource(var3).orElseThrow()).openAsReader();
@@ -122,7 +122,7 @@ public final class EmoteAnimationClip {
    }
 
    public static EmoteAnimationClip load(EmoteDefinition definition, String animationName) {
-      Identifier var2 = Identifier.fromNamespaceAndPath(Т1, "player_animation/" + definition.file() + ".json");
+      ResourceLocation var2 = ResourceLocation.fromNamespaceAndPath(Т1, "player_animation/" + definition.file() + ".json");
 
       try {
          BufferedReader var3 = ((Resource)Minecraft.getInstance().getResourceManager().getResource(var2).orElseThrow()).openAsReader();

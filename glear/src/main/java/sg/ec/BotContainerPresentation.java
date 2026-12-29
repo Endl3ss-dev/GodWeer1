@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 
 public final class BotContainerPresentation {
    private static BotClientWorld pendingWorld;
@@ -41,12 +41,12 @@ public final class BotContainerPresentation {
 
          try {
             Minecraft client = Minecraft.getInstance();
-            if (client.gui.screen() instanceof BotContainerScreen removedProxy && removedProxy.isRemoved()) {
+            if (client.screen instanceof BotContainerScreen removedProxy && removedProxy.isRemoved()) {
                return;
             }
 
-            if (client.gui.screen() instanceof BotContainerScreen invalidProxy && !invalidProxy.valid()) {
-               client.gui.setScreen(null);
+            if (client.screen instanceof BotContainerScreen invalidProxy && !invalidProxy.valid()) {
+               client.setScreen(null);
             }
 
             BotClientWorld world = pendingWorld;
@@ -55,22 +55,22 @@ public final class BotContainerPresentation {
                   pendingWorld = null;
                } else if (world.isReady()) {
                   pendingWorld = null;
-                  if (client.gui.screen() instanceof BotContainerScreen groupProxy
+                  if (client.screen instanceof BotContainerScreen groupProxy
                      && groupProxy.valid()
                      && mirroredSessions.contains(world.session)
                      && groupProxy.belongsTo(mirroredSessions)) {
                      return;
                   }
 
-                  if (client.gui.screen() instanceof BotContainerScreen existingProxy && existingProxy.matches(world, container)) {
+                  if (client.screen instanceof BotContainerScreen existingProxy && existingProxy.matches(world, container)) {
                      return;
                   }
 
-                  if (client.gui.screen() instanceof AbstractContainerScreen previousContainer && client.player != null) {
+                  if (client.screen instanceof AbstractContainerScreen previousContainer && client.player != null) {
                      previousContainer.onClose();
                   }
 
-                  client.gui.setScreen(new BotContainerScreen(world, container));
+                  client.setScreen(new BotContainerScreen(world, container));
                }
             }
          } finally {
@@ -102,12 +102,12 @@ public final class BotContainerPresentation {
          pendingWorld = null;
       }
 
-      if (Minecraft.getInstance().gui.screen() instanceof BotContainerScreen proxy && proxy.owns(world)) {
+      if (Minecraft.getInstance().screen instanceof BotContainerScreen proxy && proxy.owns(world)) {
          proxy.releaseForControl();
       }
    }
 
-   public static void mirrorClick(int containerId, int slot, int button, ContainerInput input) {
+   public static void mirrorClick(int containerId, int slot, int button, ClickType input) {
       BotClientWorld current = BotWorldContexts.getCurrentWorld();
       if (!mirroringClick
          && BotWorldContexts.isIsolatedScreenContext()
@@ -129,7 +129,7 @@ public final class BotContainerPresentation {
                         && Objects.equals(other.containerTitle, current.containerTitle)
                         && slot >= -999
                         && slot < otherMenu.slots.size()) {
-                        BotWorldContexts.run(other, () -> other.gameMode.handleContainerInput(otherMenu.containerId, slot, button, input, other.player));
+                        BotWorldContexts.run(other, () -> other.gameMode.handleInventoryMouseClick(otherMenu.containerId, slot, button, input, other.player));
                      }
                   }
                }
@@ -161,8 +161,8 @@ public final class BotContainerPresentation {
          pendingWorld = null;
       }
 
-      if (Minecraft.getInstance().gui.screen() instanceof BotContainerScreen proxy && proxy.owns(world)) {
-         Minecraft.getInstance().gui.setScreen(null);
+      if (Minecraft.getInstance().screen instanceof BotContainerScreen proxy && proxy.owns(world)) {
+         Minecraft.getInstance().setScreen(null);
       }
 
       world.screen = null;

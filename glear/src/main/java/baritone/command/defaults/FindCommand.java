@@ -17,9 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ClickEvent.RunCommand;
-import net.minecraft.network.chat.HoverEvent.ShowText;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 public class FindCommand extends Command {
@@ -48,14 +46,14 @@ public class FindCommand extends Command {
       String var3 = String.format("%sgoal %s", IBaritoneChatControl.FORCE_COMMAND_PREFIX, var2);
       MutableComponent var4 = Component.literal(var1.toString());
       MutableComponent var5 = Component.literal("Click to set goal to this position");
-      var4.setStyle(var4.getStyle().withColor(ChatFormatting.GRAY).withInsertion(var2).withClickEvent(new RunCommand(var3)).withHoverEvent(new ShowText(var5)));
+      var4.setStyle(var4.getStyle().withColor(ChatFormatting.GRAY).withInsertion(var2).withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, var3)).withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, var5)));
       return var4;
    }
 
    @Override
    public Stream<String> tabComplete(String var1, IArgConsumer var2) throws CommandException {
       return new TabCompleteHelper()
-         .append(CachedChunk.BLOCKS_TO_KEEP_TRACK_OF.stream().<Identifier>map(BuiltInRegistries.BLOCK::getKey).map(Object::toString))
+         .append(CachedChunk.BLOCKS_TO_KEEP_TRACK_OF.stream().<ResourceLocation>map(BuiltInRegistries.BLOCK::getKey).map(Object::toString))
          .filterPrefixNamespaced(var2.getString())
          .sortAlphabetically()
          .stream();

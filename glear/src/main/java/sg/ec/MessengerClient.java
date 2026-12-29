@@ -411,7 +411,7 @@ public final class MessengerClient {
       }
 
       var1.addProperty(а衣衣, var4);
-      if (Minecraft.getInstance().gui.screen() instanceof MessengerScreen
+      if (Minecraft.getInstance().screen instanceof MessengerScreen
          && this.field_41f__long > 0L
          && this.field_441__String_10kvj7p.equals(з(var1, а衣Х, ""))) {
          var1.addProperty(а衣1, this.field_41f__long);
@@ -491,7 +491,7 @@ public final class MessengerClient {
          }
 
          if (this.method_416__boolean() && this.field_41d__JsonObject_76xh9f == null && var7 >= this.field_429__long) {
-            this.field_429__long = var7 + (long)(var1.gui.screen() instanceof MessengerScreen ? 2000 : 10000);
+            this.field_429__long = var7 + (long)(var1.screen instanceof MessengerScreen ? 2000 : 10000);
             JsonObject var6 = new JsonObject();
             if (!this.л) {
                this.л = true;

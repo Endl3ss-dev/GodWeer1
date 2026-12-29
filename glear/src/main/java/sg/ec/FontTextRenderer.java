@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.ShaderSource;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -253,7 +253,7 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
                   var18.close();
                }
 
-               var17 = this.П.createRenderPass(() -> сщЖ, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+               var17 = this.П.createRenderPass(() -> сщЖ, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
                RenderSystem.bindDefaultUniforms(var17);
                var17.bindTexture(сжХ, var1.getRenderer().getTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                var17.setUniform(сж1, var15);
@@ -338,7 +338,7 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
 
                try {
                   RenderPass var37 = this.П
-                     .createRenderPass(() -> сщг, (var14 == 0 ? this.З.у() : MC.gameRenderer.mainRenderTarget()).getColorTextureView(), Optional.empty());
+                     .createRenderPass(() -> сщг, sg.ec.compat.RenderSystem.getColorTextureView((var14 == 0 ? this.З.у() : MC.gameRenderer.mainRenderTarget())), Optional.empty());
 
                   try {
                      RenderSystem.bindDefaultUniforms(var37);
@@ -435,7 +435,7 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
          BufferBuilder var26 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          var1.getRenderer()
             .render(var26, var2, var5, var7 * 0.5F * var5, 0.0F, var3 - var11, var4 + var1.getRenderer().getMetrics().getBaselineOffset() * var5, var6);
-         RenderPass var27 = this.П.createRenderPass(() -> сщЙ, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+         RenderPass var27 = this.П.createRenderPass(() -> сщЙ, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
 
          try {
             RenderSystem.bindDefaultUniforms(var27);
@@ -471,7 +471,7 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
       if (!this.isClipped(var3, var4, textWidth, var5 * 1.25F) && ColorUtils.alpha(var6) != 0) {
          BufferBuilder var10 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          var1.getRenderer().render(var10, var2, var5, var7 * 0.5F * var5, 0.0F, var3, var4 + var1.getRenderer().getMetrics().getBaselineOffset() * var5, var6);
-         RenderPass var11 = this.П.createRenderPass(() -> сщА, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+         RenderPass var11 = this.П.createRenderPass(() -> сщА, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
          RenderSystem.bindDefaultUniforms(var11);
          var11.bindTexture(сщШ, var1.getRenderer().getTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          MemoryStack var14 = MemoryStack.stackPush();
@@ -547,7 +547,7 @@ public class FontTextRenderer implements MinecraftAccess, GuiRenderSupport {
                var15.close();
             }
 
-            var14 = this.П.createRenderPass(() -> сщЭ, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+            var14 = this.П.createRenderPass(() -> сщЭ, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
             RenderSystem.bindDefaultUniforms(var14);
             var14.bindTexture(сжС, var1.getRenderer().getTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             var14.setUniform(сжд, var13);

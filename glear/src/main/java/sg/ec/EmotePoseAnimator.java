@@ -16,8 +16,8 @@ import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Quaternionf;
@@ -67,7 +67,7 @@ public final class EmotePoseAnimator {
    private static final String сУЬ = new String("left_arm");
    private static final String сУУ = new String("right_leg");
    private static final String сУб = new String("left_leg");
-   private static final Map<AvatarRenderState, UUID> Р = new WeakHashMap<>();
+   private static final Map<PlayerRenderState, UUID> Р = new WeakHashMap<>();
    private static final Map<String, Integer> з = new HashMap<>();
    private static final Map<UUID, EmotePoseAnimator.EmotePlayback> р = new HashMap<>();
 
@@ -111,7 +111,7 @@ public final class EmotePoseAnimator {
       }
    }
 
-   private static void Э(AvatarRenderState var0, String var1, float var2, PoseStack var3) {
+   private static void Э(PlayerRenderState var0, String var1, float var2, PoseStack var3) {
       long var4 = System.nanoTime();
       EmotePoseAnimator.EmotePlayback var6 = Э(var0, var4);
       if (var6 != null) {
@@ -154,7 +154,7 @@ public final class EmotePoseAnimator {
       }
    }
 
-   public static void Э(HumanoidModel<?> var0, AvatarRenderState var1) {
+   public static void Э(HumanoidModel<?> var0, PlayerRenderState var1) {
       Э(var0);
       long var2 = System.nanoTime();
       EmotePoseAnimator.EmotePlayback var4 = Э(var1, var2);
@@ -172,11 +172,11 @@ public final class EmotePoseAnimator {
       }
    }
 
-   public static void Э(AvatarRenderState var0, boolean var1, PoseStack var2) {
+   public static void Э(PlayerRenderState var0, boolean var1, PoseStack var2) {
       Э(var0, var1 ? сУМ : сУч, 0.375F, var2);
    }
 
-   public static void Э(AvatarRenderState var0, UUID var1) {
+   public static void Э(PlayerRenderState var0, UUID var1) {
       Р.put(var0, var1);
    }
 
@@ -208,7 +208,7 @@ public final class EmotePoseAnimator {
       }
    }
 
-   private static EmotePoseAnimator.EmotePlayback Э(AvatarRenderState var0, long var1) {
+   private static EmotePoseAnimator.EmotePlayback Э(PlayerRenderState var0, long var1) {
       UUID var3 = Р.get(var0);
       Minecraft var4 = Minecraft.getInstance();
       if (var3 != null && var4.player != null && EmotePartySync.method_418__C_781G7imWXPfUQrzq_13ehp0o().Вд()) {
@@ -236,7 +236,7 @@ public final class EmotePoseAnimator {
       EmotePartySync.method_418__C_781G7imWXPfUQrzq_13ehp0o().кЗ();
    }
 
-   public static void Ш(AvatarRenderState var0, PoseStack var1) {
+   public static void Ш(PlayerRenderState var0, PoseStack var1) {
       long var2 = System.nanoTime();
       EmotePoseAnimator.EmotePlayback var4 = Э(var0, var2);
       if (var4 != null) {
@@ -281,7 +281,7 @@ public final class EmotePoseAnimator {
       }
    }
 
-   public static void Э(AvatarRenderState var0, PoseStack var1) {
+   public static void Э(PlayerRenderState var0, PoseStack var1) {
       long var2 = System.nanoTime();
       EmotePoseAnimator.EmotePlayback var4 = Э(var0, var2);
       if (var4 != null) {
@@ -305,7 +305,7 @@ public final class EmotePoseAnimator {
       }
    }
 
-   public static void Э(AvatarRenderState var0, HumanoidArm var1, PoseStack var2) {
+   public static void Э(PlayerRenderState var0, HumanoidArm var1, PoseStack var2) {
       long var3 = System.nanoTime();
       EmotePoseAnimator.EmotePlayback var5 = Э(var0, var3);
       if (var5 != null) {

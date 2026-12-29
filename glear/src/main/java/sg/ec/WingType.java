@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public enum WingType {
    ANGEL("Ангел", "angel", WingType.ModelFamily.AVIAN),
@@ -29,12 +29,12 @@ public enum WingType {
    private static WingModel kaguneModel;
    private static WingModel allayModel;
    private final String displayName;
-   private final Identifier texture;
+   private final ResourceLocation texture;
    private final WingType.ModelFamily modelFamily;
 
    private WingType(String displayName, String textureName, WingType.ModelFamily modelFamily) {
       this.displayName = displayName;
-      this.texture = Identifier.fromNamespaceAndPath("dimasik", "textures/wings/" + textureName + "_wings.png");
+      this.texture = ResourceLocation.fromNamespaceAndPath("dimasik", "textures/wings/" + textureName + "_wings.png");
       this.modelFamily = modelFamily;
    }
 
@@ -42,7 +42,7 @@ public enum WingType {
       return this.displayName;
    }
 
-   public Identifier getTexture() {
+   public ResourceLocation getTexture() {
       return this.texture;
    }
 

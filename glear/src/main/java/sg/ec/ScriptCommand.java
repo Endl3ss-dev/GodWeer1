@@ -11,7 +11,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 public final class ScriptCommand extends ClientCommand {
    private static final String ЩыI = new String("script");

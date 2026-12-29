@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import org.luaj.vm2.LuaFunction;
 import org.luaj.vm2.LuaValue;
@@ -35,7 +35,7 @@ public class ScriptParticleFactory {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
+      ResourceLocation texture,
       String metadata,
       InteractionHand hand,
       String animation,
@@ -90,8 +90,8 @@ public class ScriptParticleFactory {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
-      List<Identifier> textures,
+      ResourceLocation texture,
+      List<ResourceLocation> textures,
       String metadata,
       InteractionHand hand,
       String animation,
@@ -156,7 +156,7 @@ public class ScriptParticleFactory {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
+      ResourceLocation texture,
       String metadata,
       InteractionHand hand,
       String animation,
@@ -218,7 +218,7 @@ public class ScriptParticleFactory {
       double angularVelocityY,
       double angularVelocityZ,
       double targetScale,
-      Identifier texture,
+      ResourceLocation texture,
       String metadata,
       InteractionHand hand,
       String animation,

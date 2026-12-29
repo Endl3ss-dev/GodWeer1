@@ -9,21 +9,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
+import sg.ec.compat.CompareOp;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.math.Axis;
@@ -42,7 +42,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -344,11 +344,11 @@ public class TrailsModule extends Module {
    private static final String аР7 = new String("dimasik");
    private static final String аРl = new String("images/dashtrail/dashbloomsample.png");
    private static final String аРо = new String("targetesp/glow");
-   private static final Identifier ЕА = Identifier.fromNamespaceAndPath(аРЧ, аРв);
-   private static final Identifier Ег = Identifier.fromNamespaceAndPath(аРж, аРщ);
-   private static final Identifier ЕЖ = Identifier.fromNamespaceAndPath(аР7, аРl);
+   private static final ResourceLocation ЕА = ResourceLocation.fromNamespaceAndPath(аРЧ, аРв);
+   private static final ResourceLocation Ег = ResourceLocation.fromNamespaceAndPath(аРж, аРщ);
+   private static final ResourceLocation ЕЖ = ResourceLocation.fromNamespaceAndPath(аР7, аРl);
    private static final int[] field_5f = new int[]{11, 23, 32, 16, 32};
-   private static final Identifier ЕЭ = ResourceIdentifiers.image(аРо);
+   private static final ResourceLocation ЕЭ = ResourceIdentifiers.image(аРо);
 
    private int з(
       BufferBuilder var1,
@@ -470,7 +470,7 @@ public class TrailsModule extends Module {
       return new SledTrailRenderer.TrailParameters(1.25F, 1000, 20, 0.15625F, 0.4F, 1.5F, 0.75F, 0.0F, 0.05F, true, false, var1, var2);
    }
 
-   private void Н(BufferBuilder var1, Identifier var2, int var3) {
+   private void Н(BufferBuilder var1, ResourceLocation var2, int var3) {
       this.з(var1, var2, var3, this.НН);
    }
 
@@ -689,13 +689,13 @@ public class TrailsModule extends Module {
          }
 
          if (!var9.isEmpty()) {
-            Map<Identifier, List<TrailsModule.PlayerTrail>> var32 = new HashMap<>();
+            Map<ResourceLocation, List<TrailsModule.PlayerTrail>> var32 = new HashMap<>();
 
             for (TrailsModule.PlayerTrail var12 : var9) {
                var32.computeIfAbsent(var12.З.Л().id, var0 -> new ArrayList<>()).add(var12);
             }
 
-            for (Entry<Identifier, List<TrailsModule.PlayerTrail>> var36 : var32.entrySet()) {
+            for (Entry<ResourceLocation, List<TrailsModule.PlayerTrail>> var36 : var32.entrySet()) {
                BufferBuilder var13 = ManagedVertexBuffer.shared().begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                int var14 = 0;
 
@@ -845,7 +845,7 @@ public class TrailsModule extends Module {
       this.field_33 = null;
    }
 
-   private TrailsModule.TextureFrame з(Identifier var1) {
+   private TrailsModule.TextureFrame з(ResourceLocation var1) {
       int var2 = 48;
       int var3 = 48;
 
@@ -968,7 +968,7 @@ public class TrailsModule extends Module {
       );
    }
 
-   private void з(BufferBuilder var1, Identifier var2, int var3, RenderPipeline var4) {
+   private void з(BufferBuilder var1, ResourceLocation var2, int var3, RenderPipeline var4) {
       MeshData var5 = var1.build();
       if (var5 != null) {
          if (var3 == 0) {
@@ -987,7 +987,7 @@ public class TrailsModule extends Module {
                CommandEncoder var13 = RenderSystem.getDevice().createCommandEncoder();
                AbstractTexture var14 = MC.getTextureManager().getTexture(var2);
                RenderPass var15 = var13.createRenderPass(
-                  () -> аРа, var12.getColorTextureView(), Optional.empty(), var12.getDepthTextureView(), OptionalDouble.empty()
+                  () -> аРа, sg.ec.compat.RenderSystem.getColorTextureView(var12), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var12), OptionalDouble.empty()
                );
 
                try {
@@ -1030,7 +1030,7 @@ public class TrailsModule extends Module {
          this.Ни.clear();
 
          for (int var1 = 1; var1 <= 21; var1++) {
-            this.Нь.add(this.з(Identifier.fromNamespaceAndPath(аДЭ, "images/dashtrail/dashcubics/dashcubic" + var1 + ".png")));
+            this.Нь.add(this.з(ResourceLocation.fromNamespaceAndPath(аДЭ, "images/dashtrail/dashcubics/dashcubic" + var1 + ".png")));
          }
 
          for (int var5 = 0; var5 < field_5f.length; var5++) {
@@ -1038,7 +1038,7 @@ public class TrailsModule extends Module {
             int var3 = field_5f[var5];
 
             for (int var4 = 1; var4 <= var3; var4++) {
-               var2.add(this.з(Identifier.fromNamespaceAndPath(аДЙ, "images/dashtrail/group_dashs/group" + (var5 + 1) + "/dashcubic" + var4 + ".png")));
+               var2.add(this.з(ResourceLocation.fromNamespaceAndPath(аДЙ, "images/dashtrail/group_dashs/group" + (var5 + 1) + "/dashcubic" + var4 + ".png")));
             }
 
             this.Ни.add(var2);
@@ -1337,7 +1337,7 @@ public class TrailsModule extends Module {
       }
    }
 
-   private static record TextureFrame(Identifier id, int w, int h) {
+   private static record TextureFrame(ResourceLocation id, int w, int h) {
    }
 
    private static final class TrailImpulse {

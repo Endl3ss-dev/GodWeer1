@@ -16,11 +16,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import sg.ec.compat.SubmitNodeCollector;
+import sg.ec.compat.RenderTypes;
 import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer.BakingContext;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -28,7 +28,7 @@ public final class MeleeSpecialModelRenderer implements NoDataSpecialModelRender
    private static final Map<String, MeleeSpecialModelRenderer> CACHE = new ConcurrentHashMap<>();
    final Map<String, CosmeticAnimationClip> animations;
    private final CosmeticModel model;
-   private final Identifier texture;
+   private final ResourceLocation texture;
    private final float itemScale;
    private final CosmeticModel.Bounds bounds;
    private static final float ITEM_FIT_SIZE = 1.5F;
@@ -53,7 +53,7 @@ public final class MeleeSpecialModelRenderer implements NoDataSpecialModelRender
       poses.popPose();
    }
 
-   final Identifier texture() {
+   final ResourceLocation texture() {
       return this.texture;
    }
 
@@ -61,7 +61,7 @@ public final class MeleeSpecialModelRenderer implements NoDataSpecialModelRender
       return this.model;
    }
 
-   private MeleeSpecialModelRenderer(CosmeticModel geometry, Identifier textureId, Map<String, CosmeticAnimationClip> clips) {
+   private MeleeSpecialModelRenderer(CosmeticModel geometry, ResourceLocation textureId, Map<String, CosmeticAnimationClip> clips) {
       this.animations = clips;
       this.model = geometry;
       this.texture = textureId;
@@ -100,13 +100,13 @@ public final class MeleeSpecialModelRenderer implements NoDataSpecialModelRender
       }
 
       public MeleeSpecialModelRenderer bake(BakingContext context) {
-         Identifier geometryId = Identifier.fromNamespaceAndPath("dimasik", "cosmetics/melee/" + this.key + ".geo.json");
-         Identifier textureId = Identifier.fromNamespaceAndPath("dimasik", "textures/cosmetics/melee/" + this.key + ".png");
+         ResourceLocation geometryId = ResourceLocation.fromNamespaceAndPath("dimasik", "cosmetics/melee/" + this.key + ".geo.json");
+         ResourceLocation textureId = ResourceLocation.fromNamespaceAndPath("dimasik", "textures/cosmetics/melee/" + this.key + ".png");
 
          try {
             MeleeSpecialModelRenderer var8;
             try (InputStream geometryStream = Minecraft.getInstance().getResourceManager().getResourceOrThrow(geometryId).open()) {
-               Identifier animationId = Identifier.fromNamespaceAndPath("dimasik", "cosmetics/melee/" + this.key + ".anim.json");
+               ResourceLocation animationId = ResourceLocation.fromNamespaceAndPath("dimasik", "cosmetics/melee/" + this.key + ".anim.json");
 
                try (InputStream animationStream = Minecraft.getInstance().getResourceManager().getResourceOrThrow(animationId).open()) {
                   MeleeSpecialModelRenderer renderer = new MeleeSpecialModelRenderer(

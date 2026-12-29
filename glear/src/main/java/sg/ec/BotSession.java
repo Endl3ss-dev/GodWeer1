@@ -66,7 +66,7 @@ import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket.Action;
 import net.minecraft.network.protocol.common.custom.BrandPayload;
-import net.minecraft.network.protocol.configuration.ClientboundCodeOfConductPacket;
+import sg.ec.compat.ClientboundCodeOfConductPacket;
 import net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ClientboundRegistryDataPacket;
 import net.minecraft.network.protocol.configuration.ClientboundSelectKnownPacks;
@@ -110,9 +110,9 @@ import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
-import net.minecraft.server.network.EventLoopGroupHolder;
+import sg.ec.compat.EventLoopGroupHolder;
 import net.minecraft.util.Crypt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.PositionMoveRotation;
@@ -159,7 +159,7 @@ public final class BotSession extends BotPacketListenerAdapter {
    private boolean Я;
    private int field_436__int;
    private boolean Ц;
-   private final Map<Identifier, byte[]> х;
+   private final Map<ResourceLocation, byte[]> х;
    private final AtomicBoolean field_429__AtomicBoolean_icsk9d;
    private final ArrayDeque<Packet<?>> field_41d__ArrayDeque_tt8jl3;
    private boolean field_34;
@@ -1071,9 +1071,6 @@ public final class BotSession extends BotPacketListenerAdapter {
                      break;
                   case ClientboundStoreCookiePacket var19:
                      this.х.put(var19.key(), var19.payload());
-                     break;
-                  case ClientboundCodeOfConductPacket var20:
-                     this.closeWithoutRetry(Localization.translate(х3_));
                      break;
                   case ClientboundResourcePackPushPacket var21:
                      this.debug("RESOURCE_PACK required=" + var21.required() + " response=spoof_loaded");

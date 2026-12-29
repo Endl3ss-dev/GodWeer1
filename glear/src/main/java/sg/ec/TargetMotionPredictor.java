@@ -17,7 +17,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -46,10 +45,8 @@ public final class TargetMotionPredictor {
    public EntityMovementPredictor.Prediction з(LivingEntity var1, LocalPlayer var2) {
       Vec3 var3 = var1.getPositionCodec().getBase();
       TargetMotionPredictor.TargetState var4 = this.ЕЛ.computeIfAbsent(var1, var0 -> new TargetMotionPredictor.TargetState());
-      InterpolationHandler var5 = var1.getInterpolation();
-      boolean var6 = var5 != null && var5.hasActiveInterpolation();
-      float var7 = var6 ? var5.yRot() : var1.getYRot();
-      float var8 = var6 ? var5.xRot() : var1.getXRot();
+      float var7 = var1.getYRot();
+      float var8 = var1.getXRot();
       MotionObservationFilter.Observation var9 = var4.А(var1.getId(), var2.tickCount, var3, var1.getDeltaMovement(), var7, var8);
       AABB var10 = var1.getBoundingBox().move(var9.position().subtract(var1.position()));
       BiFunction<AABB, Vec3, Vec3> var11 = (var1xx, var2x) -> Entity.collideBoundingBox(var1, var2x, var1xx, var1.level(), List.of());

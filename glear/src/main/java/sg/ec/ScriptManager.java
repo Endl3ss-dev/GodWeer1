@@ -137,7 +137,7 @@ public final class ScriptManager implements AutoCloseable {
       );
    private final EventListener<InputKeyEvent> inputKeyListener = event -> {
       if (!UnhookState.诶Б()) {
-         if (event.getAction() == 1 && Minecraft.getInstance().gui.screen() == null) {
+         if (event.getAction() == 1 && Minecraft.getInstance().screen == null) {
             for (ScriptManager.ScriptInstance scriptInstance : this.getScripts()) {
                if (scriptInstance.keyCode == event.getKeyCode() && scriptInstance.error.isEmpty()) {
                   this.toggle(scriptInstance);
@@ -153,7 +153,7 @@ public final class ScriptManager implements AutoCloseable {
                KEY_ACTION_KEY,
                event.getAction() + "",
                SCREEN_OPEN_KEY,
-               (Minecraft.getInstance().gui.screen() != null) + ""
+               (Minecraft.getInstance().screen != null) + ""
             )
          );
       }
@@ -169,7 +169,7 @@ public final class ScriptManager implements AutoCloseable {
                window.getGuiScaledWidth(),
                window.getGuiScaledHeight(),
                window.getGuiScale(),
-               minecraft.gui.screen() instanceof ChatScreen,
+               minecraft.screen instanceof ChatScreen,
                minecraft.getDebugOverlay().showDebugScreen(),
                minecraft.mouseHandler.xpos() * (double)window.getGuiScaledWidth() / (double)window.getScreenWidth(),
                minecraft.mouseHandler.ypos() * (double)window.getGuiScaledHeight() / (double)window.getScreenHeight(),
@@ -722,11 +722,11 @@ public final class ScriptManager implements AutoCloseable {
                         break;
                      }
 
-                     Screen previousScreen = minecraft.gui.screen();
+                     Screen previousScreen = minecraft.screen;
                      this.runScript(scriptInstance, () -> listener.accept(new Hook(List.of())));
                      if (scriptInstance.enabled
-                        && minecraft.gui.screen() != previousScreen
-                        && minecraft.gui.screen() instanceof ScriptGuiScreen scriptScreen
+                        && minecraft.screen != previousScreen
+                        && minecraft.screen instanceof ScriptGuiScreen scriptScreen
                         && scriptScreen.owns(scriptInstance)
                         && scriptScreen.replacesClickGui()) {
                         return true;
@@ -934,7 +934,7 @@ public final class ScriptManager implements AutoCloseable {
          if (scriptInstance.enabled != enabled) {
             Minecraft minecraft = Minecraft.getInstance();
             boolean restoreClickGui = !enabled
-               && minecraft.gui.screen() instanceof ScriptGuiScreen scriptScreen
+               && minecraft.screen instanceof ScriptGuiScreen scriptScreen
                && scriptScreen.owns(scriptInstance)
                && scriptScreen.replacesClickGui();
             scriptInstance.enabled = enabled;
@@ -945,8 +945,8 @@ public final class ScriptManager implements AutoCloseable {
                this.releaseScriptResources(scriptInstance);
             }
 
-            if (restoreClickGui && minecraft.gui.screen() == null && !this.closed && !UnhookState.诶Б() && minecraft.player != null) {
-               minecraft.gui.setScreen(DimasikClient.getInstance().getGuiScreens().getDropdown());
+            if (restoreClickGui && minecraft.screen == null && !this.closed && !UnhookState.诶Б() && minecraft.player != null) {
+               minecraft.setScreen(DimasikClient.getInstance().getGuiScreens().getDropdown());
             }
 
             this.logs.append(scriptInstance.id, ENABLE_LOG_LEVEL, scriptInstance.status());
@@ -980,7 +980,7 @@ public final class ScriptManager implements AutoCloseable {
       boolean var10000;
       label26: {
          minecraft = Minecraft.getInstance();
-         if (minecraft.gui.screen() instanceof ScriptGuiScreen scriptScreen && scriptScreen.owns(scriptInstance) && scriptScreen.replacesClickGui()) {
+         if (minecraft.screen instanceof ScriptGuiScreen scriptScreen && scriptScreen.owns(scriptInstance) && scriptScreen.replacesClickGui()) {
             var10000 = true;
             break label26;
          }
@@ -999,7 +999,7 @@ public final class ScriptManager implements AutoCloseable {
       scriptInstance.closeGui();
       scriptInstance.imageResources.close();
       if (restoreClickGui && this.openingGuiFor == null && !this.closed && !UnhookState.诶Б() && minecraft.player != null) {
-         minecraft.gui.setScreen(DimasikClient.getInstance().getGuiScreens().getDropdown());
+         minecraft.setScreen(DimasikClient.getInstance().getGuiScreens().getDropdown());
       }
    }
 
@@ -1383,7 +1383,7 @@ public final class ScriptManager implements AutoCloseable {
       public void image(String resource, float x, float y, float width, float height, float radius, int color) {
          Runnable drawImage = () -> {
             if (BUILTIN_SCENE_RESOURCE.equals(resource)) {
-               if (Minecraft.getInstance().gui.screen() instanceof ScriptGuiScreen screen && screen.owns(this)) {
+               if (Minecraft.getInstance().screen instanceof ScriptGuiScreen screen && screen.owns(this)) {
                   screen.drawScene(x, y, width, height, color);
                }
             } else {
@@ -1609,7 +1609,7 @@ public final class ScriptManager implements AutoCloseable {
       }
 
       public boolean guiOpen() {
-         if (Minecraft.getInstance().gui.screen() instanceof ScriptGuiScreen screen && screen.owns(this)) {
+         if (Minecraft.getInstance().screen instanceof ScriptGuiScreen screen && screen.owns(this)) {
             return true;
          }
 
@@ -1638,8 +1638,8 @@ public final class ScriptManager implements AutoCloseable {
             && !ScriptManager.this.closed
             && !UnhookState.诶Б()
             && minecraft.player != null
-            && (ScriptManager.this.openingGuiFor == this || minecraft.gui.screen() == null)) {
-            minecraft.gui.setScreen(new ScriptGuiScreen(ScriptManager.this, this, ScriptManager.this.openingGuiFor == this));
+            && (ScriptManager.this.openingGuiFor == this || minecraft.screen == null)) {
+            minecraft.setScreen(new ScriptGuiScreen(ScriptManager.this, this, ScriptManager.this.openingGuiFor == this));
          }
       }
 
@@ -1687,7 +1687,7 @@ public final class ScriptManager implements AutoCloseable {
 
       public void closeGui() {
          if (this.guiOpen()) {
-            Minecraft.getInstance().gui.setScreen(null);
+            Minecraft.getInstance().setScreen(null);
          }
       }
 

@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +31,7 @@ public final class ItemCooldownSeconds implements MinecraftAccess {
    public static float getRemaining(ItemCooldowns cooldowns, ItemStack stack, float partialTick) {
       if (cooldowns != null && stack != null && !stack.isEmpty()) {
          ItemCooldownsAccessor accessor = (ItemCooldownsAccessor)cooldowns;
-         Identifier group = accessor.invokeGetCooldownGroup(stack);
+         ResourceLocation group = accessor.invokeGetCooldownGroup(stack);
          Object entry = accessor.getCooldownEntries().get(group);
          if (entry == null) {
             return 0.0F;

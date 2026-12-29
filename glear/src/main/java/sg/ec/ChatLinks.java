@@ -19,7 +19,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.ClickEvent.OpenUrl;
 
 public final class ChatLinks {
    private static final String ащ必 = new String(")]}");
@@ -44,8 +43,15 @@ public final class ChatLinks {
       LinkedHashSet<URI> var2 = new LinkedHashSet<>();
       component.visit((var2xx, var3) -> {
          var1.append(var3);
-         if (var2xx.getClickEvent() instanceof OpenUrl var4x && isAllowedUri(var4x.uri())) {
-            var2.add(var4x.uri());
+         ClickEvent click4x = var2xx.getClickEvent();
+         if (click4x != null && click4x.getAction() == ClickEvent.Action.OPEN_URL) {
+            try {
+               URI uri4x = URI.create(click4x.getValue());
+               if (isAllowedUri(uri4x)) {
+                  var2.add(uri4x);
+               }
+            } catch (RuntimeException ignored) {
+            }
          }
 
          return Optional.empty();
@@ -68,7 +74,7 @@ public final class ChatLinks {
          var1.append(Component.literal(text.substring(var2, var4.start())));
          var1.append(
             Component.literal(text.substring(var4.start(), var4.end()))
-               .setStyle(Style.EMPTY.withColor(5636095).withUnderlined(true).withClickEvent(new OpenUrl(var4.target())))
+               .setStyle(Style.EMPTY.withColor(5636095).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.OPEN_URL, var4.target())))
          );
          var2 = var4.end();
       }
@@ -120,8 +126,13 @@ public final class ChatLinks {
 
    public static MutableComponent sanitize(Component component) {
       return mapClickEvents(component, var0x -> {
-         if (var0x instanceof OpenUrl var1 && isAllowedUri(var1.uri())) {
-            return var0x;
+         if (var0x != null && var0x.getAction() == ClickEvent.Action.OPEN_URL) {
+            try {
+               if (isAllowedUri(URI.create(var0x.getValue()))) {
+                  return var0x;
+               }
+            } catch (RuntimeException ignored) {
+            }
          }
 
          return null;

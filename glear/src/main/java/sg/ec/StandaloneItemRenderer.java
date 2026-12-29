@@ -7,24 +7,24 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.platform.Lighting.Entry;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.LightingEntry;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.GpuDevice;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -33,8 +33,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import sg.ec.compat.SubmitNodeStorage;
+import sg.ec.compat.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -119,7 +119,7 @@ public class StandaloneItemRenderer implements GuiRenderSupport, MinecraftAccess
          vertices.addVertex(GuiRenderContext.getMatrix(), clipLeft + clipWidth, clipBottom, 0.0F).setUv(1.0F, 0.0F);
          vertices.addVertex(GuiRenderContext.getMatrix(), clipLeft + clipWidth, clipBottom + clipHeight, 0.0F).setUv(1.0F, 1.0F);
          vertices.addVertex(GuiRenderContext.getMatrix(), clipLeft, clipBottom + clipHeight, 0.0F).setUv(0.0F, 1.0F);
-         RenderPass pass = this.encoder.createRenderPass(() -> ау7, MC.gameRenderer.mainRenderTarget().getColorTextureView(), Optional.empty());
+         RenderPass pass = this.encoder.createRenderPass(() -> ау7, sg.ec.compat.RenderSystem.getColorTextureView(MC.gameRenderer.mainRenderTarget()), Optional.empty());
          RenderSystem.bindDefaultUniforms(pass);
          boolean pixelAligned = Math.abs(scale - (float)textureScale) < 0.001F;
          pass.bindTexture(ауO, cached.colorView, RenderSystem.getSamplerCache().getClampToEdge(pixelAligned ? FilterMode.NEAREST : FilterMode.LINEAR));
@@ -259,7 +259,11 @@ public class StandaloneItemRenderer implements GuiRenderSupport, MinecraftAccess
 
       try {
          RenderSystem.setProjectionMatrix(this.projection.getBuffer((float)textureWidth, (float)textureHeight), ProjectionType.ORTHOGRAPHIC);
-         MC.gameRenderer.lighting().setupFor(state.usesBlockLight() ? Entry.ITEMS_3D : Entry.ITEMS_FLAT);
+         if (state.usesBlockLight()) {
+            MC.gameRenderer.lighting().setupFor3DItems();
+         } else {
+            MC.gameRenderer.lighting().setupForFlatItems();
+         }
          PoseStack poses = new PoseStack();
          poses.translate((8.0F - offsetX) * (float)textureScale, (8.0F - offsetY) * (float)textureScale, 0.0F);
          float modelScale = 16.0F * (float)textureScale;
@@ -268,7 +272,7 @@ public class StandaloneItemRenderer implements GuiRenderSupport, MinecraftAccess
          poses.mulPose(Axis.ZP.rotationDegrees((float)key.roll() / 10.0F));
          poses.mulPose(Axis.XP.rotationDegrees((float)key.pitch() / 10.0F));
          state.submit(poses, this.submitNodes, 15728880, OverlayTexture.NO_OVERLAY, 0);
-         MC.gameRenderer.featureRenderDispatcher().renderAllFeatures(this.submitNodes);
+         sg.ec.compat.FeatureRenderDispatcher.renderAllFeatures(this.submitNodes);
          worldBuffers.flush();
       } finally {
          RenderSystem.outputColorTextureOverride = previousColorView;

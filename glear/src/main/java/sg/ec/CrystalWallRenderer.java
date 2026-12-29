@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.ColorTargetState;
+import sg.ec.compat.DepthStencilState;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.ShaderType;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.ShaderType;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuSampler;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -34,7 +34,7 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -172,15 +172,15 @@ public final class CrystalWallRenderer {
    public static void method_39_425() {
       if (西И() && 必1) {
          RenderTarget var0 = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-         if (var0 != null && var0.getDepthTextureView() != null) {
-            RenderPass var1 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> НЕж, var0.getColorTextureView(), Optional.empty());
+         if (var0 != null && sg.ec.compat.RenderSystem.getDepthTextureView(var0) != null) {
+            RenderPass var1 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> НЕж, sg.ec.compat.RenderSystem.getColorTextureView(var0), Optional.empty());
 
             try {
                GpuSampler var2 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
                var1.setPipeline(З7);
-               var1.bindTexture(НЕШ, К.getColorTextureView(), var2);
-               var1.bindTexture(НЕР, К.getDepthTextureView(), var2);
-               var1.bindTexture(НЕз, var0.getDepthTextureView(), var2);
+               var1.bindTexture(НЕШ, sg.ec.compat.RenderSystem.getColorTextureView(К), var2);
+               var1.bindTexture(НЕР, sg.ec.compat.RenderSystem.getDepthTextureView(К), var2);
+               var1.bindTexture(НЕз, sg.ec.compat.RenderSystem.getDepthTextureView(var0), var2);
                var1.draw(3, 1, 0, 0);
             } catch (Throwable var5) {
                if (var1 != null) {
@@ -203,7 +203,7 @@ public final class CrystalWallRenderer {
       }
    }
 
-   public static String У(Identifier var0, ShaderType var1, String var2) {
+   public static String У(ResourceLocation var0, ShaderType var1, String var2) {
       if (var2 == null) {
          return null;
       } else {
@@ -400,7 +400,7 @@ public final class CrystalWallRenderer {
                      К.resize(var9.width, var9.height);
                   }
 
-                  RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(К.getColorTexture(), new Vector4f(0.0F), К.getDepthTexture(), 0.0);
+                  RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(sg.ec.compat.RenderSystem.getColorTexture(К), new Vector4f(0.0F), sg.ec.compat.RenderSystem.getDepthTexture(К), 0.0);
                   必Х = true;
                }
             }
@@ -415,7 +415,7 @@ public final class CrystalWallRenderer {
 
       private PipelineCache(RenderPipeline var1) {
          super(
-            Identifier.fromNamespaceAndPath(мА, "crystal_walls/" + var1.getLocation().getNamespace() + "/" + var1.getLocation().getPath()),
+            ResourceLocation.fromNamespaceAndPath(мА, "crystal_walls/" + var1.getLocation().getNamespace() + "/" + var1.getLocation().getPath()),
             var1.getVertexShader(),
             var1.getFragmentShader(),
             var1.getShaderDefines(),

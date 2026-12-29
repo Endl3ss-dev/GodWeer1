@@ -14,7 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -95,7 +95,7 @@ public final class BotMarketItemParser implements MinecraftAccess {
          if (var2 == Items.COAL) {
             return true;
          } else if (var2 != Items.COAL_ORE && var2 != Items.COAL_BLOCK && var2 != Items.CHARCOAL) {
-            Identifier var3 = BuiltInRegistries.ITEM.getKey(var2);
+            ResourceLocation var3 = BuiltInRegistries.ITEM.getKey(var2);
             if (var3 != null) {
                String var4 = var3.getPath();
                if (НЧу.equals(var4)) {

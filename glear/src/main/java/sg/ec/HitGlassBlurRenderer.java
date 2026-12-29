@@ -7,22 +7,22 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuSampler;
+import sg.ec.compat.GpuTextureView;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import org.joml.Vector4f;
@@ -108,7 +108,7 @@ public final class HitGlassBlurRenderer {
    public void 西(HitGlassBlurRenderer.RenderInputs var1) {
       if (var1 != null && var1.glowMask() != null) {
          RenderTarget var2 = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-         if (var2 != null && var2.getColorTextureView() != null) {
+         if (var2 != null && sg.ec.compat.RenderSystem.getColorTextureView(var2) != null) {
             int var3 = Math.max(1, (this.б.width + 3) / 4);
             int var4 = Math.max(1, (this.б.height + 3) / 4);
             this.С = this.西(this.С, this.лЫ + "-glow-small", var3, var4);
@@ -116,7 +116,7 @@ public final class HitGlassBlurRenderer {
             this.И = this.西(this.И, this.лЫ + "-glow-vertical", var3, var4);
             GpuSampler var5 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
             CommandEncoder var6 = RenderSystem.getDevice().createCommandEncoder();
-            RenderPass var7 = var6.createRenderPass(() -> хиЛ, this.С.getColorTextureView(), Optional.empty());
+            RenderPass var7 = var6.createRenderPass(() -> хиЛ, sg.ec.compat.RenderSystem.getColorTextureView(this.С), Optional.empty());
 
             try {
                var7.setPipeline(З5);
@@ -141,11 +141,11 @@ public final class HitGlassBlurRenderer {
             float var15 = Math.clamp((float)this.б.height / 1080.0F, 0.6F, 2.5F) * 7.0F;
             this.西(this.С, this.д, var15 / (float)this.б.width, 0.0F);
             this.西(this.д, this.И, 0.0F, var15 / (float)this.б.height);
-            RenderPass var8 = var6.createRenderPass(() -> хиъ, var2.getColorTextureView(), Optional.empty());
+            RenderPass var8 = var6.createRenderPass(() -> хиъ, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty());
 
             try {
                var8.setPipeline(Зэ);
-               var8.bindTexture(хиЭ, this.И.getColorTextureView(), var5);
+               var8.bindTexture(хиЭ, sg.ec.compat.RenderSystem.getColorTextureView(this.И), var5);
                var8.draw(3, 1, 0, 0);
             } catch (Throwable var13) {
                if (var8 != null) {
@@ -168,7 +168,7 @@ public final class HitGlassBlurRenderer {
 
    public TextureTarget Ь() {
       RenderTarget var1 = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-      if (var1 != null && var1.getColorTexture() != null && var1.getColorTextureView() != null) {
+      if (var1 != null && sg.ec.compat.RenderSystem.getColorTexture(var1) != null && sg.ec.compat.RenderSystem.getColorTextureView(var1) != null) {
          if (this.В == null || this.В.width != var1.width || this.В.height != var1.height) {
             if (this.В != null) {
                this.В.destroyBuffers();
@@ -177,10 +177,10 @@ public final class HitGlassBlurRenderer {
             this.В = new TextureTarget(this.лЫ, var1.width, var1.height, false, GpuFormat.RGBA8_UNORM);
          }
 
-         if (this.В.getColorTexture() != null && this.В.getColorTextureView() != null) {
+         if (sg.ec.compat.RenderSystem.getColorTexture(this.В) != null && sg.ec.compat.RenderSystem.getColorTextureView(this.В) != null) {
             RenderSystem.getDevice()
                .createCommandEncoder()
-               .copyTextureToTexture(var1.getColorTexture(), this.В.getColorTexture(), 0, 0, 0, 0, 0, var1.width, var1.height);
+               .copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(var1), sg.ec.compat.RenderSystem.getColorTexture(this.В), 0, 0, 0, 0, 0, var1.width, var1.height);
             return this.В;
          } else {
             return null;
@@ -195,12 +195,12 @@ public final class HitGlassBlurRenderer {
 
       try {
          GpuBufferSlice var6 = GpuStaging.uploadUniforms(Std140Builder.onStack(var5, 16).putVec4(var3, var4, 0.0F, 0.0F).get());
-         RenderPass var7 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> хиЮ, var2.getColorTextureView(), Optional.empty());
+         RenderPass var7 = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> хиЮ, sg.ec.compat.RenderSystem.getColorTextureView(var2), Optional.empty());
 
          try {
             var7.setPipeline(Зя);
             var7.setUniform(хиЙ, var6);
-            var7.bindTexture(хиФ, var1.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            var7.bindTexture(хиФ, sg.ec.compat.RenderSystem.getColorTextureView(var1), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             var7.draw(3, 1, 0, 0);
          } catch (Throwable var12) {
             if (var7 != null) {
@@ -262,13 +262,13 @@ public final class HitGlassBlurRenderer {
             this.б = this.西(this.б, this.лЫ + "-glow-mask", var2.width, var2.height);
             RenderPass var6 = RenderSystem.getDevice()
                .createCommandEncoder()
-               .createRenderPass(() -> хиO, this.б.getColorTextureView(), Optional.of(new Vector4f()));
+               .createRenderPass(() -> хиO, sg.ec.compat.RenderSystem.getColorTextureView(this.б), Optional.of(new Vector4f()));
             if (var6 != null) {
                var6.close();
             }
          }
 
-         return new HitGlassBlurRenderer.RenderInputs(var2.getColorTextureView(), this.У.getColorTextureView(), var1 ? this.б.getColorTextureView() : null);
+         return new HitGlassBlurRenderer.RenderInputs(sg.ec.compat.RenderSystem.getColorTextureView(var2), sg.ec.compat.RenderSystem.getColorTextureView(this.У), var1 ? sg.ec.compat.RenderSystem.getColorTextureView(this.б) : null);
       }
    }
 

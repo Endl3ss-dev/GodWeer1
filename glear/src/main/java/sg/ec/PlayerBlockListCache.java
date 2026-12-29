@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 public final class PlayerBlockListCache {
    private static final String READ_FAILURE_MESSAGE = new String("Cannot read the cached player block list");

@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Vector2f;
 
 public interface GuiViewportContext {
@@ -19,7 +19,7 @@ public interface GuiViewportContext {
 
    float getModuleViewportY();
 
-   GuiGraphicsExtractor getFrameContext();
+   GuiGraphics getFrameContext();
 
    float getGuiX();
 

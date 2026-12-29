@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
 
 /**
  * Тонкая заглушка вместо модуля {@code FakeRek}.

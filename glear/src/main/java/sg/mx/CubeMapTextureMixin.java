@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.minecraft.client.renderer.texture.CubeMapTexture;
+import sg.ec.compat.CubeMapTexture;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.server.packs.resources.ResourceManager;

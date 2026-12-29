@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
-import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.renderer.StagedVertexBuffer;
+import sg.ec.compat.GuiRenderer;
+import sg.ec.compat.StagedVertexBuffer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import sg.ec.GuiIntermediatePass;

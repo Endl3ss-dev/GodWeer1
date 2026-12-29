@@ -96,9 +96,9 @@ public class DeathAnimationModule extends Module {
             if (!hardcore) {
                this.awaitingRespawnUntilMillis = System.currentTimeMillis() + 4000L;
                player.respawn();
-               MC.gui.setScreen(null);
+               MC.setScreen(null);
             } else if (screen != null) {
-               MC.gui.setScreen(screen);
+               MC.setScreen(screen);
             }
          }
       }

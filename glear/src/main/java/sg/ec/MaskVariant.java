@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public enum MaskVariant {
    SMILING_SUNGLASSES("В очках", "smiling_face_with_sunglasses"),
@@ -30,18 +30,18 @@ public enum MaskVariant {
    MELLSTROY("MellStroy", "mellstroy");
 
    private final String displayName;
-   private final Identifier texture;
+   private final ResourceLocation texture;
 
    private MaskVariant(String displayName, String textureName) {
       this.displayName = displayName;
-      this.texture = Identifier.fromNamespaceAndPath("dimasik", "textures/masks/" + textureName + "_mask.png");
+      this.texture = ResourceLocation.fromNamespaceAndPath("dimasik", "textures/masks/" + textureName + "_mask.png");
    }
 
    public String getDisplayName() {
       return this.displayName;
    }
 
-   public Identifier getTexture() {
+   public ResourceLocation getTexture() {
       return this.texture;
    }
 }

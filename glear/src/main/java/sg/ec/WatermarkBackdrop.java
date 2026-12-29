@@ -1,24 +1,24 @@
 package sg.ec;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.BindGroupLayout;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.ColorTargetState;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.shaders.ShaderType;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.ShaderSource;
+import sg.ec.compat.ShaderType;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.GpuDevice;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -27,7 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,8 +39,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class WatermarkBackdrop {
     private static final Logger LOGGER = LoggerFactory.getLogger(WatermarkBackdrop.class);
-    private static final Identifier SHADER = Identifier.fromNamespaceAndPath("dimasik", "core/watermark_backdrop");
-    private static final Identifier PIPELINE = Identifier.fromNamespaceAndPath("dimasik", "pipeline/watermark_backdrop");
+    private static final ResourceLocation SHADER = ResourceLocation.fromNamespaceAndPath("dimasik", "core/watermark_backdrop");
+    private static final ResourceLocation PIPELINE = ResourceLocation.fromNamespaceAndPath("dimasik", "pipeline/watermark_backdrop");
     private static final Supplier<String> PASS_NAME = () -> "Watermark backdrop";
     private static final ShaderSource SHADER_SOURCE = WatermarkBackdrop::shaderSource;
     private static final int UNIFORM_BYTES = 80;
@@ -94,8 +94,8 @@ public final class WatermarkBackdrop {
             if (currentTarget == null || currentTarget.width <= 0 || currentTarget.height <= 0) {
                 return false;
             }
-            GpuTexture source = currentTarget.getColorTexture();
-            GpuTextureView output = currentTarget.getColorTextureView();
+            GpuTexture source = sg.ec.compat.RenderSystem.getColorTexture(currentTarget);
+            GpuTextureView output = sg.ec.compat.RenderSystem.getColorTextureView(currentTarget);
             if (source == null || output == null || source.isClosed() || output.isClosed()
                 || (source.usage() & GpuTexture.USAGE_COPY_SRC) == 0) {
                 return false;
@@ -219,7 +219,7 @@ public final class WatermarkBackdrop {
             CommandEncoder encoder = device.createCommandEncoder();
             GpuBufferSlice data = encoder.transientMemory().uploadGpu(uniforms,
                 device.getDeviceInfo().limits().minUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM);
-            try (RenderPass pass = encoder.createRenderPass(PASS_NAME, target.getColorTextureView(), Optional.empty())) {
+            try (RenderPass pass = encoder.createRenderPass(PASS_NAME, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty())) {
                 pass.setPipeline(pipeline);
                 pass.setUniform("WatermarkData", data);
                 pass.bindTexture("BackdropSampler", snapshotView,
@@ -247,7 +247,7 @@ public final class WatermarkBackdrop {
         }
     }
 
-    private static String shaderSource(Identifier id, ShaderType type) {
+    private static String shaderSource(ResourceLocation id, ShaderType type) {
         if (!SHADER.equals(id)) {
             return null;
         }

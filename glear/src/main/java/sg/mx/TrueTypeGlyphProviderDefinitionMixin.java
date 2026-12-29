@@ -15,7 +15,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.client.gui.font.providers.TrueTypeGlyphProviderDefinition;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,7 +37,7 @@ public abstract class TrueTypeGlyphProviderDefinitionMixin {
    private static final String а1М = new String("dimasik");
 
    @Shadow
-   public abstract Identifier location();
+   public abstract ResourceLocation location();
 
    @ModifyExpressionValue(
       method = {"load"},
@@ -47,7 +47,7 @@ public abstract class TrueTypeGlyphProviderDefinitionMixin {
       )}
    )
    private String dimasik$allowSfOpenType(String format) {
-      Identifier var2 = this.location();
+      ResourceLocation var2 = this.location();
       return а1э.equals(format)
             && а12.equals(var2.getNamespace())
             && (а16.equals(var2.getPath()) || а18.equals(var2.getPath()) || а1ю.equals(var2.getPath()) || var2.getPath().startsWith(а1м))
@@ -59,10 +59,10 @@ public abstract class TrueTypeGlyphProviderDefinitionMixin {
       method = {"load"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/server/packs/resources/ResourceManager;open(Lnet/minecraft/resources/Identifier;)Ljava/io/InputStream;"
+         target = "Lnet/minecraft/server/packs/resources/ResourceManager;open(Lnet/minecraft/resources/ResourceLocation;)Ljava/io/InputStream;"
       )}
    )
-   private InputStream dimasik$openLocalFont(ResourceManager resourceManager, Identifier resourceId, Operation<InputStream> original) throws IOException {
+   private InputStream dimasik$openLocalFont(ResourceManager resourceManager, ResourceLocation resourceId, Operation<InputStream> original) throws IOException {
       Path var4 = LocalFontResources.findFontFile(resourceId);
       return var4 != null ? Files.newInputStream(var4) : (InputStream)original.call(new Object[]{resourceManager, resourceId});
    }
@@ -71,14 +71,14 @@ public abstract class TrueTypeGlyphProviderDefinitionMixin {
       method = {"load"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/server/packs/resources/ResourceManager;open(Lnet/minecraft/resources/Identifier;)Ljava/io/InputStream;"
+         target = "Lnet/minecraft/server/packs/resources/ResourceManager;open(Lnet/minecraft/resources/ResourceLocation;)Ljava/io/InputStream;"
       )},
       index = 0
    )
-   private Identifier dimasik$clientFontAsset(Identifier resourceId) {
+   private ResourceLocation dimasik$clientFontAsset(ResourceLocation resourceId) {
       String var2 = а1и;
       return а1е.equals(resourceId.getNamespace()) && resourceId.getPath().startsWith(var2)
-         ? Identifier.fromNamespaceAndPath(а1М, "fonts/" + resourceId.getPath().substring(var2.length()))
+         ? ResourceLocation.fromNamespaceAndPath(а1М, "fonts/" + resourceId.getPath().substring(var2.length()))
          : resourceId;
    }
 }

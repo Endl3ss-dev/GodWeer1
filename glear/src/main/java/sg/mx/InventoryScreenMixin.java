@@ -7,14 +7,14 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -100,8 +100,8 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
 
             this.minecraft
                .gameMode
-               .handleContainerInput(
-                  ((InventoryMenu)(Object)this.menu).containerId, var4.index, var4.getItem().getCount() > 1 ? 1 : 0, ContainerInput.THROW, this.minecraft.player
+               .handleInventoryMouseClick(
+                  ((InventoryMenu)(Object)this.menu).containerId, var4.index, var4.getItem().getCount() > 1 ? 1 : 0, ClickType.THROW, this.minecraft.player
                );
             var2 = true;
          }
@@ -128,10 +128,10 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
    }
 
    @Inject(
-      method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"},
+      method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"},
       at = {@At("HEAD")}
    )
-   public void render(GuiGraphicsExtractor var1, int var2, int var3, float var4, CallbackInfo var5) {
+   public void render(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       VisualAnimationEvents.Inventory var6 = dispatchInventoryAnimation(VisualAnimationEvents$InventoryPhase.UPDATE);
       this.animationMatrixPushed = var6.isEnabled();
       if (this.animationMatrixPushed) {
@@ -140,10 +140,10 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
    }
 
    @Inject(
-      method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"},
+      method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"},
       at = {@At("RETURN")}
    )
-   private void finishInventoryAnimation(GuiGraphicsExtractor var1, int var2, int var3, float var4, CallbackInfo var5) {
+   private void finishInventoryAnimation(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       if (this.animationMatrixPushed) {
          var1.pose().popMatrix();
          this.animationMatrixPushed = false;
@@ -156,7 +156,7 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
       method = {"extractBackground"},
       at = {@At("HEAD")}
    )
-   private void animateInventoryBackground(GuiGraphicsExtractor var1, int var2, int var3, float var4, CallbackInfo var5) {
+   private void animateInventoryBackground(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       VisualAnimationEvents.Inventory var6 = dispatchInventoryAnimation(VisualAnimationEvents$InventoryPhase.UPDATE);
       this.backgroundAnimationMatrixPushed = var6.isEnabled();
       if (this.backgroundAnimationMatrixPushed) {
@@ -171,14 +171,14 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
       method = {"extractBackground"},
       at = {@At("RETURN")}
    )
-   private void finishInventoryBackgroundAnimation(GuiGraphicsExtractor var1, int var2, int var3, float var4, CallbackInfo var5) {
+   private void finishInventoryBackgroundAnimation(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       if (this.backgroundAnimationMatrixPushed) {
          var1.pose().popMatrix();
          this.backgroundAnimationMatrixPushed = false;
       }
    }
 
-   public void extractTransparentBackground(GuiGraphicsExtractor var1) {
+   public void extractTransparentBackground(GuiGraphics var1) {
       if (!this.animationMatrixPushed && !this.backgroundAnimationMatrixPushed) {
          super.extractTransparentBackground(var1);
       } else {
@@ -197,11 +197,11 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
       method = {"extractBackground"},
       at = {@At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"
+         target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"
       )}
    )
    private void animateInventoryPlayer(
-      GuiGraphicsExtractor var1, int var2, int var3, int var4, int var5, int var6, float var7, float var8, float var9, LivingEntity var10
+      GuiGraphics var1, int var2, int var3, int var4, int var5, int var6, float var7, float var8, float var9, LivingEntity var10
    ) {
       float var11 = this.inventoryAnimationScale;
       float var12 = (float)this.width * 0.5F;
@@ -215,7 +215,7 @@ public abstract class InventoryScreenMixin extends AbstractContainerScreen<Inven
    }
 
    @Unique
-   private void pushInventoryScale(GuiGraphicsExtractor var1, float var2) {
+   private void pushInventoryScale(GuiGraphics var1, float var2) {
       var1.pose().pushMatrix();
       var1.pose().translate((float)this.width * 0.5F, (float)this.height * 0.5F);
       var1.pose().scale(var2, var2);

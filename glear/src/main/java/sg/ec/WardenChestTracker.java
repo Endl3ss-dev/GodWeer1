@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
@@ -115,7 +115,7 @@ public final class WardenChestTracker implements MinecraftAccess {
                         BlockPos position = blockEntity.getBlockPos();
                         if (WardenCityRegion.containsChestPosition(position)) {
                            BlockEntityType type = blockEntity.getType();
-                           if (type == BlockEntityTypes.CHEST || type == BlockEntityTypes.TRAPPED_CHEST) {
+                           if (type == BlockEntityType.CHEST || type == BlockEntityType.TRAPPED_CHEST) {
                               this.chestPositions.add(position.immutable());
                            }
                         }

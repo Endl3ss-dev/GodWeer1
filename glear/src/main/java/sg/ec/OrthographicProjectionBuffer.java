@@ -7,9 +7,9 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import net.minecraft.client.renderer.Projection;
-import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import sg.ec.compat.GpuBufferSlice;
+import sg.ec.compat.Projection;
+import sg.ec.compat.ProjectionMatrixBuffer;
 
 public final class OrthographicProjectionBuffer implements AutoCloseable {
    private final Projection projection = new Projection();

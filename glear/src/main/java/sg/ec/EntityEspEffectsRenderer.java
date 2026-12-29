@@ -7,24 +7,24 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.BlendFactor;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.ScissorState;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Collection;
@@ -35,7 +35,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+import sg.ec.compat.PreparedRenderType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
@@ -508,8 +508,8 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
 
    private void renderFill(RenderTarget mask, RenderTarget output, float opacity, int color, int mode, boolean preview) {
       if (!(opacity <= 0.002F)) {
-         GpuTextureView maskView = mask.getColorTextureView();
-         GpuTextureView outputView = output.getColorTextureView();
+         GpuTextureView maskView = sg.ec.compat.RenderSystem.getColorTextureView(mask);
+         GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
          if (maskView != null && !maskView.isClosed() && outputView != null && !outputView.isClosed()) {
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             GpuTextureView sceneView = maskView;
@@ -520,7 +520,7 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
                this.updateModelBlurUniforms(encoder, blurWidth, blurHeight, 8.0F);
                this.renderModelBlurPass(encoder, output, this.modelBlurHorizontalTarget, this.modelBlurHorizontalUniforms);
                this.renderModelBlurPass(encoder, this.modelBlurHorizontalTarget, this.modelBlurVerticalTarget, this.modelBlurVerticalUniforms);
-               sceneView = this.modelBlurVerticalTarget.getColorTextureView();
+               sceneView = sg.ec.compat.RenderSystem.getColorTextureView(this.modelBlurVerticalTarget);
                if (sceneView == null || sceneView.isClosed()) {
                   return;
                }
@@ -528,7 +528,7 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
 
             this.fillUniforms = this.ensureUniformBuffer(this.fillUniforms, 80, хаБ);
             GpuTextureView surfaceView = !preview && this.hasWorldSurface && this.worldSurfaceTarget != null
-               ? this.worldSurfaceTarget.getColorTextureView()
+               ? sg.ec.compat.RenderSystem.getColorTextureView(this.worldSurfaceTarget)
                : null;
             boolean hasSurface = surfaceView != null && !surfaceView.isClosed();
             MemoryStack stack = MemoryStack.stackPush();
@@ -589,8 +589,8 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
    }
 
    private void renderOutline(RenderTarget mask, RenderTarget output, float width) {
-      GpuTextureView maskView = mask.getColorTextureView();
-      GpuTextureView outputView = output.getColorTextureView();
+      GpuTextureView maskView = sg.ec.compat.RenderSystem.getColorTextureView(mask);
+      GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
       if (maskView != null && !maskView.isClosed() && outputView != null && !outputView.isClosed()) {
          CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
          this.updateOutlineUniforms(encoder, mask.width, mask.height, width);
@@ -620,7 +620,7 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
    }
 
    private void copyPreview(CommandEncoder encoder, GpuTextureView input, TextureTarget output) {
-      GpuTextureView outputView = output.getColorTextureView();
+      GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
       if (outputView != null && !outputView.isClosed()) {
          RenderPass pass = encoder.createRenderPass(() -> хсе, outputView, Optional.of(new Vector4f(0.0F)));
 
@@ -647,8 +647,8 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
    }
 
    private void renderModelBlurPass(CommandEncoder encoder, RenderTarget input, RenderTarget output, GpuBuffer uniforms) {
-      GpuTextureView inputView = input.getColorTextureView();
-      GpuTextureView outputView = output.getColorTextureView();
+      GpuTextureView inputView = sg.ec.compat.RenderSystem.getColorTextureView(input);
+      GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
       if (inputView != null && !inputView.isClosed() && outputView != null && !outputView.isClosed()) {
          RenderPass pass = encoder.createRenderPass(() -> хс4, outputView, Optional.of(new Vector4f(0.0F)));
 
@@ -676,7 +676,7 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
    }
 
    private void renderPreviewMask(CommandEncoder encoder, GpuTextureView input, TextureTarget output, int color) {
-      GpuTextureView outputView = output.getColorTextureView();
+      GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
       if (outputView != null && !outputView.isClosed()) {
          GpuBuffer uniformBuffer = null;
 
@@ -741,11 +741,11 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
    private void renderGlowFilterPass(
       CommandEncoder encoder, RenderTarget input, RenderTarget output, RenderPipeline pipeline, GpuBuffer uniforms, float[] bounds
    ) {
-      RenderPass pass = encoder.createRenderPass(() -> хс5, output.getColorTextureView(), bounds != null ? Optional.of(new Vector4f(0.0F)) : Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> хс5, sg.ec.compat.RenderSystem.getColorTextureView(output), bounds != null ? Optional.of(new Vector4f(0.0F)) : Optional.empty());
 
       try {
          pass.setPipeline(pipeline);
-         pass.bindTexture(хсЩ, input.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         pass.bindTexture(хсЩ, sg.ec.compat.RenderSystem.getColorTextureView(input), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          if (uniforms != null) {
             pass.setUniform(хса, uniforms);
          }
@@ -867,7 +867,7 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
       this.hasPreviewSurface = false;
       if (settings == null || !this.hasEffects(settings)) {
          return false;
-      } else if (mask != null && output != null && mask.getColorTextureView() != null && output.getColorTextureView() != null) {
+      } else if (mask != null && output != null && sg.ec.compat.RenderSystem.getColorTextureView(mask) != null && sg.ec.compat.RenderSystem.getColorTextureView(output) != null) {
          if (settings.getFill().getValue()) {
             this.renderFill(mask, output, settings.getFillOpacity().getValue(), this.getFillColor(settings), this.getFillMode(settings), true);
          }
@@ -1194,8 +1194,8 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
    }
 
    private void blitSceneGlow(RenderTarget output) {
-      GpuTextureView glowView = this.sceneGlowTarget == null ? null : this.sceneGlowTarget.getColorTextureView();
-      GpuTextureView outputView = output.getColorTextureView();
+      GpuTextureView glowView = this.sceneGlowTarget == null ? null : sg.ec.compat.RenderSystem.getColorTextureView(this.sceneGlowTarget);
+      GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
       if (glowView != null && !glowView.isClosed() && outputView != null && !outputView.isClosed()) {
          RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> хс8, outputView, Optional.empty());
 
@@ -1246,8 +1246,8 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
             this.hasWorldSurface = false;
          }
 
-         GpuTextureView surfaceView = this.worldSurfaceTarget.getColorTextureView();
-         GpuTextureView depthView = this.worldSurfaceTarget.getDepthTextureView();
+         GpuTextureView surfaceView = sg.ec.compat.RenderSystem.getColorTextureView(this.worldSurfaceTarget);
+         GpuTextureView depthView = sg.ec.compat.RenderSystem.getDepthTextureView(this.worldSurfaceTarget);
          if (surfaceView != null && !surfaceView.isClosed() && depthView != null && !depthView.isClosed()) {
             RenderPass pass = RenderSystem.getDevice()
                .createCommandEncoder()
@@ -1406,13 +1406,13 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
             stack.close();
          }
 
-         RenderPass pass = encoder.createRenderPass(() -> хсМ, this.previewSurfaceTarget.getColorTextureView(), Optional.empty());
+         RenderPass pass = encoder.createRenderPass(() -> хсМ, sg.ec.compat.RenderSystem.getColorTextureView(this.previewSurfaceTarget), Optional.empty());
 
          try {
             pass.setPipeline(previewSurfacePipeline);
             pass.setUniform(хаъ, this.previewSurfaceUniforms);
             pass.bindTexture(хаЛ, depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-            pass.bindTexture(хаO, this.previewMaskTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            pass.bindTexture(хаO, sg.ec.compat.RenderSystem.getColorTextureView(this.previewMaskTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.draw(3, 1, 0, 0);
          } catch (Throwable var12) {
             if (pass != null) {
@@ -1482,11 +1482,11 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
          stack.close();
       }
 
-      RenderPass pass = encoder.createRenderPass(() -> хсм, this.categoryMaskTarget.getColorTextureView(), Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> хсм, sg.ec.compat.RenderSystem.getColorTextureView(this.categoryMaskTarget), Optional.empty());
 
       try {
          pass.setPipeline(categoryMaskPipeline);
-         pass.bindTexture(хач, source.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         pass.bindTexture(хач, sg.ec.compat.RenderSystem.getColorTextureView(source), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
          pass.setUniform(хап, this.categoryMaskUniforms);
          pass.draw(3, 1, 0, 0);
       } catch (Throwable var11) {
@@ -1601,7 +1601,7 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
             }
          }
 
-         return this.previewOutputTarget.getColorTextureView();
+         return sg.ec.compat.RenderSystem.getColorTextureView(this.previewOutputTarget);
       } else {
          return null;
       }
@@ -1637,7 +1637,7 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
    }
 
    public boolean renderFrame(RenderTarget mask, RenderTarget output) {
-      if (this.frameHasEntities && mask != null && output != null && mask.getColorTextureView() != null && output.getColorTextureView() != null) {
+      if (this.frameHasEntities && mask != null && output != null && sg.ec.compat.RenderSystem.getColorTextureView(mask) != null && sg.ec.compat.RenderSystem.getColorTextureView(output) != null) {
          boolean hasSceneGlow = false;
 
          boolean var11;
@@ -1768,9 +1768,9 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
 
    private void compositeGlow(RenderTarget mask, RenderTarget output, RenderTarget bloom, boolean preview) {
       CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-      GpuTextureView outputView = output.getColorTextureView();
-      GpuTextureView maskView = mask.getColorTextureView();
-      GpuTextureView bloomView = bloom.getColorTextureView();
+      GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
+      GpuTextureView maskView = sg.ec.compat.RenderSystem.getColorTextureView(mask);
+      GpuTextureView bloomView = sg.ec.compat.RenderSystem.getColorTextureView(bloom);
       RenderPass pass = encoder.createRenderPass(() -> хсэ, outputView, Optional.empty());
 
       try {
@@ -1947,12 +1947,12 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
                      RenderPass pass = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .createRenderPass(
-                           () -> хс6, this.categoryGlowTarget.getColorTextureView(), firstPass ? Optional.of(new Vector4f(0.0F)) : Optional.empty()
+                           () -> хс6, sg.ec.compat.RenderSystem.getColorTextureView(this.categoryGlowTarget), firstPass ? Optional.of(new Vector4f(0.0F)) : Optional.empty()
                         );
 
                      try {
                         pass.setPipeline(glowAccumulatePipeline);
-                        pass.bindTexture(ха9, bloom.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                        pass.bindTexture(ха9, sg.ec.compat.RenderSystem.getColorTextureView(bloom), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                         this.applyScissor(pass, this.categoryGlowTarget, bounds);
                         pass.draw(3, 1, 0, 0);
                      } catch (Throwable var17) {
@@ -2001,15 +2001,15 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
       int categoryIndex,
       float[] bounds
    ) {
-      GpuTextureView maskView = mask.getColorTextureView();
-      GpuTextureView outputView = output.getColorTextureView();
+      GpuTextureView maskView = sg.ec.compat.RenderSystem.getColorTextureView(mask);
+      GpuTextureView outputView = sg.ec.compat.RenderSystem.getColorTextureView(output);
       if (maskView != null && !maskView.isClosed() && outputView != null && !outputView.isClosed()) {
          radius = Math.clamp(radius, preview ? 1.0F : 0.01F, 25.0F);
          int lastLevel = radius > 18.0F ? 1 : 0;
          this.ensureGlowPyramid(mask.width, mask.height, lastLevel, preview);
          TextureTarget[] pyramid = this.glowPyramids[preview ? 1 : 0];
          TextureTarget scratchTarget = this.glowScratchTargets[preview ? 1 : 0][lastLevel];
-         GpuTextureView seedView = pyramid[0].getColorTextureView();
+         GpuTextureView seedView = sg.ec.compat.RenderSystem.getColorTextureView(pyramid[0]);
          CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
          float divisor = (float)(2 << lastLevel);
          float downsampleVariance = lastLevel == 2 ? 45.0F : (lastLevel == 1 ? 9.0F : 0.0F);
@@ -2023,10 +2023,10 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
          try {
             pass.setPipeline(glowSeedPipeline);
             pass.bindTexture(хау, maskView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-            pass.bindTexture(хаI, radiusMask.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            pass.bindTexture(хаI, sg.ec.compat.RenderSystem.getColorTextureView(radiusMask), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             GpuTextureView surfaceView = preview
-               ? (this.hasPreviewSurface ? this.previewSurfaceTarget.getColorTextureView() : maskView)
-               : (this.hasWorldGlowSurface ? this.worldGlowSurfaceTarget.getColorTextureView() : maskView);
+               ? (this.hasPreviewSurface ? sg.ec.compat.RenderSystem.getColorTextureView(this.previewSurfaceTarget) : maskView)
+               : (this.hasWorldGlowSurface ? sg.ec.compat.RenderSystem.getColorTextureView(this.worldGlowSurfaceTarget) : maskView);
             pass.bindTexture(хаы, surfaceView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setUniform(хаш, this.glowUniforms);
             this.applyScissor(pass, pyramid[0], bounds);
@@ -2088,8 +2088,8 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
             this.hasWorldGlowSurface = false;
          }
 
-         GpuTextureView surfaceView = this.worldGlowSurfaceTarget.getColorTextureView();
-         GpuTextureView depthView = this.worldGlowSurfaceTarget.getDepthTextureView();
+         GpuTextureView surfaceView = sg.ec.compat.RenderSystem.getColorTextureView(this.worldGlowSurfaceTarget);
+         GpuTextureView depthView = sg.ec.compat.RenderSystem.getDepthTextureView(this.worldGlowSurfaceTarget);
          if (surfaceView != null && !surfaceView.isClosed() && depthView != null && !depthView.isClosed()) {
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             if (!this.hasWorldGlowSurface) {
@@ -2199,8 +2199,8 @@ public final class EntityEspEffectsRenderer implements AutoCloseable, MinecraftA
          this.sceneGlowNeedsClear = true;
       }
 
-      if (this.sceneGlowNeedsClear && this.sceneGlowTarget.getColorTexture() != null && !this.sceneGlowTarget.getColorTexture().isClosed()) {
-         RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.sceneGlowTarget.getColorTexture(), new Vector4f(0.0F));
+      if (this.sceneGlowNeedsClear && sg.ec.compat.RenderSystem.getColorTexture(this.sceneGlowTarget) != null && !sg.ec.compat.RenderSystem.getColorTexture(this.sceneGlowTarget).isClosed()) {
+         RenderSystem.getDevice().createCommandEncoder().clearColorTexture(sg.ec.compat.RenderSystem.getColorTexture(this.sceneGlowTarget), new Vector4f(0.0F));
          this.sceneGlowNeedsClear = false;
       }
 

@@ -25,7 +25,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -501,7 +501,7 @@ public final class FuntimeItemCatalog {
    }
 
    private static String getSoundId(ClientboundSoundPacket packet) {
-      Identifier id = ((SoundEvent)packet.getSound().value()).location();
+      ResourceLocation id = ((SoundEvent)packet.getSound().value()).location();
       return id == null ? "" : id.toString();
    }
 

@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
@@ -44,7 +44,7 @@ public final class CustomGuiRenderContext {
       drawBlur(x, y, width, height, amount, new Vector4f(radius), new Vector4i(argb));
    }
 
-   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4i colors, Identifier id) {
+   public static void drawTexture(float x, float y, float width, float height, Vector4f radii, Vector4i colors, ResourceLocation id) {
       renderer.drawShaderQuad(x, y, width, height, 0.0F, 6, id, radii, colors);
    }
 

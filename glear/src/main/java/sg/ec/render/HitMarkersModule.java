@@ -9,20 +9,20 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.IndexType;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.AutoStorageIndexBuffer;
+import sg.ec.compat.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import sg.ec.compat.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.MeshData.DrawState;
 import com.mojang.math.Axis;
@@ -34,7 +34,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -289,7 +289,7 @@ public class HitMarkersModule extends Module {
    private static final String хЭА = new String("Текст");
    private static final String хЭг = new String("dimasik");
    private static final String хЭЖ = new String("images/hitmarkers/bloom.png");
-   private static final Identifier Е必 = Identifier.fromNamespaceAndPath(хЭг, хЭЖ);
+   private static final ResourceLocation Е必 = ResourceLocation.fromNamespaceAndPath(хЭг, хЭЖ);
 
    private int Н(BufferBuilder var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
       float var10 = var6 - var7;
@@ -402,7 +402,7 @@ public class HitMarkersModule extends Module {
                var6 = RenderSystem.getDevice().createBuffer(() -> var4 + "Vertices", 32, var5.vertexBuffer());
                RenderTarget var12 = MC.gameRenderer.mainRenderTarget();
                CommandEncoder var13 = RenderSystem.getDevice().createCommandEncoder();
-               RenderPass var14 = var13.createRenderPass(() -> var4, var12.getColorTextureView(), Optional.empty());
+               RenderPass var14 = var13.createRenderPass(() -> var4, sg.ec.compat.RenderSystem.getColorTextureView(var12), Optional.empty());
 
                try {
                   RenderSystem.bindDefaultUniforms(var14);
@@ -755,7 +755,7 @@ public class HitMarkersModule extends Module {
       var0.addVertex(е(var7, var9), l(var8, var10), 0.0F).setColor(var12.x, var12.y, var12.z, var12.w);
    }
 
-   private void п(BufferBuilder var1, Identifier var2, int var3, RenderPipeline var4, String var5) {
+   private void п(BufferBuilder var1, ResourceLocation var2, int var3, RenderPipeline var4, String var5) {
       MeshData var6 = var1.build();
       if (var6 != null) {
          if (var3 == 0) {
@@ -774,7 +774,7 @@ public class HitMarkersModule extends Module {
                CommandEncoder var14 = RenderSystem.getDevice().createCommandEncoder();
                AbstractTexture var15 = MC.getTextureManager().getTexture(var2);
                RenderPass var16 = var14.createRenderPass(
-                  () -> var5, var13.getColorTextureView(), Optional.empty(), var13.getDepthTextureView(), OptionalDouble.empty()
+                  () -> var5, sg.ec.compat.RenderSystem.getColorTextureView(var13), Optional.empty(), sg.ec.compat.RenderSystem.getDepthTextureView(var13), OptionalDouble.empty()
                );
 
                try {

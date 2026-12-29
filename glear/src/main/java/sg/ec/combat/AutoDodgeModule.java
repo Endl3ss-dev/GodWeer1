@@ -24,9 +24,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
@@ -128,7 +128,7 @@ public class AutoDodgeModule extends Module {
          && !input.isCancelled()
          && MC.player != null
          && MC.level != null
-         && MC.gui.screen() == null
+         && MC.screen == null
          && MC.player.isAlive()
          && !MC.player.isSpectator()
          && !MC.player.isPassenger()
@@ -280,8 +280,8 @@ public class AutoDodgeModule extends Module {
       }
    }
 
-   private static boolean isHarmfulPotion(ThrownSplashPotion potion) {
-      PotionContents contents = (PotionContents)potion.getItem().get(DataComponents.POTION_CONTENTS);
+   private static boolean isHarmfulPotion(ThrownPotion potion) {
+      PotionContents contents = potion.getItem().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
       if (contents == null) {
          return false;
       } else {
@@ -302,7 +302,7 @@ public class AutoDodgeModule extends Module {
       for (Entity entity : MC.level.getEntities(MC.player, MC.player.getBoundingBox().inflate(radius), candidate -> candidate instanceof Projectile)) {
          Projectile projectile = (Projectile)entity;
          if (!projectile.isRemoved() && projectile.getOwner() != MC.player && !(projectile.getDeltaMovement().lengthSqr() < 1.0E-5)) {
-            boolean splash = projectile instanceof ThrownSplashPotion;
+            boolean splash = projectile instanceof ThrownPotion;
             if (projectile instanceof ThrownTrident) {
                ThrownTrident trident = (ThrownTrident)projectile;
                if (!this.dodgeTargetsSetting.isSelected(TRIDENT_SELECTION) || trident.clientSideReturnTridentTickCount > 0) {
@@ -313,11 +313,11 @@ public class AutoDodgeModule extends Module {
                   continue;
                }
             } else {
-               if (!(projectile instanceof ThrownSplashPotion)) {
+               if (!(projectile instanceof ThrownPotion)) {
                   continue;
                }
 
-               ThrownSplashPotion potion = (ThrownSplashPotion)projectile;
+               ThrownPotion potion = (ThrownPotion)projectile;
                if (!this.dodgeTargetsSetting.isSelected(HARMFUL_POTION_SELECTION) || !isHarmfulPotion(potion)) {
                   continue;
                }

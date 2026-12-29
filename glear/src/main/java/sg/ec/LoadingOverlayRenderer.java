@@ -7,10 +7,10 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector4i;
@@ -80,7 +80,7 @@ public final class LoadingOverlayRenderer {
    private static final float QUINTIC_COEFFICIENT_15 = 15.0F;
    private static final float QUINTIC_COEFFICIENT_10 = 10.0F;
    private static final int RGB_MASK = 16777215;
-   private static final Identifier ICON_TEXTURE = Identifier.fromNamespaceAndPath(TEXTURE_NAMESPACE, ICON_TEXTURE_PATH);
+   private static final ResourceLocation ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(TEXTURE_NAMESPACE, ICON_TEXTURE_PATH);
    private static long session = Long.MIN_VALUE;
    private static final long NO_SESSION = Long.MIN_VALUE;
 

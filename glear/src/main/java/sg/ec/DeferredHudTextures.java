@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -41,16 +41,16 @@ public final class DeferredHudTextures {
       throw new UnsupportedOperationException(CONSTRUCTOR_ERROR);
    }
 
-   public static void enqueue(Identifier texture, float x, float y, float width, float height, int color) {
+   public static void enqueue(ResourceLocation texture, float x, float y, float width, float height, int color) {
       enqueue(texture, x, y, width, height, 0.0F, color);
    }
 
-   public static void enqueue(Identifier texture, float x, float y, float width, float height, float radius, int color) {
+   public static void enqueue(ResourceLocation texture, float x, float y, float width, float height, float radius, int color) {
       if (texture != null && !(width <= 0.0F) && !(height <= 0.0F) && color >>> 24 > 0) {
          pending.add(new DeferredHudTextures.DrawCall(texture, x, y, width, height, radius, color, new Matrix4f(GuiRenderContext.getMatrix())));
       }
    }
 
-   private static record DrawCall(Identifier texture, float x, float y, float width, float height, float round, int color, Matrix4f matrix) {
+   private static record DrawCall(ResourceLocation texture, float x, float y, float width, float height, float round, int color, Matrix4f matrix) {
    }
 }

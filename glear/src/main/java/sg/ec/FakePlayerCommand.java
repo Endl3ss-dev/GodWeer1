@@ -26,7 +26,7 @@ import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -106,14 +106,14 @@ public final class FakePlayerCommand extends ClientCommand {
       }
    }
 
-   private Identifier parseItemId(String var1) {
+   private ResourceLocation parseItemId(String var1) {
       if (var1 != null && !var1.isBlank()) {
          String var2 = var1.trim().toLowerCase(Locale.ROOT);
          if (!var2.contains(сЬз)) {
             var2 = "minecraft:" + var2;
          }
 
-         return Identifier.tryParse(var2);
+         return ResourceLocation.tryParse(var2);
       } else {
          return null;
       }
@@ -155,7 +155,7 @@ public final class FakePlayerCommand extends ClientCommand {
    }
 
    private ItemStack Ы(String var1, int var2) {
-      Identifier var3 = this.parseItemId(var1);
+      ResourceLocation var3 = this.parseItemId(var1);
       if (var3 != null && BuiltInRegistries.ITEM.containsKey(var3)) {
          Item var4 = (Item)BuiltInRegistries.ITEM.getValue(var3);
          ItemStack var5 = new ItemStack(var4);
@@ -282,7 +282,7 @@ public final class FakePlayerCommand extends ClientCommand {
    private CompletableFuture<Suggestions> method_35(SuggestionsBuilder var1) {
       String var2 = var1.getRemaining().toLowerCase(Locale.ROOT);
       boolean var3 = var2.contains(сЬр);
-      BuiltInRegistries.ITEM.keySet().stream().sorted(Comparator.comparing(Identifier::toString)).forEach(var3xx -> {
+      BuiltInRegistries.ITEM.keySet().stream().sorted(Comparator.comparing(ResourceLocation::toString)).forEach(var3xx -> {
          String var4 = var3xx.toString();
          if (var4.startsWith(var2)) {
             var1.suggest(var4);

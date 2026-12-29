@@ -8,8 +8,8 @@ import sg.ec.autobuy.*;
 
 
 import baritone.utils.accessor.IRenderType;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import sg.ec.compat.RenderSetup;
+import sg.ec.compat.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 

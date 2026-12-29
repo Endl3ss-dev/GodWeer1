@@ -9,26 +9,26 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.attribute.EnvironmentAttributes;
+import sg.ec.compat.EnvironmentAttributes;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
@@ -380,7 +380,7 @@ public class FogAtmosphereModule extends Module {
             this.renderPowerfulAtmosphere(projection, viewRotation, tickCounter);
          } else {
             RenderTarget target = MC.gameRenderer.mainRenderTarget();
-            if (target != null && target.getColorTexture() != null && target.getDepthTexture() != null && !target.getDepthTexture().isClosed()) {
+            if (target != null && sg.ec.compat.RenderSystem.getColorTexture(target) != null && sg.ec.compat.RenderSystem.getDepthTexture(target) != null && !sg.ec.compat.RenderSystem.getDepthTexture(target).isClosed()) {
                int width = Math.max(1, target.width);
                int height = Math.max(1, target.height);
                this.ensureFogLayerTarget(Math.max(1, (width + 1) / 2), Math.max(1, (height + 1) / 2));
@@ -406,7 +406,7 @@ public class FogAtmosphereModule extends Module {
                   this.smoothedCameraHeight = (float)cameraPosition.y;
                }
 
-               float sunAngle = (Float)MC.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partialTick)
+               float sunAngle = 0.0F
                   * (float) (Math.PI / 180.0);
                float sunDirectionX = -Mth.sin((double)sunAngle);
                float sunDirectionY = Mth.cos((double)sunAngle);
@@ -472,12 +472,12 @@ public class FogAtmosphereModule extends Module {
                      .putVec4(warmTint.x, warmTint.y, warmTint.z, 1.0F)
                      .get();
                   encoder.writeToBuffer(this.optimizedUniformBuffer.slice(), uniformData);
-                  RenderPass fogPass = encoder.createRenderPass(() -> FOG_LAYER_PASS_LABEL, this.fogLayerTarget.getColorTextureView(), Optional.empty());
+                  RenderPass fogPass = encoder.createRenderPass(() -> FOG_LAYER_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(this.fogLayerTarget), Optional.empty());
 
                   try {
                      fogPass.setPipeline(this.fogLayerPipeline);
                      fogPass.bindTexture(
-                        FOG_LAYER_DEPTH_BINDING, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
+                        FOG_LAYER_DEPTH_BINDING, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
                      );
                      fogPass.setUniform(FOG_LAYER_UNIFORM_BINDING, this.optimizedUniformBuffer);
                      fogPass.draw(3, 1, 0, 0);
@@ -512,13 +512,13 @@ public class FogAtmosphereModule extends Module {
                   stack.close();
                }
 
-               RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, target.getColorTextureView(), Optional.empty());
+               RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
                try {
                   compositePass.setPipeline(this.fogCompositePipeline);
                   compositePass.setUniform(COMPOSITE_UNIFORM_BINDING, this.optimizedUniformBuffer);
                   compositePass.bindTexture(
-                     COMPOSITE_FOG_BINDING, this.fogLayerTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                     COMPOSITE_FOG_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.fogLayerTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                   );
                   compositePass.draw(3, 1, 0, 0);
                } catch (Throwable var40) {
@@ -538,13 +538,13 @@ public class FogAtmosphereModule extends Module {
                }
 
                if (includeLight && this.fastRaysSetting.getValue()) {
-                  RenderPass raysPass = encoder.createRenderPass(() -> FAST_RAYS_PASS_LABEL, target.getColorTextureView(), Optional.empty());
+                  RenderPass raysPass = encoder.createRenderPass(() -> FAST_RAYS_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
                   try {
                      raysPass.setPipeline(this.fastRaysPipeline);
                      raysPass.setUniform(FAST_RAYS_UNIFORM_BINDING, this.optimizedUniformBuffer);
                      raysPass.bindTexture(
-                        FAST_RAYS_FOG_BINDING, this.fogLayerTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                        FAST_RAYS_FOG_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.fogLayerTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                      );
                      raysPass.draw(3, 1, 0, 0);
                   } catch (Throwable var39) {
@@ -817,14 +817,14 @@ public class FogAtmosphereModule extends Module {
 
    private void renderPowerfulAtmosphere(Matrix4f projection, Matrix4f viewRotation, DeltaTracker tickCounter) {
       RenderTarget target = MC.gameRenderer.mainRenderTarget();
-      if (target != null && target.getColorTexture() != null && target.getDepthTexture() != null && !target.getDepthTexture().isClosed()) {
+      if (target != null && sg.ec.compat.RenderSystem.getColorTexture(target) != null && sg.ec.compat.RenderSystem.getDepthTexture(target) != null && !sg.ec.compat.RenderSystem.getDepthTexture(target).isClosed()) {
          int width = Math.max(1, target.width);
          int height = Math.max(1, target.height);
          this.ensureSceneCopyTarget(width, height);
          this.ensurePowerfulUniformBuffer();
          float partialTick = tickCounter.getGameTimeDeltaPartialTick(false);
          Vec3 cameraPosition = MC.gameRenderer.mainCamera().position();
-         float sunAngle = (Float)MC.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partialTick)
+         float sunAngle = 0.0F
             * (float) (Math.PI / 180.0);
          float sunDirectionX = -Mth.sin((double)sunAngle);
          float lightAltitude = this.paletteSetting.is(DUSK_LIGHT_DIRECTION_MODE)
@@ -858,7 +858,7 @@ public class FogAtmosphereModule extends Module {
          inverseView.m31((float)cameraPosition.y);
          inverseView.m32((float)cameraPosition.z);
          CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-         encoder.copyTextureToTexture(target.getColorTexture(), this.sceneCopyTarget.getColorTexture(), 0, 0, 0, 0, 0, width, height);
+         encoder.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(target), sg.ec.compat.RenderSystem.getColorTexture(this.sceneCopyTarget), 0, 0, 0, 0, 0, width, height);
          MemoryStack stack = MemoryStack.stackPush();
 
          try {
@@ -895,15 +895,15 @@ public class FogAtmosphereModule extends Module {
             stack.close();
          }
 
-         RenderPass renderPass = encoder.createRenderPass(() -> POWERFUL_PASS_LABEL, target.getColorTextureView(), Optional.empty());
+         RenderPass renderPass = encoder.createRenderPass(() -> POWERFUL_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
          try {
             renderPass.setPipeline(this.fogOnlySetting.getValue() ? this.powerfulFogOnlyPipeline : this.powerfulPipeline);
             renderPass.setUniform(POWERFUL_UNIFORM_BINDING, this.powerfulUniformBuffer);
             renderPass.bindTexture(
-               POWERFUL_SCENE_BINDING, this.sceneCopyTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               POWERFUL_SCENE_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(this.sceneCopyTarget), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
-            renderPass.bindTexture(POWERFUL_DEPTH_BINDING, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            renderPass.bindTexture(POWERFUL_DEPTH_BINDING, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             renderPass.draw(3, 1, 0, 0);
          } catch (Throwable var32) {
             if (renderPass != null) {

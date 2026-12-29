@@ -10,7 +10,7 @@ import sg.ec.autobuy.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.VegetationBlock;
+import sg.ec.compat.VegetationBlock;
 import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase;

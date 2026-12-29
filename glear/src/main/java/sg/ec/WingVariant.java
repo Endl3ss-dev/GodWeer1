@@ -7,7 +7,7 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public enum WingVariant {
    ANGEL("Ангел", "angel"),
@@ -24,18 +24,18 @@ public enum WingVariant {
    KANEKI_KAGUNE("Кагуне Канеки", "kaneki_kagune");
 
    private final String displayName;
-   private final Identifier texture;
+   private final ResourceLocation texture;
 
    private WingVariant(String displayName, String textureName) {
       this.displayName = displayName;
-      this.texture = Identifier.fromNamespaceAndPath("dimasik", "textures/wings/" + textureName + "_wings.png");
+      this.texture = ResourceLocation.fromNamespaceAndPath("dimasik", "textures/wings/" + textureName + "_wings.png");
    }
 
    public String getDisplayName() {
       return this.displayName;
    }
 
-   public Identifier getTexture() {
+   public ResourceLocation getTexture() {
       return this.texture;
    }
 

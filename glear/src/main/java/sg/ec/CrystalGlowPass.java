@@ -7,18 +7,18 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.BlendFunction;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import org.lwjgl.system.MemoryStack;
@@ -56,7 +56,7 @@ public final class CrystalGlowPass {
    }
 
    public void draw(RenderTarget mask, RenderTarget target, int color, float radius, float opacity) {
-      if (mask != null && target != null && mask.getColorTextureView() != null && !(opacity <= 0.0F)) {
+      if (mask != null && target != null && sg.ec.compat.RenderSystem.getColorTextureView(mask) != null && !(opacity <= 0.0F)) {
          CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
          GpuBuffer buffer = null;
 
@@ -70,11 +70,11 @@ public final class CrystalGlowPass {
                   .putVec2((float)mask.width, (float)mask.height)
                   .get();
                buffer = RenderSystem.getDevice().createBuffer(() -> BUFFER_LABEL, 128, bytes);
-               RenderPass pass = encoder.createRenderPass(() -> PASS_LABEL, target.getColorTextureView(), Optional.empty());
+               RenderPass pass = encoder.createRenderPass(() -> PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
                try {
                   RenderSystem.bindDefaultUniforms(pass);
-                  pass.bindTexture(MASK_BINDING, mask.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                  pass.bindTexture(MASK_BINDING, sg.ec.compat.RenderSystem.getColorTextureView(mask), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                   pass.setUniform(GLOW_BINDING, buffer);
                   pass.setPipeline(this.pipeline);
                   pass.draw(3, 1, 0, 0);

@@ -8,15 +8,15 @@ import sg.ec.autobuy.*;
 
 
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.Projection;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState;
-import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import sg.ec.compat.PictureInPictureRenderer;
+import sg.ec.compat.Projection;
+import sg.ec.compat.FeatureRenderDispatcher;
+import sg.ec.compat.GuiRenderState;
+import sg.ec.compat.GuiEntityRenderState;
+import sg.ec.compat.PictureInPictureRenderState;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.joml.Vector4i;

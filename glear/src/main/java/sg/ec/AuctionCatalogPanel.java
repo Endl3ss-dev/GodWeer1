@@ -16,12 +16,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -1149,7 +1149,7 @@ public final class AuctionCatalogPanel {
                )
                .map(
                   var0 -> {
-                     Identifier var1x = var0.key().identifier();
+                     ResourceLocation var1x = var0.key().identifier();
                      return new AuctionCatalogPanel.EnchantmentEntry(
                         var1x.toString(),
                         ReallyWorldItemCatalog.И(
@@ -1378,7 +1378,7 @@ public final class AuctionCatalogPanel {
       this.ао = "";
    }
 
-   public void р(GuiGraphicsExtractor var1, float var2, float var3, float var4) {
+   public void р(GuiGraphics var1, float var2, float var3, float var4) {
       FunTimeModule var5 = this.method_440__FunTimeModule_1biqv6();
       if (var5 != null) {
          long var6 = System.currentTimeMillis();

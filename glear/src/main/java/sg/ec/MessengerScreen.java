@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,14 +19,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Map.Entry;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
+import sg.ec.compat.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector4f;
@@ -192,7 +192,12 @@ public final class MessengerScreen extends Screen {
       this.focus(this.а);
    }
 
-   public boolean keyPressed(KeyEvent var1) {
+   @Override
+   public boolean keyPressed(int keyCode, int scancode, int modifiers) {
+      return this.keyPressedOriginalCompat(new sg.ec.compat.KeyEvent(keyCode, scancode, 1, modifiers));
+   }
+
+   public boolean keyPressedOriginalCompat(KeyEvent var1) {
       if (this.field_41d__C_7pZNH7m3tn41tTLl_fK36WmXQntwYsiDe_6d92ff.л0) {
          return true;
       } else if (var1.key() == 256) {
@@ -246,7 +251,7 @@ public final class MessengerScreen extends Screen {
       }
    }
 
-   protected void extractPanorama(GuiGraphicsExtractor var1, float var2) {
+   protected void extractPanorama(GuiGraphics var1, float var2) {
    }
 
    private void send() {
@@ -291,7 +296,7 @@ public final class MessengerScreen extends Screen {
       this.focus(null);
    }
 
-   protected void extractMenuBackground(GuiGraphicsExtractor var1, int var2, int var3, int var4, int var5) {
+   protected void extractMenuBackground(GuiGraphics var1, int var2, int var3, int var4, int var5) {
    }
 
    private void addContact() {
@@ -477,7 +482,12 @@ public final class MessengerScreen extends Screen {
       return var1;
    }
 
-   public boolean charTyped(CharacterEvent var1) {
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      return this.charTypedOriginalCompat(new sg.ec.compat.CharacterEvent(codePoint, modifiers));
+   }
+
+   public boolean charTypedOriginalCompat(CharacterEvent var1) {
       if (this.field_41d__C_7pZNH7m3tn41tTLl_fK36WmXQntwYsiDe_6d92ff.л0) {
          return true;
       } else {
@@ -501,7 +511,12 @@ public final class MessengerScreen extends Screen {
       }
    }
 
-   public boolean mouseReleased(MouseButtonEvent var1) {
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      return this.mouseReleasedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 0, 0));
+   }
+
+   public boolean mouseReleasedOriginalCompat(MouseButtonEvent var1) {
       this.field_41d__C_7pZNH7m3tn41tTLl_fK36WmXQntwYsiDe_6d92ff.лу = false;
       return true;
    }
@@ -545,7 +560,7 @@ public final class MessengerScreen extends Screen {
       }
    }
 
-   public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
       GuiRenderContext.setMatrix(new Matrix4f());
       GuiRenderContext.disableScissor();
       GuiRenderContext.resetOpacity();
@@ -569,7 +584,7 @@ public final class MessengerScreen extends Screen {
       }
 
       if (this.field_417__C_7pZNH7m3tn41tTLl_1e7rtpr.ДЧ()) {
-         this.minecraft.gui.setScreen(this.field_429__Screen_1tyywuw);
+         this.minecraft.setScreen(this.field_429__Screen_1tyywuw);
       }
    }
 
@@ -604,7 +619,7 @@ public final class MessengerScreen extends Screen {
                var2,
                () -> {
                   this.П = null;
-                  if (this.minecraft.gui.screen() == this
+                  if (this.minecraft.screen == this
                      && this.field_41d__C_7pZNH7m3tn41tTLl_fK36WmXQntwYsiDe_6d92ff.field_417__C_7pZNH7m3tn41tTLl_JEqvuMFRy6i7n1xj_1qxgigp
                         == MessengerPanel.PanelMode.FORWARD) {
                      this.choose(var1);
@@ -708,7 +723,12 @@ public final class MessengerScreen extends Screen {
       this.field_429__Screen_1tyywuw = var1;
    }
 
-   public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.mouseClickedOriginalCompat(new sg.ec.compat.MouseButtonEvent(mouseX, mouseY, new sg.ec.compat.MouseButtonInfo(button, 0), 1, 0), false);
+   }
+
+   public boolean mouseClickedOriginalCompat(MouseButtonEvent var1, boolean var2) {
       if (this.field_41d__C_7pZNH7m3tn41tTLl_fK36WmXQntwYsiDe_6d92ff.л0) {
          return true;
       } else {
@@ -793,7 +813,7 @@ public final class MessengerScreen extends Screen {
    }
 
    private final class SpriteCache implements MessengerPanel.Painter {
-      private final Map<String, Identifier> НO;
+      private final Map<String, ResourceLocation> НO;
       private static final float ЕГ3 = 255.0F;
       private static final int ЕГ衣 = 16777215;
       private static final float ЕГХ = 255.0F;
@@ -902,7 +922,7 @@ public final class MessengerScreen extends Screen {
       @Override
       public void ъ(int var1, float var2, float var3, float var4, float var5) {
          if (var1 >= 0 && var1 < MessengerScreen.л.length) {
-            Identifier var6 = this.НO.computeIfAbsent("messenger/reaction_" + var1, ResourceIdentifiers::image);
+            ResourceLocation var6 = this.НO.computeIfAbsent("messenger/reaction_" + var1, ResourceIdentifiers::image);
             GuiRenderContext.drawTexture(
                this.method_38_443(var2),
                this.method_38_5fc5(var3),

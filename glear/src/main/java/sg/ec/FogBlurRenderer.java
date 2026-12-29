@@ -7,21 +7,21 @@ import sg.ec.misc.*;
 import sg.ec.autobuy.*;
 
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import sg.ec.compat.GpuFormat;
+import sg.ec.compat.PrimitiveTopology;
+import sg.ec.compat.GpuBuffer;
+import sg.ec.compat.Std140Builder;
+import sg.ec.compat.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import sg.ec.compat.CompareOp;
+import sg.ec.compat.UniformType;
+import sg.ec.compat.CommandEncoder;
+import sg.ec.compat.RenderPass;
+import sg.ec.compat.RenderSystem;
+import sg.ec.compat.FilterMode;
+import sg.ec.compat.GpuTexture;
+import sg.ec.compat.GpuTextureView;
 import java.util.Optional;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
@@ -117,7 +117,7 @@ public final class FogBlurRenderer implements AutoCloseable {
          this.inverseProjection.set(projection).invert();
          this.inverseView.set(view).invert();
          CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-         encoder.copyTextureToTexture(target.getColorTexture(), this.sceneTexture, 0, 0, 0, 0, 0, target.width, target.height);
+         encoder.copyTextureToTexture(sg.ec.compat.RenderSystem.getColorTexture(target), this.sceneTexture, 0, 0, 0, 0, 0, target.width, target.height);
          if (this.atmosphereUniformBuffer == null || this.atmosphereUniformBuffer.isClosed()) {
             this.atmosphereUniformBuffer = RenderSystem.getDevice().createBuffer(() -> ATMOSPHERE_BUFFER_LABEL, 136, 176L);
          }
@@ -156,7 +156,7 @@ public final class FogBlurRenderer implements AutoCloseable {
             stack.close();
          }
 
-         RenderPass seedPass = encoder.createRenderPass(() -> SEED_PASS_LABEL, this.diffusionTargets[0].getColorTextureView(), Optional.empty());
+         RenderPass seedPass = encoder.createRenderPass(() -> SEED_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(this.diffusionTargets[0]), Optional.empty());
 
          try {
             seedPass.setPipeline(this.seedPipeline);
@@ -183,16 +183,16 @@ public final class FogBlurRenderer implements AutoCloseable {
          this.blurPass(encoder, 1, this.diffusionTargets[1], this.diffusionTargets[2], 0.0F, blurRadius / (float)this.diffusionTargets[1].height);
          this.blurPass(encoder, 2, this.diffusionTargets[2], this.diffusionTargets[3], blurRadius * 3.2F / (float)this.diffusionTargets[2].width, 0.0F);
          this.blurPass(encoder, 3, this.diffusionTargets[3], this.diffusionTargets[4], 0.0F, blurRadius * 1.6F / (float)this.diffusionTargets[3].height);
-         RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, target.getColorTextureView(), Optional.empty());
+         RenderPass compositePass = encoder.createRenderPass(() -> COMPOSITE_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(target), Optional.empty());
 
          try {
             compositePass.setPipeline(this.compositePipeline);
             this.bindAtmosphere(compositePass, target);
             compositePass.bindTexture(
-               BOUND_SOFT_SAMPLER, this.diffusionTargets[2].getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               BOUND_SOFT_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.diffusionTargets[2]), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             compositePass.bindTexture(
-               BOUND_WIDE_SAMPLER, this.diffusionTargets[4].getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+               BOUND_WIDE_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(this.diffusionTargets[4]), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
             compositePass.draw(3, 1, 0, 0);
          } catch (Throwable var21) {
@@ -245,12 +245,12 @@ public final class FogBlurRenderer implements AutoCloseable {
          stack.close();
       }
 
-      RenderPass pass = encoder.createRenderPass(() -> FILTER_PASS_LABEL, destination.getColorTextureView(), Optional.empty());
+      RenderPass pass = encoder.createRenderPass(() -> FILTER_PASS_LABEL, sg.ec.compat.RenderSystem.getColorTextureView(destination), Optional.empty());
 
       try {
          pass.setPipeline(this.filterPipeline);
          pass.setUniform(BOUND_FILTER_UNIFORM, this.filterUniformBuffers[passIndex]);
-         pass.bindTexture(BOUND_FILTER_SOURCE_SAMPLER, source.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+         pass.bindTexture(BOUND_FILTER_SOURCE_SAMPLER, sg.ec.compat.RenderSystem.getColorTextureView(source), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          pass.draw(3, 1, 0, 0);
       } catch (Throwable var12) {
          if (pass != null) {
@@ -284,7 +284,7 @@ public final class FogBlurRenderer implements AutoCloseable {
    private void bindAtmosphere(RenderPass pass, RenderTarget target) {
       pass.setUniform(BOUND_ATMOSPHERE_UNIFORM, this.atmosphereUniformBuffer);
       pass.bindTexture(BOUND_SCENE_SAMPLER, this.sceneTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-      pass.bindTexture(BOUND_DEPTH_SAMPLER, target.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+      pass.bindTexture(BOUND_DEPTH_SAMPLER, sg.ec.compat.RenderSystem.getDepthTextureView(target), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
    }
 
    @Override
@@ -323,7 +323,7 @@ public final class FogBlurRenderer implements AutoCloseable {
    }
 
    private void ensureTargets(RenderTarget target) {
-      GpuTexture sourceTexture = target.getColorTexture();
+      GpuTexture sourceTexture = sg.ec.compat.RenderSystem.getColorTexture(target);
       if (this.sceneTexture == null
          || this.sceneTexture.isClosed()
          || this.sceneTextureView == null

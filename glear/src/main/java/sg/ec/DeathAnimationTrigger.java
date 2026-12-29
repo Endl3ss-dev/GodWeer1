@@ -288,7 +288,7 @@ public final class DeathAnimationTrigger implements MinecraftAccess {
                   zeroHealthAtMillis = 0L;
                }
 
-               boolean deathScreenOpen = MC.gui.screen() instanceof DeathScreen;
+               boolean deathScreenOpen = MC.screen instanceof DeathScreen;
                if (combatKillAtMillis == 0L || alive && !deathScreenOpen) {
                   if (hasRecentRecoveryEvidence(nowMillis) && player.tickCount >= 20 && Math.abs(healthRecoveryAtMillis - totemAtMillis) > 400L) {
                      claimTrigger(nowMillis, true);

@@ -8,7 +8,7 @@ import sg.ec.autobuy.*;
 
 
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import sg.mx.MultiPlayerGameModeAccessor;
@@ -34,7 +34,7 @@ public final class ElytraInventoryActions implements MinecraftAccess {
             int temporarySlot = slot < 9 ? slot : (selectedSlot + 1) % 9;
             boolean inventorySwap = slot >= 9;
             if (inventorySwap) {
-               MC.gameMode.handleContainerInput(0, slot, temporarySlot, ContainerInput.SWAP, MC.player);
+               MC.gameMode.handleInventoryMouseClick(0, slot, temporarySlot, ClickType.SWAP, MC.player);
             }
 
             try {
@@ -43,7 +43,7 @@ public final class ElytraInventoryActions implements MinecraftAccess {
             } finally {
                selectHotbarSlot(selectedSlot);
                if (inventorySwap) {
-                  MC.gameMode.handleContainerInput(0, slot, temporarySlot, ContainerInput.SWAP, MC.player);
+                  MC.gameMode.handleInventoryMouseClick(0, slot, temporarySlot, ClickType.SWAP, MC.player);
                }
             }
          }
@@ -59,7 +59,7 @@ public final class ElytraInventoryActions implements MinecraftAccess {
    }
 
    static void swapChestSlot(int hotbarSlot) {
-      MC.gameMode.handleContainerInput(0, 6, hotbarSlot, ContainerInput.SWAP, MC.player);
+      MC.gameMode.handleInventoryMouseClick(0, 6, hotbarSlot, ClickType.SWAP, MC.player);
    }
 
    private static void selectHotbarSlot(int slot) {

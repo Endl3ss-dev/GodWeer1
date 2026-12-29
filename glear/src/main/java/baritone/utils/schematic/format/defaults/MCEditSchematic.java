@@ -4,7 +4,7 @@ import baritone.utils.schematic.StaticSchematic;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -42,7 +42,7 @@ public final class MCEditSchematic extends StaticSchematic {
                      sxxxxxxx |= sxx[sxxxxxx] << 8;
                   }
 
-                  Identifier sxxxxxxxx = Identifier.tryParse(ItemIdFix.getItem(sxxxxxxx));
+                  ResourceLocation sxxxxxxxx = ResourceLocation.tryParse(ItemIdFix.getItem(sxxxxxxx));
                   Block sxxxxxxxxx = sxxxxxxxx == null ? Blocks.AIR : BuiltInRegistries.BLOCK.get(sxxxxxxxx).<Block>map(Reference::value).orElse(Blocks.AIR);
                   this.states[sxxxxx][sxxxx][sxxx] = sxxxxxxxxx.defaultBlockState();
                }

@@ -40,7 +40,7 @@ public final class ArmorTotemHud extends HudElement {
    }
 
    private void onHudRender(HudRenderEvent event) {
-      boolean chatOpen = MC.gui.screen() instanceof ChatScreen;
+      boolean chatOpen = MC.screen instanceof ChatScreen;
       MultiToggleSetting elements = DimasikClient.getInstance().getManagers().getModules().getHud().getElementsSetting();
       if (MC.player != null
          && MC.level != null

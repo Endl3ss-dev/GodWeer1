@@ -9,7 +9,7 @@ import sg.ec.autobuy.*;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.textures.FilterMode;
+import sg.ec.compat.FilterMode;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -26,19 +26,19 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.User;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
+import sg.ec.compat.CharacterEvent;
+import sg.ec.compat.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.ServerData.Type;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
+import net.minecraft.client.resources.PlayerSkin;
 import org.joml.Vector4f;
 import org.joml.Vector4i;
 import sg.mx.MinecraftSessionAccessor;
@@ -70,7 +70,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
    private final AccountListConfigFile accountListConfigFile = new AccountListConfigFile();
    private final List<AccountManagerPanel.AccountCard> ЕА = new ArrayList<>();
    private final ConcurrentHashMap<String, PlayerSkin> field_429__ConcurrentHashMap_lh920v = new ConcurrentHashMap<>();
-   private final ConcurrentHashMap<String, Identifier> field_430__ConcurrentHashMap_lh920v = new ConcurrentHashMap<>();
+   private final ConcurrentHashMap<String, ResourceLocation> field_430__ConcurrentHashMap_lh920v = new ConcurrentHashMap<>();
    private final Set<String> ж = ConcurrentHashMap.newKeySet();
    private final Set<String> щ = ConcurrentHashMap.newKeySet();
    private final StringBuilder field_430__StringBuilder_mzd42e = new StringBuilder();
@@ -893,13 +893,13 @@ public final class AccountManagerPanel implements MinecraftAccess {
    private static final String З1Р = new String("Dream");
    private static final String З1з = new String("dimasik");
    private static final String З1р = new String("images/mainmenu/account_manager/star.png");
-   private static final Identifier Ц = Identifier.fromNamespaceAndPath(ЗХ弟, ЗХО);
-   private static final Identifier field_34 = Identifier.fromNamespaceAndPath(ЗХВ, ЗХЬ);
+   private static final ResourceLocation Ц = ResourceLocation.fromNamespaceAndPath(ЗХ弟, ЗХО);
+   private static final ResourceLocation field_34 = ResourceLocation.fromNamespaceAndPath(ЗХВ, ЗХЬ);
    private static final Vector4f х = new Vector4f(0.0F, 0.0F, 1.0F, 1.0F);
    private static final DateTimeFormatter field_429__DateTimeFormatter_swfmrw = DateTimeFormatter.ofPattern(ЗХУ);
    private static final String[] Ш = new String[]{ЗХб, ЗХС, ЗХд, ЗХИ, ЗХ9, ЗХк, ЗХ3, ЗХ衣, ЗХХ, ЗХ1, ЗХн, ЗХ_, ЗХ0, ЗХу, ЗХI, ЗХы};
    private static final String[] Р = new String[]{ЗХш, ЗХц, З1Е, З1З, З1Н, З1Щ, З1а, З1с, З1х, З1必, З1П, З1ф, З1л, З1Д, З1Ш, З1Р};
-   private static final Identifier я = Identifier.fromNamespaceAndPath(З1з, З1р);
+   private static final ResourceLocation я = ResourceLocation.fromNamespaceAndPath(З1з, З1р);
 
    public boolean Е(float var1, float var2, double var3) {
       if (!this.method_37_412()) {
@@ -1036,7 +1036,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
       }
    }
 
-   private void я(GuiGraphicsExtractor var1, float var2, float var3, int var4, float var5) {
+   private void я(GuiGraphics var1, float var2, float var3, int var4, float var5) {
       if (!(this.хщ <= 0.01F)) {
          AccountManagerPanel.Layout var6 = this.я(this.Ю_());
          List<AccountManagerPanel.AccountCard> var7 = this.method_35__List_1wvunsu();
@@ -1130,7 +1130,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
                   this.method_37(Localization.translate(ЗИl), var8, var5 + 79.0F, 15.0F, -1711276033);
                } else {
                   AccountManagerPanel.AccountCard var12 = var3.get(var6);
-                  Identifier var13 = this.l(var12.ъМ);
+                  ResourceLocation var13 = this.l(var12.ъМ);
                   GuiRenderContext.drawTexture(
                      var8 - var10 * 0.5F,
                      var5 - var10 * 0.5F,
@@ -1229,7 +1229,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
 
    private void method_42e__void(AccountListConfigFile.ServerEntry var1) {
       String var2 = var1.address().isBlank() ? var1.title() : var1.address();
-      if (!var2.isBlank() && MC.gui.screen() != null) {
+      if (!var2.isBlank() && MC.screen != null) {
          ServerAddress var3;
          try {
             var3 = ServerAddress.parseString(var2);
@@ -1244,7 +1244,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
          }
 
          this.хр = 0.0F;
-         ConnectScreen.startConnecting(MC.gui.screen(), MC, var3, new ServerData(var1.title(), var2, Type.OTHER), false, null);
+         ConnectScreen.startConnecting(MC.screen, MC, var3, new ServerData(var1.title(), var2, Type.OTHER), false, null);
       } else {
          this.method_37(Localization.translate(ЗХ5), true);
       }
@@ -1669,15 +1669,15 @@ public final class AccountManagerPanel implements MinecraftAccess {
       }
    }
 
-   private Identifier Ц(String var1) {
+   private ResourceLocation Ц(String var1) {
       if (var1 != null && !var1.isBlank() && !this.ж.contains(var1)) {
-         Identifier var2 = this.field_430__ConcurrentHashMap_lh920v.get(var1);
+         ResourceLocation var2 = this.field_430__ConcurrentHashMap_lh920v.get(var1);
          if (var2 != null) {
             return var2;
          } else {
             try {
                NativeImage var3 = NativeImage.read(Base64.getDecoder().decode(var1));
-               Identifier var4 = Identifier.fromNamespaceAndPath(З衣Р, "server_icon/" + Integer.toUnsignedString(var1.hashCode()));
+               ResourceLocation var4 = ResourceLocation.fromNamespaceAndPath(З衣Р, "server_icon/" + Integer.toUnsignedString(var1.hashCode()));
                MC.getTextureManager().register(var4, new DynamicTexture(() -> ЗХК, var3));
                this.field_430__ConcurrentHashMap_lh920v.put(var1, var4);
                return var4;
@@ -2187,7 +2187,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
       }
    }
 
-   private Identifier l(String var1) {
+   private ResourceLocation l(String var1) {
       return this.method_44f__PlayerSkin_xxhz81(var1).body().texturePath();
    }
 
@@ -2545,7 +2545,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
       }
    }
 
-   public void Ю(GuiGraphicsExtractor var1, float var2, float var3, int var4, float var5) {
+   public void Ю(GuiGraphics var1, float var2, float var3, int var4, float var5) {
       this.хщ = this.ЮЖ() * Ья(var5);
       if (!(this.хщ <= 0.01F)) {
          if (this.accountListConfigFile.isClassicLayout()) {
@@ -2772,7 +2772,7 @@ public final class AccountManagerPanel implements MinecraftAccess {
       return Math.max(0.0F, this.method_37(var2) - var1.listH);
    }
 
-   private void Ю(float var1, float var2, float var3, Identifier var4) {
+   private void Ю(float var1, float var2, float var3, ResourceLocation var4) {
       GuiRenderContext.drawTexture(var1, var2, var3, var3, 10.0F, Ю(8, 8, 8, 8), -1, var4, FilterMode.NEAREST);
       GuiRenderContext.drawTexture(var1, var2, var3, var3, 10.0F, Ю(40, 8, 8, 8), -1, var4, FilterMode.NEAREST);
    }
