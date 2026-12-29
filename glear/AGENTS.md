@@ -17,16 +17,21 @@
 
 | Компонент | Версия |
 |---|---|
-| Minecraft | `26.2` |
-| Java | **25** |
-| Fabric Loader | `0.19.5` |
-| Fabric Loom | `1.17.21` |
-| Fabric API | `0.154.0+26.2` |
-| MixinExtras | `0.5.5` |
+| Minecraft | `1.21.4` (порт с 26.2, ветка PR «Portable 1.21.4») |
+| Java | **21** (Gradle-демон запинен: `org.gradle.java.home` в `gradle.properties`) |
+| Fabric Loader | `0.16.14` |
+| Fabric Loom | `1.11.5` (подключается через buildscript-classpath, `apply plugin: net.fabricmc.loom.LoomGradlePlugin`) |
+| Fabric API | `0.119.4+1.21.4` |
+| MixinExtras | `0.5.4` |
 
-- Yarn для 26.2 не публикуется — только официальные имена `net.minecraft.*`.
-  Не пиши код по Yarn 1.21.
-- Документация 26.2: https://fabricmc.net/2026/06/15/262.html
+- Только официальные Mojang-имена (`officialMojangMappings`) — код писался
+  под них. Не пиши код по Yarn.
+- Kotlin удалён целиком (был только в scaffold-модуле, модуль снесён).
+- API 26.x, отсутствующего в 1.21.4, закрыто шимом `sg/ec/compat/`
+  (~138 файлов: RenderSystem-фасад, GpuDevice/BufferBuilder, RenderTypes,
+  submit-инфраструктура, packet-заглушки). Новое 26.x-API туда же.
+- Известный блокер сборки: loom + official mappings —
+  `Namespace mismatch, expected named got official` (чистка кэшей не лечит).
 - Loom: https://docs.fabricmc.net/develop/loom/
 - Mixin: https://wiki.fabricmc.net/tutorial:mixin_introduction
 
@@ -76,8 +81,9 @@
    по версии 26.2 (не «glear»).
 5. Перенос фич — 1:1, без упрощений. Если 1:1 нельзя — описать
    расхождение, не выдумывать замену.
-6. Сборка: Java 25, `./gradlew build`. Папки `glear/gradle/` (wrapper)
-   сейчас нет — проверь перед сборкой, не утверждай об успехе без запуска.
+6. Сборка: JDK 21 запинен в `gradle.properties` (`org.gradle.java.home`) —
+   на Java 25 Gradle 8.12 падает с `major version 69`, JAVA_HOME не важен.
+   `./gradlew compileJava` из `glear/`. Утверждать об успехе без запуска нельзя.
 7. Отчёт на русском: файлы, команды, результат, что не проверено.
 
 ## Куда идти за промптом под задачу
