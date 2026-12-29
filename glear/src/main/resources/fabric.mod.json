@@ -1,61 +1,40 @@
 {
-  "schemaVersion": 1,
-  "id": "dimasik",
-  "version": "${version}",
-  "name": "Dimasik",
-  "description": "",
-  "authors": [],
-  "contact": {},
-  "license": "All-Rights-Reserved",
-  "icon": "assets/dimasik/images/mainmenu/dimasik_loading_logo_hd.png",
-  "environment": "client",
-  "entrypoints": {
-    "client": [
-      "sg.ec.DimasikClientInitializer"
-    ]
-  },
-  "mixins": [
-    {
-      "environment": "client",
-      "config": "dimasik-extra.mixins.json"
-    },
-    {
-      "config": "dimasik.mixins.json",
-      "environment": "client"
-    }
-  ],
-  "depends": {
-    "fabric-api": "*",
-    "minecraft": "~1.21.4",
-    "java": ">=21"
-  },
-  "jars": [
-    {
-      "file": "META-INF/jars/nether-pathfinder-1.6.jar"
-    },
-    {
-      "file": "META-INF/jars/dimasik-script-api.jar"
-    },
-    {
-      "file": "META-INF/jars/luaj-jse-3.0.1.jar"
-    },
-    {
-      "file": "META-INF/jars/netty-codec-socks-4.2.15.Final.jar"
-    },
-    {
-      "file": "META-INF/jars/netty-handler-proxy-4.2.15.Final.jar"
-    },
-    {
-      "file": "META-INF/jars/onnxruntime-1.27.0.jar"
-    },
-    {
-      "file": "META-INF/jars/tweetnacl-java-1.1.2.jar"
-    }
-  ],
-  "breaks": {
-    "baritone": "*",
-    "baritone-api": "*",
-    "baritone-meteor": "*"
-  },
-  "accessWidener": "dimasik.accesswidener"
+	"schemaVersion": 1,
+	"id": "glear",
+	"version": "${version}",
+	"name": "Glear",
+	"description": "glear 0.1",
+	"authors": [
+		"SWeltek",
+		"SWath3r",
+		"SWetok",
+		"SWolLen",
+		"SWeaLL",
+		"SWkeal",
+		"SWerkLL"
+	],
+	"license": "CC0-1.0",
+		"icon": "assets/glear/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"glear.Glear"
+		],
+		"client": [
+			"glear.GlearClient"
+		]
+	},
+	"mixins": [
+		"glear.mixins.json",
+		{
+			"config": "glear.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
 }

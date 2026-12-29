@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "glear.mixins",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"GlearMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
