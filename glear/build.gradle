@@ -15,7 +15,7 @@ plugins {
     id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
 }
 
-apply plugin: 'net.fabricmc.fabric-loom'
+apply plugin: net.fabricmc.loom.LoomGradlePlugin
 
 version = project.mod_version
 group = "sg.ec"
