@@ -2,7 +2,11 @@
   "required": true,
   "package": "glear.mixins.client",
   "compatibilityLevel": "JAVA_21",
-  "client": [],
+  "client": [
+    "MinecraftClientLifecycleHooksMixin",
+    "RenderTargetAccessor",
+    "WindowAccessor"
+  ],
   "injectors": {
     "defaultRequire": 1
   },
