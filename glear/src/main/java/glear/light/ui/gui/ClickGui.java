@@ -18,9 +18,7 @@ import glear.light.modules.api.settings.impl.BindSetting;
 import glear.light.modules.api.settings.impl.BooleanSetting;
 import glear.light.modules.api.settings.impl.ColorSetting;
 import glear.light.modules.api.settings.impl.ModeSetting;
-import glear.light.ui.gui.elements.CsAutoBuyWidget;
 import glear.light.ui.gui.elements.CsColorPicker;
-import glear.light.ui.gui.elements.CsConfigWidget;
 import glear.light.ui.gui.elements.CsModeListComponent;
 import glear.light.ui.gui.elements.CsScriptsWidget;
 import glear.light.ui.gui.elements.CsSettingComponent;
@@ -67,7 +65,6 @@ public class ClickGui extends BaseClickGui {
     private static final float BOTTOM_BAR_HEIGHT = 18f;
     private static final int GRID_COLUMNS = 3;
     private static final MenuEntry[] BOTTOM_MENU_ITEMS = new MenuEntry[]{
-            new MenuEntry("events", "Events", "", null),
             new MenuEntry("cosmetics", "Cosmetics", "", null)
     };
     private static final float LEGACY_PANEL_ROUNDING = 5f;
@@ -87,7 +84,6 @@ public class ClickGui extends BaseClickGui {
     private static final float LEFT_MENU_ROW_HEIGHT = 16f;
     private static final float LEFT_MENU_ROW_GAP = 1f;
     private static final float LEFT_MENU_SECTION_GAP = 6f;
-    private static final float LEFT_MENU_AUTOBUY_GAP = 5f;
     private static final float LEFT_MENU_SECTION_INSET_X = 4f;
     private static final float LEFT_MENU_SECTION_TOP_INSET_Y = 0.5f;
     private static final float LEFT_MENU_SECTION_BOTTOM_INSET_Y = 2f;
@@ -119,13 +115,10 @@ public class ClickGui extends BaseClickGui {
     private static final int BOTTOM_TAB_SLIDE_IN_DURATION_MS = 720;
     private static final float BOTTOM_TAB_SLIDE_IN_STAGGER = 0.12f;
     private static final float BOTTOM_TAB_SLIDE_IN_DISTANCE = 22f;
-    private static final int SEARCH_SLIDE_IN_DURATION_MS = 720;
-    private static final float SEARCH_SLIDE_IN_DISTANCE = 22f;
-    private static final float SEARCH_SLIDE_START_PROGRESS = 0.35f;
     private static final int SPECIAL_WIDGET_SLIDE_IN_DURATION_MS = 1875;
     private static final float SPECIAL_WIDGET_SLIDE_IN_DISTANCE = 34f;
     private static final float FUNCTION_LIST_SLIDE_IN_MAX_DELAY = 0.8f;
-    /** Дистанция выдвижения элементов поэтапных списков (Events/Cosmetics). */
+    /** Дистанция выдвижения элементов поэтапных списков (Cosmetics). */
     private static final float LIST_APPEAR_SLIDE_DISTANCE = 14f;
     private static final float FOOTER_TEXT_LEFT_INSET = 8f;
     private static final float FOOTER_SECTION_HEIGHT = 28f;
@@ -137,11 +130,6 @@ public class ClickGui extends BaseClickGui {
     private static final float FOOTER_ICON_HOVER_SIZE_BOOST = 0.5f;
     private static final float FOOTER_ICON_HITBOX_PADDING = 1.2f;
     private static final float FOOTER_ICON_Y_OFFSET = 10f;
-    private static final float SEARCH_BOX_HEIGHT = 17f;
-    private static final float SEARCH_BOX_SIDE_INSET = 18f;
-    private static final float SEARCH_BOX_MIN_GAP = 4f;
-    private static final float SEARCH_BOX_TEXT_SIZE = 7.2f;
-    private static final float SEARCH_BOX_TEXT_INSET = 7f;
     private static final float POPUP_WIDTH = 125f;
     private static final float POPUP_HEIGHT = 190f;
     private static final float POPUP_CLOSE_BUTTON_SIZE = 16f;
@@ -179,15 +167,12 @@ public class ClickGui extends BaseClickGui {
     private static final int LEFT_MENU_SECTION_ALPHA = 64;
     private static final int LEFT_MENU_FIRST_SECTION_END = 4;
     private static final int LEFT_MENU_SECOND_SECTION_START = 5;
-    private static final int LEFT_MENU_AUTOBUY_INDEX = 5;
     private static final MenuEntry[] LEFT_MENU_ITEMS = new MenuEntry[]{
             new MenuEntry("combat", "Combat", "O", Category.Combat),
             new MenuEntry("movement", "Movement", "Q", Category.Movement),
             new MenuEntry("render", "Render", "B", Category.Render),
             new MenuEntry("player", "Misc", "C", Category.Player),
             new MenuEntry("utilities", "Utilities", "G", Category.Utilities),
-            new MenuEntry("autobuy", "AutoBuy", "H", null),
-            new MenuEntry("configs", "Configs", "M", null),
             new MenuEntry("scripts", "Scripts", "T", null)
     };
     private static ResourceLocation activeClickGuiGif = CLICK_GUI_GIF;
@@ -213,10 +198,6 @@ public class ClickGui extends BaseClickGui {
     private float footerIconBaseY;
     private float footerIconBaseWidth;
     private float footerIconBaseSize;
-    private float searchBoxX;
-    private float searchBoxY;
-    private float searchBoxWidth;
-    private float searchBoxHeight;
     private float settingsPopupAnimation;
     private float settingsPopupAnchorX;
     private float settingsPopupAnchorY;
@@ -258,10 +239,6 @@ public class ClickGui extends BaseClickGui {
     private float settingsScale = 1f;
     private final List<TabBounds> tabBounds = new ArrayList<>();
     private final List<TabBounds> bottomTabBounds = new ArrayList<>();
-    private final glear.light.ui.gui.events.EventsPanel eventsPanel = new glear.light.ui.gui.events.EventsPanel();
-    private float eventsScroll;
-    private float eventsTargetScroll;
-    private float eventsMaxScroll;
     private float cosmeticsScroll;
     private float cosmeticsTargetScroll;
     private float cosmeticsMaxScroll;
@@ -277,16 +254,7 @@ public class ClickGui extends BaseClickGui {
     private final Map<String, Float> menuSelectionAnimations = new HashMap<>();
     private final Map<Setting<?>, CsSettingComponent<?>> moduleSettingsComponents = new IdentityHashMap<>();
     /** The large legacy pages are kept as widgets and rendered inside the compact right pane. */
-    private final CsAutoBuyWidget autoBuyWidget = new CsAutoBuyWidget();
-    private final CsConfigWidget configWidget = new CsConfigWidget();
     private final CsScriptsWidget scriptsWidget = new CsScriptsWidget();
-    private final TextInputField searchInput = new TextInputField()
-            .setPlaceholder("Search")
-            .setMaxLength(32)
-            .setOnChange(() -> {
-                resetFunctionListState();
-                resetFunctionListSlideIn();
-            });
     private long lastUiAnimTime = System.currentTimeMillis();
     private float functionListViewportX;
     private float functionListViewportY;
@@ -301,9 +269,6 @@ public class ClickGui extends BaseClickGui {
     private final SimpleLinearAnimation bottomTabsSlideIn = new SimpleLinearAnimation(
             BOTTOM_TAB_SLIDE_IN_DURATION_MS, Easings.EASE_IN_OUT_CUBIC);
     private boolean bottomTabsSlideInStarted;
-    private final SimpleLinearAnimation searchSlideIn = new SimpleLinearAnimation(
-            SEARCH_SLIDE_IN_DURATION_MS, Easings.EASE_IN_OUT_CUBIC);
-    private boolean searchSlideInStarted;
     private final SimpleLinearAnimation specialWidgetSlideIn = new SimpleLinearAnimation(
             SPECIAL_WIDGET_SLIDE_IN_DURATION_MS, Easings.EASE_IN_OUT_CUBIC);
     private boolean specialWidgetSlideInStarted;
@@ -336,8 +301,6 @@ public class ClickGui extends BaseClickGui {
         resetFunctionListSlideIn();
         bottomTabsSlideIn.setImmediate(false);
         bottomTabsSlideInStarted = false;
-        searchSlideIn.setImmediate(false);
-        searchSlideInStarted = false;
         specialWidgetSlideIn.setImmediate(false);
         specialWidgetSlideInStarted = false;
         categoryIconsFadeIn.setImmediate(false);
@@ -345,7 +308,6 @@ public class ClickGui extends BaseClickGui {
         gearIntroAnimation.setImmediate(false);
         gearIntroAnimationStarted = false;
         cosmeticsAnimator.restart();
-        eventsPanel.restartAppearAnimations();
         functionSettingBounds.clear();
         resetInlineSettingsInputState();
         // При повторном открытии меню настройки уже раскрыты — без анимации появления.
@@ -378,12 +340,13 @@ public class ClickGui extends BaseClickGui {
         float rounding = PANEL_ROUNDING * scaleFactor;
         float openScale = 0.92f + 0.08f * progress;
         boolean darkMode = glear.light.modules.impl.render.ClickGui.isDarkModeEnabled();
+        int bgRgb = glear.light.modules.impl.render.ClickGui.getSimpleBackgroundRgb();
         int panelColor = darkMode
                 ? ColorUtils.rgba(0, 0, 0, Math.round(255f * 0.97f))
                 : ColorUtils.rgba(
-                        28,
-                        28,
-                        31,
+                        (bgRgb >> 16) & 0xFF,
+                        (bgRgb >> 8) & 0xFF,
+                        bgRgb & 0xFF,
                         Math.round(255f * glear.light.modules.impl.render.ClickGui.getSimpleBackgroundOpacity() * 0.78f)
                 );
         int accentColor = getThemeAccentColor();
@@ -391,8 +354,8 @@ public class ClickGui extends BaseClickGui {
         float hoverDt = uiAnimationDeltaSeconds;
 
         // This is the common post-open timeline for all ClickGUI tabs.  Starting
-        // it here (rather than inside the module grid) also lets AutoBuy, Configs
-        // and Scripts trigger the Search and bottom-tab entrance animations.
+        // it here (rather than inside the module grid) also lets the Scripts page
+        // and the bottom tabs start their entrance animations.
         if (!functionListSlideInStarted && !closing && guiOpenAnimation.isFinished()) {
             functionListSlideIn.show();
             functionListSlideInStarted = true;
@@ -490,9 +453,6 @@ public class ClickGui extends BaseClickGui {
             syncActiveColorPickerPreview();
             return true;
         }
-        if (searchInput.isFocused() && handleSearchKeyPressed(keyCode, modifiers)) {
-            return true;
-        }
         if (settingsPopupOpen && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             closeSettingsPopup();
             return true;
@@ -513,9 +473,6 @@ public class ClickGui extends BaseClickGui {
         }
         if (CsStringComponent.focusedStringComp != null) {
             CsStringComponent.focusedStringComp.charTyped(codePoint);
-            return true;
-        }
-        if (searchInput.isFocused() && handleSearchCharTyped(codePoint)) {
             return true;
         }
         return super.charTyped(codePoint, modifiers);
@@ -599,10 +556,6 @@ public class ClickGui extends BaseClickGui {
             openSettingsPopup((float) mouseX, (float) mouseY);
             return true;
         }
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                && searchInput.mouseClicked(mouseX, mouseY, button, searchBoxX, searchBoxY, searchBoxWidth, searchBoxHeight)) {
-            return true;
-        }
 
         int menuIndex = findMenuIndex(mouseX, mouseY);
         if (button == 0 && menuIndex >= 0) {
@@ -614,11 +567,6 @@ public class ClickGui extends BaseClickGui {
         int bottomIndex = findBottomMenuIndex(mouseX, mouseY);
         if (button == 0 && bottomIndex >= 0) {
             selectTab(BOTTOM_MENU_ITEMS[bottomIndex].id(), null);
-            return true;
-        }
-
-        if ("events".equals(selectedMenuId) && isInsideFunctionList(mouseX, mouseY)
-                && eventsPanel.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
 
@@ -658,12 +606,6 @@ public class ClickGui extends BaseClickGui {
         if (isSpecialTabSelected() && handleSpecialWidgetScroll(scaledX, scaledY, verticalAmount)) {
             return true;
         }
-        if ("events".equals(selectedMenuId) && isInsideFunctionList(scaledX, scaledY)) {
-            if (eventsMaxScroll > 0f) {
-                eventsTargetScroll = clamp(eventsTargetScroll + (float) verticalAmount * 40f, -eventsMaxScroll, 0f);
-            }
-            return true;
-        }
         if ("cosmetics".equals(selectedMenuId) && isInsideFunctionList(scaledX, scaledY)) {
             if (cosmeticsMaxScroll > 0f) {
                 cosmeticsTargetScroll = clamp(cosmeticsTargetScroll - (float) verticalAmount * 40f, 0f, cosmeticsMaxScroll);
@@ -686,12 +628,11 @@ public class ClickGui extends BaseClickGui {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        searchInput.mouseReleased(button);
         if (isSpecialTabSelected()) {
             specialWidgetMouseReleased(button);
         }
         TextInputField focused = TextInputField.focusedField;
-        if (focused != null && focused != searchInput) {
+        if (focused != null) {
             focused.mouseReleased(button);
         }
         if (settingsPopupDragging && button == 0) {
@@ -703,11 +644,6 @@ public class ClickGui extends BaseClickGui {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (searchInput.isDragging() && button == 0) {
-            double scale = mc.getWindow().getGuiScale();
-            searchInput.tickDrag(mouseX * scale, mouseY * scale);
-            return true;
-        }
         if (isSpecialTabSelected()) {
             double scale = mc.getWindow().getGuiScale();
             if (specialWidgetTickDrag(mouseX * scale, mouseY * scale)) {
@@ -717,7 +653,7 @@ public class ClickGui extends BaseClickGui {
         // Выделение текста в строковой настройке карточки: курсор нужно перевести
         // в координаты компонентов.
         TextInputField focused = TextInputField.focusedField;
-        if (focused != null && focused != searchInput && focused.isDragging() && button == 0) {
+        if (focused != null && focused.isDragging() && button == 0) {
             double scale = mc.getWindow().getGuiScale();
             focused.tickDrag(mouseX * scale / settingsScale, mouseY * scale / settingsScale);
             return true;
@@ -869,14 +805,11 @@ public class ClickGui extends BaseClickGui {
             selectedCategory = category;
         }
         if (selectionChanged) {
-            searchInput.setText("");
-            searchInput.blur();
             resetFunctionListSlideIn();
             specialWidgetSlideIn.setImmediate(false);
             specialWidgetSlideInStarted = false;
             cosmeticsAnimator.restart();
-            eventsPanel.restartAppearAnimations();
-            functionSettingBounds.clear();
+                functionSettingBounds.clear();
             resetInlineSettingsInputState();
             // Настройки нового таба должны появиться сразу, без анимации раскрытия.
             CsSettingComponent.requestSuppressVisibility(3);
@@ -938,49 +871,6 @@ public class ClickGui extends BaseClickGui {
             r.popTransform();
             r.popClipRect();
         }
-
-        // ---- search box (left of avatar) ----
-        float searchW = 92f * scaleFactor;
-        searchBoxHeight = 18f * scaleFactor;
-        searchBoxWidth = searchW;
-        searchBoxX = avatarX - 7f * scaleFactor - searchW;
-        searchBoxY = barCenterY - searchBoxHeight * 0.5f;
-        float moduleSlideProgress = functionListSlideInStarted ? functionListSlideIn.getProgress() : 0f;
-        if (!searchSlideInStarted && !closing && moduleSlideProgress >= SEARCH_SLIDE_START_PROGRESS) {
-            searchSlideIn.show();
-            searchSlideInStarted = true;
-        }
-        float searchSlideProgress = searchSlideInStarted ? searchSlideIn.getProgress() : 0f;
-        float searchTargetY = searchBoxY;
-        searchBoxY = panelY - searchBoxHeight - (1f - searchSlideProgress) * SEARCH_SLIDE_IN_DISTANCE * scaleFactor;
-        searchBoxY = searchBoxY + (searchTargetY - searchBoxY) * searchSlideProgress;
-        boolean searchHovered = !isCursorBlockedBySettingsPopup(scaledMouseX(), scaledMouseY())
-                && isInsideSearchBox(scaledMouseX(), scaledMouseY());
-        if (searchHovered) {
-            CursorHelper.setIBeam();
-        }
-        boolean searchFocused = searchInput.isFocused();
-        int searchFill = searchFocused ? ColorUtils.rgba(255, 255, 255, 26) : ColorUtils.rgba(255, 255, 255, 12);
-        int searchOutline = searchFocused
-                ? ColorUtils.injectAlpha(accentColor, 150)
-                : (searchHovered ? ColorUtils.rgba(255, 255, 255, 66) : ColorUtils.rgba(255, 255, 255, 30));
-        r.pushClipRect((int) Math.floor(panelX), (int) Math.floor(panelY),
-                (int) Math.ceil(panelWidth), (int) Math.ceil(panelHeight));
-        r.rect(searchBoxX, searchBoxY, searchBoxWidth, searchBoxHeight, rounding * 0.7f, searchFill);
-        r.rectOutline(searchBoxX, searchBoxY, searchBoxWidth, searchBoxHeight, rounding * 0.7f, searchOutline, 1f);
-        float searchTextSize = 7.2f * scaleFactor;
-        searchInput
-                .setFont(FontRegistry.DELTA_CLICKGUI)
-                .setFontSize(searchTextSize)
-                .setPadding(6.5f * scaleFactor, 0f)
-                .setColors(
-                        ColorUtils.rgba(232, 232, 236, 228),
-                        ColorUtils.rgba(146, 146, 154, 214),
-                        ColorUtils.rgba(230, 236, 246, 210),
-                        ColorUtils.injectAlpha(accentColor, 86)
-                );
-        searchInput.render(r, searchBoxX, searchBoxY, searchBoxWidth, searchBoxHeight, 1f);
-        r.popClipRect();
 
         // ---- centered category tab strip ----
         tabBounds.clear();
@@ -1046,7 +936,7 @@ public class ClickGui extends BaseClickGui {
     }
 
     private boolean isBottomTabSelected() {
-        return "events".equals(selectedMenuId) || "cosmetics".equals(selectedMenuId);
+        return "cosmetics".equals(selectedMenuId);
     }
 
     private void renderBottomBar(Renderer2D r, float scaleFactor, float rounding, int accentColor, float hoverDt,
@@ -1105,11 +995,7 @@ public class ClickGui extends BaseClickGui {
                             : ColorUtils.rgba(190, 192, 200, hovered ? 235 : 205);
                     float iconX = x + pillPadX;
                     float iconCy = pillY + pillH * 0.5f;
-                    if ("events".equals(item.id())) {
-                        drawCalendarIcon(r, iconX, iconCy - iconSize * 0.5f, iconSize, col);
-                    } else {
-                        drawCosmeticIcon(r, iconX, iconCy - iconSize * 0.5f, iconSize, col);
-                    }
+                    drawCosmeticIcon(r, iconX, iconCy - iconSize * 0.5f, iconSize, col);
                     float textX = iconX + iconSize + iconGap;
                     r.text(FontRegistry.DELTA_CLICKGUI, textX,
                             iconCy + FontRegistry.centeredBaselineOffset(FontRegistry.DELTA_CLICKGUI, 'H', labelSize),
@@ -1123,14 +1009,6 @@ public class ClickGui extends BaseClickGui {
     }
 
     /** Simple vector calendar glyph. */
-    private void drawCalendarIcon(Renderer2D r, float x, float y, float s, int color) {
-        float ring = Math.max(1f, s * 0.12f);
-        r.rectOutline(x, y + s * 0.14f, s, s * 0.86f, s * 0.16f, color, ring);
-        r.rect(x, y + s * 0.14f, s, s * 0.26f, s * 0.16f, color); // header
-        r.rect(x + s * 0.24f, y, ring * 1.4f, s * 0.26f, 0f, color); // hangers
-        r.rect(x + s * 0.68f, y, ring * 1.4f, s * 0.26f, 0f, color);
-    }
-
     /** Simple sparkle/diamond cosmetic glyph. */
     private void drawCosmeticIcon(Renderer2D r, float x, float y, float s, int color) {
         float cx = x + s * 0.5f;
@@ -1146,17 +1024,6 @@ public class ClickGui extends BaseClickGui {
         functionListViewportY = y;
         functionListViewportWidth = w;
         functionListViewportHeight = h;
-        if ("events".equals(selectedMenuId)) {
-            eventsPanel.tick();
-            float alpha = guiOpenAnimation.getProgress();
-            eventsTargetScroll = clamp(eventsTargetScroll, -eventsMaxScroll, 0f);
-            eventsScroll += (eventsTargetScroll - eventsScroll) * 0.18f;
-            r.pushClipRect((int) Math.floor(x), (int) Math.floor(y), (int) Math.ceil(w), (int) Math.ceil(h));
-            float contentH = eventsPanel.draw(r, x, y, w, h, eventsScroll, alpha, scaledMouseX(), scaledMouseY());
-            r.popClipRect();
-            eventsMaxScroll = Math.max(0f, contentH - h);
-            return;
-        }
         // cosmetics: Figura models grid
         glear.light.ui.gui.cosmetics.CosmeticsManager cm = glear.light.ui.gui.cosmetics.CosmeticsManager.get();
         List<glear.light.ui.gui.cosmetics.CosmeticsManager.CosmeticItem> items =
@@ -1272,12 +1139,8 @@ public class ClickGui extends BaseClickGui {
             return;
         }
 
-        String searchText = searchInput.getText();
-        boolean hasSearchQuery = searchText != null && !searchText.isBlank();
-
-        // Search is global: it must not depend on the currently selected tab/category.
-        // Special pages are shown only when there is no active module search.
-        if (isSpecialTabSelected() && !hasSearchQuery) {
+        // Special pages (Scripts) replace the module grid entirely.
+        if (isSpecialTabSelected()) {
             renderSpecialWidget(r, contentX, contentY, contentW, contentH);
             functionListMaxScroll = 0f;
             functionListScroll = 0f;
@@ -1287,22 +1150,14 @@ public class ClickGui extends BaseClickGui {
 
         MenuEntry selectedEntry = getSelectedMenuEntry();
         if (LightClient.getFunctionManager() == null
-                || (!hasSearchQuery && (selectedEntry == null || selectedEntry.category() == null))) {
+                || selectedEntry == null || selectedEntry.category() == null) {
             functionListMaxScroll = 0f;
             functionListScroll = 0f;
             functionListTargetScroll = 0f;
             return;
         }
 
-        List<Function> functions = hasSearchQuery
-                ? LightClient.getFunctionManager().getFunctions()
-                : LightClient.getFunctionManager().getFunctionsByCategory(selectedEntry.category());
-        if (hasSearchQuery) {
-            String normalizedQuery = searchText.toLowerCase(Locale.ROOT);
-            functions = functions.stream()
-                    .filter(function -> function.isVisible() && matchesSearch(function, normalizedQuery))
-                    .toList();
-        }
+        List<Function> functions = LightClient.getFunctionManager().getFunctionsByCategory(selectedEntry.category());
         if (functions.isEmpty()) {
             functionListMaxScroll = 0f;
             functionListScroll = 0f;
@@ -1606,15 +1461,11 @@ public class ClickGui extends BaseClickGui {
     }
 
     private boolean isSpecialTabSelected() {
-        return "autobuy".equals(selectedMenuId)
-                || "configs".equals(selectedMenuId)
-                || "scripts".equals(selectedMenuId);
+        return "scripts".equals(selectedMenuId);
     }
 
     private Object selectedSpecialWidget() {
         return switch (selectedMenuId) {
-            case "autobuy" -> autoBuyWidget;
-            case "configs" -> configWidget;
             case "scripts" -> scriptsWidget;
             default -> null;
         };
@@ -1626,13 +1477,7 @@ public class ClickGui extends BaseClickGui {
 
         float widgetWidth;
         float widgetHeight;
-        if (widget instanceof CsAutoBuyWidget w) {
-            widgetWidth = w.getWidth();
-            widgetHeight = w.getHeight();
-        } else if (widget instanceof CsConfigWidget w) {
-            widgetWidth = w.getWidth();
-            widgetHeight = w.getHeight();
-        } else if (widget instanceof CsScriptsWidget w) {
+        if (widget instanceof CsScriptsWidget w) {
             widgetWidth = w.getWidth();
             widgetHeight = w.getHeight();
         } else {
@@ -1658,22 +1503,14 @@ public class ClickGui extends BaseClickGui {
         }
         float widgetProgress = specialWidgetSlideInStarted ? specialWidgetSlideIn.getProgress() : 0f;
         // SimpleLinearAnimation already applies the same Ease In Out Cubic curve
-        // used by the module cards; pass that eased progress to AutoBuy's stages.
+        // used by the module cards; pass that eased progress to the Scripts page.
         float widgetEase = widgetProgress;
         // Special pages follow the module cards: enter from above and settle
         // downward into their final position.
         specialWidgetY = targetWidgetY - SPECIAL_WIDGET_SLIDE_IN_DISTANCE
                 * (float) mc.getWindow().getGuiScale() * (1f - widgetEase);
 
-        if (widget instanceof CsAutoBuyWidget autoBuy) {
-            // AutoBuy has its own staged child animations; keep the widget frame
-            // stationary so cards, panel and title do not move as one block.
-            specialWidgetY = targetWidgetY;
-            autoBuy.setEntranceProgress(widgetEase);
-        } else if (widget instanceof CsConfigWidget configs) {
-            specialWidgetY = targetWidgetY;
-            configs.setEntranceProgress(widgetEase);
-        } else if (widget instanceof CsScriptsWidget scripts) {
+        if (widget instanceof CsScriptsWidget scripts) {
             specialWidgetY = targetWidgetY;
             scripts.setEntranceProgress(widgetEase);
         }
@@ -1683,12 +1520,8 @@ public class ClickGui extends BaseClickGui {
         r.pushClipRect((int) Math.floor(x), (int) Math.floor(y), (int) Math.ceil(width), (int) Math.ceil(height));
         r.pushScale(specialWidgetScaleX, specialWidgetScaleY, specialWidgetX, specialWidgetY);
         try {
-            if (widget instanceof CsAutoBuyWidget w) {
-                w.draw(r, specialWidgetX, specialWidgetY, Math.round(255f * guiOpenAnimation.getProgress()), mx, my, screenWidth, screenHeight);
-            } else if (widget instanceof CsConfigWidget w) {
-                w.draw(r, specialWidgetX, specialWidgetY, Math.round(255f * guiOpenAnimation.getProgress()), mx, my, screenWidth, screenHeight);
-            } else if (widget instanceof CsScriptsWidget w) {
-                w.draw(r, specialWidgetX, specialWidgetY, Math.round(255f * guiOpenAnimation.getProgress()), mx, my, screenWidth, screenHeight);
+            if (widget instanceof CsScriptsWidget scriptsView) {
+                scriptsView.draw(r, specialWidgetX, specialWidgetY, Math.round(255f * guiOpenAnimation.getProgress()), mx, my, screenWidth, screenHeight);
             }
         } finally {
             r.popScale();
@@ -1714,12 +1547,6 @@ public class ClickGui extends BaseClickGui {
         if (!isInsideSpecialWidget(mouseX, mouseY)) return false;
         double wx = specialWidgetX + (mouseX - specialWidgetX) / specialWidgetScaleX;
         double wy = specialWidgetY + (mouseY - specialWidgetY) / specialWidgetScaleY;
-        if (autoBuyWidget == selectedSpecialWidget()) {
-            return autoBuyWidget.mouseClicked(wx, wy, button, specialWidgetX, specialWidgetY, screenWidth, screenHeight);
-        }
-        if (configWidget == selectedSpecialWidget()) {
-            return configWidget.mouseClicked(wx, wy, button, specialWidgetX, specialWidgetY, screenWidth, screenHeight);
-        }
         return scriptsWidget.mouseClicked(wx, wy, button, specialWidgetX, specialWidgetY, screenWidth, screenHeight);
     }
 
@@ -1727,42 +1554,28 @@ public class ClickGui extends BaseClickGui {
         if (!isInsideSpecialWidget(mouseX, mouseY)) return false;
         double wx = specialWidgetX + (mouseX - specialWidgetX) / specialWidgetScaleX;
         double wy = specialWidgetY + (mouseY - specialWidgetY) / specialWidgetScaleY;
-        if (autoBuyWidget == selectedSpecialWidget()) {
-            return autoBuyWidget.mouseScrolled(wx, wy, amount, specialWidgetX, specialWidgetY, screenWidth, screenHeight);
-        }
-        if (configWidget == selectedSpecialWidget()) {
-            return configWidget.mouseScrolled(wx, wy, amount, specialWidgetX, specialWidgetY, screenWidth, screenHeight);
-        }
         return scriptsWidget.mouseScrolled(wx, wy, amount, specialWidgetX, specialWidgetY, screenWidth, screenHeight);
     }
 
     private boolean specialWidgetKeyPressed(int keyCode) {
-        if (autoBuyWidget == selectedSpecialWidget()) return autoBuyWidget.keyPressed(keyCode);
-        if (configWidget == selectedSpecialWidget()) return configWidget.keyPressed(keyCode);
         if (scriptsWidget == selectedSpecialWidget()) return scriptsWidget.keyPressed(keyCode);
         return false;
     }
 
     private boolean specialWidgetCharTyped(char c) {
-        if (autoBuyWidget == selectedSpecialWidget()) return autoBuyWidget.charTyped(c);
-        if (configWidget == selectedSpecialWidget()) return configWidget.charTyped(c);
         if (scriptsWidget == selectedSpecialWidget()) return scriptsWidget.charTyped(c);
         return false;
     }
 
     private void specialWidgetMouseReleased(int button) {
-        if (autoBuyWidget == selectedSpecialWidget()) autoBuyWidget.mouseReleased(button);
-        else if (configWidget == selectedSpecialWidget()) configWidget.mouseReleased(button);
-        else if (scriptsWidget == selectedSpecialWidget()) scriptsWidget.mouseReleased(button);
+        if (scriptsWidget == selectedSpecialWidget()) scriptsWidget.mouseReleased(button);
     }
 
     private boolean specialWidgetTickDrag(double mouseX, double mouseY) {
         if (!isInsideSpecialWidget(mouseX, mouseY)) return false;
         double wx = specialWidgetX + (mouseX - specialWidgetX) / specialWidgetScaleX;
         double wy = specialWidgetY + (mouseY - specialWidgetY) / specialWidgetScaleY;
-        if (autoBuyWidget == selectedSpecialWidget()) autoBuyWidget.tickDrag(wx, wy);
-        else if (configWidget == selectedSpecialWidget()) configWidget.tickDrag(wx, wy);
-        else if (scriptsWidget == selectedSpecialWidget()) scriptsWidget.tickDrag(wx, wy);
+        if (scriptsWidget == selectedSpecialWidget()) scriptsWidget.tickDrag(wx, wy);
         return true;
     }
 
@@ -1867,26 +1680,10 @@ public class ClickGui extends BaseClickGui {
                 || keyCode == GLFW.GLFW_KEY_RIGHT_ALT;
     }
 
-    private boolean handleSearchKeyPressed(int keyCode, int modifiers) {
-        return searchInput.keyPressed(keyCode, modifiers);
-    }
-
-    private boolean handleSearchCharTyped(char c) {
-        return searchInput.charTyped(c);
-    }
-
-    private boolean matchesSearch(Function function, String normalizedQuery) {
-        if (function == null || normalizedQuery == null || normalizedQuery.isBlank()) {
-            return true;
-        }
-        String name = function.getName() != null ? function.getName().toLowerCase(Locale.ROOT) : "";
-        String description = function.getDescription() != null ? function.getDescription().toLowerCase(Locale.ROOT) : "";
-        return name.contains(normalizedQuery) || description.contains(normalizedQuery);
-    }
-
     private void renderSettingsPopup(Renderer2D r, float scaleFactor, float rounding, int panelColor) {
-        float popupInset = 8f * scaleFactor;
-        float popupWidth = Math.min(POPUP_WIDTH * scaleFactor, panelWidth - 28f * scaleFactor);
+        // The settings flyout covers the whole ClickGui panel, so every setting gets the full
+        // width and height of the window instead of a small floating box.
+        float popupWidth = Math.max(0f, panelWidth);
         float popupInnerInset = TOP_LEFT_INNER_INSET * scaleFactor;
         float contentInset = POPUP_CONTENT_INSET * scaleFactor;
         float headerOffset = POPUP_SETTING_TOP_OFFSET * scaleFactor;
@@ -1905,21 +1702,9 @@ public class ClickGui extends BaseClickGui {
         settingsPopupBindRowHeight = settingsPopupBindComponent != null ? settingsPopupBindComponent.getHeight() : 24f;
         settingsPopupDarkModeRowHeight = settingsPopupDarkModeComponent != null ? settingsPopupDarkModeComponent.getHeight() : 24f;
         float rowGap = 5f * scaleFactor;
-        float popupHeight = popupInnerInset * 2f
-                + headerOffset
-                + settingsPopupScaleRowHeight
-                + rowGap
-                + settingsPopupColorRowHeight
-                + rowGap
-                + settingsPopupBindRowHeight
-                + rowGap
-                + settingsPopupDarkModeRowHeight
-                + contentInset;
-        float maxHeight = panelHeight - 28f * scaleFactor;
-
-        settingsPopupHeight = Math.max(0f, Math.min(popupHeight, maxHeight));
-        settingsPopupX = clamp(settingsPopupAnchorX, popupInset, screenWidth - settingsPopupWidth - popupInset);
-        settingsPopupY = clamp(settingsPopupAnchorY, popupInset, screenHeight - settingsPopupHeight - popupInset);
+        settingsPopupHeight = Math.max(0f, panelHeight);
+        settingsPopupX = panelX;
+        settingsPopupY = panelY;
         settingsPopupCloseWidth = POPUP_CLOSE_BUTTON_SIZE * scaleFactor;
         settingsPopupCloseHeight = POPUP_CLOSE_BUTTON_SIZE * scaleFactor;
 
@@ -2012,15 +1797,6 @@ public class ClickGui extends BaseClickGui {
                 && mouseX <= iconX + iconWidth + padding
                 && mouseY >= top
                 && mouseY <= bottom;
-    }
-
-    private boolean isInsideSearchBox(double mouseX, double mouseY) {
-        return searchBoxWidth > 0f
-                && searchBoxHeight > 0f
-                && mouseX >= searchBoxX
-                && mouseX <= searchBoxX + searchBoxWidth
-                && mouseY >= searchBoxY
-                && mouseY <= searchBoxY + searchBoxHeight;
     }
 
     private boolean isInsideSettingsPopup(double mouseX, double mouseY) {
@@ -2265,9 +2041,6 @@ public class ClickGui extends BaseClickGui {
         float rowY = leftMenuY + index * (leftMenuRowHeight + leftMenuRowGap);
         if (index >= LEFT_MENU_SECOND_SECTION_START) {
             rowY += LEFT_MENU_SECTION_GAP * scaleFactor;
-        }
-        if (index >= LEFT_MENU_AUTOBUY_INDEX) {
-            rowY += LEFT_MENU_AUTOBUY_GAP * scaleFactor;
         }
         return rowY;
     }

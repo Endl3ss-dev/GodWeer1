@@ -21,6 +21,7 @@ public class ClickGui extends Function {
     private static final float DEFAULT_SIMPLE_BLUR_STRENGTH = 8f;
     private static final int DEFAULT_ACCENT_COLOR = 0xFF5690FF;
     private static final int DEFAULT_OPEN_BIND = GLFW.GLFW_KEY_RIGHT_SHIFT;
+    private static final int DEFAULT_SIMPLE_BACKGROUND_COLOR = 0xFF1C1C1F;
 
     public static BindSetting openBind = new BindSetting("Клавиша меню", DEFAULT_OPEN_BIND);
     public static ModeSetting scaleMode = new ModeSetting("Масштаб меню", "100%", "100%");
@@ -35,6 +36,8 @@ public class ClickGui extends Function {
             1.00f,
             0.01f
     );
+    /** Tint of the translucent panel background; the blur is drawn underneath it. */
+    public static ColorSetting simpleBackgroundColor = new ColorSetting("Цвет фона", DEFAULT_SIMPLE_BACKGROUND_COLOR);
     public static SliderSetting simpleBlurStrength = new SliderSetting(
             "Сила блюра",
             DEFAULT_SIMPLE_BLUR_STRENGTH,
@@ -49,7 +52,7 @@ public class ClickGui extends Function {
         // The blur settings are read by the GUI itself, so they have to be part of
         // the module settings: otherwise they are neither editable nor persisted.
         super.addSettings(openBind, scaleMode, colorSetting, darkMode,
-                simpleBlur, simpleBackgroundOpacity, simpleBlurStrength);
+                simpleBlur, simpleBackgroundColor, simpleBackgroundOpacity, simpleBlurStrength);
         setState(true);
         applySelectedAccentColor();
     }
@@ -137,6 +140,14 @@ public class ClickGui extends Function {
 
     public static boolean isCsMotionBlurEnabled() {
         return isSimpleBlurEnabled();
+    }
+
+    /** RGB of the panel background (alpha is controlled by the opacity setting). */
+    public static int getSimpleBackgroundRgb() {
+        if (simpleBackgroundColor == null || simpleBackgroundColor.get() == null) {
+            return DEFAULT_SIMPLE_BACKGROUND_COLOR & 0xFFFFFF;
+        }
+        return simpleBackgroundColor.get() & 0xFFFFFF;
     }
 
     public static float getSimpleBackgroundOpacity() {

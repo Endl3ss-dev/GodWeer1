@@ -65,6 +65,10 @@ final class RuntimeTtfFont {
 
         ResourceLocation textureId = ResourceLocation.fromNamespaceAndPath("glear", "runtime_fonts/" + sanitizePath(id));
         DynamicTexture texture = new DynamicTexture(nativeImage);
+        // Glyphs are rasterised at RASTER_SIZE and drawn at ~6-12 px. DynamicTexture defaults
+        // to nearest sampling, which made icons and text look blocky; use linear, no mipmaps
+        // (the atlas has only one level).
+        texture.setFilter(true, false);
         Minecraft.getInstance().getTextureManager().register(textureId, texture);
 
         Map<Integer, RuntimeTtfGlyph> glyphs = new HashMap<>(layout.glyphs().size());
