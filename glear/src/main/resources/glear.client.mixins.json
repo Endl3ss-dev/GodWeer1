@@ -5,7 +5,8 @@
   "client": [
     "MinecraftClientLifecycleHooksMixin",
     "RenderTargetAccessor",
-    "WindowAccessor"
+    "WindowAccessor",
+    "ClientPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
