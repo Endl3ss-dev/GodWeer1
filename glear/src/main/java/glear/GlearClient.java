@@ -3,6 +3,7 @@ package glear;
 import glear.client.ClientWindowBranding;
 import glear.light.LightClient;
 import glear.light.modules.impl.render.ClickGui;
+import glear.light.modules.api.ModuleBinds;
 import glear.light.ui.gui.BaseClickGui;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -29,6 +30,8 @@ public class GlearClient implements ClientModInitializer {
 
     private static boolean guiInitialized;
     private static boolean openBindHeld;
+    private static int autoSaveTicks;
+    private static final int AUTO_SAVE_INTERVAL_TICKS = 20 * 10;
 
     @Override
     public void onInitializeClient() {
@@ -45,6 +48,10 @@ public class GlearClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+
+        // Settings persist across restarts: write the auto-config when the client closes
+        // and periodically while it runs, so a crash loses at most a few seconds.
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> LightClient.saveAutoConfig());
     }
 
     private void onClientTick(Minecraft client) {
@@ -59,6 +66,12 @@ public class GlearClient implements ClientModInitializer {
         LightClient.postUpdate();
 
         handleOpenBind(client);
+        ModuleBinds.tick(client);
+
+        if (++autoSaveTicks >= AUTO_SAVE_INTERVAL_TICKS) {
+            autoSaveTicks = 0;
+            LightClient.saveAutoConfig();
+        }
     }
 
     /**

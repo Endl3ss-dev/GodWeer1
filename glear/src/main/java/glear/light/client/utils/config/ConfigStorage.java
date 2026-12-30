@@ -89,6 +89,11 @@ public class ConfigStorage {
         }
     }
 
+    /** The JSON that {@link #saveConfiguration} would write, without touching the disk. */
+    public static String serializeConfiguration(String configuration) {
+        return GSON.toJson(new Config(configuration).saveConfig());
+    }
+
     public static synchronized void saveConfiguration(String configuration) {
         LOGGER.info("  - Сохранение конфигурации: {}", configuration);
         Config config = new Config(configuration);

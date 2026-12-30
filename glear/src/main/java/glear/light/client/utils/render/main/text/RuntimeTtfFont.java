@@ -68,15 +68,7 @@ final class RuntimeTtfFont {
         // Glyphs are rasterised at RASTER_SIZE and drawn at ~6-12 px. DynamicTexture defaults
         // to nearest sampling, which made icons and text look blocky; use linear, no mipmaps
         // (the atlas has only one level).
-        // Minification 8-18x without mip levels is what made the icons look blocky. Build a
-        // mip chain for the atlas and sample it trilinearly; the raw GL calls go through
-        // GlStateManager so Minecraft's texture-binding cache stays correct.
-        texture.upload();
-        com.mojang.blaze3d.platform.GlStateManager._bindTexture(texture.getId());
-        org.lwjgl.opengl.GL30.glGenerateMipmap(org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
-        com.mojang.blaze3d.platform.GlStateManager._texParameter(
-                org.lwjgl.opengl.GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL12.GL_TEXTURE_MAX_LEVEL, 4);
-        texture.setFilter(true, true);
+        texture.setFilter(true, false);
         Minecraft.getInstance().getTextureManager().register(textureId, texture);
 
         Map<Integer, RuntimeTtfGlyph> glyphs = new HashMap<>(layout.glyphs().size());

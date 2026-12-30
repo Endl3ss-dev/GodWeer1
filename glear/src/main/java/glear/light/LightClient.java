@@ -16,6 +16,7 @@ import glear.light.modules.impl.movement.GuiMove;
 import glear.light.modules.impl.player.CustomChat;
 import glear.light.modules.impl.player.NoDelay;
 import glear.light.modules.impl.render.ClickGui;
+import glear.light.client.utils.config.ConfigStorage;
 import glear.light.ui.gui.BaseClickGui;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -124,6 +125,8 @@ public final class LightClient {
             FUNCTION_MANAGER.registerAll(new ClickGui(), new AutoSprint(), new GuiMove(), new CustomChat(), new NoDelay(), new AirStuck());
 
             // Static GUI render handler (EventRender.Screen.Gui) + GIF frame ticking.
+            loadAutoConfig();
+
             EVENT_BUS.subscribe(BaseClickGui.class);
             EVENT_BUS.subscribe(GifManager.getInstance());
 
@@ -133,6 +136,39 @@ public final class LightClient {
         } catch (Throwable t) {
             LOGGER.error("Failed to initialise the glear GUI backend", t);
             return false;
+        }
+    }
+
+    /** Name of the automatically maintained configuration (stored as backup.json). */
+    private static final String AUTO_CONFIG = "backup";
+    private static String lastAutoConfigJson;
+
+    /** Restores module states, binds and settings from the auto-config, if one exists. */
+    public static void loadAutoConfig() {
+        if (configStorage == null) {
+            return;
+        }
+        try {
+            configStorage.loadConfiguration(AUTO_CONFIG);
+        } catch (RuntimeException e) {
+            LOGGER.warn("Could not load the auto-config", e);
+        }
+    }
+
+    /** Writes the auto-config when anything changed since the last write. */
+    public static synchronized void saveAutoConfig() {
+        if (!initialized || configStorage == null) {
+            return;
+        }
+        try {
+            String json = ConfigStorage.serializeConfiguration(AUTO_CONFIG);
+            if (json.equals(lastAutoConfigJson)) {
+                return;
+            }
+            ConfigStorage.saveConfiguration(AUTO_CONFIG);
+            lastAutoConfigJson = json;
+        } catch (RuntimeException e) {
+            LOGGER.warn("Could not save the auto-config", e);
         }
     }
 
