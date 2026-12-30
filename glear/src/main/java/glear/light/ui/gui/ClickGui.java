@@ -1731,13 +1731,16 @@ public class ClickGui extends BaseClickGui {
             r.rect(popupInnerX, popupInnerY, popupInnerWidth, popupInnerHeight, popupInnerRounding, ColorUtils.rgba(0, 0, 0, TOP_LEFT_INNER_ALPHA));
 
             float popupTitleSize = POPUP_TITLE_TEXT_SIZE * scaleFactor;
+            // Module title is centred horizontally at the top of the settings window.
+            String popupTitle = "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 ClickGui";
+            float popupTitleW = FontRegistry.DELTA_CLICKGUI.getWidth(popupTitle, popupTitleSize);
             r.text(
                     FontRegistry.DELTA_CLICKGUI,
-                    popupInnerX + POPUP_TITLE_LEFT_INSET * scaleFactor,
+                    popupInnerX + (popupInnerWidth - popupTitleW) * 0.5f,
                     popupInnerY + POPUP_TITLE_TOP_INSET * scaleFactor
                             + FontRegistry.centeredBaselineOffset(FontRegistry.DELTA_CLICKGUI, 'H', popupTitleSize),
                     popupTitleSize,
-                    "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 ClickGui",
+                    popupTitle,
                     ColorUtils.rgba(232, 232, 236, 232)
             );
 

@@ -6,7 +6,11 @@
     "MinecraftClientLifecycleHooksMixin",
     "RenderTargetAccessor",
     "WindowAccessor",
-    "ClientPacketListenerMixin"
+    "ClientPacketListenerMixin",
+    "ConnectionMixin",
+    "MinecraftDelayAccessor",
+    "MultiPlayerGameModeAccessor",
+    "LivingEntityAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -10,9 +10,11 @@ import glear.light.client.utils.render.main.gl.GlBackend;
 import glear.light.client.utils.render.main.text.FontObject;
 import glear.light.client.utils.render.main.text.FontRegistry;
 import glear.light.modules.api.FunctionManager;
+import glear.light.modules.impl.movement.AirStuck;
 import glear.light.modules.impl.movement.AutoSprint;
 import glear.light.modules.impl.movement.GuiMove;
 import glear.light.modules.impl.player.CustomChat;
+import glear.light.modules.impl.player.NoDelay;
 import glear.light.modules.impl.render.ClickGui;
 import glear.light.ui.gui.BaseClickGui;
 import org.slf4j.Logger;
@@ -119,7 +121,7 @@ public final class LightClient {
 
             // The GUI's own master settings live in a regular function, so the
             // settings grid has something to show even without cheat modules.
-            FUNCTION_MANAGER.registerAll(new ClickGui(), new AutoSprint(), new GuiMove(), new CustomChat());
+            FUNCTION_MANAGER.registerAll(new ClickGui(), new AutoSprint(), new GuiMove(), new CustomChat(), new NoDelay(), new AirStuck());
 
             // Static GUI render handler (EventRender.Screen.Gui) + GIF frame ticking.
             EVENT_BUS.subscribe(BaseClickGui.class);

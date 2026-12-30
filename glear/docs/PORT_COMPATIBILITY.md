@@ -55,3 +55,22 @@ The requested deliverable is the ClickGUI **without** the module system. Therefo
 and **drops** the actual cheat modules (`modules/impl/**`), scripting, HUD, commands and
 autobuy. The GUI's module grid is therefore driven by an empty registry, keeping the GUI
 code path intact and compilable.
+
+## Modules added on top of the GUI port
+
+| Module | Category | Source | Status |
+|---|---|---|---|
+| AutoSprint | Movement | Kimiko (`Utils/AutoSprint.java`) | Ported |
+| GuiMove | Movement | AlphaDLC (`GuiMove.java`, legit mode) | Ported; bypass queue not ported (needs packet pipeline) |
+| CustomChat | Player | Supplied code (`CustomChatModule`) | Ported via `ClientPacketListenerMixin` |
+| NoDelay | Player | Supplied code | Ported via accessors on `Minecraft.rightClickDelay`/`missTime`, `MultiPlayerGameMode.destroyDelay`, `LivingEntity.noJumpDelay`. Each option has its own delay; "Кристаллы" added (end crystal in hand) |
+| AirStuck | Movement | Supplied code | **Reduced**: generic mode only. Freezes position, withholds `ServerboundMovePlayerPacket` through `ConnectionMixin`, sends one resync packet on disable. Server-specific modes, chestplate/elytra logic and inventory pausing are not ported (no packet/inventory events in glear) |
+
+## GUI changes
+
+- Removed from the menu: Events, AutoBuy, Configs, search.
+- Settings popup fills the whole ClickGui panel; title centred at the top.
+- Icon filtering: the TTF atlas now has a mip chain and is sampled trilinearly (`RuntimeTtfFont`). Not yet verified visually in-game.
+- Blur panel background colour is a setting (`simpleBackgroundColor`).
+
+`glearold` is a gitlink without `.gitmodules` and no remote is reachable, so nothing could be taken from it; CustomChat came from the supplied code.
