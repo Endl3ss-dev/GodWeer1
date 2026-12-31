@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "dimasik:item_replacer/melee/base",
+    "model": {
+      "type": "dimasik:melee",
+      "key": "tactical"
+    }
+  }
+}

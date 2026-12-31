@@ -1,0 +1,6 @@
+{
+  "providers": [
+    { "type": "ttf", "file": "dimasik:custom/fonts/messenger/inter_600.ttf", "size": 9, "oversample": 3, "shift": [0, 0] },
+    { "type": "reference", "id": "minecraft:default" }
+  ]
+}
