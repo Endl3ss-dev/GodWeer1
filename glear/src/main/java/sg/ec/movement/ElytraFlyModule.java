@@ -112,6 +112,7 @@ public final class ElytraFlyModule extends Module {
    private static final String LABEL_REDEPLOY_DELAY = new String("Задержка redeploy, с");
    private static final String LABEL_INSTANT_FLY = new String("InstantFly");
    private static final String LABEL_SPEED_LIMIT = new String("Лимит скорости");
+   private static final String LABEL_LIMIT_SPEED = new String("LimitSpeed (выброс, bps)");
    private static final String LABEL_MAX_SPEED = new String("Макс. скорость, б/т");
    private static final String LABEL_XZ_SPEED = new String("Скорость (XZ)");
    private static final String LABEL_ACCELERATION = new String("Разгон");
@@ -250,6 +251,11 @@ public final class ElytraFlyModule extends Module {
       .visibleWhen(() -> (this.modeSetting.is(MODE_CONTROL) || this.modeSetting.is(MODE_PACKET)) && this.acceleration.getValue());
    private final BooleanSetting pitchControl = new BooleanSetting(LABEL_PITCH_CONTROL, false)
       .visibleWhen(() -> this.modeSetting.is(MODE_CONTROL) || this.modeSetting.is(MODE_SILENT_FIREWORK));
+   // CONTROL only: caps the horizontal speed released when the module is switched off (the "burst"),
+   // so Vulcan does not see an impossible speed. 0 disables the limiter.
+   private final SliderSetting limitSpeed = new SliderSetting(LABEL_LIMIT_SPEED, 36.0F, 0.0F, 200.0F)
+      .withStep(1.0F)
+      .visibleWhen(() -> this.modeSetting.is(MODE_CONTROL));
 
    // ==================== INFINITE (ctln INFINITE / ElytraFlyPlus) ====================
    private final SliderSetting infiniteMaxHeight = new SliderSetting(LABEL_INFINITE_MAX_HEIGHT, 200.0F, 50.0F, 360.0F)
@@ -379,6 +385,7 @@ public final class ElytraFlyModule extends Module {
          this.redeployInterval, this.redeployTimeout, this.redeployDelay, this.instantFly,
          this.speedLimit, this.maxSpeed,
          this.xzSpeed, this.downSpeed, this.acceleration, this.accelerateFactor, this.pitchControl,
+         this.limitSpeed,
          this.infiniteMaxHeight,
          this.ySpeed, this.fireSlot, this.fireDelay, this.antiKick, this.rotate,
          this.groundSafe, this.keepFlying, this.disableOnFlag, this.allowFireSwap,
@@ -459,6 +466,9 @@ public final class ElytraFlyModule extends Module {
                this.restoreChestplate();
             }
          } else {
+            if (this.modeSetting.is(MODE_CONTROL)) {
+               this.limitBurstSpeed();
+            }
             this.restoreChestplate();
          }
       }
@@ -880,6 +890,29 @@ public final class ElytraFlyModule extends Module {
       }
 
       MC.player.setDeltaMovement(motion[0], y, motion[1]);
+   }
+
+   /**
+    * CONTROL burst limiter. While the module is active it drives the velocity itself, so the
+    * horizontal speed can climb past what vanilla elytra would ever reach. Switching the module
+    * off releases that accumulated speed in a single tick, and Vulcan reads the resulting
+    * 40-60 bps jump as an impossible speed and rolls the player back. Clamp the released XZ
+    * speed to {@link #limitSpeed} (blocks/sec) while keeping its direction and the vertical
+    * component. It only touches the disable burst - the in-flight speed is left to the mode.
+    */
+   private void limitBurstSpeed() {
+      float limitBps = this.limitSpeed.getValue();
+      if (limitBps <= 0.0F || MC.player == null) {
+         return;
+      }
+
+      double max = (double)limitBps / 20.0D;
+      Vec3 motion = MC.player.getDeltaMovement();
+      double speed = Math.hypot(motion.x, motion.z);
+      if (speed > max) {
+         double scale = max / speed;
+         MC.player.setDeltaMovement(motion.x * scale, motion.y, motion.z * scale);
+      }
    }
 
    // ==================== INFINITE ====================
