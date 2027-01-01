@@ -127,6 +127,9 @@ public final class AutoSprint {
 		if (!enabled || client.screen != null) {
 			return false;
 		}
+		if (GuiMove.getInstance().isSprintSuppressed()) {
+			return false;
+		}
 		if (player.isSpectator() || player.isPassenger() || player.isFallFlying()) {
 			return false;
 		}

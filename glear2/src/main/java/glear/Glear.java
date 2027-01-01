@@ -1,6 +1,7 @@
 package glear;
 
 import glear.modules.impl.movement.AutoSprint;
+import glear.modules.impl.movement.GuiMove;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.resources.ResourceLocation;

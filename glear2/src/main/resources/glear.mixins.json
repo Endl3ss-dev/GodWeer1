@@ -6,6 +6,12 @@
 	"mixins": [
 	],
 	"client": [
+		"accessor.KeyMappingAccessor",
+		"client.AbstractContainerScreenMixin",
+		"client.ConnectionPacketMixin",
+		"client.KeyboardInputMixin",
+		"client.LivingEntitySprintMixin",
+		"client.MultiPlayerGameModeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
