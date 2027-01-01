@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "glear",
+	"version": "${version}",
+	"name": "Glear",
+	"description": "Glear — Minecraft 1.21.4 Fabric client.",
+	"authors": [
+		"Glear"
+	],
+	"contact": {
+		"sources": "https://github.com/Endl3ss-dev/GodWeer1"
+	},
+	"icon": "assets/glear/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"glear.Glear"
+		]
+	},
+	"mixins": [
+		"glear.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
