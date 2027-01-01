@@ -1,5 +1,7 @@
 package glear;
 
+import glear.modules.impl.movement.AutoSprint;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.resources.ResourceLocation;
 
@@ -24,6 +26,10 @@ public class Glear implements ClientModInitializer {
 		instance = this;
 
 		long start = System.nanoTime();
+
+		// Автономные модули регистрируются здесь напрямую; позже этот вызов
+		// переедет в ModuleManager, когда появится ClickGUI.
+		AutoSprint.init();
 
 		LOGGER.info("{} v{} loaded in {} ms", MOD_NAME, MOD_VERSION, (System.nanoTime() - start) / 1_000_000L);
 	}
