@@ -1,0 +1,22 @@
+{
+	"required": true,
+	"package": "glear.mixins",
+	"compatibilityLevel": "JAVA_21",
+	"minVersion": "0.8",
+	"mixins": [
+	],
+	"client": [
+		"accessor.KeyMappingAccessor",
+		"client.AbstractContainerScreenMixin",
+		"client.ConnectionPacketMixin",
+		"client.KeyboardInputMixin",
+		"client.LivingEntitySprintMixin",
+		"client.MultiPlayerGameModeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
